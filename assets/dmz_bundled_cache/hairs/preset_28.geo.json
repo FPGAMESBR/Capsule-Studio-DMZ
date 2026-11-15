@@ -1,0 +1,3104 @@
+{
+  "format_version": "1.12.0",
+  "kiforge_meta": {
+    "hair_name": "Preset Oficial DMZ #28",
+    "global_color": "#EDEDED",
+    "source": "dragonminez:HairPresets"
+  },
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.dmz.hair.preset_28",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 4.0,
+        "visible_bounds_height": 4.5,
+        "visible_bounds_offset": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "bones": [
+        {
+          "name": "Head",
+          "pivot": [
+            0.0,
+            24.0,
+            0.0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "strand_B_1_seg_0",
+          "parent": "Head",
+          "pivot": [
+            -1.0,
+            31.25,
+            4.0
+          ],
+          "rotation": [
+            32.8489,
+            0.0,
+            -0.0
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -2.541,
+                31.25,
+                2.5128
+              ],
+              "size": [
+                3.082,
+                2.0,
+                2.9744
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_1_seg_1",
+          "parent": "strand_B_1_seg_0",
+          "pivot": [
+            -1.0,
+            33.25,
+            4.0
+          ],
+          "rotation": [
+            -0.6802,
+            32.8571,
+            53.701
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -2.3098,
+                33.25,
+                2.7359
+              ],
+              "size": [
+                2.6197,
+                2.1362,
+                2.5282
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_2_seg_0",
+          "parent": "Head",
+          "pivot": [
+            1.0,
+            31.25,
+            4.0
+          ],
+          "rotation": [
+            57.7652,
+            0.0,
+            -0.0
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -0.3671,
+                31.25,
+                2.4885
+              ],
+              "size": [
+                2.7342,
+                1.6738,
+                3.023
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_2_seg_1",
+          "parent": "strand_B_2_seg_0",
+          "pivot": [
+            1.0,
+            32.9238,
+            4.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            -58.7566
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -0.162,
+                32.9238,
+                2.7152
+              ],
+              "size": [
+                2.3241,
+                1.9308,
+                2.5696
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_5_seg_0",
+          "parent": "Head",
+          "pivot": [
+            -1.0,
+            29.75,
+            4.0
+          ],
+          "rotation": [
+            54.9923,
+            0.0,
+            -17.3801
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -2.4667,
+                29.75,
+                2.3179
+              ],
+              "size": [
+                2.9333,
+                1.3344,
+                3.3642
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_5_seg_1",
+          "parent": "strand_B_5_seg_0",
+          "pivot": [
+            -1.0,
+            31.0844,
+            4.0
+          ],
+          "rotation": [
+            -0.0,
+            0.0,
+            69.1078
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -2.2467,
+                31.0844,
+                2.5702
+              ],
+              "size": [
+                2.4933,
+                2.0444,
+                2.8596
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_10_seg_0",
+          "parent": "Head",
+          "pivot": [
+            1.0,
+            28.25,
+            4.0
+          ],
+          "rotation": [
+            57.4186,
+            0.0,
+            33.7797
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -0.6282,
+                28.25,
+                2.7527
+              ],
+              "size": [
+                3.2564,
+                1.7537,
+                2.4946
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_10_seg_1",
+          "parent": "strand_B_10_seg_0",
+          "pivot": [
+            1.0,
+            30.0037,
+            4.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            -65.6819
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -0.384,
+                30.0037,
+                2.9398
+              ],
+              "size": [
+                2.7679,
+                2.3268,
+                2.1204
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_13_seg_0",
+          "parent": "Head",
+          "pivot": [
+            -1.0,
+            26.75,
+            4.0
+          ],
+          "rotation": [
+            49.2188,
+            0.0,
+            -28.6598
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -2.4879,
+                26.75,
+                2.7112
+              ],
+              "size": [
+                2.9758,
+                2.0,
+                2.5775
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_13_seg_1",
+          "parent": "strand_B_13_seg_0",
+          "pivot": [
+            -1.0,
+            28.75,
+            4.0
+          ],
+          "rotation": [
+            -0.0,
+            0.0,
+            60.5794
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -2.2647,
+                28.75,
+                2.9046
+              ],
+              "size": [
+                2.5294,
+                2.2246,
+                2.1909
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_14_seg_0",
+          "parent": "Head",
+          "pivot": [
+            1.0,
+            26.75,
+            4.0
+          ],
+          "rotation": [
+            59.3592,
+            0.0,
+            35.7696
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -0.3011,
+                26.75,
+                3.0
+              ],
+              "size": [
+                2.6021,
+                1.545,
+                2.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_B_14_seg_1",
+          "parent": "strand_B_14_seg_0",
+          "pivot": [
+            1.0,
+            28.295,
+            4.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            -62.8435
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "B",
+          "cubes": [
+            {
+              "origin": [
+                -0.1059,
+                28.295,
+                3.15
+              ],
+              "size": [
+                2.2118,
+                1.881,
+                1.7
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_1_seg_0",
+          "parent": "Head",
+          "pivot": [
+            -1.0,
+            31.85,
+            -3.0
+          ],
+          "rotation": [
+            -2.7827,
+            1.4507,
+            2.8842
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.4594,
+                31.85,
+                -4.7731
+              ],
+              "size": [
+                2.9188,
+                1.8919,
+                3.5462
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_1_seg_1",
+          "parent": "strand_T_1_seg_0",
+          "pivot": [
+            -1.0,
+            33.7419,
+            -3.0
+          ],
+          "rotation": [
+            -33.4556,
+            16.8128,
+            -20.8664
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.2405,
+                33.7419,
+                -4.5071
+              ],
+              "size": [
+                2.481,
+                3.1344,
+                3.0143
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_2_seg_0",
+          "parent": "Head",
+          "pivot": [
+            1.0,
+            31.85,
+            -3.0
+          ],
+          "rotation": [
+            -58.537,
+            -8.7244,
+            -36.0636
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -1.3,
+                31.85,
+                -5.35
+              ],
+              "size": [
+                4.6,
+                1.5413,
+                4.7
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_2_seg_1",
+          "parent": "strand_T_2_seg_0",
+          "pivot": [
+            1.0,
+            33.3913,
+            -3.0
+          ],
+          "rotation": [
+            -61.5706,
+            -3.7429,
+            12.5721
+          ],
+          "kiforge_seg_t": 0.5,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -0.7057,
+                33.3913,
+                -4.7428
+              ],
+              "size": [
+                3.4115,
+                2.5326,
+                3.4856
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_2_seg_2",
+          "parent": "strand_T_2_seg_1",
+          "pivot": [
+            1.0,
+            35.9239,
+            -3.0
+          ],
+          "rotation": [
+            -45.2554,
+            0.0,
+            13.1088
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 2,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -0.265,
+                35.9239,
+                -4.2925
+              ],
+              "size": [
+                2.53,
+                2.5578,
+                2.585
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_4_seg_0",
+          "parent": "Head",
+          "pivot": [
+            -3.0,
+            31.85,
+            -1.0
+          ],
+          "rotation": [
+            4.5271,
+            0.4189,
+            -18.3414
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -4.175,
+                31.85,
+                -1.85
+              ],
+              "size": [
+                2.35,
+                1.9212,
+                1.7
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_4_seg_1",
+          "parent": "strand_T_4_seg_0",
+          "pivot": [
+            -3.0,
+            33.7712,
+            -1.0
+          ],
+          "rotation": [
+            -0.9908,
+            -0.0,
+            40.4804
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -3.7637,
+                33.7712,
+                -1.5525
+              ],
+              "size": [
+                1.5275,
+                1.9788,
+                1.105
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_5_seg_0",
+          "parent": "Head",
+          "pivot": [
+            -1.0,
+            31.85,
+            -1.0
+          ],
+          "rotation": [
+            10.3074,
+            -52.5025,
+            -16.1516
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.75,
+                31.85,
+                -2.6198
+              ],
+              "size": [
+                3.5,
+                1.9782,
+                3.2396
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_5_seg_1",
+          "parent": "strand_T_5_seg_0",
+          "pivot": [
+            -1.0,
+            33.8282,
+            -1.0
+          ],
+          "rotation": [
+            -24.4808,
+            0.0,
+            9.7296
+          ],
+          "kiforge_seg_t": 0.5,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.6134,
+                33.8282,
+                -2.4934
+              ],
+              "size": [
+                3.2268,
+                2.0707,
+                2.9868
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_5_seg_2",
+          "parent": "strand_T_5_seg_1",
+          "pivot": [
+            -1.0,
+            35.8989,
+            -1.0
+          ],
+          "rotation": [
+            -24.4808,
+            0.0,
+            -11.8607
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 2,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.4875,
+                35.8989,
+                -2.3768
+              ],
+              "size": [
+                2.975,
+                1.5217,
+                2.7537
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_6_seg_0",
+          "parent": "Head",
+          "pivot": [
+            1.0,
+            31.85,
+            -1.0
+          ],
+          "rotation": [
+            -2.2497,
+            -25.5822,
+            -7.8282
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -0.45,
+                31.85,
+                -2.475
+              ],
+              "size": [
+                2.9,
+                1.5198,
+                2.95
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_6_seg_1",
+          "parent": "strand_T_6_seg_0",
+          "pivot": [
+            1.0,
+            33.3698,
+            -1.0
+          ],
+          "rotation": [
+            1.8321,
+            18.2823,
+            -36.4521
+          ],
+          "kiforge_seg_t": 0.5,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -0.3441,
+                33.3698,
+                -2.3673
+              ],
+              "size": [
+                2.6883,
+                2.2674,
+                2.7346
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_6_seg_2",
+          "parent": "strand_T_6_seg_1",
+          "pivot": [
+            1.0,
+            35.6372,
+            -1.0
+          ],
+          "rotation": [
+            2.5123,
+            17.9812,
+            -25.0853
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 2,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -0.2325,
+                35.6372,
+                -2.2538
+              ],
+              "size": [
+                2.465,
+                2.5044,
+                2.5075
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_9_seg_0",
+          "parent": "Head",
+          "pivot": [
+            -1.0,
+            31.85,
+            1.0
+          ],
+          "rotation": [
+            -0.0,
+            1.5449,
+            -55.4567
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -3.025,
+                31.85,
+                -0.55
+              ],
+              "size": [
+                4.05,
+                1.0945,
+                3.1
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_9_seg_1",
+          "parent": "strand_T_9_seg_0",
+          "pivot": [
+            -1.0,
+            32.9445,
+            1.0
+          ],
+          "rotation": [
+            -5.9549,
+            0.0,
+            -5.1519
+          ],
+          "kiforge_seg_t": 0.3333,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.8398,
+                32.9445,
+                -0.4083
+              ],
+              "size": [
+                3.6797,
+                1.7524,
+                2.8165
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_9_seg_2",
+          "parent": "strand_T_9_seg_1",
+          "pivot": [
+            -1.0,
+            34.697,
+            1.0
+          ],
+          "rotation": [
+            -5.9549,
+            0.0,
+            -26.2595
+          ],
+          "kiforge_seg_t": 0.6667,
+          "kiforge_seg_idx": 2,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.6716,
+                34.697,
+                -0.2795
+              ],
+              "size": [
+                3.3432,
+                2.2079,
+                2.559
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_9_seg_3",
+          "parent": "strand_T_9_seg_2",
+          "pivot": [
+            -1.0,
+            36.9049,
+            1.0
+          ],
+          "rotation": [
+            -5.9549,
+            0.0,
+            -26.2595
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 3,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.5187,
+                36.9049,
+                -0.1625
+              ],
+              "size": [
+                3.0375,
+                2.7818,
+                2.325
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_13_seg_0",
+          "parent": "Head",
+          "pivot": [
+            -1.0,
+            31.85,
+            3.0
+          ],
+          "rotation": [
+            18.4595,
+            0.0,
+            -0.0
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.4505,
+                31.85,
+                1.4299
+              ],
+              "size": [
+                2.9011,
+                2.2743,
+                3.1402
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_13_seg_1",
+          "parent": "strand_T_13_seg_0",
+          "pivot": [
+            -1.0,
+            34.1243,
+            3.0
+          ],
+          "rotation": [
+            -0.0,
+            0.0,
+            56.6626
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -2.233,
+                34.1243,
+                1.6654
+              ],
+              "size": [
+                2.4659,
+                2.261,
+                2.6692
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_14_seg_0",
+          "parent": "Head",
+          "pivot": [
+            1.0,
+            31.85,
+            3.0
+          ],
+          "rotation": [
+            -0.0,
+            0.0,
+            36.721
+          ],
+          "kiforge_seg_t": 0.0,
+          "kiforge_seg_idx": 0,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -0.967,
+                31.85,
+                1.2138
+              ],
+              "size": [
+                3.9341,
+                2.0,
+                3.5725
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strand_T_14_seg_1",
+          "parent": "strand_T_14_seg_0",
+          "pivot": [
+            1.0,
+            33.85,
+            3.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            -66.8979
+          ],
+          "kiforge_seg_t": 1.0,
+          "kiforge_seg_idx": 1,
+          "kiforge_face": "T",
+          "cubes": [
+            {
+              "origin": [
+                -0.672,
+                33.85,
+                1.4817
+              ],
+              "size": [
+                3.344,
+                2.7849,
+                3.0366
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Tuffle Parasite",
+  "kind": "game",
+  "colors": {
+    "skin": "#39B54A",
+    "inner": "#0E1410",
+    "core": "#B8FFB0",
+    "edge": "#B8FFB0",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.35
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#0E1410",
+      "rate": 0.2
+    },
+    {
+      "kind": "spark",
+      "color": "#8AE89A",
+      "rate": 0.2
+    }
+  ]
+}

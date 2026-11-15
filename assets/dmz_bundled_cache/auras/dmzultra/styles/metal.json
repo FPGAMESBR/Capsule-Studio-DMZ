@@ -1,0 +1,35 @@
+{
+  "name": "Metal Cooler",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "#B5FDFF",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.25
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#B5FDFF",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#B5FDFF",
+      "rate": 0.35
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "#B5FDFF",
+      "size": 0.9,
+      "alpha": 0.45,
+      "speed": 1.2
+    }
+  ]
+}

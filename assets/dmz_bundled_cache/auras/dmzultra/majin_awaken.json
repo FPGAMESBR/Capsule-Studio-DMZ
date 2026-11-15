@@ -1,0 +1,21 @@
+{
+  "name": "Majin Awakening",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FF6FD0",
+    "inner": "#FFC0EC",
+    "core": "#FFFFFF",
+    "edge": "#B0157A",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.25
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#FFC0EC",
+      "rate": 0.4
+    }
+  ]
+}

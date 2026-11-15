@@ -1,0 +1,17 @@
+{
+  "extends": "rose",
+  "name": "Super Saiyan Rose Evolved",
+  "kind": "game",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,#FF70C0,0.35)",
+    "core": "light($form,0.8)",
+    "edge": "mix($form,#FF4AA8,0.6)",
+    "edgeAmount": 0.5
+  },
+  "shape": {
+    "wild": 1.15,
+    "tongues": 1.25,
+    "calm": 0.24
+  }
+}

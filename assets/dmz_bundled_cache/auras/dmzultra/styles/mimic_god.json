@@ -1,0 +1,15 @@
+{
+  "extends": "mimic_gold",
+  "name": "God Mimic",
+  "kind": "invented",
+  "colors": {
+    "skin": "#E8506E",
+    "inner": "#FFD24A",
+    "core": "#FFF4D8",
+    "edge": "#FFD24A",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "smooth": 0.5
+  }
+}

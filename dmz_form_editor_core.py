@@ -17,15 +17,129 @@ class SecurityPathError(ValueError):
     """Raised when a target path escapes allowed root directories."""
 
 
-_CANDIDATE_INSTANCE = r"C:\Users\Franklin\curseforge\minecraft\Instances\Dragon Mine Z Definitive Edition"
-_CANDIDATE_CONFIG = r"C:\Users\Franklin\curseforge\minecraft\Instances\Dragon Mine Z Definitive Edition\config\dragonminez"
-_CANDIDATE_DESKTOP_JSON = r"C:\Users\Franklin\Desktop\Dragon_Mine_Z_Transformacoes.json"
+import json
+from pathlib import Path
 
-DEFAULT_INSTANCE_DIR = _CANDIDATE_INSTANCE if os.path.isdir(_CANDIDATE_INSTANCE) else ""
-DEFAULT_DMZ_CONFIG_DIR = _CANDIDATE_CONFIG if os.path.isdir(_CANDIDATE_CONFIG) else ""
-DEFAULT_DESKTOP_DIR = os.path.join(os.path.expanduser("~"), "Desktop")
-DEFAULT_DESKTOP_JSON = _CANDIDATE_DESKTOP_JSON if os.path.isfile(_CANDIDATE_DESKTOP_JSON) else ""
-DEFAULT_INSTANCE_JSON = os.path.join(DEFAULT_DMZ_CONFIG_DIR, "todas_as_transformacoes.json") if DEFAULT_DMZ_CONFIG_DIR else ""
+
+def detect_environment_paths() -> dict[str, str]:
+    """Dynamically discover DMZ modpack configs, instances, and JSON files.
+
+    Checks kiforge_settings.json first, then scans standard launcher directories
+    (CurseForge, .minecraft, PrismLauncher, Modrinth, ATLauncher, Desktop)
+    without any hardcoded usernames or fixed paths.
+    """
+    user_home = Path.home()
+    appdata_str = os.environ.get("APPDATA", "")
+    appdata = Path(appdata_str) if appdata_str else None
+
+    # 1. Check local settings file (kiforge_settings.json or dmz_editor_settings.json)
+    app_dir = Path(__file__).resolve().parent
+    for s_name in ("kiforge_settings.json", "dmz_editor_settings.json"):
+        s_file = app_dir / s_name
+        if s_file.is_file():
+            try:
+                with open(s_file, "r", encoding="utf-8") as fh:
+                    cfg_data = json.load(fh)
+                saved_dmz = cfg_data.get("dmz_config_dir") or cfg_data.get("last_dmz_config_dir") or ""
+                saved_json = cfg_data.get("desktop_json_path") or cfg_data.get("last_desktop_json") or ""
+                if saved_dmz and os.path.isdir(saved_dmz):
+                    inst = str(Path(saved_dmz).parent.parent) if "config" in saved_dmz else str(Path(saved_dmz).parent)
+                    return {
+                        "instance_dir": inst if os.path.isdir(inst) else "",
+                        "dmz_config_dir": str(Path(saved_dmz).resolve()),
+                        "desktop_dir": str(user_home / "Desktop"),
+                        "desktop_json": str(Path(saved_json).resolve()) if saved_json and os.path.isfile(saved_json) else "",
+                        "instance_json": os.path.join(saved_dmz, "todas_as_transformacoes.json"),
+                    }
+            except Exception:
+                pass
+
+    # 2. Dynamic launcher roots
+    launcher_roots = [
+        user_home / "curseforge" / "minecraft" / "Instances",
+        appdata / ".minecraft" if appdata else None,
+        user_home / ".minecraft",
+        appdata / "PrismLauncher" / "instances" if appdata else None,
+        user_home / ".local" / "share" / "PrismLauncher" / "instances",
+        appdata / "ModrinthApp" / "profiles" if appdata else None,
+        user_home / "ATLauncher" / "instances",
+        user_home / "Desktop",
+    ]
+
+    detected_configs: list[Path] = []
+    for root in launcher_roots:
+        if not root or not root.is_dir():
+            continue
+        # Direct check
+        direct_cfg = root / "config" / "dragonminez"
+        if direct_cfg.is_dir():
+            detected_configs.append(direct_cfg)
+        # Search immediate subfolders (instance folders)
+        try:
+            for sub in root.iterdir():
+                if sub.is_dir():
+                    c1 = sub / "config" / "dragonminez"
+                    if c1.is_dir():
+                        detected_configs.append(c1)
+                    c2 = sub / ".minecraft" / "config" / "dragonminez"
+                    if c2.is_dir():
+                        detected_configs.append(c2)
+        except Exception:
+            pass
+
+    # Sort candidates preferring "definitive" / "dragon mine z"
+    chosen_cfg = ""
+    chosen_inst = ""
+    if detected_configs:
+        def _score(p: Path) -> int:
+            name = str(p).lower()
+            sc = 0
+            if "definitive" in name:
+                sc += 10
+            if "dragon mine z" in name:
+                sc += 5
+            return sc
+
+        detected_configs.sort(key=_score, reverse=True)
+        best = detected_configs[0]
+        chosen_cfg = str(best.resolve())
+        # infer instance dir
+        p_parent = best.parent
+        if p_parent.name.lower() == "config":
+            chosen_inst = str(p_parent.parent.resolve())
+        else:
+            chosen_inst = str(p_parent.resolve())
+
+    # 3. Detect desktop / transformed JSON
+    desktop_dir = user_home / "Desktop"
+    chosen_json = ""
+    json_candidates = [
+        desktop_dir / "Dragon_Mine_Z_Transformacoes.json",
+        desktop_dir / "dmz_transformations_guide.json",
+    ]
+    for jc in json_candidates:
+        if jc.is_file():
+            chosen_json = str(jc.resolve())
+            break
+
+    inst_json = os.path.join(chosen_cfg, "todas_as_transformacoes.json") if chosen_cfg else ""
+
+    return {
+        "instance_dir": chosen_inst,
+        "dmz_config_dir": chosen_cfg,
+        "desktop_dir": str(desktop_dir) if desktop_dir.is_dir() else "",
+        "desktop_json": chosen_json,
+        "instance_json": inst_json if os.path.isfile(inst_json) else "",
+    }
+
+
+_DETECTED_PATHS = detect_environment_paths()
+
+DEFAULT_INSTANCE_DIR = _DETECTED_PATHS["instance_dir"]
+DEFAULT_DMZ_CONFIG_DIR = _DETECTED_PATHS["dmz_config_dir"]
+DEFAULT_DESKTOP_DIR = _DETECTED_PATHS["desktop_dir"]
+DEFAULT_DESKTOP_JSON = _DETECTED_PATHS["desktop_json"]
+DEFAULT_INSTANCE_JSON = _DETECTED_PATHS["instance_json"]
 
 RACE_FRIENDLY_NAMES: dict[str, str] = {
     "saiyan": "Saiyajin (Saiyan)",
@@ -334,78 +448,189 @@ def format_bp_string(multipliers: dict[str, float]) -> str:
     return f"{str_m}x (STR) / {pwr_m}x (PWR)"
 
 
+MAIN_TIER_MULTIPLIER_KEYS: tuple[str, ...] = (
+    "forca_str",
+    "golpe_skp",
+    "defesa_def",
+    "vitalidade_vit",
+    "poder_ki_pwr",
+    "energia_ene",
+)
+
+# Regras oficiais extraídas de `com.dmzultra.utilities.FormValidator` & `FormConfig$FormData`
+FORM_VALIDATOR_RANGES: dict[str, tuple[float, float]] = {
+    "unlockOnSkillLevel": (0.0, 50.0),
+    "requiredDMZLevel": (0.0, 100000.0),
+    "auraLayer": (-1.0, 5.0),
+    "extraAuraLayer": (-1.0, 5.0),
+    "tintIntensity": (0.0, 1.0),
+    "strMultiplier": (0.0, 1000.0),
+    "skpMultiplier": (0.0, 1000.0),
+    "stmMultiplier": (0.0, 1000.0),
+    "defMultiplier": (0.0, 1000.0),
+    "vitMultiplier": (0.0, 1000.0),
+    "pwrMultiplier": (0.0, 1000.0),
+    "eneMultiplier": (0.0, 1000.0),
+    "speedMultiplier": (0.0, 10.0),
+    "attackSpeed": (0.0, 10.0),
+    "staminaDrainMultiplier": (0.0, 100.0),
+    "energyDrain": (-1000.0, 1000.0),
+    "staminaDrain": (-1000.0, 1000.0),
+    "healthDrain": (-1000.0, 1000.0),
+    "maxMastery": (1.0, 100000.0),
+    "masteryPerHitDealt": (0.0, 1000.0),
+    "masteryPerHitReceived": (0.0, 1000.0),
+    "passiveMasteryEveryFiveSeconds": (0.0, 1000.0),
+    "maxCostMultiplier": (0.0, 10.0),
+    "maxStatsMultiplier": (0.0, 100.0),
+    "unlockOnMastery": (0.0, 100000.0),
+    "stackOnMastery": (0.0, 100000.0),
+    "instantTransformOnMastery": (0.0, 100000.0),
+    "allowFreeTransformOnMastery": (0.0, 100000.0),
+    "stackDrainMultiplier": (0.0, 100.0),
+    "shareMasteryMultiplier": (0.0, 100.0),
+    "otherworldTimeDrain": (0.0, 1000.0),
+    "otherworldTimeDrainMastered": (0.0, 1000.0),
+    "levelRequisite": (0.0, 100000.0),
+}
+
+FORM_VALIDATOR_INTEGERS: set[str] = {
+    "unlockOnSkillLevel",
+    "requiredDMZLevel",
+    "auraLayer",
+    "extraAuraLayer",
+    "levelRequisite",
+}
+
+FORM_VALIDATOR_COLOURS: set[str] = {
+    "bodyColor1",
+    "bodyColor2",
+    "bodyColor3",
+    "extraFormColor",
+    "hairColor",
+    "eye1Color",
+    "eye2Color",
+    "auraColor",
+    "extraAuraColor",
+    "lightningColor",
+    "tintColor",
+}
+
+FORM_DATA_REQUIRED_DEFAULTS: dict[str, Any] = {
+    "unlockOnSkillLevel": 1,
+    "requiredDMZLevel": 1,
+    "transformationAnimation": "transf.generic",
+    "hairType": "base",
+    "hairColor": "#FFFFFF",
+    "auraType": "kakarot",
+    "auraType3D": "userPreference",
+    "auraLayer": 0,
+    "auraColor": "#FFFFFF",
+    "modelScaling": [0.9375, 0.9375, 0.9375],
+    "strMultiplier": 1.0,
+    "skpMultiplier": 1.0,
+    "stmMultiplier": 1.0,
+    "defMultiplier": 1.0,
+    "vitMultiplier": 1.0,
+    "pwrMultiplier": 1.0,
+    "eneMultiplier": 1.0,
+    "speedMultiplier": 1.0,
+    "attackSpeed": 1.0,
+    "staminaDrainMultiplier": 1.0,
+    "energyDrain": 0.0,
+    "staminaDrain": 0.0,
+    "healthDrain": 0.0,
+    "maxMastery": 100.0,
+    "masteryPerHitDealt": 0.025,
+    "masteryPerHitReceived": 0.025,
+    "passiveMasteryEveryFiveSeconds": 0.01,
+    "maxCostMultiplier": 0.75,
+    "maxStatsMultiplier": 1.0,
+    "instantTransformOnMastery": 40.0,
+    "formStackable": True,
+    "stackDrainMultiplier": 2.0,
+    "formRequisite": "",
+    "formRequisiteType": "all",
+    "levelRequisite": 0,
+    "sagaRequisite": "",
+    "incompatibleWith": [],
+}
+
+TIER_TITLES: dict[int, str] = {
+    1: "Tier 1 (< 10)",
+    2: "Tier 2 (10 - 19.9)",
+    3: "Tier 3 (20 - 29.9)",
+    4: "Tier 4 (30 - 39.9)",
+    5: "Tier 5 (40 - 49.9)",
+    6: "Tier 6 (50 - 59.9)",
+    7: "Tier 7 (60 - 69.9)",
+    8: "Tier 8 (70 - 79.9)",
+    9: "Tier 9 (80 - 89.9)",
+    10: "Tier 10 (>= 90)",
+}
+
+
+def validate_form_key(form_id: str) -> str:
+    """Garante chave válida no formato `[a-z0-9_]{1,32}` exigido por `FormValidator`."""
+    cleaned = re.sub(r"[^a-z0-9_]", "_", str(form_id or "").strip().lower()).strip("_")
+    cleaned = (cleaned or "custom_form")[:32]
+    return cleaned
+
+
+def clamp_validator_field(key: str, val: Any) -> Any:
+    """Clampa campos numéricos conforme `FormValidator.RANGES` e tipos inteiros."""
+    if key in FORM_VALIDATOR_RANGES and isinstance(val, (int, float)) and not isinstance(val, bool):
+        lo, hi = FORM_VALIDATOR_RANGES[key]
+        clamped = min(hi, max(lo, float(val)))
+        return int(round(clamped)) if key in FORM_VALIDATOR_INTEGERS else round(clamped, 4)
+    return val
+
+
+def normalize_hex_color(value: Any) -> str:
+    """Normaliza hex RGB `#RRGGBB` mantendo vazio quando não definido."""
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    if not raw.startswith("#") and len(raw) in (3, 6, 8):
+        raw = "#" + raw
+    return raw.upper() if raw.startswith("#") else raw
+
+
+def compute_main_attributes_sum(mults: dict[str, Any]) -> float:
+    """Soma exclusivamente os 6 atributos principais de combate do jogo:
+    STR + SPD(SKP) + RES(DEF) + VIT + PWR + ENE.
+    (`speedMultiplier` e `attackSpeed` são internos e não entram no T1..T10).
+    """
+    return round(
+        sum(float(mults.get(k, 1.0) or 1.0) for k in MAIN_TIER_MULTIPLIER_KEYS),
+        3,
+    )
+
+
 def compute_power_tier(form_dict: dict[str, Any]) -> dict[str, Any]:
-    """Computes canonical power tier (1 to 10) and hierarchy progression score.
-    
-    Tiers are determined by original un-modified combat multiplier sum (STR + PWR + DEF + SKP):
-      Tier 1: <= 10.0 (Formas Iniciais / Inatas: False SSJ, SSJ1, Oozaru, Kaioken x2)
-      Tier 2: 10.0 < sum <= 20.0 (Super Guerreiro I: Grade 2, Grade 3, SSJ2, Kaioken x10)
-      Tier 3: 20.0 < sum <= 30.0 (Super Guerreiro II: SSJ3, Majin Mark, Kaioken x20)
-      Tier 4: 30.0 < sum <= 45.0 (Super Guerreiro III / Místico: Ultimate, Golden Oozaru, SSJ4)
-      Tier 5: 45.0 < sum <= 60.0 (Divino I: Super Saiyajin God, Golden Frieza base)
-      Tier 6: 60.0 < sum <= 75.0 (Divino II: Super Saiyajin Blue, SSJ Rosé)
-      Tier 7: 75.0 < sum <= 95.0 (Divino III: SSJ Blue Kaioken, Rosé 2, Golden Frieza Max)
-      Tier 8: 95.0 < sum <= 120.0 (Evolução Divina / Hakaishin: SSJ Blue Evolution, Rosé 3)
-      Tier 9: 120.0 < sum <= 160.0 (Instinto & Ego / Beast: Ultra Instinct Sign, Ultra Ego, Beast)
-      Tier 10: > 160.0 (Transcendental / Endgame: Mastered Ultra Instinct, True Ultra Instinct, 200x+)
+    """Calcula o Tier T1..T10 exclusivamente pela soma dos 6 atributos principais:
+      T1: soma < 10
+      T2: 10 <= soma < 20
+      T3: 20 <= soma < 30
+      ...
+      T9: 80 <= soma < 90
+      T10: soma >= 90
     """
     mults = form_dict.get("multiplicadores_detalhados", {})
-    if "poder_base_original" in form_dict and isinstance(form_dict["poder_base_original"], (int, float)):
+    if mults:
+        base_sum = compute_main_attributes_sum(mults)
+    elif "poder_base_original" in form_dict and isinstance(form_dict["poder_base_original"], (int, float)):
         base_sum = float(form_dict["poder_base_original"])
-    elif mults:
-        base_sum = (
-            float(mults.get("forca_str", 1.0))
-            + float(mults.get("poder_ki_pwr", 1.0))
-            + float(mults.get("defesa_def", 1.0))
-            + float(mults.get("golpe_skp", 1.0))
-        )
     elif "multiplicador_numerico_base" in form_dict:
-        base_sum = float(form_dict["multiplicador_numerico_base"]) * 4.0
+        base_sum = float(form_dict["multiplicador_numerico_base"]) * 6.0
     else:
-        base_sum = 4.0
+        base_sum = 6.0
 
-    base_sum = max(1.0, round(base_sum, 3))
-
-    if base_sum <= 10.0:
-        tier = 1
-        tier_label = "Tier 1: Inicial / Inato"
-        tier_min, tier_max = 1.0, 10.0
-    elif base_sum <= 20.0:
-        tier = 2
-        tier_label = "Tier 2: Super Guerreiro I"
-        tier_min, tier_max = 10.0, 20.0
-    elif base_sum <= 30.0:
-        tier = 3
-        tier_label = "Tier 3: Super Guerreiro II"
-        tier_min, tier_max = 20.0, 30.0
-    elif base_sum <= 45.0:
-        tier = 4
-        tier_label = "Tier 4: Super Guerreiro III / Místico"
-        tier_min, tier_max = 30.0, 45.0
-    elif base_sum <= 60.0:
-        tier = 5
-        tier_label = "Tier 5: Divino I (God)"
-        tier_min, tier_max = 45.0, 60.0
-    elif base_sum <= 75.0:
-        tier = 6
-        tier_label = "Tier 6: Divino II (Blue)"
-        tier_min, tier_max = 60.0, 75.0
-    elif base_sum <= 95.0:
-        tier = 7
-        tier_label = "Tier 7: Divino III (Blue Kaioken/Rosé 2)"
-        tier_min, tier_max = 75.0, 95.0
-    elif base_sum <= 120.0:
-        tier = 8
-        tier_label = "Tier 8: Evolução Divina (Evolved/Rosé 3)"
-        tier_min, tier_max = 95.0, 120.0
-    elif base_sum <= 160.0:
-        tier = 9
-        tier_label = "Tier 9: Instinto & Ego / Beast"
-        tier_min, tier_max = 120.0, 160.0
-    else:
-        tier = 10
-        tier_label = "Tier 10: Transcendental / Endgame"
-        tier_min, tier_max = 160.0, 250.0
+    base_sum = max(0.0, round(base_sum, 3))
+    tier = 1 if base_sum < 10.0 else min(10, int(base_sum // 10.0) + 1)
+    tier_min = 0.0 if tier == 1 else float((tier - 1) * 10)
+    tier_max = float(tier * 10) if tier < 10 else max(100.0, base_sum + 10.0)
+    tier_label = TIER_TITLES.get(tier, f"Tier {tier}")
 
     denom = max(0.1, tier_max - tier_min)
     intra = min(1.0, max(0.0, (base_sum - tier_min) / denom))
@@ -450,6 +675,36 @@ def parse_tp_numeric(value: Any) -> int:
         except ValueError:
             return -1
     return -1
+
+
+def _infer_model_type_from_raw(fprops: dict[str, Any], model_scaling: list[float] | None = None) -> str:
+    """Infere o tipo de modelo para o editor (`player`, `slim`, `buff`, `giant`) sem alterar o raw."""
+    explicit = str(fprops.get("modelType") or "").strip().lower()
+    if explicit in ("player", "slim", "buff", "giant", "oozaru"):
+        return explicit
+    custom = str(fprops.get("customModel") or "").strip().lower()
+    if custom:
+        if "oozaru" in custom:
+            return "giant"
+        if "buff" in custom or custom == "buffed":
+            return "buff"
+        if "slim" in custom:
+            return "slim"
+        if "giant" in custom or "large" in custom:
+            return "giant"
+    if model_scaling and max(float(x) for x in model_scaling) >= 1.85:
+        return "giant"
+    return str(fprops.get("modelType") or "player")
+
+
+def _extract_model_scaling_list(fprops: dict[str, Any]) -> tuple[float, list[float]]:
+    """Extrai escala escalar e vetor `[x, y, z]` de `modelScaling`, `scale` ou `size`."""
+    raw_ms = fprops.get("modelScaling")
+    if isinstance(raw_ms, (list, tuple)) and len(raw_ms) >= 3:
+        vec = [round(float(raw_ms[i]), 4) for i in range(3)]
+        return vec[0], vec
+    scalar = float(fprops.get("scale") or fprops.get("size") or 1.0)
+    return round(scalar, 4), [round(scalar, 4), round(scalar, 4), round(scalar, 4)]
 
 
 def _build_form_entry(
@@ -532,27 +787,51 @@ def _build_form_entry(
             "incompativel_com": list(fprops.get("incompatibleWith", [])),
         },
         "visual": {
-            "cor_aura": str(fprops.get("auraColor") or ""),
-            "tipo_aura": str(fprops.get("auraType") or "default"),
-            "cor_cabelo": str(fprops.get("hairColor") or ""),
-            "cor_cabelo_secundaria": str(fprops.get("hairColor2") or ""),
-            "tipo_cabelo": str(fprops.get("hairType") or "Base"),
-            "tipo_modelo": str(fprops.get("modelType") or "Base"),
-            "brilho_emissivo": bool(fprops.get("emissiveGlow", False)),
-            "cor_olho_1": str(fprops.get("eye1Color") or ""),
-            "cor_olho_2": str(fprops.get("eye2Color") or ""),
-            "cor_pele": str(fprops.get("bodyColor1") or fprops.get("skinColor") or ""),
-            "escala": float(fprops.get("scale") or fprops.get("size") or 1.0),
+            "cor_aura": normalize_hex_color(fprops.get("auraColor")),
+            "estilo_aura": str(
+                fprops.get("auraStyle")
+                or (
+                    "dmzultra"
+                    if "ultra" in detect_addon_origin(group_key, form_id).lower()
+                    else ("dmzsparking" if "sparking" in detect_addon_origin(group_key, form_id).lower() else "dragonminez")
+                )
+            ),
+            "tipo_aura": str(fprops.get("auraType") or "kakarot"),
+            "aura_3d_type": str(fprops.get("auraType3D") or "userPreference"),
+            "aura_3d_style": copy.deepcopy(fprops.get("aura3DStyle")) if isinstance(fprops.get("aura3DStyle"), dict) else None,
+            "cor_cabelo": normalize_hex_color(fprops.get("hairColor")),
+            "cor_cabelo_secundaria": normalize_hex_color(fprops.get("hairColor2") or fprops.get("secondaryHairColor")),
+            "tipo_cabelo": str(fprops.get("hairType") or "base"),
+            "tipo_modelo": _infer_model_type_from_raw(fprops, _extract_model_scaling_list(fprops)[1]),
+            "modelo_custom": str(fprops.get("customModel") or ""),
+            "brilho_emissivo": bool(fprops.get("emissiveGlow", fprops.get("emissive", False))),
+            "cor_olho_1": normalize_hex_color(fprops.get("eye1Color") or fprops.get("eyeColor1")),
+            "cor_olho_2": normalize_hex_color(fprops.get("eye2Color") or fprops.get("eyeColor2")),
+            "cor_pele": normalize_hex_color(fprops.get("bodyColor1") or fprops.get("skinColor")),
+            "cor_pele_2": normalize_hex_color(fprops.get("bodyColor2")),
+            "cor_pele_3": normalize_hex_color(fprops.get("bodyColor3")),
+            "tipo_olhos": fprops.get("eyesType"),
+            "tipo_nariz": fprops.get("noseType"),
+            "tipo_boca": fprops.get("mouthType"),
+            "has_tail": (
+                False
+                if fprops.get("hideTail") is True
+                else fprops.get("hasTail")
+            ),
+            "fur_uses_hair_color": bool(fprops.get("furUsesHairColor", False)),
+            "hair_code_forcado": str(fprops.get("forcedHairCode") or ""),
+            "escala": _extract_model_scaling_list(fprops)[0],
+            "model_scaling": _extract_model_scaling_list(fprops)[1],
             "raios": {
-                "ativo": bool(fprops.get("sparksEnabled", fprops.get("lightning", False))),
-                "cor": str(fprops.get("sparksColor") or "#00FFFF"),
+                "ativo": bool(fprops.get("hasLightnings", fprops.get("sparksEnabled", fprops.get("lightning", False)))),
+                "cor": normalize_hex_color(fprops.get("lightningColor") or fprops.get("sparksColor")) or "#00FFFF",
                 "intensidade": float(fprops.get("sparksIntensity", 1.0)),
             },
             "manto": {
                 "ativo": bool(fprops.get("cloakEnabled", False)),
                 "estilo": str(fprops.get("cloakStyle") or "fervilhante"),
-                "cor_interna": str(fprops.get("cloakColorInner") or "#FF4500"),
-                "cor_borda": str(fprops.get("cloakColorBorder") or "#FFD700"),
+                "cor_interna": normalize_hex_color(fprops.get("cloakColorInner")) or "#FF4500",
+                "cor_borda": normalize_hex_color(fprops.get("cloakColorBorder")) or "#FFD700",
                 "opacidade": float(fprops.get("cloakOpacity", 0.7)),
                 "velocidade_pulsacao": float(fprops.get("cloakPulseSpeed", 1.0)),
             },
@@ -563,6 +842,7 @@ def _build_form_entry(
     pinfo = compute_power_tier(res)
     res["poder_base_original"] = pinfo["base_sum"]
     res["categoria_poder"] = pinfo["tier"]
+    res["tier"] = pinfo["tier"]
     res["tier_label"] = pinfo["tier_label"]
     res["tier_rank_score"] = pinfo["rank_score"]
     return res
@@ -661,15 +941,39 @@ def _normalize_loaded_entry(
     cloned["requisitos"] = reqs
 
     vis = dict(cloned.get("visual", {}))
-    for k in ("cor_aura", "cor_cabelo", "cor_cabelo_secundaria", "cor_olho_1", "cor_olho_2", "cor_pele"):
+    for k in (
+        "cor_aura",
+        "cor_cabelo",
+        "cor_cabelo_secundaria",
+        "cor_olho_1",
+        "cor_olho_2",
+        "cor_pele",
+        "cor_pele_2",
+        "cor_pele_3",
+    ):
         raw_c = str(vis.get(k) or "").strip()
         if raw_c and not raw_c.startswith("#") and len(raw_c) in (3, 6, 8):
             raw_c = "#" + raw_c
         vis[k] = raw_c
+    addon_low = str(cloned.get("addon_origem") or "").lower()
+    default_aura_style = (
+        "dmzultra"
+        if "ultra" in addon_low
+        else ("dmzsparking" if "sparking" in addon_low else "dragonminez")
+    )
+    vis.setdefault("estilo_aura", default_aura_style)
     vis.setdefault("tipo_aura", "default")
     vis.setdefault("tipo_cabelo", "Base")
     vis.setdefault("tipo_modelo", "Base")
+    vis.setdefault("modelo_custom", "")
     vis.setdefault("brilho_emissivo", False)
+    vis.setdefault("cor_pele_2", "")
+    vis.setdefault("cor_pele_3", "")
+    vis.setdefault("tipo_olhos", None)
+    vis.setdefault("tipo_nariz", None)
+    vis.setdefault("tipo_boca", None)
+    vis.setdefault("has_tail", None)
+    vis.setdefault("hair_code_forcado", "")
     vis.setdefault("escala", 1.0)
 
     raios = dict(vis.get("raios", {})) if isinstance(vis.get("raios"), dict) else {}
@@ -690,8 +994,9 @@ def _normalize_loaded_entry(
     cloned["visual"] = vis
     cloned.setdefault("_raw_payload", {})
     pinfo = compute_power_tier(cloned)
-    cloned.setdefault("poder_base_original", pinfo["base_sum"])
+    cloned["poder_base_original"] = pinfo["base_sum"]
     cloned["categoria_poder"] = pinfo["tier"]
+    cloned["tier"] = pinfo["tier"]
     cloned["tier_label"] = pinfo["tier_label"]
     cloned["tier_rank_score"] = pinfo["rank_score"]
     return cloned
@@ -700,23 +1005,44 @@ def _normalize_loaded_entry(
 def _merge_single_form_changes(
     entry: dict[str, Any], payload: dict[str, Any]
 ) -> dict[str, Any]:
+    if isinstance(payload.get("forma"), dict):
+        payload = {**payload["forma"], **payload}
     updated = copy.deepcopy(entry)
+    dirty_fields: set[str] = set(str(x) for x in entry.get("_dirty_fields", []) if x)
+    for client_dirty in payload.get("modified_fields", []) or []:
+        if client_dirty:
+            dirty_fields.add(str(client_dirty))
+
+    def _mark(path: str, old_v: Any, new_v: Any) -> None:
+        if old_v != new_v:
+            dirty_fields.add(path)
 
     if "nome" in payload and isinstance(payload["nome"], str):
-        updated["nome"] = payload["nome"].strip() or updated["nome"]
+        new_nome = payload["nome"].strip() or updated["nome"]
+        _mark("nome", updated.get("nome"), new_nome)
+        updated["nome"] = new_nome
     if "nivel_habilidade" in payload:
-        updated["nivel_habilidade"] = max(0, int(payload["nivel_habilidade"]))
+        new_lvl = max(0, min(50, int(payload["nivel_habilidade"])))
+        _mark("nivel_habilidade", updated.get("nivel_habilidade"), new_lvl)
+        updated["nivel_habilidade"] = new_lvl
     if "custo_tp_numerico" in payload or "custo_tp" in payload:
         raw_tp = payload.get("custo_tp_numerico", payload.get("custo_tp"))
         tp_num = parse_tp_numeric(raw_tp)
+        _mark("custo_tp_numerico", updated.get("custo_tp_numerico"), tp_num)
         updated["custo_tp_numerico"] = tp_num
         updated["custo_tp"] = format_tp_display(tp_num)
     if "comprar_no_mestre" in payload:
-        updated["comprar_no_mestre"] = bool(payload["comprar_no_mestre"])
+        new_buy = bool(payload["comprar_no_mestre"])
+        _mark("comprar_no_mestre", updated.get("comprar_no_mestre"), new_buy)
+        updated["comprar_no_mestre"] = new_buy
     if "mestre" in payload:
-        updated["mestre"] = str(payload["mestre"]).strip()
+        new_m = str(payload["mestre"]).strip()
+        _mark("mestre", updated.get("mestre"), new_m)
+        updated["mestre"] = new_m
     if "mestre_nome" in payload:
-        updated["mestre_nome"] = str(payload["mestre_nome"]).strip()
+        new_mn = str(payload["mestre_nome"]).strip()
+        _mark("mestre_nome", updated.get("mestre_nome"), new_mn)
+        updated["mestre_nome"] = new_mn
     if updated.get("comprar_no_mestre") and not updated.get("mestre_nome"):
         inf_id, inf_nome = infer_master_for_form(
             updated.get("arvore", updated.get("grupo", "")),
@@ -732,25 +1058,43 @@ def _merge_single_form_changes(
     if "visual" in payload and isinstance(payload["visual"], dict):
         vis = dict(updated.get("visual", {}))
         for k, v in payload["visual"].items():
-            if v is not None:
-                if isinstance(v, dict):
-                    sub = dict(vis.get(k, {})) if isinstance(vis.get(k), dict) else {}
-                    sub.update(v)
-                    vis[k] = sub
-                elif isinstance(v, (int, float, bool)):
-                    vis[k] = v
-                else:
-                    s_val = str(v).strip()
-                    if s_val and not s_val.startswith("#") and len(s_val) in (3, 6, 8) and ("cor" in k or "color" in k.lower()):
-                        s_val = "#" + s_val
-                    vis[k] = s_val
+            if v is None:
+                continue
+            if isinstance(v, dict):
+                sub = dict(vis.get(k, {})) if isinstance(vis.get(k), dict) else {}
+                for sk, sv in v.items():
+                    if sub.get(sk) != sv:
+                        dirty_fields.add(f"visual.{k}.{sk}")
+                        dirty_fields.add(f"visual.{k}")
+                sub.update(v)
+                vis[k] = sub
+            elif isinstance(v, (int, float, bool)):
+                if k == "escala" and vis.get("escala") != float(v):
+                    old_ms = list(vis.get("model_scaling") or [float(vis.get("escala", 1.0))] * 3)
+                    old_s = float(vis.get("escala") or 1.0) or 1.0
+                    ratio = float(v) / old_s
+                    vis["model_scaling"] = [round(float(ax) * ratio, 4) for ax in old_ms[:3]]
+                    dirty_fields.add("visual.model_scaling")
+                _mark(f"visual.{k}", vis.get(k), v)
+                vis[k] = v
+            elif isinstance(v, list):
+                _mark(f"visual.{k}", vis.get(k), v)
+                vis[k] = list(v)
+            else:
+                s_val = str(v).strip()
+                if s_val and not s_val.startswith("#") and len(s_val) in (3, 6, 8) and ("cor" in k or "color" in k.lower()):
+                    s_val = "#" + s_val
+                _mark(f"visual.{k}", vis.get(k), s_val)
+                vis[k] = s_val
         updated["visual"] = vis
 
     if "multiplicadores_detalhados" in payload:
         mults = dict(updated["multiplicadores_detalhados"])
         for k, v in payload["multiplicadores_detalhados"].items():
             if k in mults and v is not None:
-                mults[k] = round(float(v), 4)
+                new_m = round(float(v), 4)
+                _mark(f"multiplicadores_detalhados.{k}", mults.get(k), new_m)
+                mults[k] = new_m
         updated["multiplicadores_detalhados"] = mults
         updated["multiplicador_numerico_base"] = mults["forca_str"]
         updated["multiplicador_bp"] = format_bp_string(mults)
@@ -759,48 +1103,67 @@ def _merge_single_form_changes(
         drenos = dict(updated["drenos"])
         for k, v in payload["drenos"].items():
             if k == "acumulavel":
-                drenos[k] = bool(v)
+                new_b = bool(v)
+                _mark(f"drenos.{k}", drenos.get(k), new_b)
+                drenos[k] = new_b
             elif k in drenos and v is not None:
-                drenos[k] = round(float(v), 4)
+                new_d = round(float(v), 4)
+                _mark(f"drenos.{k}", drenos.get(k), new_d)
+                drenos[k] = new_d
         updated["drenos"] = drenos
 
     if "maestria" in payload:
         maestria = dict(updated["maestria"])
         for k, v in payload["maestria"].items():
             if k in maestria and v is not None:
-                maestria[k] = round(float(v), 4)
+                new_mv = round(float(v), 4)
+                if k == "maestria_maxima":
+                    new_mv = max(1.0, new_mv)
+                _mark(f"maestria.{k}", maestria.get(k), new_mv)
+                maestria[k] = new_mv
         updated["maestria"] = maestria
 
     if "requisitos" in payload:
         reqs = dict(updated["requisitos"])
         r_in = payload["requisitos"]
         if "nivel_dmz_minimo" in r_in:
-            reqs["nivel_dmz_minimo"] = max(0, int(r_in["nivel_dmz_minimo"]))
+            new_dmz = max(1, int(r_in["nivel_dmz_minimo"] or 1))
+            _mark("requisitos.nivel_dmz_minimo", reqs.get("nivel_dmz_minimo"), new_dmz)
+            reqs["nivel_dmz_minimo"] = new_dmz
         if "nivel_requisito" in r_in:
-            reqs["nivel_requisito"] = max(0, int(r_in["nivel_requisito"]))
+            new_req = max(0, int(r_in["nivel_requisito"]))
+            _mark("requisitos.nivel_requisito", reqs.get("nivel_requisito"), new_req)
+            reqs["nivel_requisito"] = new_req
         if "saga" in r_in:
             s_val = str(r_in["saga"] or "").strip()
-            reqs["saga"] = s_val if s_val else None
+            new_saga = s_val if s_val else None
+            _mark("requisitos.saga", reqs.get("saga"), new_saga)
+            reqs["saga"] = new_saga
         if "forma_previa" in r_in:
             f_val = str(r_in["forma_previa"] or "").strip()
-            reqs["forma_previa"] = f_val if f_val else None
+            new_fp = f_val if f_val else None
+            _mark("requisitos.forma_previa", reqs.get("forma_previa"), new_fp)
+            reqs["forma_previa"] = new_fp
         if "incompativel_com" in r_in:
             inc = r_in["incompativel_com"]
             if isinstance(inc, str):
-                reqs["incompativel_com"] = [
-                    x.strip() for x in inc.split(",") if x.strip()
-                ]
+                new_inc = [x.strip() for x in inc.split(",") if x.strip()]
             elif isinstance(inc, list):
-                reqs["incompativel_com"] = [
-                    str(x).strip() for x in inc if str(x).strip()
-                ]
+                new_inc = [str(x).strip() for x in inc if str(x).strip()]
+            else:
+                new_inc = list(reqs.get("incompativel_com", []))
+            _mark("requisitos.incompativel_com", reqs.get("incompativel_com"), new_inc)
+            reqs["incompativel_com"] = new_inc
         updated["requisitos"] = reqs
 
     pinfo = compute_power_tier(updated)
-    updated.setdefault("poder_base_original", pinfo["base_sum"])
+    updated["poder_base_original"] = pinfo["base_sum"]
     updated["categoria_poder"] = pinfo["tier"]
+    updated["tier"] = pinfo["tier"]
     updated["tier_label"] = pinfo["tier_label"]
     updated["tier_rank_score"] = pinfo["rank_score"]
+    if dirty_fields:
+        updated["_dirty_fields"] = sorted(dirty_fields)
     return updated
 
 
@@ -1095,10 +1458,14 @@ def _apply_rule_to_entry(
     cloned["multiplicador_bp"] = format_bp_string(mults)
     cloned["drenos"] = drenos
     pinfo = compute_power_tier(cloned)
-    cloned.setdefault("poder_base_original", pinfo["base_sum"])
+    cloned["poder_base_original"] = pinfo["base_sum"]
     cloned["categoria_poder"] = pinfo["tier"]
+    cloned["tier"] = pinfo["tier"]
     cloned["tier_label"] = pinfo["tier_label"]
     cloned["tier_rank_score"] = pinfo["rank_score"]
+    dirty = set(str(x) for x in cloned.get("_dirty_fields", []) if x)
+    dirty.update({"custo_tp_numerico", *[f"multiplicadores_detalhados.{k}" for k in mults], "drenos.energia_ki", "drenos.estamina", "drenos.vida"})
+    cloned["_dirty_fields"] = sorted(dirty)
     return cloned
 
 
@@ -1205,20 +1572,23 @@ def apply_batch_scale(
 
 
 def _extract_fprops_from_payload(payload: dict[str, Any]) -> dict[str, Any]:
-    fprops: dict[str, Any] = {}
+    """Constrói um payload raw DMZ completo e validado contra `FormValidator` para novas formas."""
+    fprops: dict[str, Any] = copy.deepcopy(FORM_DATA_REQUIRED_DEFAULTS)
+    if payload.get("id"):
+        fprops["name"] = validate_form_key(str(payload["id"]))
     mults = payload.get("multiplicadores_detalhados", {})
     if mults:
-        fprops["strMultiplier"] = mults.get("forca_str", 1.0)
-        fprops["pwrMultiplier"] = mults.get("poder_ki_pwr", 1.0)
-        fprops["defMultiplier"] = mults.get("defesa_def", 1.0)
-        fprops["skpMultiplier"] = mults.get("golpe_skp", 1.0)
-        fprops["stmMultiplier"] = mults.get("estamina_stm", 1.0)
-        fprops["vitMultiplier"] = mults.get("vitalidade_vit", 1.0)
-        fprops["eneMultiplier"] = mults.get("energia_ene", 1.0)
-        fprops["speedMultiplier"] = mults.get("velocidade_spd", 1.0)
-        fprops["attackSpeed"] = mults.get("velocidade_ataque", 1.0)
+        fprops["strMultiplier"] = clamp_validator_field("strMultiplier", float(mults.get("forca_str", 1.0)))
+        fprops["pwrMultiplier"] = clamp_validator_field("pwrMultiplier", float(mults.get("poder_ki_pwr", 1.0)))
+        fprops["defMultiplier"] = clamp_validator_field("defMultiplier", float(mults.get("defesa_def", 1.0)))
+        fprops["skpMultiplier"] = clamp_validator_field("skpMultiplier", float(mults.get("golpe_skp", 1.0)))
+        fprops["stmMultiplier"] = clamp_validator_field("stmMultiplier", float(mults.get("estamina_stm", 1.0)))
+        fprops["vitMultiplier"] = clamp_validator_field("vitMultiplier", float(mults.get("vitalidade_vit", 1.0)))
+        fprops["eneMultiplier"] = clamp_validator_field("eneMultiplier", float(mults.get("energia_ene", 1.0)))
+        fprops["speedMultiplier"] = clamp_validator_field("speedMultiplier", float(mults.get("velocidade_spd", 1.0)))
+        fprops["attackSpeed"] = clamp_validator_field("attackSpeed", float(mults.get("velocidade_ataque", 1.0)))
     elif "multiplicador_numerico_base" in payload:
-        b = float(payload["multiplicador_numerico_base"])
+        b = clamp_validator_field("strMultiplier", float(payload["multiplicador_numerico_base"]))
         fprops["strMultiplier"] = b
         fprops["pwrMultiplier"] = b
         fprops["defMultiplier"] = b
@@ -1226,57 +1596,76 @@ def _extract_fprops_from_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
     drenos = payload.get("drenos", {})
     if drenos:
-        fprops["energyDrain"] = drenos.get("energia_ki", 0.0)
-        fprops["staminaDrain"] = drenos.get("estamina", 0.0)
-        fprops["healthDrain"] = drenos.get("vida", 0.0)
-        fprops["staminaDrainMultiplier"] = drenos.get("mult_estamina_golpe", 1.0)
-        fprops["formStackable"] = drenos.get("acumulavel", True)
-        fprops["stackDrainMultiplier"] = drenos.get("mult_dreno_stack", 2.0)
+        fprops["energyDrain"] = clamp_validator_field("energyDrain", float(drenos.get("energia_ki", 0.0)))
+        fprops["staminaDrain"] = clamp_validator_field("staminaDrain", float(drenos.get("estamina", 0.0)))
+        fprops["healthDrain"] = clamp_validator_field("healthDrain", float(drenos.get("vida", 0.0)))
+        fprops["staminaDrainMultiplier"] = clamp_validator_field("staminaDrainMultiplier", float(drenos.get("mult_estamina_golpe", 1.0)))
+        fprops["formStackable"] = bool(drenos.get("acumulavel", True))
+        fprops["stackDrainMultiplier"] = clamp_validator_field("stackDrainMultiplier", float(drenos.get("mult_dreno_stack", 2.0)))
 
     maestria = payload.get("maestria", {})
     if maestria:
-        fprops["maxMastery"] = maestria.get("maestria_maxima", 100.0)
-        fprops["masteryPerHitDealt"] = maestria.get("ganho_golpe_dado", 0.025)
-        fprops["masteryPerHitReceived"] = maestria.get("ganho_dano_recebido", 0.025)
-        fprops["passiveMasteryEveryFiveSeconds"] = maestria.get("ganho_passivo_5s", 0.01)
-        fprops["maxCostMultiplier"] = maestria.get("mult_custo_maestria_max", 0.75)
-        fprops["maxStatsMultiplier"] = maestria.get("mult_status_maestria_max", 1.0)
-        fprops["instantTransformOnMastery"] = maestria.get("maestria_transf_instantanea", 40.0)
+        fprops["maxMastery"] = clamp_validator_field("maxMastery", float(maestria.get("maestria_maxima", 100.0)))
+        fprops["masteryPerHitDealt"] = clamp_validator_field("masteryPerHitDealt", float(maestria.get("ganho_golpe_dado", 0.025)))
+        fprops["masteryPerHitReceived"] = clamp_validator_field("masteryPerHitReceived", float(maestria.get("ganho_dano_recebido", 0.025)))
+        fprops["passiveMasteryEveryFiveSeconds"] = clamp_validator_field("passiveMasteryEveryFiveSeconds", float(maestria.get("ganho_passivo_5s", 0.01)))
+        fprops["maxCostMultiplier"] = clamp_validator_field("maxCostMultiplier", float(maestria.get("mult_custo_maestria_max", 0.75)))
+        fprops["maxStatsMultiplier"] = clamp_validator_field("maxStatsMultiplier", float(maestria.get("mult_status_maestria_max", 1.0)))
+        fprops["instantTransformOnMastery"] = clamp_validator_field("instantTransformOnMastery", float(maestria.get("maestria_transf_instantanea", 40.0)))
 
     reqs = payload.get("requisitos", {})
     if reqs:
-        fprops["requiredDMZLevel"] = reqs.get("nivel_dmz_minimo", 1)
-        fprops["levelRequisite"] = reqs.get("nivel_requisito", 0)
-        fprops["sagaRequisite"] = reqs.get("saga")
-        fprops["formRequisite"] = reqs.get("forma_previa")
-        fprops["incompatibleWith"] = reqs.get("incompativel_com", [])
+        fprops["requiredDMZLevel"] = clamp_validator_field("requiredDMZLevel", max(1, int(reqs.get("nivel_dmz_minimo", 1) or 1)))
+        fprops["levelRequisite"] = clamp_validator_field("levelRequisite", int(reqs.get("nivel_requisito", 0)))
+        fprops["sagaRequisite"] = str(reqs.get("saga") or "")
+        fprops["formRequisite"] = str(reqs.get("forma_previa") or "")
+        fprops["incompatibleWith"] = list(reqs.get("incompativel_com", []))
 
     vis = payload.get("visual", {})
     if vis:
-        fprops["auraColor"] = vis.get("cor_aura", "")
-        fprops["auraType"] = vis.get("tipo_aura", "default")
-        fprops["hairColor"] = vis.get("cor_cabelo", "")
-        fprops["hairColor2"] = vis.get("cor_cabelo_secundaria", "")
-        fprops["hairType"] = vis.get("tipo_cabelo", "Base")
-        fprops["modelType"] = vis.get("tipo_modelo", "Base")
-        fprops["emissiveGlow"] = bool(vis.get("brilho_emissivo", False))
-        fprops["eye1Color"] = vis.get("cor_olho_1", "")
-        fprops["eye2Color"] = vis.get("cor_olho_2", "")
-        fprops["bodyColor1"] = vis.get("cor_pele", "")
-        fprops["scale"] = float(vis.get("escala", 1.0))
+        if vis.get("cor_aura"):
+            fprops["auraColor"] = normalize_hex_color(vis.get("cor_aura")) or "#FFFFFF"
+        if vis.get("tipo_aura"):
+            fprops["auraType"] = str(vis.get("tipo_aura"))
+        if vis.get("estilo_aura"):
+            fprops["auraStyle"] = str(vis.get("estilo_aura"))
+        if vis.get("aura_3d_type"):
+            fprops["auraType3D"] = str(vis.get("aura_3d_type"))
+        if isinstance(vis.get("aura_3d_style"), dict):
+            fprops["aura3DStyle"] = copy.deepcopy(vis["aura_3d_style"])
+        if vis.get("cor_cabelo"):
+            fprops["hairColor"] = normalize_hex_color(vis.get("cor_cabelo")) or "#FFFFFF"
+        if vis.get("tipo_cabelo"):
+            fprops["hairType"] = str(vis.get("tipo_cabelo"))
+        if vis.get("modelo_custom"):
+            fprops["customModel"] = str(vis.get("modelo_custom") or "").strip()
+        elif vis.get("tipo_modelo") in ("buff", "slim"):
+            fprops["customModel"] = "buffed" if vis.get("tipo_modelo") == "buff" else "slim"
+        if vis.get("cor_olho_1"):
+            fprops["eye1Color"] = normalize_hex_color(vis.get("cor_olho_1"))
+        if vis.get("cor_olho_2"):
+            fprops["eye2Color"] = normalize_hex_color(vis.get("cor_olho_2"))
+        if vis.get("cor_pele"):
+            fprops["bodyColor1"] = normalize_hex_color(vis.get("cor_pele"))
+        if vis.get("cor_pele_2"):
+            fprops["bodyColor2"] = normalize_hex_color(vis.get("cor_pele_2"))
+        if vis.get("cor_pele_3"):
+            fprops["bodyColor3"] = normalize_hex_color(vis.get("cor_pele_3"))
+        if vis.get("has_tail") is not None:
+            fprops["hideTail"] = not bool(vis.get("has_tail"))
+        if vis.get("hair_code_forcado"):
+            fprops["forcedHairCode"] = str(vis.get("hair_code_forcado") or "")
+        if isinstance(vis.get("model_scaling"), (list, tuple)) and len(vis["model_scaling"]) >= 3:
+            fprops["modelScaling"] = [round(float(x), 4) for x in vis["model_scaling"][:3]]
+        elif "escala" in vis and vis["escala"] is not None:
+            sc = round(float(vis["escala"]), 4)
+            fprops["modelScaling"] = [sc, sc, sc]
         raios = vis.get("raios", {}) if isinstance(vis.get("raios"), dict) else {}
-        fprops["sparksEnabled"] = bool(raios.get("ativo", False))
-        fprops["sparksColor"] = str(raios.get("cor", "#00FFFF"))
-        fprops["sparksIntensity"] = float(raios.get("intensidade", 1.0))
-        manto = vis.get("manto", {}) if isinstance(vis.get("manto"), dict) else {}
-        fprops["cloakEnabled"] = bool(manto.get("ativo", False))
-        fprops["cloakStyle"] = str(manto.get("estilo", "fervilhante"))
-        fprops["cloakColorInner"] = str(manto.get("cor_interna", "#FF4500"))
-        fprops["cloakColorBorder"] = str(manto.get("cor_borda", "#FFD700"))
-        fprops["cloakOpacity"] = float(manto.get("opacidade", 0.7))
-        fprops["cloakPulseSpeed"] = float(manto.get("velocidade_pulsacao", 1.0))
+        fprops["hasLightnings"] = bool(raios.get("ativo", False))
+        if raios.get("cor"):
+            fprops["lightningColor"] = normalize_hex_color(raios.get("cor"))
 
-    fprops["unlockOnSkillLevel"] = payload.get("nivel_habilidade", 1)
+    fprops["unlockOnSkillLevel"] = clamp_validator_field("unlockOnSkillLevel", max(1, int(payload.get("nivel_habilidade", 1) or 1)))
     return fprops
 
 
@@ -1288,7 +1677,7 @@ def add_form(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]
     if not target_id:
         raise ValueError("ID da transformação não pode ser vazio.")
 
-    clean_id = re.sub(r"[^a-z0-9_]", "_", target_id)
+    clean_id = validate_form_key(target_id)
     display_name = (
         str(payload.get("nome", "")).strip()
         or clean_id.replace("_", " ").title()
@@ -1452,9 +1841,13 @@ def compute_stats_and_bars(
     race_stats: dict[str, Any] | None,
     attributes: dict[str, Any] | None,
     multipliers: dict[str, Any] | None,
+    mastery_pct: float = 0.0,
+    max_stat_mult: float = 1.0,
+    stack_multipliers: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Calculate real maximums for HP, KI, and STM as well as scaled combat attributes
-    using the race's stats.json scaling factors and the form's multipliers.
+    using the race's stats.json scaling factors, form multipliers, mastery stat bonus,
+    and optional Kaioken/stack multipliers (verified against StatsData.class).
     """
     stats_cfg = race_stats or {}
     race_class = stats_cfg.get("classes", {}).get("race", {})
@@ -1471,21 +1864,33 @@ def compute_stats_and_bars(
     ene_val = float(attrs.get("ENE", attrs.get("energia", base_stats.get("ENE", 1) * 10)))
     vit_val = float(attrs.get("VIT", attrs.get("vitalidade", base_stats.get("VIT", 1) * 10)))
 
+    mastery_ratio = max(0.0, min(1.0, float(mastery_pct or 0.0) / 100.0))
+    stat_factor = 1.0 + mastery_ratio * (max(1.0, float(max_stat_mult or 1.0)) - 1.0)
+
     mults = dict(multipliers or {})
-    m_str = float(mults.get("forca_str", 1.0))
-    m_pwr = float(mults.get("poder_ki_pwr", 1.0))
-    m_def = float(mults.get("defesa_def", 1.0))
-    m_skp = float(mults.get("golpe_skp", 1.0))
-    m_spd = float(mults.get("velocidade_spd", 1.0))
-    m_vit = float(mults.get("vitalidade_vit", 1.0))
-    m_ene = float(mults.get("energia_ene", 1.0))
-    m_stm = float(mults.get("estamina_stm", 1.0))
+    s_mults = dict(stack_multipliers or {})
+
+    def _eff_mult(key: str, default: float = 1.0) -> float:
+        base_m = float(mults.get(key, default))
+        scaled_m = 1.0 + (base_m - 1.0) * stat_factor if base_m > 1.0 else base_m
+        stk_m = float(s_mults.get(key, 1.0)) if s_mults else 1.0
+        return scaled_m * stk_m
+
+    m_str = _eff_mult("forca_str", 1.0)
+    m_pwr = _eff_mult("poder_ki_pwr", 1.0)
+    m_def = _eff_mult("defesa_def", 1.0)
+    m_skp = _eff_mult("golpe_skp", 1.0)
+    m_spd = _eff_mult("velocidade_spd", 1.0)
+    m_vit = _eff_mult("vitalidade_vit", 1.0)
+    m_ene = _eff_mult("energia_ene", 1.0)
+    m_stm = _eff_mult("estamina_stm", 1.0)
 
     vit_scaling = float(scaling.get("VIT_scaling", 0.95))
     ene_scaling = float(scaling.get("ENE_scaling", 1.0))
     stm_scaling = float(scaling.get("STM_scaling", 1.1))
+    def_scaling = float(scaling.get("DEF_scaling", 1.0))
 
-    # Real combat attributes multiplied by form
+    # Real combat attributes multiplied by form + mastery + stack
     final_str = round(str_val * m_str, 1)
     final_def = round(def_val * m_def, 1)
     final_spd = round(spd_val * m_spd, 1)
@@ -1495,10 +1900,10 @@ def compute_stats_and_bars(
     final_vit = round(vit_val * m_vit, 1)
     final_stm = round(def_val * m_stm, 1)
 
-    # Real maximums calibrated to Dragon Mine Z RPG scale
-    max_hp = int(round(100.0 + (vit_val * vit_scaling * m_vit * 30.0)))
-    max_ki = int(round(100.0 + (ene_val * ene_scaling * m_ene * 50.0)))
-    max_stm = int(round(100.0 + (def_val * stm_scaling * m_stm * 20.0)))
+    # Real maximums calibrated to Dragon Mine Z RPG scale (StatsData.getMaxHealth/Energy/Stamina)
+    max_hp = int(round(20.0 + (vit_val * vit_scaling * m_vit * 20.0)))
+    max_ki = int(round(100.0 + (ene_val * ene_scaling * m_ene * 40.0)))
+    max_stm = int(round(100.0 + (vit_val * stm_scaling * m_vit * 15.0) + (def_val * def_scaling * m_stm * 5.0)))
 
     return {
         "atributos_base": {
@@ -1520,6 +1925,17 @@ def compute_stats_and_bars(
             "VIT": final_vit,
             "STM": final_stm,
         },
+        "multiplicadores_efetivos": {
+            "forca_str": round(m_str, 4),
+            "poder_ki_pwr": round(m_pwr, 4),
+            "defesa_def": round(m_def, 4),
+            "golpe_skp": round(m_skp, 4),
+            "velocidade_spd": round(m_spd, 4),
+            "vitalidade_vit": round(m_vit, 4),
+            "energia_ene": round(m_ene, 4),
+            "estamina_stm": round(m_stm, 4),
+        },
+        "stat_factor": round(stat_factor, 4),
         "max_hp": max_hp,
         "max_ki": max_ki,
         "max_stm": max_stm,
@@ -1531,29 +1947,67 @@ def compute_drain_rates_and_autonomy(
     max_ki: int | float,
     max_stm: int | float,
     drains: dict[str, Any] | None,
+    mastery_pct: float = 0.0,
+    max_cost_mult: float = 0.75,
+    stack_active: bool = False,
+    stack_drain_mult: float = 1.0,
+    baseline_form_drain: float = 80.0,
 ) -> dict[str, Any]:
-    """Calculate exact per-second drain numbers and autonomy duration in seconds."""
+    """Calculate exact per-tick (20 TPS) and per-second drain numbers and autonomy duration
+    verified against TickHandler.class and combat.json (baselineFormDrain = 80.0).
+    Supports negative drains (regeneration) and mastery cost reduction.
+    """
     dr = drains or {}
     ki_d = float(dr.get("energia_ki", 0.0))
     stm_d = float(dr.get("estamina", 0.0))
     hp_d = float(dr.get("vida", 0.0))
 
-    # In DMZ, drains <= 1.0 are % of max per second, > 1.0 are flat points/sec
-    ki_pts_sec = round((ki_d * max_ki) if ki_d <= 1.0 else ki_d, 2)
-    stm_pts_sec = round((stm_d * max_stm) if stm_d <= 1.0 else stm_d, 2)
-    hp_pts_sec = round((hp_d * max_hp) if hp_d <= 1.0 else hp_d, 2)
+    mastery_ratio = max(0.0, min(1.0, float(mastery_pct or 0.0) / 100.0))
+    c_mult = max(0.05, min(2.0, float(max_cost_mult if max_cost_mult is not None else 0.75)))
+    cost_factor = 1.0 - mastery_ratio * (1.0 - c_mult)
+    stk_mult = float(stack_drain_mult if stack_active else 1.0)
+    base_div = max(1.0, float(baseline_form_drain or 80.0))
 
-    ki_autonomy = round(max_ki / ki_pts_sec, 1) if ki_pts_sec > 0 else None
-    stm_autonomy = round(max_stm / stm_pts_sec, 1) if stm_pts_sec > 0 else None
-    hp_autonomy = round(max_hp / hp_pts_sec, 1) if hp_pts_sec > 0 else None
+    def _calc_pool_sec(raw_val: float, max_pool: float) -> float:
+        if raw_val == 0.0:
+            return 0.0
+        # TickHandler: perTick = (maxPool / baselineFormDrain) * (rawDrain / 20.0) * costFactor * stackMult
+        # For small fractional config rates (<= 1.0), scale by maxPool; if > 1.0 use TickHandler baselineFormDrain formula
+        if abs(raw_val) <= 1.0:
+            base_sec = raw_val * float(max_pool)
+        else:
+            base_sec = (float(max_pool) / base_div) * raw_val
+        return round(base_sec * cost_factor * stk_mult, 2)
 
-    valid_autonomies = [a for a in (ki_autonomy, stm_autonomy) if a is not None]
+    ki_pts_sec = _calc_pool_sec(ki_d, float(max_ki))
+    stm_pts_sec = _calc_pool_sec(stm_d, float(max_stm))
+    hp_pts_sec = _calc_pool_sec(hp_d, float(max_hp))
+
+    ki_tick = round(ki_pts_sec / 20.0, 4)
+    stm_tick = round(stm_pts_sec / 20.0, 4)
+    hp_tick = round(hp_pts_sec / 20.0, 4)
+
+    ki_autonomy = round(float(max_ki) / ki_pts_sec, 1) if ki_pts_sec > 0 else None
+    stm_autonomy = round(float(max_stm) / stm_pts_sec, 1) if stm_pts_sec > 0 else None
+    hp_autonomy = round(float(max_hp) / hp_pts_sec, 1) if hp_pts_sec > 0 else None
+
+    valid_autonomies = [a for a in (ki_autonomy, stm_autonomy, hp_autonomy) if a is not None]
     overall_autonomy = min(valid_autonomies) if valid_autonomies else None
 
     return {
+        "ticks_per_second": 20,
+        "baseline_form_drain": base_div,
+        "cost_factor": round(cost_factor, 4),
+        "stack_factor": round(stk_mult, 4),
+        "ki_dreno_tick": ki_tick,
+        "estamina_dreno_tick": stm_tick,
+        "vida_dreno_tick": hp_tick,
         "ki_dreno_segundo": ki_pts_sec,
         "estamina_dreno_segundo": stm_pts_sec,
         "vida_dreno_segundo": hp_pts_sec,
+        "ki_regenerando": ki_pts_sec < 0,
+        "estamina_regenerando": stm_pts_sec < 0,
+        "vida_regenerando": hp_pts_sec < 0,
         "autonomia_ki_segundos": ki_autonomy,
         "autonomia_estamina_segundos": stm_autonomy,
         "autonomia_vida_segundos": hp_autonomy,
@@ -1567,8 +2021,9 @@ def reorder_forms(
     tree_id: str,
     new_order: list[str],
     auto_update_skill_level: bool = True,
+    chain_previous_forms: bool = False,
 ) -> dict[str, Any]:
-    """Reorder forms inside a tree, optionally updating unlockOnSkillLevel (1, 2, 3...)."""
+    """Reorder forms inside a tree, optionally updating unlockOnSkillLevel (1, 2, 3...) and chaining previous forms."""
     new_cat = copy.deepcopy(catalog)
     is_univ = race_id in ("universal", "formas_universais_e_stack")
     if is_univ:
@@ -1598,14 +2053,248 @@ def reorder_forms(
 
     if auto_update_skill_level:
         for idx, f in enumerate(reordered, start=1):
+            if int(f.get("nivel_habilidade", 0)) != idx:
+                dirty = set(str(x) for x in f.get("_dirty_fields", []) if x)
+                dirty.add("nivel_habilidade")
+                f["_dirty_fields"] = sorted(dirty)
             f["nivel_habilidade"] = idx
-            if "_raw_payload" in f and isinstance(f["_raw_payload"], dict):
+            if isinstance(f.get("_raw_payload"), dict):
                 f["_raw_payload"]["unlockOnSkillLevel"] = idx
+
+    if chain_previous_forms:
+        for idx, f in enumerate(reordered):
+            prev_id = reordered[idx - 1]["id"] if idx > 0 else None
+            reqs = f.setdefault("requisitos", {})
+            if reqs.get("forma_previa") != prev_id:
+                dirty = set(str(x) for x in f.get("_dirty_fields", []) if x)
+                dirty.add("requisitos.forma_previa")
+                f["_dirty_fields"] = sorted(dirty)
+            reqs["forma_previa"] = prev_id
+            if isinstance(f.get("_raw_payload"), dict):
+                f["_raw_payload"]["formRequisite"] = prev_id or ""
 
     if is_univ:
         univ_map[tree_id]["formas"] = reordered
     else:
         tree_obj["formas"] = reordered
+    return new_cat
+
+
+def reorder_groups(
+    catalog: dict[str, Any],
+    race_id: str,
+    new_group_order: list[str],
+) -> dict[str, Any]:
+    """Reorder main transformation groups (Form Lines) within a race.
+    Preserves all groups, moving any unmentioned existing groups to the end.
+    """
+    if not race_id:
+        raise ValueError("ID da raça é obrigatório.")
+    new_cat = copy.deepcopy(catalog)
+    is_univ = race_id in ("universal", "formas_universais_e_stack")
+    if is_univ:
+        groups_map = new_cat.setdefault("formas_universais_e_stack", {})
+    else:
+        race_obj = new_cat.setdefault("racas", {}).get(race_id)
+        if not race_obj:
+            raise KeyError(f"Raça '{race_id}' não encontrada.")
+        groups_map = race_obj.setdefault("arvores_de_transformacao", {})
+
+    reordered_groups: dict[str, Any] = {}
+    seen = set()
+    for g_id in new_group_order:
+        if g_id in groups_map and g_id not in seen:
+            reordered_groups[g_id] = groups_map[g_id]
+            seen.add(g_id)
+    for g_id, g_val in groups_map.items():
+        if g_id not in seen:
+            reordered_groups[g_id] = g_val
+            seen.add(g_id)
+
+    if is_univ:
+        new_cat["formas_universais_e_stack"] = reordered_groups
+    else:
+        race_obj["arvores_de_transformacao"] = reordered_groups
+        race_obj["form_lines_order"] = list(reordered_groups.keys())
+        race_obj["_groups_reordered"] = True
+
+    return new_cat
+
+
+def organize_catalog_by_tier(
+    catalog: dict[str, Any],
+    race_id: str | None = None,
+    tree_id: str | None = None,
+    sort_groups: bool = True,
+    sort_forms: bool = True,
+    update_skill_levels: bool = True,
+) -> dict[str, Any]:
+    """Organiza estágios e grupos de transformação do Tier mais baixo (T1 no topo)
+    ao Tier mais alto (T10 abaixo), recalculando a soma dos 6 atributos principais."""
+    new_cat = copy.deepcopy(catalog)
+
+    def _sort_tree_forms(tree_obj: dict[str, Any]) -> tuple[int, float]:
+        flist = list(tree_obj.get("formas", []))
+        for f in flist:
+            pinfo = compute_power_tier(f)
+            f["poder_base_original"] = pinfo["base_sum"]
+            f["categoria_poder"] = pinfo["tier"]
+            f["tier"] = pinfo["tier"]
+            f["tier_label"] = pinfo["tier_label"]
+            f["tier_rank_score"] = pinfo["rank_score"]
+        if sort_forms and flist:
+            flist.sort(
+                key=lambda f: (
+                    int(f.get("categoria_poder", 1)),
+                    float(f.get("poder_base_original", 6.0)),
+                    int(f.get("nivel_habilidade", 1)),
+                    str(f.get("id", "")),
+                )
+            )
+            if update_skill_levels:
+                for idx, f in enumerate(flist, start=1):
+                    if int(f.get("nivel_habilidade", 0)) != idx:
+                        f["nivel_habilidade"] = idx
+                        dirty = set(str(x) for x in f.get("_dirty_fields", []) if x)
+                        dirty.add("nivel_habilidade")
+                        f["_dirty_fields"] = sorted(dirty)
+            tree_obj["formas"] = flist
+        if not flist:
+            return (99, 9999.0)
+        return (
+            min(int(f.get("categoria_poder", 1)) for f in flist),
+            round(sum(float(f.get("poder_base_original", 6.0)) for f in flist) / len(flist), 3),
+        )
+
+    if race_id in ("universal", "formas_universais_e_stack"):
+        univ = new_cat.setdefault("formas_universais_e_stack", {})
+        for g_key, g_obj in univ.items():
+            if not tree_id or g_key == tree_id:
+                _sort_tree_forms(g_obj)
+        return new_cat
+
+    racas_map = new_cat.setdefault("racas", {})
+    target_races = [race_id] if (race_id and race_id in racas_map) else list(racas_map.keys())
+    for rk in target_races:
+        r_obj = racas_map[rk]
+        trees = r_obj.get("arvores_de_transformacao", {})
+        group_scores: dict[str, tuple[int, float, int, str]] = {}
+        for t_key, t_obj in trees.items():
+            if not tree_id or t_key == tree_id:
+                min_t, avg_sum = _sort_tree_forms(t_obj)
+            else:
+                flist = t_obj.get("formas", [])
+                min_t = min((int(f.get("categoria_poder", 1)) for f in flist), default=99)
+                avg_sum = (sum(float(f.get("poder_base_original", 6.0)) for f in flist) / len(flist)) if flist else 9999.0
+            ftype = str(t_obj.get("tipo_habilidade") or t_key).lower()
+            is_primary = 0 if (ftype in ("superforms", "firstforms", "hollowevolution", "zanpakutoforms", "frostforms") or "super" in t_key.lower()) else 1
+            group_scores[t_key] = (min_t, avg_sum, is_primary, t_key)
+
+        if sort_groups and not tree_id and trees:
+            sorted_keys = sorted(trees.keys(), key=lambda tk: group_scores[tk])
+            r_obj["arvores_de_transformacao"] = {tk: trees[tk] for tk in sorted_keys}
+            r_obj["form_lines_order"] = sorted_keys
+            r_obj["_groups_reordered"] = True
+
+    return new_cat
+
+
+def move_form(
+    catalog: dict[str, Any],
+    source_race: str,
+    source_tree: str,
+    form_id: str,
+    target_race: str,
+    target_tree: str,
+) -> dict[str, Any]:
+    """Move a transformation form from one race/tree group to another."""
+    if not source_race or not source_tree or not form_id or not target_race or not target_tree:
+        raise ValueError("Todos os parâmetros de origem e destino são obrigatórios para mover a forma.")
+
+    new_cat = copy.deepcopy(catalog)
+    is_src_univ = source_race in ("universal", "formas_universais_e_stack")
+    is_tgt_univ = target_race in ("universal", "formas_universais_e_stack")
+
+    # 1. Locate and extract source form
+    found_form = None
+    if is_src_univ:
+        src_grp = new_cat.setdefault("formas_universais_e_stack", {}).get(source_tree)
+        if not src_grp:
+            raise KeyError(f"Grupo universal de origem '{source_tree}' não encontrado.")
+        flist = src_grp.get("formas", [])
+        for idx, f in enumerate(flist):
+            if f.get("id") == form_id:
+                found_form = flist.pop(idx)
+                break
+    else:
+        src_race_obj = new_cat.setdefault("racas", {}).get(source_race)
+        if not src_race_obj:
+            raise KeyError(f"Raça de origem '{source_race}' não encontrada.")
+        src_tree_obj = src_race_obj.setdefault("arvores_de_transformacao", {}).get(source_tree)
+        if not src_tree_obj:
+            raise KeyError(f"Árvore de origem '{source_tree}' não encontrada na raça '{source_race}'.")
+        flist = src_tree_obj.get("formas", [])
+        for idx, f in enumerate(flist):
+            if f.get("id") == form_id:
+                found_form = flist.pop(idx)
+                break
+        src_tree_obj["total_formas"] = len(flist)
+        src_race_obj["total_formas"] = sum(
+            len(t.get("formas", [])) for t in src_race_obj.get("arvores_de_transformacao", {}).values()
+        )
+
+    if not found_form:
+        raise KeyError(f"Forma '{form_id}' não encontrada em '{source_race}/{source_tree}'.")
+
+    # Update origin hint
+    found_form["origin_hint"] = {"race": target_race, "tree": target_tree}
+
+    # 2. Insert into target race/tree
+    if is_tgt_univ:
+        tgt_map = new_cat.setdefault("formas_universais_e_stack", {})
+        tgt_grp = tgt_map.setdefault(
+            target_tree,
+            {
+                "arquivo": f"{target_tree}.json",
+                "tipo": target_tree,
+                "formas": [],
+            },
+        )
+        if any(x.get("id") == form_id for x in tgt_grp["formas"]):
+            found_form["id"] = f"{form_id}_{secrets.token_hex(2)}"
+        tgt_grp["formas"].append(found_form)
+    else:
+        tgt_races = new_cat.setdefault("racas", {})
+        tgt_race_obj = tgt_races.setdefault(
+            target_race,
+            {
+                "id_raca": target_race,
+                "nome_exibicao": RACE_FRIENDLY_NAMES.get(target_race, target_race.capitalize()),
+                "total_formas": 0,
+                "total_arvores": 0,
+                "arvores_de_transformacao": {},
+            },
+        )
+        tgt_trees = tgt_race_obj.setdefault("arvores_de_transformacao", {})
+        tgt_tree_obj = tgt_trees.setdefault(
+            target_tree,
+            {
+                "arquivo": f"{target_tree}.json",
+                "tipo_habilidade": target_tree,
+                "total_formas": 0,
+                "formas": [],
+            },
+        )
+        if any(x.get("id") == form_id for x in tgt_tree_obj["formas"]):
+            found_form["id"] = f"{form_id}_{secrets.token_hex(2)}"
+        tgt_tree_obj["formas"].append(found_form)
+        tgt_tree_obj["total_formas"] = len(tgt_tree_obj["formas"])
+        tgt_race_obj["total_formas"] = sum(
+            len(t.get("formas", [])) for t in tgt_trees.values()
+        )
+        tgt_race_obj["total_arvores"] = len(tgt_trees)
+        new_cat["total_racas"] = len(tgt_races)
+
     return new_cat
 
 
@@ -1709,7 +2398,9 @@ def auto_scale_tree(
         curr["drenos"] = c_dr
 
         pinfo = compute_power_tier(curr)
+        curr["poder_base_original"] = pinfo["base_sum"]
         curr["categoria_poder"] = pinfo["tier"]
+        curr["tier"] = pinfo["tier"]
         curr["tier_label"] = pinfo["tier_label"]
         curr["tier_rank_score"] = pinfo["rank_score"]
 
@@ -1868,7 +2559,7 @@ def remove_from_staging(
 def export_selective_package(
     catalog: dict[str, Any], selected_items: list[dict[str, Any]]
 ) -> dict[str, Any]:
-    """Generate self-contained JSON package containing only user-selected forms."""
+    """Generate self-contained JSON package containing user-selected forms, trees, or races."""
     pkg: dict[str, Any] = {
         "titulo": "Dragon Mine Z - Pacote de Transformações Exportado",
         "versao_modpack": catalog.get("versao_modpack", "Dragon Mine Z RPG 1.20.1"),
@@ -1885,13 +2576,19 @@ def export_selective_package(
         f_id = sel.get("form_id") or sel.get("form", "")
 
         if r_id in ("universal", "formas_universais_e_stack"):
-            src_grp = catalog.get("formas_universais_e_stack", {}).get(t_id)
-            if src_grp:
+            univ_sources = (
+                [(t_id, catalog.get("formas_universais_e_stack", {}).get(t_id))]
+                if t_id
+                else list(catalog.get("formas_universais_e_stack", {}).items())
+            )
+            for curr_tid, src_grp in univ_sources:
+                if not src_grp:
+                    continue
                 dst_grp = pkg["formas_universais_e_stack"].setdefault(
-                    t_id,
+                    curr_tid,
                     {
-                        "arquivo": src_grp.get("arquivo", f"{t_id}.json"),
-                        "tipo": src_grp.get("tipo", t_id),
+                        "arquivo": src_grp.get("arquivo", f"{curr_tid}.json"),
+                        "tipo": src_grp.get("tipo", curr_tid),
                         "formas": [],
                     },
                 )
@@ -1899,7 +2596,7 @@ def export_selective_package(
                     if not f_id or f["id"] == f_id:
                         if not any(x["id"] == f["id"] for x in dst_grp["formas"]):
                             f_cloned = copy.deepcopy(f)
-                            f_cloned["origin_hint"] = {"race": "universal", "tree": t_id}
+                            f_cloned["origin_hint"] = {"race": "universal", "tree": curr_tid}
                             dst_grp["formas"].append(f_cloned)
                             total_count += 1
         else:
@@ -1915,13 +2612,19 @@ def export_selective_package(
                         "arvores_de_transformacao": {},
                     },
                 )
-                src_tree = src_race.get("arvores_de_transformacao", {}).get(t_id)
-                if src_tree:
+                tree_sources = (
+                    [(t_id, src_race.get("arvores_de_transformacao", {}).get(t_id))]
+                    if t_id
+                    else list(src_race.get("arvores_de_transformacao", {}).items())
+                )
+                for curr_tid, src_tree in tree_sources:
+                    if not src_tree:
+                        continue
                     dst_tree = dst_race["arvores_de_transformacao"].setdefault(
-                        t_id,
+                        curr_tid,
                         {
-                            "arquivo": src_tree.get("arquivo", f"{t_id}.json"),
-                            "tipo_habilidade": src_tree.get("tipo_habilidade", t_id),
+                            "arquivo": src_tree.get("arquivo", f"{curr_tid}.json"),
+                            "tipo_habilidade": src_tree.get("tipo_habilidade", curr_tid),
                             "total_formas": 0,
                             "formas": [],
                         },
@@ -1930,7 +2633,7 @@ def export_selective_package(
                         if not f_id or f["id"] == f_id:
                             if not any(x["id"] == f["id"] for x in dst_tree["formas"]):
                                 f_cloned = copy.deepcopy(f)
-                                f_cloned["origin_hint"] = {"race": r_id, "tree": t_id}
+                                f_cloned["origin_hint"] = {"race": r_id, "tree": curr_tid}
                                 dst_tree["formas"].append(f_cloned)
                                 total_count += 1
                     dst_tree["total_formas"] = len(dst_tree["formas"])
@@ -1998,7 +2701,7 @@ def compute_state_diff(
                     diffs.append({"campo": f"dreno_{d_key}", "antes": b_d.get(d_key), "depois": c_d.get(d_key)})
             b_v = base_f.get("visual", {})
             c_v = curr_f.get("visual", {})
-            for v_key in ("cor_aura", "cor_cabelo", "tipo_cabelo", "tipo_modelo", "escala"):
+            for v_key in ("cor_aura", "cor_cabelo", "tipo_cabelo", "tipo_modelo", "escala", "estilo_aura"):
                 if b_v.get(v_key) != c_v.get(v_key):
                     diffs.append({"campo": f"visual_{v_key}", "antes": b_v.get(v_key), "depois": c_v.get(v_key)})
 
@@ -2089,6 +2792,9 @@ __all__ = [
     "DEFAULT_DMZ_CONFIG_DIR",
     "DEFAULT_INSTANCE_DIR",
     "DEFAULT_INSTANCE_JSON",
+    "FORM_DATA_REQUIRED_DEFAULTS",
+    "FORM_VALIDATOR_RANGES",
+    "MAIN_TIER_MULTIPLIER_KEYS",
     "PRICELESS_LABEL",
     "RACE_FRIENDLY_NAMES",
     "RACE_FRIENDLY_NAMES_BILINGUAL",
@@ -2099,21 +2805,29 @@ __all__ = [
     "apply_batch_scale",
     "apply_form_update",
     "auto_scale_tree",
+    "clamp_validator_field",
     "compute_drain_rates_and_autonomy",
+    "compute_main_attributes_sum",
     "compute_state_diff",
     "compute_stats_and_bars",
     "default_allowed_roots",
     "delete_form",
     "detect_addon_origin",
+    "detect_environment_paths",
     "duplicate_form",
     "export_selective_package",
     "format_bp_string",
     "format_tp_display",
     "import_to_staging",
+    "move_form",
+    "normalize_hex_color",
+    "organize_catalog_by_tier",
     "parse_tp_numeric",
     "remove_from_staging",
     "reorder_forms",
+    "reorder_groups",
     "resolve_race_friendly_name",
     "validate_allowed_path",
+    "validate_form_key",
     "validate_integrity",
 ]

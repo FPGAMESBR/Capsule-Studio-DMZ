@@ -1,0 +1,26 @@
+{
+  "name": "Demon King's mantle",
+  "kind": "invented",
+  "colors": {
+    "skin": "#2A0A3A",
+    "inner": "#120A18",
+    "core": "#B04BFF",
+    "edge": "#5B0F7A",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.7
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#120A18",
+      "rate": 0.3
+    },
+    {
+      "kind": "mote",
+      "color": "#7A1FAA",
+      "rate": 0.15
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Majin ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "mix($form,#FF6FD0,0.5)",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.25,
+    "tongues": 0.9,
+    "calm": 0.22
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "mix(light($form,0.6),#FFC8EC,0.4)",
+      "rate": 0.3
+    }
+  ]
+}

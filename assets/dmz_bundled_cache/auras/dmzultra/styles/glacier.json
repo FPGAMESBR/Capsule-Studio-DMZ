@@ -1,0 +1,45 @@
+{
+  "name": "Glacier",
+  "kind": "invented",
+  "colors": {
+    "skin": "#BFF3FF",
+    "inner": "#F0FCFF",
+    "core": "#FFFFFF",
+    "edge": "#5AB8FF",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.3,
+    "tongues": 0.9
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#E8FBFF",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "frost",
+      "color": "#E8FBFF",
+      "rate": 0.5,
+      "gravity": 0.001
+    },
+    {
+      "kind": "mote",
+      "color": "#FFFFFF",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "scales",
+      "color": "#E8FBFF",
+      "alpha": 0.6,
+      "size": 1.0
+    }
+  ],
+  "ground": {
+    "color": "#BFF3FF",
+    "swirl": 0.3
+  }
+}

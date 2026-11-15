@@ -1,0 +1,42 @@
+{
+  "name": "Android",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.5)",
+    "core": "#FFFFFF",
+    "edge": "#9FE8FF",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "smooth": 0.5,
+    "hollow": 0.95,
+    "calm": 0.05,
+    "width": 0.9,
+    "height": 0.9
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#9FE8FF",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "#9FE8FF",
+      "size": 0.9,
+      "alpha": 0.35,
+      "speed": 1.0
+    }
+  ],
+  "ground": {
+    "glow": 0.6,
+    "cracks": 0.5
+  },
+  "sound": {
+    "pitch": 1.15,
+    "volume": 0.8
+  }
+}

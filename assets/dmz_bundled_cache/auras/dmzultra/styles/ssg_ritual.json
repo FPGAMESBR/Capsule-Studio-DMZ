@@ -1,0 +1,38 @@
+{
+  "extends": "ssg",
+  "name": "Super Saiyan God ritual",
+  "kind": "canon",
+  "shape": {
+    "smooth": 0.85,
+    "calm": 0.12
+  },
+  "flicker": {
+    "rate": 18,
+    "depth": 0.12,
+    "pulse": 0.2,
+    "pulseRate": 0.8
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#FFC060",
+      "rate": 1.0,
+      "rise": 0.09,
+      "life": 30
+    },
+    {
+      "kind": "orbit",
+      "color": "#FFE0A0",
+      "rate": 0.5
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "#FFB060",
+      "size": 1.2,
+      "speed": 0.6,
+      "alpha": 0.6
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Frost Demon ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "mix($form,#B36BFF,0.5)",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "width": 0.9,
+    "calm": 0.1,
+    "smooth": 0.2
+  },
+  "particles": [
+    {
+      "kind": "frost",
+      "color": "light($form,0.65)",
+      "rate": 0.25
+    }
+  ]
+}

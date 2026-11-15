@@ -1,0 +1,35 @@
+{
+  "name": "Potential Unleashed (Gohan)",
+  "kind": "canon",
+  "colors": {
+    "skin": "#F4F8FF",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "edge": "#9FD8FF",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "smooth": 0.45,
+    "hollow": 0.92,
+    "calm": 0.1
+  },
+  "flicker": {
+    "rate": 30,
+    "depth": 0.14
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#FFFFFF",
+      "rate": 0.25
+    },
+    {
+      "kind": "mote",
+      "color": "#EAF4FF",
+      "rate": 0.2
+    }
+  ],
+  "sound": {
+    "pitch": 1.1
+  }
+}

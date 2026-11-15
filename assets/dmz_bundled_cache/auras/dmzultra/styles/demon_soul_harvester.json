@@ -1,0 +1,28 @@
+{
+  "name": "Soul Harvester",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "#FFFFFF",
+    "edge": "#0A6A5A",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.3
+  },
+  "particles": [
+    {
+      "kind": "wisp",
+      "color": "#BFFFF0",
+      "rate": 0.45,
+      "rise": 0.08,
+      "life": 26
+    },
+    {
+      "kind": "mote",
+      "color": "#BFFFF0",
+      "rate": 0.2
+    }
+  ]
+}

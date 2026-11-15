@@ -1,0 +1,11 @@
+{
+  "extends": "jiren",
+  "name": "Jiren, full power",
+  "kind": "canon",
+  "shape": {
+    "wild": 1.25,
+    "calm": 0.35,
+    "width": 1.2,
+    "height": 1.15
+  }
+}

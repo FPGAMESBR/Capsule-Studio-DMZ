@@ -1,0 +1,39 @@
+{
+  "name": "Divine Frost",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFD24A",
+    "inner": "#FFF4C8",
+    "core": "#FFFFFF",
+    "edge": "#BFF3FF",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.35
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FFFFFF",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "frost",
+      "color": "#FFF4C8",
+      "rate": 0.3,
+      "gravity": 0.001
+    },
+    {
+      "kind": "spark",
+      "color": "#BFF3FF",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "scales",
+      "color": "#FFF4C8",
+      "alpha": 0.6
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "extends": "rose_evolved",
+  "name": "Super Saiyan Rose 3",
+  "kind": "game",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,#FF8AD0,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "mix($form,#FF4AA8,0.6)",
+    "edgeAmount": 0.5
+  },
+  "shape": {
+    "height": 1.25,
+    "tongues": 1.4,
+    "calm": 0.28
+  }
+}

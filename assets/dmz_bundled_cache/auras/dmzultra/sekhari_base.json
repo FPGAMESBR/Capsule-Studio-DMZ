@@ -1,0 +1,28 @@
+{
+  "name": "Sekhari ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "#FFF8E0",
+    "edge": "mix($form,#B3001B,0.5)",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "tongues": 1.25
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "light($form,0.3)",
+      "rate": 0.35
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "light($form,0.4)",
+      "alpha": 0.7
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "extends": "seiunjin_base",
+  "name": "Stellar Flare",
+  "kind": "invented",
+  "shape": {
+    "tongues": 1.35,
+    "calm": 0.3,
+    "smooth": 0.1
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "$extra",
+      "rate": 0.4
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "light($form,0.5)",
+      "alpha": 0.6
+    },
+    {
+      "kind": "orbit",
+      "color": "light($form,0.5)",
+      "color2": "#FFFFFF",
+      "alpha": 0.7
+    }
+  ]
+}

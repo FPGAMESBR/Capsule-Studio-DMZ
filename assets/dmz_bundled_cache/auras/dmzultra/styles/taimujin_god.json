@@ -1,0 +1,32 @@
+{
+  "extends": "taimujin_base",
+  "name": "Time God",
+  "kind": "invented",
+  "shape": {
+    "smooth": 0.45,
+    "calm": 0.1
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.4
+  },
+  "ornaments": [
+    {
+      "kind": "clock",
+      "color": "light($form,0.45)",
+      "color2": "#FFFFFF",
+      "alpha": 0.85,
+      "size": 1.35,
+      "speed": 0.8
+    },
+    {
+      "kind": "crown",
+      "color": "light($form,0.5)",
+      "alpha": 0.5
+    }
+  ],
+  "ground": {
+    "ripples": 32
+  }
+}

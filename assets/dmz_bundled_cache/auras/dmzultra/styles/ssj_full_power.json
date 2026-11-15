@@ -1,0 +1,24 @@
+{
+  "extends": "ssj",
+  "name": "Full Power Super Saiyan",
+  "kind": "canon",
+  "shape": {
+    "calm": 0.06,
+    "width": 0.9,
+    "height": 0.9,
+    "smooth": 0.35,
+    "tongues": 1.1
+  },
+  "flicker": {
+    "rate": 21,
+    "depth": 0.05
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#FFE27A",
+      "rate": 0.12,
+      "rise": 0.05
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "extends": "ultra_ego",
+  "name": "Mastered Ultra Ego",
+  "kind": "game",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,$extra,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "$extra",
+    "edgeAmount": 0.7
+  },
+  "shape": {
+    "width": 1.12,
+    "height": 1.15,
+    "wild": 1.2,
+    "tongues": 1.5
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#FFB8EC",
+    "rate": 0.55
+  }
+}

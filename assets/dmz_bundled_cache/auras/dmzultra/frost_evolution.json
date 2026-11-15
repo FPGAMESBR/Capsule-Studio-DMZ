@@ -1,0 +1,22 @@
+{
+  "name": "Frost Demon transformation",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "#B36BFF",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "width": 0.95,
+    "calm": 0.14
+  },
+  "particles": [
+    {
+      "kind": "frost",
+      "color": "light($form,0.6)",
+      "rate": 0.2
+    }
+  ]
+}

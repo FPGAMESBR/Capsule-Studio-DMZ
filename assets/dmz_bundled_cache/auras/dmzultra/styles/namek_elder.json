@@ -1,0 +1,32 @@
+{
+  "name": "Elder Namekian",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.5)",
+    "core": "#FFFFFF",
+    "edge": "light($form,0.5)",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.4,
+    "hollow": 0.9,
+    "calm": 0.1
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.5)",
+      "rate": 0.3,
+      "rise": 0.04
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "light($form,0.4)",
+      "alpha": 0.5,
+      "speed": 0.5
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Final Form",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.45)",
+    "core": "light($form,0.88)",
+    "edge": "#E07BFF",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "smooth": 0.3,
+    "width": 0.88,
+    "calm": 0.08
+  },
+  "flicker": {
+    "rate": 18,
+    "depth": 0.05
+  },
+  "particles": [
+    {
+      "kind": "frost",
+      "color": "light($form,0.65)",
+      "rate": 0.15
+    }
+  ]
+}

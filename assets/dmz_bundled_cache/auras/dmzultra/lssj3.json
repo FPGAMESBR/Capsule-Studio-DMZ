@@ -1,0 +1,21 @@
+{
+  "extends": "lssj",
+  "name": "Legendary Super Saiyan 3",
+  "kind": "game",
+  "colors": {
+    "skin": "#5AFF3A",
+    "inner": "#EAFF7A",
+    "core": "#FAFFE0",
+    "edge": "#1A9A1A",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "height": 1.35,
+    "tongues": 1.45
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#B6FF7A",
+    "rate": 0.75
+  }
+}

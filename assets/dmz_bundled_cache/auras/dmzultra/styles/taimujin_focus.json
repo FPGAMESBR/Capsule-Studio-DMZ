@@ -1,0 +1,19 @@
+{
+  "extends": "taimujin_base",
+  "name": "Chrono Focus",
+  "kind": "invented",
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.4
+  },
+  "ornaments": [
+    {
+      "kind": "clock",
+      "color": "light($form,0.5)",
+      "color2": "#FFFFFF",
+      "alpha": 0.75,
+      "speed": 1.8
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Demon Blood",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.85)",
+    "edge": "#2A0A0A",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.35,
+    "calm": 0.25
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FFB627",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFB627",
+      "rate": 0.45
+    }
+  ]
+}

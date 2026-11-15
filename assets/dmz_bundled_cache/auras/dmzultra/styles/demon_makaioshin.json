@@ -1,0 +1,31 @@
+{
+  "name": "Makaioshin",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "$extra",
+    "core": "#F5A0D5",
+    "edge": "$extra",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "murk": 0.2
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#F5A0D5",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#F5A0D5",
+      "rate": 0.4
+    },
+    {
+      "kind": "smoke",
+      "color": "#2A0A1A",
+      "rate": 0.2
+    }
+  ]
+}

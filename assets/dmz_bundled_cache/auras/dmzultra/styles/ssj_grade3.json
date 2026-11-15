@@ -1,0 +1,19 @@
+{
+  "extends": "ssj",
+  "name": "Super Saiyan Grade 3",
+  "kind": "canon",
+  "shape": {
+    "width": 1.3,
+    "height": 0.95,
+    "speed": 0.8,
+    "tongues": 1.0,
+    "calm": 0.28
+  },
+  "ground": {
+    "color": "#FFD23A",
+    "cracks": 1.4
+  },
+  "sound": {
+    "pitch": 0.85
+  }
+}

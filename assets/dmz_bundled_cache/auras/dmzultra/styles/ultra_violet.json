@@ -1,0 +1,31 @@
+{
+  "name": "Ultra (DragonMineZ)",
+  "kind": "game",
+  "colors": {
+    "skin": "#9B6BFF",
+    "inner": "#D8C8FF",
+    "core": "#FFFFFF",
+    "edge": "#5A2ACF",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.2,
+    "smooth": 0.25,
+    "calm": 0.18
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#E0D4FF",
+      "rate": 0.25
+    },
+    {
+      "kind": "spark",
+      "color": "#FFFFFF",
+      "rate": 0.15
+    }
+  ],
+  "ground": {
+    "color": "#9B6BFF"
+  }
+}

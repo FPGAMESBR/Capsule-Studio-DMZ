@@ -1,0 +1,27 @@
+{
+  "name": "Dark King",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "dark($form,0.55)",
+    "core": "#FF3A3A",
+    "edge": "#FF3A3A",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.35,
+    "tongues": 1.25
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "dark($form,0.6)",
+      "rate": 0.25
+    },
+    {
+      "kind": "ember",
+      "color": "$form",
+      "rate": 0.25
+    }
+  ]
+}

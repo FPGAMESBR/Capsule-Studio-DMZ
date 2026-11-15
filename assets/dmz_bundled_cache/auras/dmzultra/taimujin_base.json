@@ -1,0 +1,38 @@
+{
+  "name": "Taimu-jin ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.45)",
+    "core": "#FFFFFF",
+    "edge": "mix($form,#FFFFFF,0.5)",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.35,
+    "calm": 0.12
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.6)",
+      "rate": 0.2,
+      "swirl": 0.04
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "clock",
+      "color": "light($form,0.5)",
+      "color2": "#FFFFFF",
+      "alpha": 0.7,
+      "speed": 1.0
+    }
+  ],
+  "ground": {
+    "ripples": 40
+  },
+  "sound": {
+    "pitch": 1.1
+  }
+}

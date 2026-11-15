@@ -1,0 +1,12 @@
+{
+  "extends": "ssb",
+  "name": "Perfect Blue",
+  "kind": "invented",
+  "colors": {
+    "skin": "#3DBAFF",
+    "inner": "#7FE6FF",
+    "core": "#FFFFFF",
+    "edge": "#1E8A3A",
+    "edgeAmount": 0.3
+  }
+}

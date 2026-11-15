@@ -1,0 +1,21 @@
+{
+  "name": "Bio-Android ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.82)",
+    "edge": "mix($form,#3DDC5A,0.5)",
+    "edgeAmount": 0.28
+  },
+  "shape": {
+    "tongues": 1.1
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "mix(light($form,0.5),#9CFF8A,0.4)",
+      "rate": 0.18
+    }
+  ]
+}

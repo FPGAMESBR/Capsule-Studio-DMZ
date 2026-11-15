@@ -1,0 +1,22 @@
+{
+  "extends": "ssj4",
+  "name": "Full Power Super Saiyan 4",
+  "kind": "game",
+  "colors": {
+    "skin": "#FF2424",
+    "inner": "#FFCB3A",
+    "core": "#FFF4D0",
+    "edge": "#7A0010",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "wild": 1.2,
+    "calm": 0.3,
+    "tongues": 1.35
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#FFD24A",
+    "rate": 0.6
+  }
+}

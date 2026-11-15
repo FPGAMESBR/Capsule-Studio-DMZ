@@ -1,0 +1,573 @@
+{
+  "format_version": "1.12.0",
+  "kiforge_meta": {
+    "source": "dragonminez:SparkRenderer"
+  },
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.dragonminez.spark",
+        "texture_width": 32,
+        "texture_height": 32,
+        "visible_bounds_width": 4.0,
+        "visible_bounds_height": 4.0,
+        "visible_bounds_offset": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "bones": [
+        {
+          "name": "spark_root",
+          "pivot": [
+            0.0,
+            16.0,
+            0.0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "spark_bolt_0",
+          "parent": "spark_root",
+          "pivot": [
+            -8.5,
+            18.0,
+            -5.0
+          ],
+          "rotation": [
+            18.0,
+            35.0,
+            -14.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -13.0,
+                10.0,
+                -5.1
+              ],
+              "size": [
+                9.0,
+                16.0,
+                0.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "spark_bolt_1",
+          "parent": "spark_root",
+          "pivot": [
+            8.5,
+            20.0,
+            -4.5
+          ],
+          "rotation": [
+            -15.0,
+            -35.0,
+            16.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.0,
+                12.0,
+                -4.6
+              ],
+              "size": [
+                9.0,
+                16.0,
+                0.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "spark_bolt_2",
+          "parent": "spark_root",
+          "pivot": [
+            -7.0,
+            10.0,
+            6.5
+          ],
+          "rotation": [
+            -22.0,
+            140.0,
+            12.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -11.25,
+                2.5,
+                6.4
+              ],
+              "size": [
+                8.5,
+                15.0,
+                0.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "spark_bolt_3",
+          "parent": "spark_root",
+          "pivot": [
+            7.5,
+            12.0,
+            6.0
+          ],
+          "rotation": [
+            20.0,
+            -145.0,
+            -18.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3.25,
+                4.5,
+                5.9
+              ],
+              "size": [
+                8.5,
+                15.0,
+                0.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "spark_bolt_4",
+          "parent": "spark_root",
+          "pivot": [
+            0.0,
+            26.0,
+            -7.5
+          ],
+          "rotation": [
+            25.0,
+            0.0,
+            22.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.75,
+                19.0,
+                -7.6
+              ],
+              "size": [
+                9.5,
+                14.0,
+                0.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "spark_bolt_5",
+          "parent": "spark_root",
+          "pivot": [
+            0.0,
+            15.0,
+            8.0
+          ],
+          "rotation": [
+            -20.0,
+            180.0,
+            -20.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.75,
+                7.0,
+                7.9
+              ],
+              "size": [
+                9.5,
+                16.0,
+                0.2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    32,
+                    32
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    0,
+                    0
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "_comment": "Silhouette aura looks per DragonMineZ form (group.form). A form listed here gets the silhouette aura instead of DragonMineZ' egg and outline flame. Colours #RRGGBB: deep = the wide field near the body, hair = the field's far colour (high up and at the streak tips; also tints the hair's rim), veil = the veil hugging the outline, tongue = the bright tongues and the halo, thread = the white of threads and of the thin outer line, sheen = the cool light on the body's edge. Numbers: intensity 0-3 = overall gain, speed 0-4 = how fast the light rises (blocks/s), turbulence 0-3 = restlessness of the streaks, sparkle 0-3 = the white threads in front of the body, reach 0.2-3 = how far the tongues lick along the stream (blocks), hairGlow 0-2 = the hair lit. A resource pack may override this file.",
+  "palettes": {
+    "ultrainstinct.sign": {
+      "deep": "#4228E0",
+      "veil": "#5068FA",
+      "tongue": "#7AA6FF",
+      "thread": "#E6F0FF",
+      "sheen": "#96A0FF",
+      "hair": "#7F3CF5",
+      "intensity": 0.95,
+      "speed": 0.5,
+      "turbulence": 0.5,
+      "sparkle": 0.6,
+      "reach": 0.32,
+      "hairGlow": 0.55
+    },
+    "ultrainstinct.mastered": {
+      "deep": "#8A8EF0",
+      "veil": "#A0BCF5",
+      "tongue": "#B8D8F5",
+      "thread": "#F8FBFF",
+      "sheen": "#D2DAF5",
+      "hair": "#B07EF2",
+      "intensity": 0.95,
+      "speed": 0.4,
+      "turbulence": 0.0,
+      "sparkle": 0.55,
+      "reach": 0.34,
+      "hairGlow": 0.9
+    }
+  }
+}

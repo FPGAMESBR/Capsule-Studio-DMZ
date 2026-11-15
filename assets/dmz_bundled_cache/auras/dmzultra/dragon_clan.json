@@ -1,0 +1,33 @@
+{
+  "name": "Dragon Clan",
+  "kind": "invented",
+  "colors": {
+    "skin": "#F2FFF0",
+    "inner": "#C8FFD8",
+    "core": "#FFFFFF",
+    "edge": "#39E27A",
+    "edgeAmount": 0.5
+  },
+  "shape": {
+    "smooth": 0.3
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#C8FFD8",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#C8FFD8",
+      "rate": 0.3
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "scales",
+      "color": "#39E27A",
+      "alpha": 0.7
+    }
+  ]
+}

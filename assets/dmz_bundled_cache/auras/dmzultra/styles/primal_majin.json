@@ -1,0 +1,31 @@
+{
+  "name": "Primal Majin",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FF6FD0",
+    "inner": "#1A0714",
+    "core": "#FF9BE3",
+    "edge": "#FF9BE3",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.45
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FF9BE3",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#FF9BE3",
+      "rate": 0.3
+    },
+    {
+      "kind": "smoke",
+      "color": "#1A0714",
+      "rate": 0.2
+    }
+  ]
+}

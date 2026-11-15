@@ -1,0 +1,28 @@
+{
+  "name": "Super Saiyan",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FFD21A",
+    "inner": "#FFE040",
+    "core": "#FFF2A0",
+    "edge": "#FFB000",
+    "edgeAmount": 0.2
+  },
+  "shape": {
+    "tongues": 1.25,
+    "lines": 1.2,
+    "speed": 1.1,
+    "calm": 0.2
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#FFE27A",
+      "rate": 0.25,
+      "rise": 0.07
+    }
+  ],
+  "ground": {
+    "color": "#FFD23A"
+  }
+}

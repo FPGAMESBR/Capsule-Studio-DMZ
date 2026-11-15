@@ -1,0 +1,36 @@
+{
+  "name": "Supernova",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFF4C2",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "edge": "#FFB84A",
+    "edgeAmount": 0.45
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FFD86B",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#FFD86B",
+      "rate": 0.35
+    },
+    {
+      "kind": "mote",
+      "color": "#FFF4C2",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "#FFD86B",
+      "alpha": 0.8,
+      "size": 1.15
+    }
+  ]
+}

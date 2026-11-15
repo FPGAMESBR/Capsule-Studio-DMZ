@@ -1,0 +1,47 @@
+{
+  "_note": "W1-GLOW: how the glowing skin layer lights each skin. The masks themselves sit beside the skins DragonMineZ draws (races/<race>/<key>_<gender>_<bt>_emissive.png, or races/<race>/glow/<key>_<gender>_<bt>_glow.png), tinted with body colour 3; a skin with no mask has no glow. 'skins' is keyed by the model key read off the skin file (customModel); '*' is any other skin with a mask. heat: the art lanes' tier contract (a texel lights when heat >= 1 - alpha/255; light from 'rest' up to full with heat). pulse: a slow breathing share of the light. layerGlow: a skin's own layers drawn self-lit in their DragonMineZ colours. heatFloor: per form key, the heat never drops below it. evil: the dark veins (plan section 3); veinColours of form_parts/race_evil_shared.json win when it is in the game.",
+  "skins": {
+    "makaijin": {"heat": true, "rest": 0.35},
+    "makaijin_pitlord": {"heat": true, "rest": 0.35},
+    "sekhari_suneater": {"heat": true, "rest": 0.55, "pulse": 0.08, "pulseSpeed": 0.07},
+    "seiunjin": {"heat": false, "rest": 1.0, "pulse": 0.16, "pulseSpeed": 0.045},
+    "seiunjin_supernovaheart": {"heat": false, "rest": 1.0, "pulse": 0.1, "pulseSpeed": 0.08},
+    "angel_lawlesslight": {"heat": false, "rest": 0.8, "pulse": 0.06, "pulseSpeed": 0.05},
+    "heeter": {"heat": true, "rest": 0.0, "pulse": 0.12, "pulseSpeed": 0.09},
+    "*": {"heat": false, "rest": 1.0}
+  },
+  "layerGlow": {
+    "angel_lawlesslight": ["layer3", "layer1"]
+  },
+  "heatFloor": {
+    "makaijin/legendaryforms/abyssborn": 0.75,
+    "makaijin/legendaryforms/giantofthepit": 1.0,
+    "makaijin/legendaryforms/pitlord": 1.0,
+    "makaijin/demonkingforms/kingofdemons": 0.6,
+    "makaijin/demonkingforms/makaioshin": 0.8,
+    "sekhari/legendaryforms/suneater": 0.6,
+    "heeter/superforms/superheeter": 1.0,
+    "heeter/superforms/evolvedheeter": 1.0,
+    "heeter/superforms/berserkheeter": 1.0
+  },
+  "heatRate": {"rise": 0.06, "fall": 0.008},
+  "evil": {
+    "alignmentAtMost": 10,
+    "groups": [
+      "saiyan/corruptedforms", "saiyan/evildivineforms", "human/thrallforms", "namekian/daimaoforms", "frostdemon/tyrantforms",
+      "majin/maliceforms", "bioandroid/parasiteforms", "glind/kishinforms", "taimujin/ravagerforms", "angel/severedforms",
+      "sekhari/devourerforms", "seiunjin/blackholeforms", "makaijin/demonkingforms", "soulreaper/hogyokuforms"
+    ],
+    "defaultColour": "#9E1424",
+    "veinColours": {
+      "saiyan": "#C8102E", "human": "#8B1E3F", "namekian": "#5B0F7A", "frostdemon": "#6A00A8", "majin": "#D6206E",
+      "bioandroid": "#39B54A", "glind": "#4B0082", "taimujin": "#B0122B", "angel": "#6E6E86", "sekhari": "#C8901A",
+      "seiunjin": "#6B3FD0", "makaijin": "#B3122A", "soulreaper": "#8930D9"
+    },
+    "faceMaskModels": [
+      "bioandroid", "bioandroid_impfp", "bioandroid_perfect", "bioandroid_semi", "bioandroid_ultra", "bioandroid_xeno", "bioandroid_xenofp",
+      "frostdemon_fifth", "glindtrueform", "oozaru", "soulreaper_hogyokuascended"
+    ],
+    "skipModels": ["janemba_fat", "janemba_imperfect", "janemba_super", "candy"]
+  }
+}

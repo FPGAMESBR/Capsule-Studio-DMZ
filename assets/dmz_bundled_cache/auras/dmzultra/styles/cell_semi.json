@@ -1,0 +1,21 @@
+{
+  "name": "Semi-Perfect",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.82)",
+    "edge": "#3DDC5A",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "tongues": 1.1
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#9CFF8A",
+      "rate": 0.15
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "ssj",
+  "name": "Super Saiyan Grade 2",
+  "kind": "canon",
+  "shape": {
+    "width": 1.15,
+    "calm": 0.24,
+    "tongues": 1.3
+  },
+  "ground": {
+    "color": "#FFD23A",
+    "cracks": 1.2
+  }
+}

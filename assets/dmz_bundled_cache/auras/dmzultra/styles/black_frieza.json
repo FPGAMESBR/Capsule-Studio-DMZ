@@ -1,0 +1,40 @@
+{
+  "name": "Black Frieza",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,$extra,0.35)",
+    "core": "light($form,0.85)",
+    "edge": "$extra",
+    "edgeAmount": 0.55
+  },
+  "shape": {
+    "tongues": 1.2,
+    "calm": 0.22
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "$lightning",
+    "rate": 0.6
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "light($extra,0.5)",
+      "rate": 0.25
+    },
+    {
+      "kind": "mote",
+      "color": "$form",
+      "rate": 0.15,
+      "rise": 0.04
+    }
+  ],
+  "ground": {
+    "color": "mix($form,$extra,0.5)",
+    "glow": 0.8
+  },
+  "sound": {
+    "pitch": 0.85
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "Primal Namekian",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.8)",
+    "edge": "$extra",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.3,
+    "calm": 0.3
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "mix($form,#FFB060,0.4)",
+      "rate": 0.4
+    }
+  ]
+}

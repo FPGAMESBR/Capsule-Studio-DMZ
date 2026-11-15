@@ -46,22 +46,30 @@ from dmz_form_editor_core import (  # noqa: E402
     compute_stats_and_bars,
     default_allowed_roots,
     delete_form,
+    detect_environment_paths,
     duplicate_form,
     export_selective_package,
     import_to_staging,
+    move_form,
     remove_from_staging,
     reorder_forms,
+    reorder_groups,
     validate_allowed_path,
     validate_integrity,
 )
 from dmz_form_editor_io import (  # noqa: E402
     apply_catalog_to_modpack,
+    find_mods_directory,
     get_backups_dir,
+    get_bundled_assets_manifest,
     list_backups,
     load_catalog_from_json,
     load_catalog_from_modpack,
+    read_mod_asset,
+    restore_original_modpack,
     save_catalog_to_json,
     scan_dmz_addons,
+    scan_mod_assets,
     toggle_addon_mod,
 )
 import copy
@@ -81,6 +89,9 @@ _APP_DIR = (
 )
 ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
 DEFAULT_SETTINGS_PATH = os.path.join(
+    _APP_DIR, "kiforge_settings.json"
+)
+LEGACY_SETTINGS_PATH = os.path.join(
     _APP_DIR, "dmz_editor_settings.json"
 )
 MAX_HISTORY = 30
@@ -175,9 +186,9 @@ class EditorController:
 
     def __init__(
         self,
-        dmz_config_dir: str = DEFAULT_DMZ_CONFIG_DIR,
-        desktop_json_path: str = DEFAULT_DESKTOP_JSON,
-        instance_json_path: str = DEFAULT_INSTANCE_JSON,
+        dmz_config_dir: str = "",
+        desktop_json_path: str = "",
+        instance_json_path: str = "",
         allowed_roots: list[str] | None = None,
         settings_path: str | None = None,
     ) -> None:
@@ -200,6 +211,8 @@ class EditorController:
 
         if self._settings_path:
             saved = load_editor_settings(self._settings_path)
+            if not saved and os.path.isfile(LEGACY_SETTINGS_PATH):
+                saved = load_editor_settings(LEGACY_SETTINGS_PATH)
             saved_dmz = saved.get("dmz_config_dir", "").strip()
             if saved_dmz and os.path.isdir(saved_dmz):
                 self._dmz_config_dir = saved_dmz
@@ -625,39 +638,63 @@ class EditorController:
         return {"ok": True, "path": chosen or "", "selected_path": chosen or ""}
 
     def detect_known_locations(self) -> dict[str, Any]:
-        """Auto-detect existing DMZ modpack folders and JSON files on this machine."""
-        user_home = os.path.expanduser("~")
-        desktop_dir = os.path.join(user_home, "Desktop")
-        appdata_dir = os.path.expandvars(r"%APPDATA%\.minecraft\config\dragonminez")
+        """Auto-detect existing DMZ modpack folders and JSON files on this machine dynamically."""
+        user_home = Path.home()
+        desktop_dir = user_home / "Desktop"
+        appdata_str = os.environ.get("APPDATA", "")
+        appdata = Path(appdata_str) if appdata_str else None
 
-        candidates_modpack = [
-            os.path.join(desktop_dir, "Dragon_Mine_Z_Client", ".minecraft", "config", "dragonminez"),
-            os.path.join(desktop_dir, "Dragon_Mine_Z_Client"),
-            os.path.join(desktop_dir, "Dragon_Mine_Z_Server", "config", "dragonminez"),
-            os.path.join(desktop_dir, "Dragon_Mine_Z_Server"),
-            os.path.join(desktop_dir, "Dragon Mine Z- Definitive Edition-v1.0"),
-            appdata_dir,
-            DEFAULT_DMZ_CONFIG_DIR,
-        ]
-
-        candidates_json = [
-            os.path.join(desktop_dir, "Dragon_Mine_Z_Transformacoes.json"),
-            os.path.join(desktop_dir, "dmz_transformations_guide.json"),
-            DEFAULT_DESKTOP_JSON,
-            DEFAULT_INSTANCE_JSON,
+        launcher_roots = [
+            user_home / "curseforge" / "minecraft" / "Instances",
+            appdata / ".minecraft" if appdata else None,
+            user_home / ".minecraft",
+            appdata / "PrismLauncher" / "instances" if appdata else None,
+            user_home / ".local" / "share" / "PrismLauncher" / "instances",
+            appdata / "ModrinthApp" / "profiles" if appdata else None,
+            user_home / "ATLauncher" / "instances",
+            desktop_dir,
         ]
 
         found_modpacks: list[str] = []
-        for p in candidates_modpack:
-            if p and os.path.isdir(p):
-                real_p = os.path.realpath(p)
-                if real_p not in found_modpacks:
-                    found_modpacks.append(real_p)
+
+        def _add_modpack(p: Path | str) -> None:
+            if not p:
+                return
+            p_obj = Path(p)
+            if p_obj.is_dir():
+                real = str(p_obj.resolve())
+                if real not in found_modpacks:
+                    found_modpacks.append(real)
+
+        _add_modpack(self._dmz_config_dir)
+        _add_modpack(DEFAULT_DMZ_CONFIG_DIR)
+
+        for root in launcher_roots:
+            if not root or not root.is_dir():
+                continue
+            # Direct check
+            _add_modpack(root / "config" / "dragonminez")
+            _add_modpack(root / "dragonminez")
+            # Subdirectories (instances)
+            try:
+                for sub in root.iterdir():
+                    if sub.is_dir():
+                        _add_modpack(sub / "config" / "dragonminez")
+                        _add_modpack(sub / ".minecraft" / "config" / "dragonminez")
+            except Exception:
+                pass
+
+        candidates_json = [
+            desktop_dir / "Dragon_Mine_Z_Transformacoes.json",
+            desktop_dir / "dmz_transformations_guide.json",
+            Path(DEFAULT_DESKTOP_JSON) if DEFAULT_DESKTOP_JSON else None,
+            Path(DEFAULT_INSTANCE_JSON) if DEFAULT_INSTANCE_JSON else None,
+        ]
 
         found_jsons: list[str] = []
         for j in candidates_json:
-            if j and os.path.isfile(j):
-                real_j = os.path.realpath(j)
+            if j and j.is_file():
+                real_j = str(j.resolve())
                 if real_j not in found_jsons:
                     found_jsons.append(real_j)
 
@@ -665,6 +702,8 @@ class EditorController:
             "ok": True,
             "detected_modpacks": found_modpacks,
             "detected_jsons": found_jsons,
+            "modpacks": found_modpacks,
+            "jsons": found_jsons,
         }
 
     def reload_catalog(self, source: str = "modpack") -> dict[str, Any]:
@@ -738,26 +777,22 @@ class EditorController:
 
             # Auto-sync to companion modpack folders (Client, Server, CurseForge) if detected
             if not self._strict_roots:
+                detected_packs = self.detect_known_locations().get("detected_modpacks", [])
                 companion_dirs = [
-                    r"c:\Users\Franklin\Desktop\Dragon_Mine_Z_Client\.minecraft\config\dragonminez",
-                    r"c:\Users\Franklin\Desktop\Dragon_Mine_Z_Server\config\dragonminez",
-                    r"c:\Users\Franklin\curseforge\minecraft\Instances\Dragon Mine Z (2)\config\dragonminez",
+                    cdir for cdir in detected_packs
+                    if os.path.isdir(cdir) and self._dmz_config_dir and os.path.realpath(cdir) != os.path.realpath(self._dmz_config_dir)
                 ]
                 for cdir in companion_dirs:
-                    if (
-                        os.path.isdir(cdir)
-                        and os.path.realpath(cdir) != os.path.realpath(self._dmz_config_dir)
-                    ):
-                        try:
-                            c_roots = [*self._allowed_roots, cdir, os.path.realpath(cdir)]
-                            apply_catalog_to_modpack(
-                                self._catalog,
-                                cdir,
-                                allowed_roots=c_roots,
-                                create_backup=False,
-                            )
-                        except Exception:
-                            pass
+                    try:
+                        c_roots = [*self._allowed_roots, cdir, os.path.realpath(cdir)]
+                        apply_catalog_to_modpack(
+                            self._catalog,
+                            cdir,
+                            allowed_roots=c_roots,
+                            create_backup=False,
+                        )
+                    except Exception:
+                        pass
 
             saved = save_catalog_to_json(
                 self._catalog,
@@ -870,21 +905,102 @@ class EditorController:
 
     def reorder_form(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
-            race = payload.get("race")
-            tree = payload.get("tree")
+            race = payload.get("race") or payload.get("race_id")
+            tree = payload.get("tree") or payload.get("tree_id")
             new_order = payload.get("new_order", [])
             update_skill = bool(payload.get("update_skill_levels", True))
+            chain_prev = bool(payload.get("chain_previous_forms", False))
             new_catalog = reorder_forms(
                 self._catalog,
-                race=race,
-                tree=tree,
+                race_id=race,
+                tree_id=tree,
                 new_order=new_order,
-                update_skill_levels=update_skill,
+                auto_update_skill_level=update_skill,
+                chain_previous_forms=chain_prev,
             )
             self._push_undo_unlocked()
             self._catalog = new_catalog
             self._dirty = True
             return self._build_state_unlocked()
+
+    def reorder_group(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            race_id = payload.get("race_id") or payload.get("race")
+            new_order = payload.get("new_group_order") or payload.get("order") or []
+            new_catalog = reorder_groups(self._catalog, race_id=race_id, new_group_order=new_order)
+            self._push_undo_unlocked()
+            self._catalog = new_catalog
+            self._dirty = True
+            return self._build_state_unlocked()
+
+    def organize_by_tier(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            from dmz_form_editor_core import organize_catalog_by_tier
+            race_id = payload.get("race_id") or payload.get("race")
+            tree_id = payload.get("tree_id") or payload.get("tree")
+            sort_groups = bool(payload.get("sort_groups", True))
+            sort_forms = bool(payload.get("sort_forms", True))
+            update_levels = bool(payload.get("update_skill_levels", True))
+            new_catalog = organize_catalog_by_tier(
+                self._catalog,
+                race_id=race_id,
+                tree_id=tree_id,
+                sort_groups=sort_groups,
+                sort_forms=sort_forms,
+                update_skill_levels=update_levels,
+            )
+            self._push_undo_unlocked()
+            self._catalog = new_catalog
+            self._dirty = True
+            return self._build_state_unlocked()
+
+    def move_form(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            src_race = payload.get("source_race") or payload.get("src_race")
+            src_tree = payload.get("source_tree") or payload.get("src_tree")
+            form_id = payload.get("form_id")
+            tgt_race = payload.get("target_race") or payload.get("tgt_race")
+            tgt_tree = payload.get("target_tree") or payload.get("tgt_tree")
+            new_catalog = move_form(
+                self._catalog,
+                source_race=src_race,
+                source_tree=src_tree,
+                form_id=form_id,
+                target_race=tgt_race,
+                target_tree=tgt_tree,
+            )
+            self._push_undo_unlocked()
+            self._catalog = new_catalog
+            self._dirty = True
+            return self._build_state_unlocked()
+
+    def get_mod_assets_list(self, force: bool = False) -> dict[str, Any]:
+        with self._lock:
+            mods_dir = find_mods_directory(self._dmz_config_dir)
+            if not mods_dir:
+                return {"ok": True, "models": [], "textures": [], "mods_dir": "", "mods_scanned": 0, "models_count": 0, "textures_count": 0}
+            assets = scan_mod_assets(mods_dir, force=force)
+            return {"ok": True, "mods_dir": mods_dir, **assets}
+
+    def get_mod_asset_model(self, jar: str, path: str) -> dict[str, Any] | None:
+        with self._lock:
+            mods_dir = find_mods_directory(self._dmz_config_dir)
+            if not mods_dir:
+                return None
+            raw = read_mod_asset(mods_dir, jar, path)
+            if not raw:
+                return None
+            try:
+                return json.loads(raw.decode("utf-8", errors="ignore"))
+            except Exception:
+                return None
+
+    def get_mod_asset_texture_bytes(self, jar: str, path: str) -> bytes | None:
+        with self._lock:
+            mods_dir = find_mods_directory(self._dmz_config_dir)
+            if not mods_dir:
+                return None
+            return read_mod_asset(mods_dir, jar, path)
 
     def duplicate_form(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -947,9 +1063,29 @@ class EditorController:
         attributes = payload.get("attributes") or {}
         multipliers = payload.get("multipliers") or {}
         drains = payload.get("drains") or {}
-        stats_res = compute_stats_and_bars(race_stats, attributes, multipliers)
+        mastery_pct = float(payload.get("mastery_pct", 0.0))
+        max_stat_mult = float(payload.get("max_stat_mult", 1.0))
+        max_cost_mult = float(payload.get("max_cost_mult", 0.75))
+        stack_active = bool(payload.get("stack_active", False))
+        stack_drain_mult = float(payload.get("stack_drain_mult", 1.0))
+        stack_multipliers = payload.get("stack_multipliers")
+        stats_res = compute_stats_and_bars(
+            race_stats,
+            attributes,
+            multipliers,
+            mastery_pct=mastery_pct,
+            max_stat_mult=max_stat_mult,
+            stack_multipliers=stack_multipliers,
+        )
         drain_res = compute_drain_rates_and_autonomy(
-            stats_res["max_hp"], stats_res["max_ki"], stats_res["max_stm"], drains
+            stats_res["max_hp"],
+            stats_res["max_ki"],
+            stats_res["max_stm"],
+            drains,
+            mastery_pct=mastery_pct,
+            max_cost_mult=max_cost_mult,
+            stack_active=stack_active,
+            stack_drain_mult=stack_drain_mult,
         )
         return {"ok": True, "stats": stats_res, "autonomy": drain_res}
 
@@ -966,11 +1102,38 @@ class EditorController:
     def list_backups(self) -> dict[str, Any]:
         return {"ok": True, "backups": list_backups(), "backups_dir": get_backups_dir()}
 
+    def restore_modpack_backup(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        with self._lock:
+            if not self._dmz_config_dir or not os.path.isdir(self._dmz_config_dir):
+                raise ValueError("Nenhuma pasta de modpack configurada para restaurar.")
+            body = payload or {}
+            backup_zip = body.get("backup_zip") or body.get("filename")
+            res = restore_original_modpack(
+                self._dmz_config_dir,
+                backup_zip=backup_zip,
+                allowed_roots=self._allowed_roots,
+            )
+            if res.get("ok"):
+                self._catalog = load_catalog_from_modpack(
+                    self._dmz_config_dir,
+                    allowed_roots=self._allowed_roots,
+                )
+                self._baseline_catalog = copy.deepcopy(self._catalog)
+                self._dirty = False
+            return self._build_state_unlocked({"restauracao": res})
+
+    def get_bundled_manifest(self) -> dict[str, Any]:
+        return {"ok": True, "manifest": get_bundled_assets_manifest()}
+
 
 STATIC_ASSETS: dict[str, tuple[str, str]] = {
     "/assets/dmz_form_editor.css": (
         "dmz_form_editor.css",
         "text/css; charset=utf-8",
+    ),
+    "/assets/dmz_3d_engine.js": (
+        "dmz_3d_engine.js",
+        "application/javascript; charset=utf-8",
     ),
     "/assets/dmz_form_editor.js": (
         "dmz_form_editor.js",
@@ -1058,6 +1221,28 @@ def create_http_server(
                     self._send_bytes(200, mime, fh.read())
                 return
 
+            if path.startswith("/assets/dmz_bundled_cache/"):
+                rel_sub = path[len("/assets/dmz_bundled_cache/") :]
+                cache_root = os.path.realpath(os.path.join(ASSETS_DIR, "dmz_bundled_cache"))
+                cand_path = os.path.realpath(os.path.join(cache_root, rel_sub))
+                if cand_path.startswith(cache_root) and os.path.isfile(cand_path):
+                    low_c = cand_path.lower()
+                    if low_c.endswith(".json"):
+                        mime_c = "application/json; charset=utf-8"
+                    elif low_c.endswith(".png"):
+                        mime_c = "image/png"
+                    else:
+                        mime_c = "text/plain; charset=utf-8"
+                    with open(cand_path, "rb") as fh:
+                        self._send_bytes(200, mime_c, fh.read())
+                    return
+                self._send_json(404, {"ok": False, "error": "Asset do cache não encontrado."})
+                return
+
+            if path == "/api/bundled-assets/manifest":
+                self._send_json(200, controller.get_bundled_manifest())
+                return
+
             if path == "/api/state":
                 self._send_json(200, controller.get_state_payload())
                 return
@@ -1083,6 +1268,35 @@ def create_http_server(
                 self._send_json(200, controller.check_integrity())
                 return
 
+            if path == "/api/mod-assets/list":
+                force = "force=1" in self.path or "reload=1" in self.path
+                self._send_json(200, controller.get_mod_assets_list(force=force))
+                return
+
+            if path == "/api/mod-assets/model":
+                from urllib.parse import parse_qs, urlparse
+                query = parse_qs(urlparse(self.path).query)
+                jar = query.get("jar", [""])[0]
+                asset_path = query.get("path", [""])[0]
+                model_json = controller.get_mod_asset_model(jar, asset_path)
+                if model_json is not None:
+                    self._send_json(200, {"ok": True, "model": model_json})
+                else:
+                    self._send_json(404, {"ok": False, "error": "Modelo não encontrado."})
+                return
+
+            if path == "/api/mod-assets/texture":
+                from urllib.parse import parse_qs, urlparse
+                query = parse_qs(urlparse(self.path).query)
+                jar = query.get("jar", [""])[0]
+                asset_path = query.get("path", [""])[0]
+                tex_bytes = controller.get_mod_asset_texture_bytes(jar, asset_path)
+                if tex_bytes is not None:
+                    self._send_bytes(200, "image/png", tex_bytes)
+                else:
+                    self._send_json(404, {"ok": False, "error": "Textura não encontrada."})
+                return
+
             self._send_json(404, {"ok": False, "error": "Rota não encontrada."})
 
         def do_POST(self) -> None:  # noqa: N802
@@ -1100,10 +1314,19 @@ def create_http_server(
                     self._send_json(200, controller.update_form(body))
                 elif path == "/api/form/add":
                     self._send_json(200, controller.add_form(body))
+                elif path == "/api/form/move":
+                    self._send_json(200, controller.move_form(body))
+                elif path == "/api/mod-assets/list":
+                    force = bool(body.get("force", False))
+                    self._send_json(200, controller.get_mod_assets_list(force=force))
                 elif path == "/api/form/delete":
                     self._send_json(200, controller.delete_form(body))
                 elif path == "/api/form/reorder":
                     self._send_json(200, controller.reorder_form(body))
+                elif path == "/api/group/reorder":
+                    self._send_json(200, controller.reorder_group(body))
+                elif path == "/api/organize-tiers":
+                    self._send_json(200, controller.organize_by_tier(body))
                 elif path == "/api/form/duplicate":
                     self._send_json(200, controller.duplicate_form(body))
                 elif path == "/api/form/auto-scale":
@@ -1122,6 +1345,8 @@ def create_http_server(
                     self._send_json(200, controller.calculate_stats(body))
                 elif path == "/api/backups/open-folder":
                     self._send_json(200, controller.open_backups_folder())
+                elif path == "/api/backups/restore":
+                    self._send_json(200, controller.restore_modpack_backup(body))
                 elif path == "/api/addons/toggle":
                     fname = str(body.get("filename", "")).strip()
                     en = bool(body.get("enabled", True))

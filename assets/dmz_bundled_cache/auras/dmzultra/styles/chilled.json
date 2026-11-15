@@ -1,0 +1,26 @@
+{
+  "name": "Chilled Legacy",
+  "kind": "invented",
+  "colors": {
+    "skin": "#3A1A5A",
+    "inner": "#120A18",
+    "core": "#B06BFF",
+    "edge": "#6A00A8",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.65
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#120A18",
+      "rate": 0.25
+    },
+    {
+      "kind": "frost",
+      "color": "#8A40C8",
+      "rate": 0.15
+    }
+  ]
+}

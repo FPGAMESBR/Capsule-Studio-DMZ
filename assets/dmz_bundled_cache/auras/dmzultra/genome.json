@@ -1,0 +1,32 @@
+{
+  "name": "Genome strain",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "$extra",
+    "edgeAmount": 0.4
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.5)",
+      "rate": 0.25
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "helix",
+      "color": "$form",
+      "color2": "$extra",
+      "alpha": 0.6,
+      "size": 0.9
+    }
+  ]
+}

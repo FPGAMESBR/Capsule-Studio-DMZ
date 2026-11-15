@@ -12,6 +12,7 @@ from datetime import datetime
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import sys
@@ -69,6 +70,8 @@ IGNORED_FILENAMES = {
 def is_valid_form_json_file(fname: str) -> bool:
     """Strictly filter auxiliary and backup mod files, matching only valid form JSONs."""
     bname = os.path.basename(fname).lower()
+    if bname.startswith("."):
+        return False
     if not bname.endswith(".json"):
         return False
     if bname in IGNORED_FILENAMES:
@@ -76,6 +79,8 @@ def is_valid_form_json_file(fname: str) -> bool:
     if any(bname.endswith(ext) for ext in IGNORED_EXTENSIONS):
         return False
     if ".pre-" in bname and "-backup" in bname:
+        return False
+    if ".dmzultra_" in bname:
         return False
     return True
 
@@ -89,6 +94,141 @@ def get_backups_dir() -> str:
     b_dir = os.path.join(base_dir, "backups")
     os.makedirs(b_dir, exist_ok=True)
     return b_dir
+
+
+def _instance_slug_from_dmz_root(dmz_root: str) -> str:
+    """Derive a clean slug for the instance or modpack folder."""
+    p = Path(dmz_root).resolve()
+    candidates = [p.parent.parent.name, p.parent.name, p.name]
+    for cand in candidates:
+        low = cand.lower()
+        if low and low not in ("config", "dragonminez", "races", "forms"):
+            slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", cand).strip("_")
+            if slug:
+                return slug[:48]
+    return "modpack_dmz"
+
+
+def ensure_original_restore_point(
+    files_to_backup: list[str],
+    dmz_root: str,
+    backups_dir: str | None = None,
+) -> str | None:
+    """Mirror untouched original modpack files into `backups/ultimo_original_<instance>/`
+    before the first edit of each file so 'Restaurar Original' can revert 100% cleanly.
+    """
+    existing_files = [f for f in files_to_backup if os.path.isfile(f)]
+    if not existing_files:
+        return None
+    b_dir = backups_dir or get_backups_dir()
+    slug = _instance_slug_from_dmz_root(dmz_root)
+    mirror_dir = os.path.join(b_dir, f"ultimo_original_{slug}")
+    os.makedirs(mirror_dir, exist_ok=True)
+    for fpath in existing_files:
+        try:
+            rel = os.path.relpath(fpath, dmz_root)
+        except ValueError:
+            rel = os.path.basename(fpath)
+        if rel.startswith(".."):
+            rel = os.path.basename(fpath)
+        dest = os.path.join(mirror_dir, rel)
+        if not os.path.isfile(dest):
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(fpath, "rb") as src_fh, open(dest, "wb") as dst_fh:
+                dst_fh.write(src_fh.read())
+            hash_src = f"{fpath}.dmzultra_hash"
+            if os.path.isfile(hash_src):
+                with open(hash_src, "rb") as hs, open(f"{dest}.dmzultra_hash", "wb") as hd:
+                    hd.write(hs.read())
+    return mirror_dir
+
+
+def restore_original_modpack(
+    dmz_config_dir: str,
+    backup_zip: str | None = None,
+    allowed_roots: list[str] | None = None,
+) -> dict[str, Any]:
+    """Restore modpack files from `backups/ultimo_original_<instance>/` or a backup `.zip`,
+    recalculating `.dmzultra_hash` SHA-256 for every restored file.
+    """
+    roots = (
+        allowed_roots
+        if allowed_roots is not None
+        else [dmz_config_dir, *default_allowed_roots()]
+    )
+    safe_dmz = validate_allowed_path(dmz_config_dir, allowed_roots=roots)
+    b_dir = get_backups_dir()
+    slug = _instance_slug_from_dmz_root(safe_dmz)
+    mirror_dir = os.path.join(b_dir, f"ultimo_original_{slug}")
+    restored_count = 0
+    source_used = ""
+
+    if backup_zip:
+        cand_zip = backup_zip if os.path.isabs(backup_zip) else os.path.join(b_dir, os.path.basename(backup_zip))
+        if os.path.isfile(cand_zip):
+            with zipfile.ZipFile(cand_zip, "r") as zf:
+                for member in zf.namelist():
+                    if ".." in member or member.startswith("/"):
+                        continue
+                    target = validate_allowed_path(
+                        os.path.join(safe_dmz, member), allowed_roots=[safe_dmz]
+                    )
+                    raw_bytes = zf.read(member)
+                    try:
+                        parsed = json.loads(raw_bytes.decode("utf-8"))
+                        atomic_save_json(target, parsed)
+                    except Exception:
+                        os.makedirs(os.path.dirname(target), exist_ok=True)
+                        with open(target, "wb") as fh:
+                            fh.write(raw_bytes)
+                    restored_count += 1
+            source_used = cand_zip
+
+    if restored_count == 0 and os.path.isdir(mirror_dir):
+        for root_p, _, files in os.walk(mirror_dir):
+            for fn in files:
+                if fn.endswith(".dmzultra_hash"):
+                    continue
+                src_full = os.path.join(root_p, fn)
+                rel = os.path.relpath(src_full, mirror_dir)
+                target = validate_allowed_path(
+                    os.path.join(safe_dmz, rel), allowed_roots=[safe_dmz]
+                )
+                try:
+                    with open(src_full, "r", encoding="utf-8") as fh:
+                        parsed = json.load(fh)
+                    atomic_save_json(target, parsed)
+                    restored_count += 1
+                except Exception:
+                    continue
+        source_used = mirror_dir
+
+    if restored_count == 0:
+        zips = list_backups()
+        if zips:
+            latest_zip = zips[0]["path"]
+            with zipfile.ZipFile(latest_zip, "r") as zf:
+                for member in zf.namelist():
+                    if ".." in member or member.startswith("/"):
+                        continue
+                    target = validate_allowed_path(
+                        os.path.join(safe_dmz, member), allowed_roots=[safe_dmz]
+                    )
+                    raw_bytes = zf.read(member)
+                    try:
+                        parsed = json.loads(raw_bytes.decode("utf-8"))
+                        atomic_save_json(target, parsed)
+                        restored_count += 1
+                    except Exception:
+                        continue
+            source_used = latest_zip
+
+    return {
+        "ok": restored_count > 0,
+        "arquivos_restaurados": restored_count,
+        "origem_restauracao": source_used,
+        "caminho_modpack": safe_dmz,
+    }
 
 
 def prune_old_backups(backups_dir: str, max_keep: int = 30) -> None:
@@ -297,6 +437,39 @@ def _resolve_tp_and_master(
     return -1, buy_from_master, mestre_id, mestre_nome
 
 
+def _normalize_hex_str(raw: Any) -> str:
+    """Normalize a hex color string without mutating empty values."""
+    val = str(raw or "").strip()
+    if val and not val.startswith("#") and len(val) in (3, 6, 8):
+        return "#" + val
+    return val
+
+
+def _normalize_race_defaults(cdoc: dict[str, Any]) -> dict[str, Any]:
+    """Extract normalized visual and body defaults from character.json."""
+    if not isinstance(cdoc, dict):
+        cdoc = {}
+    return {
+        "custom_model": str(cdoc.get("customModel") or ""),
+        "body_type": int(cdoc.get("defaultBodyType") or 0),
+        "hair_type": int(cdoc.get("defaultHairType") or 0),
+        "hair_color": _normalize_hex_str(cdoc.get("defaultHairColor")),
+        "eyes_type": int(cdoc.get("defaultEyesType") or 0),
+        "nose_type": int(cdoc.get("defaultNoseType") or 0),
+        "mouth_type": int(cdoc.get("defaultMouthType") or 0),
+        "cor_pele": _normalize_hex_str(cdoc.get("defaultBodyColor")),
+        "cor_pele_2": _normalize_hex_str(cdoc.get("defaultBodyColor2")),
+        "cor_pele_3": _normalize_hex_str(cdoc.get("defaultBodyColor3")),
+        "cor_olho_1": _normalize_hex_str(cdoc.get("defaultEye1Color")),
+        "cor_olho_2": _normalize_hex_str(cdoc.get("defaultEye2Color")),
+        "cor_aura": _normalize_hex_str(cdoc.get("defaultAuraColor")),
+        "has_gender": bool(cdoc.get("hasGender", True)),
+        "has_tail": bool(cdoc.get("hasSaiyanTail", False)),
+        "is_layered": bool(cdoc.get("isLayered", True)),
+        "use_vanilla_skin": bool(cdoc.get("useVanillaSkin", False)),
+    }
+
+
 def _read_race_entry(
     races_dir: str,
     race: str,
@@ -306,9 +479,20 @@ def _read_race_entry(
 ) -> tuple[dict[str, Any], int]:
     char_path = os.path.join(races_dir, race, "character.json")
     char_costs: dict[str, Any] = {}
+    explicit_form_lines: list[str] = []
+    preferred_order: list[str] = []
+    race_defaults: dict[str, Any] = _normalize_race_defaults({})
     if os.path.isfile(char_path):
-        with open(char_path, "r", encoding="utf-8") as fh:
-            char_costs = json.load(fh).get("formSkillsCosts", {})
+        try:
+            with open(char_path, "r", encoding="utf-8") as fh:
+                cdoc = json.load(fh)
+                char_costs = cdoc.get("formSkillsCosts", {})
+                raw_lines = cdoc.get("formLines")
+                explicit_form_lines = list(raw_lines) if isinstance(raw_lines, list) else []
+                preferred_order = explicit_form_lines or list(char_costs.keys())
+                race_defaults = _normalize_race_defaults(cdoc)
+        except Exception:
+            char_costs = {}
 
     r_forms_dir = os.path.join(races_dir, race, "forms")
     trees: dict[str, Any] = {}
@@ -324,21 +508,65 @@ def _read_race_entry(
             race_stats = {}
 
     if os.path.isdir(r_forms_dir):
-        for fname in sorted(os.listdir(r_forms_dir)):
-            if not is_valid_form_json_file(fname):
-                continue
-            stem = fname[:-5]
-            fpath = os.path.join(r_forms_dir, fname)
+        raw_fnames = [fn for fn in os.listdir(r_forms_dir) if is_valid_form_json_file(fn)]
+        file_meta: dict[str, tuple[dict[str, Any], str, int, float]] = {}
+        for fn in raw_fnames:
+            stem = fn[:-5]
+            fpath = os.path.join(r_forms_dir, fn)
             try:
                 with open(fpath, "r", encoding="utf-8") as fh:
                     fdata = json.load(fh)
             except (OSError, json.JSONDecodeError):
                 continue
-
             ftype = str(fdata.get("formType") or stem)
             forms_dict = fdata.get("forms", {})
             if not isinstance(forms_dict, dict):
                 continue
+            tier_vals: list[int] = []
+            sum_vals: list[float] = []
+            for fp in forms_dict.values():
+                if not isinstance(fp, dict):
+                    continue
+                s6 = (
+                    float(fp.get("strMultiplier", 1.0))
+                    + float(fp.get("skpMultiplier", 1.0))
+                    + float(fp.get("defMultiplier", 1.0))
+                    + float(fp.get("vitMultiplier", 1.0))
+                    + float(fp.get("pwrMultiplier", 1.0))
+                    + float(fp.get("eneMultiplier", 1.0))
+                )
+                t_val = 1 if s6 < 10.0 else min(10, int(s6 // 10.0) + 1)
+                tier_vals.append(t_val)
+                sum_vals.append(s6)
+            min_tier = min(tier_vals) if tier_vals else 99
+            avg_sum = (sum(sum_vals) / len(sum_vals)) if sum_vals else 9999.0
+            file_meta[fn] = (fdata, ftype, min_tier, avg_sum)
+
+        def _sort_fnames(fn: str) -> tuple[int, int, int, float, int, str]:
+            stem = fn[:-5]
+            _, ftype, min_tier, avg_sum = file_meta[fn]
+            explicit_idx = (
+                explicit_form_lines.index(stem)
+                if explicit_form_lines and stem in explicit_form_lines
+                else (
+                    explicit_form_lines.index(ftype)
+                    if explicit_form_lines and ftype in explicit_form_lines
+                    else 9999
+                )
+            )
+            pref_idx = 9999
+            if preferred_order:
+                if stem in preferred_order:
+                    pref_idx = preferred_order.index(stem)
+                elif ftype in preferred_order:
+                    pref_idx = preferred_order.index(ftype)
+            is_primary = 0 if (ftype == "superforms" or "super" in stem.lower() or "evolution" in stem.lower()) else 1
+            return (explicit_idx, min_tier, is_primary, avg_sum, pref_idx, stem)
+
+        for fname in sorted(file_meta.keys(), key=_sort_fnames):
+            stem = fname[:-5]
+            fdata, ftype, _, _ = file_meta[fname]
+            forms_dict = fdata.get("forms", {})
 
             tree_forms: list[dict[str, Any]] = []
             for form_id, fprops in forms_dict.items():
@@ -371,6 +599,15 @@ def _read_race_entry(
                 race_count += 1
 
             if tree_forms:
+                # Ordena estágios pela progressão in-game (lv1..N) e desempata por Tier T1..T10
+                tree_forms.sort(
+                    key=lambda f: (
+                        int(f.get("nivel_habilidade", 1)) if int(f.get("nivel_habilidade", 0)) > 0 else 9999,
+                        int(f.get("categoria_poder", 1)),
+                        float(f.get("poder_base_original", 6.0)),
+                        str(f.get("id", "")),
+                    )
+                )
                 trees[stem] = {
                     "arquivo": fname,
                     "tipo_habilidade": ftype,
@@ -385,6 +622,7 @@ def _read_race_entry(
         "total_arvores": len(trees),
         "arvores_de_transformacao": trees,
         "stats": race_stats,
+        "defaults": race_defaults,
     }
     return race_payload, race_count
 
@@ -537,13 +775,28 @@ def load_catalog_from_json(
     return result
 
 
+def _strip_internal_catalog_fields(catalog: dict[str, Any]) -> dict[str, Any]:
+    """Remove metadados internos de rastreamento de diff (`_dirty_fields`, `_groups_reordered`) antes de exportar."""
+    cleaned = copy.deepcopy(catalog)
+    cleaned["caminho_modpack"] = ""
+    for r_obj in cleaned.get("racas", {}).values():
+        r_obj.pop("_groups_reordered", None)
+        for t_obj in r_obj.get("arvores_de_transformacao", {}).values():
+            for f in t_obj.get("formas", []):
+                f.pop("_dirty_fields", None)
+    for g_obj in cleaned.get("formas_universais_e_stack", {}).values():
+        for f in g_obj.get("formas", []):
+            f.pop("_dirty_fields", None)
+    return cleaned
+
+
 def save_catalog_to_json(
     catalog: dict[str, Any],
     json_paths: list[str],
     allowed_roots: list[str] | None = None,
 ) -> list[str]:
     """Persist catalog JSON to one or more whitelisted file paths."""
-    sanitized = {**catalog, "caminho_modpack": ""}
+    sanitized = _strip_internal_catalog_fields(catalog)
     written: list[str] = []
     for path in json_paths:
         if not path or not str(path).strip():
@@ -554,150 +807,369 @@ def save_catalog_to_json(
     return written
 
 
+def _clamp_raw_num(raw_key: str, val: float) -> float | int:
+    from dmz_form_editor_core import clamp_validator_field
+    return clamp_validator_field(raw_key, val)
+
+
+def _baseline_visual_and_stats(base_raw: dict[str, Any]) -> dict[str, Any]:
+    """Extrai snapshot dos valores originais equivalentes a `base_raw` para detectar alterações cirúrgicas."""
+    raw_ms = base_raw.get("modelScaling")
+    if isinstance(raw_ms, (list, tuple)) and len(raw_ms) >= 3:
+        ms_vec = [round(float(raw_ms[i]), 4) for i in range(3)]
+        ms_scalar = ms_vec[0]
+    else:
+        ms_scalar = round(float(base_raw.get("scale") or base_raw.get("size") or 1.0), 4)
+        ms_vec = [ms_scalar, ms_scalar, ms_scalar]
+
+    custom_m = str(base_raw.get("customModel") or "").strip()
+    inferred_mt = str(base_raw.get("modelType") or "").strip().lower()
+    if not inferred_mt:
+        cm_low = custom_m.lower()
+        if "oozaru" in cm_low or max(ms_vec) >= 1.85:
+            inferred_mt = "giant"
+        elif "buff" in cm_low:
+            inferred_mt = "buff"
+        elif "slim" in cm_low:
+            inferred_mt = "slim"
+        else:
+            inferred_mt = "player"
+
+    return {
+        "unlockOnSkillLevel": int(base_raw.get("unlockOnSkillLevel", 1)),
+        "strMultiplier": round(float(base_raw.get("strMultiplier", 1.0)), 4),
+        "pwrMultiplier": round(float(base_raw.get("pwrMultiplier", 1.0)), 4),
+        "defMultiplier": round(float(base_raw.get("defMultiplier", 1.0)), 4),
+        "skpMultiplier": round(float(base_raw.get("skpMultiplier", 1.0)), 4),
+        "stmMultiplier": round(float(base_raw.get("stmMultiplier", 1.0)), 4),
+        "vitMultiplier": round(float(base_raw.get("vitMultiplier", 1.0)), 4),
+        "eneMultiplier": round(float(base_raw.get("eneMultiplier", 1.0)), 4),
+        "speedMultiplier": round(float(base_raw.get("speedMultiplier", 1.0)), 4),
+        "attackSpeed": round(float(base_raw.get("attackSpeed", 1.0)), 4),
+        "energyDrain": round(float(base_raw.get("energyDrain", 0.0)), 4),
+        "staminaDrain": round(float(base_raw.get("staminaDrain", 0.0)), 4),
+        "healthDrain": round(float(base_raw.get("healthDrain", 0.0)), 4),
+        "staminaDrainMultiplier": round(float(base_raw.get("staminaDrainMultiplier", 1.0)), 4),
+        "formStackable": bool(base_raw.get("formStackable", True)),
+        "stackDrainMultiplier": round(float(base_raw.get("stackDrainMultiplier", 2.0)), 4),
+        "maxMastery": round(float(base_raw.get("maxMastery", 100.0)), 4),
+        "masteryPerHitDealt": round(float(base_raw.get("masteryPerHitDealt", 0.025)), 4),
+        "masteryPerHitReceived": round(float(base_raw.get("masteryPerHitReceived", 0.025)), 4),
+        "passiveMasteryEveryFiveSeconds": round(float(base_raw.get("passiveMasteryEveryFiveSeconds", 0.01)), 4),
+        "maxCostMultiplier": round(float(base_raw.get("maxCostMultiplier", 0.75)), 4),
+        "maxStatsMultiplier": round(float(base_raw.get("maxStatsMultiplier", 1.0)), 4),
+        "instantTransformOnMastery": round(float(base_raw.get("instantTransformOnMastery", 40.0)), 4),
+        "requiredDMZLevel": int(base_raw.get("requiredDMZLevel", 1)),
+        "levelRequisite": int(base_raw.get("levelRequisite", 0)),
+        "sagaRequisite": str(base_raw.get("sagaRequisite") or ""),
+        "formRequisite": str(base_raw.get("formRequisite") or ""),
+        "incompatibleWith": list(base_raw.get("incompatibleWith", [])),
+        "auraColor": _normalize_hex_str(base_raw.get("auraColor")),
+        "auraType": str(base_raw.get("auraType") or "kakarot"),
+        "auraType3D": str(base_raw.get("auraType3D") or "userPreference"),
+        "auraStyle": str(base_raw.get("auraStyle") or ""),
+        "hairColor": _normalize_hex_str(base_raw.get("hairColor")),
+        "hairType": str(base_raw.get("hairType") or "base"),
+        "forcedHairCode": str(base_raw.get("forcedHairCode") or ""),
+        "customModel": custom_m,
+        "modelType": inferred_mt,
+        "eye1Color": _normalize_hex_str(base_raw.get("eye1Color") or base_raw.get("eyeColor1")),
+        "eye2Color": _normalize_hex_str(base_raw.get("eye2Color") or base_raw.get("eyeColor2")),
+        "bodyColor1": _normalize_hex_str(base_raw.get("bodyColor1") or base_raw.get("skinColor")),
+        "bodyColor2": _normalize_hex_str(base_raw.get("bodyColor2")),
+        "bodyColor3": _normalize_hex_str(base_raw.get("bodyColor3")),
+        "hasTail": (False if base_raw.get("hideTail") is True else base_raw.get("hasTail")),
+        "escala": ms_scalar,
+        "modelScaling": ms_vec,
+        "hasLightnings": bool(base_raw.get("hasLightnings", base_raw.get("sparksEnabled", base_raw.get("lightning", False)))),
+        "lightningColor": _normalize_hex_str(base_raw.get("lightningColor") or base_raw.get("sparksColor")) or "#00FFFF",
+    }
+
+
 def _apply_entry_to_raw_form(
     raw_form: dict[str, Any], entry: dict[str, Any]
 ) -> dict[str, Any]:
-    """Return a new raw DMZ form dict updating edited stats while keeping visuals/shaders."""
-    out = copy.deepcopy(entry.get("_raw_payload") or raw_form)
-    out["unlockOnSkillLevel"] = int(entry["nivel_habilidade"])
+    """Atualização cirúrgica (diff-only): altera EXCLUSIVAMENTE os campos que realmente mudaram,
+    preservando integralmente todas as propriedades originais da transformação no modpack."""
+    out = copy.deepcopy(raw_form)
+    base_raw = entry.get("_raw_payload") if isinstance(entry.get("_raw_payload"), dict) and entry.get("_raw_payload") else raw_form
+    base = _baseline_visual_and_stats(base_raw)
+    dirty = set(str(x) for x in entry.get("_dirty_fields", []) if x)
 
-    mults = entry["multiplicadores_detalhados"]
-    out["strMultiplier"] = float(mults["forca_str"])
-    out["pwrMultiplier"] = float(mults["poder_ki_pwr"])
-    out["defMultiplier"] = float(mults["defesa_def"])
-    out["skpMultiplier"] = float(mults["golpe_skp"])
-    out["stmMultiplier"] = float(mults["estamina_stm"])
-    out["vitMultiplier"] = float(mults["vitalidade_vit"])
-    out["eneMultiplier"] = float(mults["energia_ene"])
-    out["speedMultiplier"] = float(mults["velocidade_spd"])
-    out["attackSpeed"] = float(mults["velocidade_ataque"])
+    # 1. Nível na habilidade
+    new_lvl = int(_clamp_raw_num("unlockOnSkillLevel", int(entry.get("nivel_habilidade", 1))))
+    if new_lvl != base["unlockOnSkillLevel"] or "nivel_habilidade" in dirty or "unlockOnSkillLevel" not in out:
+        out["unlockOnSkillLevel"] = new_lvl
 
-    drenos = entry["drenos"]
-    out["energyDrain"] = float(drenos["energia_ki"])
-    out["staminaDrain"] = float(drenos["estamina"])
-    out["healthDrain"] = float(drenos["vida"])
-    out["staminaDrainMultiplier"] = float(drenos["mult_estamina_golpe"])
-    out["formStackable"] = bool(drenos["acumulavel"])
-    out["stackDrainMultiplier"] = float(drenos["mult_dreno_stack"])
-    if "stackOnMastery" in out:
-        out["stackOnMastery"] = 0.0 if bool(drenos["acumulavel"]) else 100.0
+    # 2. Multiplicadores
+    mults = entry.get("multiplicadores_detalhados", {})
+    mult_map = (
+        ("forca_str", "strMultiplier"),
+        ("poder_ki_pwr", "pwrMultiplier"),
+        ("defesa_def", "defMultiplier"),
+        ("golpe_skp", "skpMultiplier"),
+        ("estamina_stm", "stmMultiplier"),
+        ("vitalidade_vit", "vitMultiplier"),
+        ("energia_ene", "eneMultiplier"),
+        ("velocidade_spd", "speedMultiplier"),
+        ("velocidade_ataque", "attackSpeed"),
+    )
+    for k_entry, k_raw in mult_map:
+        if k_entry not in mults:
+            continue
+        new_v = round(float(mults[k_entry]), 4)
+        if abs(new_v - float(base[k_raw])) > 1e-6 or f"multiplicadores_detalhados.{k_entry}" in dirty or k_raw not in out:
+            out[k_raw] = float(_clamp_raw_num(k_raw, new_v))
 
-    maestria = entry["maestria"]
-    out["maxMastery"] = float(maestria["maestria_maxima"])
-    out["masteryPerHitDealt"] = float(maestria["ganho_golpe_dado"])
-    out["masteryPerHitReceived"] = float(maestria["ganho_dano_recebido"])
-    out["passiveMasteryEveryFiveSeconds"] = float(maestria["ganho_passivo_5s"])
-    out["maxCostMultiplier"] = float(maestria["mult_custo_maestria_max"])
-    out["maxStatsMultiplier"] = float(maestria["mult_status_maestria_max"])
-    out["instantTransformOnMastery"] = float(maestria["maestria_transf_instantanea"])
+    # 3. Drenos
+    drenos = entry.get("drenos", {})
+    drain_num_map = (
+        ("energia_ki", "energyDrain"),
+        ("estamina", "staminaDrain"),
+        ("vida", "healthDrain"),
+        ("mult_estamina_golpe", "staminaDrainMultiplier"),
+        ("mult_dreno_stack", "stackDrainMultiplier"),
+    )
+    for k_entry, k_raw in drain_num_map:
+        if k_entry not in drenos:
+            continue
+        new_v = round(float(drenos[k_entry]), 4)
+        if abs(new_v - float(base[k_raw])) > 1e-6 or f"drenos.{k_entry}" in dirty:
+            # Preserva valores positivos pré-existentes de healthDrain somente se não editado; se editado, aplica clamp válido
+            if k_raw == "healthDrain" and abs(new_v - float(base[k_raw])) <= 1e-6:
+                continue
+            out[k_raw] = float(_clamp_raw_num(k_raw, new_v))
+    if "acumulavel" in drenos:
+        new_stk = bool(drenos["acumulavel"])
+        if new_stk != base["formStackable"] or "drenos.acumulavel" in dirty:
+            out["formStackable"] = new_stk
+            if "stackOnMastery" in out:
+                out["stackOnMastery"] = 0.0 if new_stk else 100.0
 
-    reqs = entry["requisitos"]
-    out["requiredDMZLevel"] = int(reqs["nivel_dmz_minimo"])
-    out["levelRequisite"] = int(reqs["nivel_requisito"])
-    out["sagaRequisite"] = str(reqs["saga"] or "")
-    out["formRequisite"] = str(reqs["forma_previa"] or "")
-    out["incompatibleWith"] = list(reqs["incompativel_com"])
+    # 4. Maestria
+    maestria = entry.get("maestria", {})
+    mast_map = (
+        ("maestria_maxima", "maxMastery"),
+        ("ganho_golpe_dado", "masteryPerHitDealt"),
+        ("ganho_dano_recebido", "masteryPerHitReceived"),
+        ("ganho_passivo_5s", "passiveMasteryEveryFiveSeconds"),
+        ("mult_custo_maestria_max", "maxCostMultiplier"),
+        ("mult_status_maestria_max", "maxStatsMultiplier"),
+        ("maestria_transf_instantanea", "instantTransformOnMastery"),
+    )
+    for k_entry, k_raw in mast_map:
+        if k_entry not in maestria:
+            continue
+        new_v = round(float(maestria[k_entry]), 4)
+        if abs(new_v - float(base[k_raw])) > 1e-6 or f"maestria.{k_entry}" in dirty:
+            out[k_raw] = float(_clamp_raw_num(k_raw, new_v))
 
+    # 5. Requisitos
+    reqs = entry.get("requisitos", {})
+    if "nivel_dmz_minimo" in reqs:
+        new_dmz = max(1, int(_clamp_raw_num("requiredDMZLevel", int(reqs["nivel_dmz_minimo"] or 1))))
+        if new_dmz != base["requiredDMZLevel"] or "requisitos.nivel_dmz_minimo" in dirty:
+            out["requiredDMZLevel"] = new_dmz
+    if "nivel_requisito" in reqs:
+        new_lr = int(_clamp_raw_num("levelRequisite", int(reqs["nivel_requisito"] or 0)))
+        if new_lr != base["levelRequisite"] or "requisitos.nivel_requisito" in dirty:
+            out["levelRequisite"] = new_lr
+    if "saga" in reqs:
+        new_sg = str(reqs["saga"] or "")
+        if new_sg != base["sagaRequisite"] or "requisitos.saga" in dirty:
+            out["sagaRequisite"] = new_sg
+    if "forma_previa" in reqs:
+        new_fp = str(reqs["forma_previa"] or "")
+        if new_fp != base["formRequisite"] or "requisitos.forma_previa" in dirty:
+            out["formRequisite"] = new_fp
+    if "incompativel_com" in reqs:
+        new_inc = list(reqs["incompativel_com"] or [])
+        if new_inc != base["incompatibleWith"] or "requisitos.incompativel_com" in dirty:
+            out["incompatibleWith"] = new_inc
+
+    # 6. Visual (somente chaves realmente modificadas; escreve em campos oficiais FormData)
     vis = entry.get("visual", {})
-    if vis.get("cor_aura"):
-        raw_aura = str(vis["cor_aura"]).strip()
-        if raw_aura and not raw_aura.startswith("#") and len(raw_aura) in (3, 6, 8):
-            raw_aura = "#" + raw_aura
-        out["auraColor"] = raw_aura
-    if vis.get("cor_cabelo"):
-        raw_hair = str(vis["cor_cabelo"]).strip()
-        if raw_hair and not raw_hair.startswith("#") and len(raw_hair) in (3, 6, 8):
-            raw_hair = "#" + raw_hair
-        out["hairColor"] = raw_hair
-    if vis.get("cor_cabelo_secundaria"):
-        raw_sh = str(vis["cor_cabelo_secundaria"]).strip()
-        if raw_sh and not raw_sh.startswith("#") and len(raw_sh) in (3, 6, 8):
-            raw_sh = "#" + raw_sh
-        out["secondaryHairColor"] = raw_sh
-    if vis.get("tipo_cabelo"):
-        out["hairType"] = str(vis["tipo_cabelo"]).strip()
-    if vis.get("tipo_modelo"):
-        out["modelType"] = str(vis["tipo_modelo"]).strip()
-    if "brilho_emissivo" in vis:
-        out["emissive"] = bool(vis["brilho_emissivo"])
-    if vis.get("cor_olho_1"):
-        raw_e1 = str(vis["cor_olho_1"]).strip()
-        if raw_e1 and not raw_e1.startswith("#") and len(raw_e1) in (3, 6, 8):
-            raw_e1 = "#" + raw_e1
-        out["eyeColor1"] = raw_e1
-    if vis.get("cor_olho_2"):
-        raw_e2 = str(vis["cor_olho_2"]).strip()
-        if raw_e2 and not raw_e2.startswith("#") and len(raw_e2) in (3, 6, 8):
-            raw_e2 = "#" + raw_e2
-        out["eyeColor2"] = raw_e2
-    if vis.get("cor_pele"):
-        raw_sk = str(vis["cor_pele"]).strip()
-        if raw_sk and not raw_sk.startswith("#") and len(raw_sk) in (3, 6, 8):
-            raw_sk = "#" + raw_sk
-        out["skinColor"] = raw_sk
-    if "escala" in vis:
-        out["modelScale"] = float(vis["escala"])
-    if "raios" in vis and isinstance(vis["raios"], dict):
-        out["lightning"] = copy.deepcopy(vis["raios"])
-    if "manto" in vis and isinstance(vis["manto"], dict):
-        out["cloak"] = copy.deepcopy(vis["manto"])
+    if vis:
+        new_aura_col = _normalize_hex_str(vis.get("cor_aura"))
+        if new_aura_col != base["auraColor"] or "visual.cor_aura" in dirty:
+            out["auraColor"] = new_aura_col
+        if "tipo_aura" in vis and str(vis["tipo_aura"] or "") != base["auraType"]:
+            out["auraType"] = str(vis["tipo_aura"]).strip()
+        if "aura_3d_type" in vis and str(vis["aura_3d_type"] or "") != base["auraType3D"]:
+            out["auraType3D"] = str(vis["aura_3d_type"]).strip()
+        if "estilo_aura" in vis and ("visual.estilo_aura" in dirty or (base["auraStyle"] and str(vis["estilo_aura"]) != base["auraStyle"])):
+            st_val = str(vis["estilo_aura"] or "").strip()
+            if "auraStyle" in out or st_val != "dragonminez" or "visual.estilo_aura" in dirty:
+                out["auraStyle"] = st_val
+
+        new_hc = _normalize_hex_str(vis.get("cor_cabelo"))
+        if new_hc != base["hairColor"] or "visual.cor_cabelo" in dirty:
+            out["hairColor"] = new_hc
+        if "tipo_cabelo" in vis:
+            new_ht = str(vis["tipo_cabelo"] or "base").strip()
+            if new_ht.lower() != base["hairType"].lower() or "visual.tipo_cabelo" in dirty:
+                out["hairType"] = new_ht.lower() if new_ht.lower() in ("base", "ssj", "ssj2", "ssj3", "ssj4", "oozaru", "empty") else new_ht
+        if "hair_code_forcado" in vis:
+            new_fhc = str(vis["hair_code_forcado"] or "").strip()
+            if new_fhc != base["forcedHairCode"] or "visual.hair_code_forcado" in dirty:
+                out["forcedHairCode"] = new_fhc
+
+        new_cm = str(vis.get("modelo_custom") or "").strip()
+        new_mt = str(vis.get("tipo_modelo") or "player").strip().lower()
+        if new_cm != base["customModel"] or "visual.modelo_custom" in dirty:
+            out["customModel"] = new_cm
+        elif new_mt != base["modelType"] or "visual.tipo_modelo" in dirty:
+            if new_mt == "buff":
+                out["customModel"] = "buffed"
+            elif new_mt == "slim":
+                out["customModel"] = "slim"
+            elif new_mt == "giant":
+                out["modelScaling"] = [2.0, 2.0, 2.0]
+            elif new_mt == "player" and base["customModel"].lower() in ("buffed", "buff", "slim"):
+                out["customModel"] = ""
+
+        for e_key, raw_key, leg_key in (
+            ("cor_olho_1", "eye1Color", "eyeColor1"),
+            ("cor_olho_2", "eye2Color", "eyeColor2"),
+            ("cor_pele", "bodyColor1", "skinColor"),
+        ):
+            new_col = _normalize_hex_str(vis.get(e_key))
+            if new_col != base[raw_key] or f"visual.{e_key}" in dirty:
+                out[raw_key] = new_col
+                if leg_key in out:
+                    out[leg_key] = new_col
+
+        for e_key, raw_key in (("cor_pele_2", "bodyColor2"), ("cor_pele_3", "bodyColor3")):
+            new_col = _normalize_hex_str(vis.get(e_key))
+            if new_col != base[raw_key] or f"visual.{e_key}" in dirty:
+                out[raw_key] = new_col
+
+        for e_key, raw_key in (("tipo_olhos", "eyesType"), ("tipo_nariz", "noseType"), ("tipo_boca", "mouthType")):
+            if vis.get(e_key) is not None and (vis.get(e_key) != base_raw.get(raw_key) or f"visual.{e_key}" in dirty):
+                out[raw_key] = int(vis[e_key])
+
+        if "has_tail" in vis and vis["has_tail"] is not None:
+            new_tail = bool(vis["has_tail"])
+            if new_tail != base["hasTail"] or "visual.has_tail" in dirty:
+                out["hideTail"] = not new_tail
+                if "hasTail" in out:
+                    out["hasTail"] = new_tail
+
+        new_ms = vis.get("model_scaling")
+        new_escala = round(float(vis.get("escala", base["escala"])), 4)
+        if isinstance(new_ms, (list, tuple)) and len(new_ms) >= 3:
+            vec_ms = [round(float(x), 4) for x in new_ms[:3]]
+            if vec_ms != base["modelScaling"] or "visual.model_scaling" in dirty:
+                out["modelScaling"] = vec_ms
+        elif abs(new_escala - float(base["escala"])) > 1e-4 or "visual.escala" in dirty:
+            out["modelScaling"] = [new_escala, new_escala, new_escala]
+
+        raios = vis.get("raios")
+        if isinstance(raios, dict):
+            new_r_on = bool(raios.get("ativo", False))
+            new_r_col = _normalize_hex_str(raios.get("cor")) or "#00FFFF"
+            if new_r_on != base["hasLightnings"] or "visual.raios.ativo" in dirty:
+                out["hasLightnings"] = new_r_on
+            if (new_r_on and new_r_col != base["lightningColor"]) or "visual.raios.cor" in dirty:
+                out["lightningColor"] = new_r_col
+
+    # Auto-preenche apenas se houve edição real (diff cirúrgico) e algum campo mínimo estava inválido
+    has_changes = (out != raw_form) or bool(dirty)
+    if has_changes:
+        if not out.get("name") and entry.get("id"):
+            from dmz_form_editor_core import validate_form_key
+            out["name"] = validate_form_key(entry["id"])
+        if "requiredDMZLevel" not in out:
+            out["requiredDMZLevel"] = max(1, int(reqs.get("nivel_dmz_minimo", 1) or 1))
+        elif int(out["requiredDMZLevel"]) < 1:
+            out["requiredDMZLevel"] = 1
+        if "maxMastery" in out and float(out["maxMastery"]) < 1.0:
+            out["maxMastery"] = 100.0
 
     return out
 
 
 def _create_raw_form_scaffold(entry: dict[str, Any]) -> dict[str, Any]:
-    """Generate a valid raw Dragon Mine Z form dict structure for a newly created form."""
+    """Gera estrutura raw completa e 100% compatível com `FormValidator` e `FormConfig$FormData` para novas formas."""
+    from dmz_form_editor_core import FORM_DATA_REQUIRED_DEFAULTS, validate_form_key
+
     vis = entry.get("visual", {})
     mults = entry.get("multiplicadores_detalhados", {})
     drenos = entry.get("drenos", {})
     maestria = entry.get("maestria", {})
     reqs = entry.get("requisitos", {})
 
-    aura = str(vis.get("cor_aura", "")).strip()
-    if aura and not aura.startswith("#") and len(aura) in (3, 6, 8):
-        aura = "#" + aura
-    hair = str(vis.get("cor_cabelo", "")).strip()
-    if hair and not hair.startswith("#") and len(hair) in (3, 6, 8):
-        hair = "#" + hair
+    raw_ms = vis.get("model_scaling")
+    if isinstance(raw_ms, (list, tuple)) and len(raw_ms) >= 3:
+        model_scaling = [round(float(x), 4) for x in raw_ms[:3]]
+    elif vis.get("escala") is not None:
+        sc = round(float(vis["escala"]), 4)
+        model_scaling = [sc, sc, sc]
+    else:
+        model_scaling = list(FORM_DATA_REQUIRED_DEFAULTS["modelScaling"])
 
-    return {
-        "name": entry.get("id", "custom_form"),
-        "unlockOnSkillLevel": int(entry.get("nivel_habilidade", 1)),
-        "auraColor": aura or "#FFFFFF",
-        "hairColor": hair or "#FFFFFF",
-        "hairType": str(vis.get("tipo_cabelo", "base")),
-        "modelType": str(vis.get("tipo_modelo", "player")),
+    raios = vis.get("raios", {}) if isinstance(vis.get("raios"), dict) else {}
+    raw_ht = str(vis.get("tipo_cabelo") or "base").strip().lower()
+    raw_cm = str(vis.get("modelo_custom") or "").strip()
+    if not raw_cm and vis.get("tipo_modelo") == "buff":
+        raw_cm = "buffed"
+    elif not raw_cm and vis.get("tipo_modelo") == "slim":
+        raw_cm = "slim"
+
+    out = {
+        "name": validate_form_key(entry.get("id", "custom_form")),
+        "unlockOnSkillLevel": int(_clamp_raw_num("unlockOnSkillLevel", max(1, int(entry.get("nivel_habilidade", 1) or 1)))),
+        "formCombo": "",
+        "customModel": raw_cm,
+        "keepBaseFormHeadBones": False,
+        "hideTail": False if vis.get("has_tail") is not False else True,
+        "transformationAnimation": "transf.generic",
+        "bodyColor1": _normalize_hex_str(vis.get("cor_pele")),
+        "bodyColor2": _normalize_hex_str(vis.get("cor_pele_2")),
+        "bodyColor3": _normalize_hex_str(vis.get("cor_pele_3")),
+        "hairType": raw_ht,
+        "forcedHairCode": str(vis.get("hair_code_forcado") or ""),
+        "hairColor": _normalize_hex_str(vis.get("cor_cabelo")) or "#FFFFFF",
+        "eye1Color": _normalize_hex_str(vis.get("cor_olho_1")),
+        "eye2Color": _normalize_hex_str(vis.get("cor_olho_2")),
+        "auraType": str(vis.get("tipo_aura") or "kakarot"),
+        "auraType3D": str(vis.get("aura_3d_type") or "userPreference"),
+        "auraLayer": 0,
+        "auraColor": _normalize_hex_str(vis.get("cor_aura")) or "#FFFFFF",
+        "hasLightnings": bool(raios.get("ativo", False)),
+        "lightningColor": _normalize_hex_str(raios.get("cor")) if raios.get("ativo") else "",
+        "modelScaling": model_scaling,
         "outlineShader": {"enabled": False, "primaryColor": "#FFFFFF"},
-        "strMultiplier": float(mults.get("forca_str", 1.0)),
-        "pwrMultiplier": float(mults.get("poder_ki_pwr", 1.0)),
-        "defMultiplier": float(mults.get("defesa_def", 1.0)),
-        "skpMultiplier": float(mults.get("golpe_skp", 1.0)),
-        "stmMultiplier": float(mults.get("estamina_stm", 1.0)),
-        "vitMultiplier": float(mults.get("vitalidade_vit", 1.0)),
-        "eneMultiplier": float(mults.get("energia_ene", 1.0)),
-        "speedMultiplier": float(mults.get("velocidade_spd", 1.0)),
-        "attackSpeed": float(mults.get("velocidade_ataque", 1.0)),
-        "staminaDrainMultiplier": float(drenos.get("mult_estamina_golpe", 1.0)),
-        "energyDrain": float(drenos.get("energia_ki", 0.0)),
-        "staminaDrain": float(drenos.get("estamina", 0.0)),
-        "healthDrain": float(drenos.get("vida", 0.0)),
+        "strMultiplier": float(_clamp_raw_num("strMultiplier", float(mults.get("forca_str", 1.0)))),
+        "pwrMultiplier": float(_clamp_raw_num("pwrMultiplier", float(mults.get("poder_ki_pwr", 1.0)))),
+        "defMultiplier": float(_clamp_raw_num("defMultiplier", float(mults.get("defesa_def", 1.0)))),
+        "skpMultiplier": float(_clamp_raw_num("skpMultiplier", float(mults.get("golpe_skp", 1.0)))),
+        "stmMultiplier": float(_clamp_raw_num("stmMultiplier", float(mults.get("estamina_stm", 1.0)))),
+        "vitMultiplier": float(_clamp_raw_num("vitMultiplier", float(mults.get("vitalidade_vit", 1.0)))),
+        "eneMultiplier": float(_clamp_raw_num("eneMultiplier", float(mults.get("energia_ene", 1.0)))),
+        "speedMultiplier": float(_clamp_raw_num("speedMultiplier", float(mults.get("velocidade_spd", 1.0)))),
+        "attackSpeed": float(_clamp_raw_num("attackSpeed", float(mults.get("velocidade_ataque", 1.0)))),
+        "staminaDrainMultiplier": float(_clamp_raw_num("staminaDrainMultiplier", float(drenos.get("mult_estamina_golpe", 1.0)))),
+        "energyDrain": float(_clamp_raw_num("energyDrain", float(drenos.get("energia_ki", 0.0)))),
+        "staminaDrain": float(_clamp_raw_num("staminaDrain", float(drenos.get("estamina", 0.0)))),
+        "healthDrain": float(_clamp_raw_num("healthDrain", float(drenos.get("vida", 0.0)))),
         "formStackable": bool(drenos.get("acumulavel", True)),
-        "stackDrainMultiplier": float(drenos.get("mult_dreno_stack", 2.0)),
-        "maxMastery": float(maestria.get("maestria_maxima", 100.0)),
-        "masteryPerHitDealt": float(maestria.get("ganho_golpe_dado", 0.025)),
-        "masteryPerHitReceived": float(maestria.get("ganho_dano_recebido", 0.025)),
-        "passiveMasteryEveryFiveSeconds": float(maestria.get("ganho_passivo_5s", 0.01)),
-        "maxCostMultiplier": float(maestria.get("mult_custo_maestria_max", 0.75)),
-        "maxStatsMultiplier": float(maestria.get("mult_status_maestria_max", 1.0)),
-        "instantTransformOnMastery": float(
-            maestria.get("maestria_transf_instantanea", 40.0)
-        ),
-        "requiredDMZLevel": int(reqs.get("nivel_dmz_minimo", 1)),
-        "levelRequisite": int(reqs.get("nivel_requisito", 0)),
+        "stackDrainMultiplier": float(_clamp_raw_num("stackDrainMultiplier", float(drenos.get("mult_dreno_stack", 2.0)))),
+        "maxMastery": float(_clamp_raw_num("maxMastery", float(maestria.get("maestria_maxima", 100.0)))),
+        "masteryPerHitDealt": float(_clamp_raw_num("masteryPerHitDealt", float(maestria.get("ganho_golpe_dado", 0.025)))),
+        "masteryPerHitReceived": float(_clamp_raw_num("masteryPerHitReceived", float(maestria.get("ganho_dano_recebido", 0.025)))),
+        "passiveMasteryEveryFiveSeconds": float(_clamp_raw_num("passiveMasteryEveryFiveSeconds", float(maestria.get("ganho_passivo_5s", 0.01)))),
+        "maxCostMultiplier": float(_clamp_raw_num("maxCostMultiplier", float(maestria.get("mult_custo_maestria_max", 0.75)))),
+        "maxStatsMultiplier": float(_clamp_raw_num("maxStatsMultiplier", float(maestria.get("mult_status_maestria_max", 1.0)))),
+        "instantTransformOnMastery": float(_clamp_raw_num("instantTransformOnMastery", float(maestria.get("maestria_transf_instantanea", 40.0)))),
+        "requiredDMZLevel": max(1, int(_clamp_raw_num("requiredDMZLevel", int(reqs.get("nivel_dmz_minimo", 1) or 1)))),
+        "levelRequisite": int(_clamp_raw_num("levelRequisite", int(reqs.get("nivel_requisito", 0)))),
         "sagaRequisite": str(reqs.get("saga") or ""),
         "formRequisite": str(reqs.get("forma_previa") or ""),
+        "formRequisiteType": "all",
         "incompatibleWith": list(reqs.get("incompativel_com", [])),
     }
+    return out
 
 
 def _sync_race_files(
@@ -798,6 +1270,23 @@ def _sync_race_files(
             if char_modified:
                 char_doc = {**char_doc, "formSkillsCosts": fsc}
 
+    if char_doc is not None and r_obj.get("_groups_reordered"):
+        tree_keys = list(r_obj.get("arvores_de_transformacao", {}).keys())
+        cur_fsc = dict(char_doc.get("formSkillsCosts", {}))
+        reordered_fsc: dict[str, Any] = {}
+        for tk in tree_keys:
+            if tk in cur_fsc:
+                reordered_fsc[tk] = cur_fsc[tk]
+        for k, v in cur_fsc.items():
+            if k not in reordered_fsc:
+                reordered_fsc[k] = v
+        if reordered_fsc != cur_fsc:
+            char_doc["formSkillsCosts"] = reordered_fsc
+            char_modified = True
+        if char_doc.get("formLines") != tree_keys:
+            char_doc["formLines"] = tree_keys
+            char_modified = True
+
     if char_doc is not None and char_modified:
         atomic_save_json(char_path, char_doc)
         updated += 1
@@ -845,7 +1334,11 @@ def apply_catalog_to_modpack(
 
     backup_dir = get_backups_dir()
     backup_file: str | None = None
+    mirror_dir: str | None = None
     if create_backup and files_to_backup:
+        mirror_dir = ensure_original_restore_point(
+            files_to_backup, dmz_root=safe_dmz, backups_dir=backup_dir
+        )
         backup_file = create_modpack_backup_zip(
             files_to_backup, dmz_root=safe_dmz, backups_dir=backup_dir
         )
@@ -986,22 +1479,96 @@ def apply_catalog_to_modpack(
 
 _ADDONS_CACHE: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 
+ECOSYSTEM_MODS_INFO: dict[str, dict[str, Any]] = {
+    "dragonminez": {
+        "display_name": "DragonMineZ (Core)",
+        "category": "principal",
+        "config_folder": "config/dragonminez/",
+        "aura_style": "dragonminez",
+    },
+    "dmzultra": {
+        "display_name": "DMZ Ultra",
+        "category": "principal",
+        "config_folder": "config/dmzultra/",
+        "aura_style": "dmzultra",
+    },
+    "dmzsparking": {
+        "display_name": "DMZ Sparking! ZERO",
+        "category": "principal",
+        "config_folder": "config/dmzsparking/",
+        "aura_style": "dmzsparking",
+    },
+    "dmzrevamp": {
+        "display_name": "DMZ Revamp",
+        "category": "principal",
+        "config_folder": "config/dmzrevamp/",
+        "aura_style": None,
+    },
+    "dmzlayers": {
+        "display_name": "DMZ Layers",
+        "category": "principal",
+        "config_folder": "config/dmz_layers/",
+        "aura_style": None,
+    },
+    "dmz_passives_plus": {
+        "display_name": "DMZ Passives Plus",
+        "category": "principal",
+        "config_folder": "config/dmz_passives_plus/",
+        "aura_style": None,
+    },
+    "apothicdmz": {
+        "display_name": "Apothic DMZ",
+        "category": "complementar",
+        "config_folder": "",
+        "aura_style": None,
+    },
+    "dmz_spellbooks": {
+        "display_name": "DMZ Spellbooks",
+        "category": "complementar",
+        "config_folder": "",
+        "aura_style": None,
+    },
+}
+
+
+def _iter_mods_jar_files(mods_dir: str) -> list[tuple[str, str]]:
+    """Return sorted `(filename, full_path)` for `.jar` and `.jar.disabled` in `mods/` and `mods/principais/`."""
+    found: list[tuple[str, str]] = []
+    search_dirs = [mods_dir]
+    sub_principais = os.path.join(mods_dir, "principais")
+    if os.path.isdir(sub_principais):
+        search_dirs.append(sub_principais)
+    seen_names: set[str] = set()
+    for sdir in search_dirs:
+        if not os.path.isdir(sdir):
+            continue
+        for fname in sorted(os.listdir(sdir)):
+            low = fname.lower()
+            if not (low.endswith(".jar") or low.endswith(".jar.disabled")):
+                continue
+            if fname in seen_names:
+                continue
+            seen_names.add(fname)
+            found.append((fname, os.path.join(sdir, fname)))
+    return found
+
 
 def scan_dmz_addons(instance_dir: str | None, force: bool = False) -> list[dict[str, Any]]:
-    """Scan mods directory for DMZ addons and return structured status and metadata."""
+    """Scan mods directory (and `mods/principais/`) for DMZ ecosystem mods & addons."""
     if not instance_dir or not os.path.isdir(instance_dir):
         return []
     mods_dir = os.path.join(instance_dir, "mods")
     if not os.path.isdir(mods_dir):
         return []
 
+    resolved_mods_key = str(Path(mods_dir).resolve())
     try:
         mtime = os.path.getmtime(mods_dir)
     except OSError:
         mtime = 0.0
 
-    if not force and mods_dir in _ADDONS_CACHE:
-        cached_mtime, cached_list = _ADDONS_CACHE[mods_dir]
+    if not force and resolved_mods_key in _ADDONS_CACHE:
+        cached_mtime, cached_list = _ADDONS_CACHE[resolved_mods_key]
         if cached_mtime == mtime:
             return copy.deepcopy(cached_list)
 
@@ -1017,16 +1584,16 @@ def scan_dmz_addons(instance_dir: str | None, force: bool = False) -> list[dict[
         "super",
         "customforms",
         "bleed",
+        "apothic",
+        "spellbook",
+        "revamp",
+        "layers",
+        "passives",
     )
 
-    for fname in sorted(os.listdir(mods_dir)):
+    for fname, fpath in _iter_mods_jar_files(mods_dir):
         low = fname.lower()
         is_jar = low.endswith(".jar")
-        is_disabled = low.endswith(".jar.disabled")
-        if not (is_jar or is_disabled):
-            continue
-
-        fpath = os.path.join(mods_dir, fname)
         try:
             size_mb = round(os.path.getsize(fpath) / (1024 * 1024), 2)
         except OSError:
@@ -1086,6 +1653,10 @@ def scan_dmz_addons(instance_dir: str | None, force: bool = False) -> list[dict[
         except (OSError, zipfile.BadZipFile):
             pass
 
+        eco_info = ECOSYSTEM_MODS_INFO.get(mod_id.lower())
+        if eco_info:
+            is_dmz_addon = True
+
         if is_dmz_addon:
             addons.append(
                 {
@@ -1101,11 +1672,14 @@ def scan_dmz_addons(instance_dir: str | None, force: bool = False) -> list[dict[
                     ),
                     "enabled": enabled,
                     "size_mb": size_mb,
+                    "category": eco_info["category"] if eco_info else "addon",
+                    "config_folder": eco_info["config_folder"] if eco_info else "",
+                    "aura_style": eco_info["aura_style"] if eco_info else None,
                     "contributed_forms": sorted(set(contributed_forms)),
                 }
             )
 
-    _ADDONS_CACHE[mods_dir] = (mtime, copy.deepcopy(addons))
+    _ADDONS_CACHE[resolved_mods_key] = (mtime, copy.deepcopy(addons))
     return addons
 
 
@@ -1118,28 +1692,231 @@ def toggle_addon_mod(
     """Safely enable or disable a mod by renaming between .jar and .jar.disabled."""
     safe_inst = validate_allowed_path(instance_dir, allowed_roots=allowed_roots)
     mods_dir = os.path.join(safe_inst, "mods")
+    _ADDONS_CACHE.pop(str(Path(mods_dir).resolve()), None)
     _ADDONS_CACHE.pop(mods_dir, None)
     if not os.path.isdir(mods_dir):
         raise FileNotFoundError(f"Pasta de mods não encontrada: {mods_dir}")
 
     clean_fname = os.path.basename(filename)
     cur_path = os.path.join(mods_dir, clean_fname)
+    target_dir = mods_dir
     if not os.path.isfile(cur_path):
-        raise FileNotFoundError(
-            f"Arquivo do mod não encontrado: {clean_fname}"
-        )
+        sub_path = os.path.join(mods_dir, "principais", clean_fname)
+        if os.path.isfile(sub_path):
+            cur_path = sub_path
+            target_dir = os.path.join(mods_dir, "principais")
+        else:
+            raise FileNotFoundError(
+                f"Arquivo do mod não encontrado: {clean_fname}"
+            )
 
     if enable:
         if clean_fname.endswith(".jar.disabled"):
             new_fname = clean_fname[:-9]
-            new_path = os.path.join(mods_dir, new_fname)
+            new_path = os.path.join(target_dir, new_fname)
             os.rename(cur_path, new_path)
             return {"ok": True, "filename": new_fname, "enabled": True}
         return {"ok": True, "filename": clean_fname, "enabled": True}
     else:
         if clean_fname.endswith(".jar"):
             new_fname = clean_fname + ".disabled"
-            new_path = os.path.join(mods_dir, new_fname)
+            new_path = os.path.join(target_dir, new_fname)
             os.rename(cur_path, new_path)
             return {"ok": True, "filename": new_fname, "enabled": False}
         return {"ok": True, "filename": clean_fname, "enabled": False}
+
+
+_MOD_ASSETS_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+
+ASSET_BLACKLIST_TOKENS = (
+    "/item/",
+    "/items/",
+    "/block/",
+    "/blocks/",
+    "/gui/",
+    "/armor/",
+    "/armors/",
+    "/models/item",
+    "/structures/",
+    "/projectiles/",
+    "/weapons/",
+    "/icons/",
+    "/hud/",
+    "/environment/",
+)
+
+
+def find_mods_directory(config_or_instance_dir: str | Path | None) -> str | None:
+    """Locate the mods folder related to a DMZ config or instance directory."""
+    if not config_or_instance_dir:
+        return None
+    p = Path(config_or_instance_dir)
+    candidates = [
+        p.parent.parent / "mods",  # config/dragonminez -> instance/mods
+        p.parent / "mods",         # config -> instance/mods
+        p / "mods",                # instance -> instance/mods
+        p / "../mods",
+    ]
+    for c in candidates:
+        try:
+            resolved = c.resolve()
+            if resolved.is_dir():
+                return str(resolved)
+        except Exception:
+            pass
+    return None
+
+
+def scan_mod_assets(
+    mods_dir: str | Path,
+    force: bool = False,
+    allowed_roots: list[str] | None = None,
+) -> dict[str, Any]:
+    """Scan .jar files in mods folder in memory and extract character GeckoLib models (.geo.json) and textures (.png)."""
+    if not mods_dir or not os.path.isdir(str(mods_dir)):
+        return {"models": [], "textures": [], "mods_scanned": 0, "models_count": 0, "textures_count": 0}
+
+    safe_mods_dir = os.path.realpath(str(mods_dir))
+    mtime = os.path.getmtime(safe_mods_dir)
+    if not force and safe_mods_dir in _MOD_ASSETS_CACHE:
+        cached_mtime, cached_val = _MOD_ASSETS_CACHE[safe_mods_dir]
+        if cached_mtime == mtime:
+            return copy.deepcopy(cached_val)
+
+    models: list[dict[str, Any]] = []
+    textures: list[dict[str, Any]] = []
+    mods_scanned = 0
+
+    for jname, jpath_str in _iter_mods_jar_files(safe_mods_dir):
+        if not jname.lower().endswith(".jar"):
+            continue
+        mods_scanned += 1
+        try:
+            with zipfile.ZipFile(jpath_str, "r") as z:
+                namelist = z.namelist()
+                for n in namelist:
+                    nl = n.lower()
+                    if any(blk in nl for blk in ASSET_BLACKLIST_TOKENS):
+                        continue
+                    if n.endswith(".geo.json"):
+                        cat = "other"
+                        if any(k in nl for k in ("hair", "pelo", "cabelo", "form_parts")):
+                            cat = "hair"
+                        elif any(k in nl for k in ("tail", "cola")):
+                            cat = "tail"
+                        elif any(k in nl for k in ("horn", "antenna", "oreja", "cuerno")):
+                            cat = "horn"
+                        elif any(k in nl for k in ("race", "frostdemon", "bioandroid", "majin", "glind", "body", "human", "oozaru")):
+                            cat = "body"
+                        elif "aura" in nl or "spark" in nl:
+                            cat = "aura"
+                        elif "sagas" in nl:
+                            cat = "sagas"
+
+                        ident = Path(n).stem
+                        bnames: list[str] = []
+                        tex_w, tex_h = 64, 64
+                        try:
+                            raw_data = json.loads(z.read(n).decode("utf-8", errors="ignore"))
+                            geos = raw_data.get("minecraft:geometry", [])
+                            if geos:
+                                g0 = geos[0]
+                                ident = g0.get("description", {}).get("identifier", ident)
+                                tex_w = g0.get("description", {}).get("texture_width", 64)
+                                tex_h = g0.get("description", {}).get("texture_height", 64)
+                                bnames = [b.get("name", "") for b in g0.get("bones", []) if b.get("name")]
+                        except Exception:
+                            pass
+
+                        display = Path(n).name.replace(".geo.json", "").replace("_", " ").title()
+                        models.append({
+                            "id": ident,
+                            "display_name": display,
+                            "jar": jname,
+                            "path": n,
+                            "category": cat,
+                            "bones": bnames[:25],
+                            "texture_size": [tex_w, tex_h],
+                        })
+
+                    elif n.endswith(".png") and "textures" in n:
+                        if any(k in nl for k in ("race", "aura", "hair", "skin", "eye", "body", "effect", "particle", "entity", "form_parts")):
+                            cat = "other"
+                            if "aura" in nl or "/ki/" in nl:
+                                cat = "aura"
+                            elif "hair" in nl:
+                                cat = "hair"
+                            elif "eye" in nl or "face" in nl:
+                                cat = "eyes"
+                            elif any(k in nl for k in ("race", "skin", "body", "entity")):
+                                cat = "skin"
+
+                            display = Path(n).name.replace(".png", "").replace("_", " ").title()
+                            textures.append({
+                                "id": n,
+                                "display_name": display,
+                                "jar": jname,
+                                "path": n,
+                                "category": cat,
+                            })
+        except Exception:
+            pass
+
+    result = {
+        "models": models,
+        "textures": textures,
+        "mods_scanned": mods_scanned,
+        "models_count": len(models),
+        "textures_count": len(textures),
+    }
+    _MOD_ASSETS_CACHE[safe_mods_dir] = (mtime, copy.deepcopy(result))
+    return result
+
+
+def read_mod_asset(
+    mods_dir: str | Path,
+    jar_name: str,
+    internal_path: str,
+    allowed_roots: list[str] | None = None,
+) -> bytes | None:
+    """Read binary bytes of a GeckoLib model or PNG texture from a mod .jar archive."""
+    if not mods_dir or not jar_name or not internal_path:
+        return None
+    safe_mods_dir = os.path.realpath(str(mods_dir))
+    clean_jar = os.path.basename(jar_name)
+    jar_path = os.path.join(safe_mods_dir, clean_jar)
+    if not os.path.isfile(jar_path):
+        alt_path = os.path.join(safe_mods_dir, "principais", clean_jar)
+        if os.path.isfile(alt_path):
+            jar_path = alt_path
+        else:
+            return None
+
+    norm_internal = internal_path.replace("\\", "/").lstrip("/")
+    if ".." in norm_internal:
+        return None
+
+    try:
+        with zipfile.ZipFile(jar_path, "r") as z:
+            if norm_internal in z.namelist():
+                return z.read(norm_internal)
+    except Exception:
+        return None
+    return None
+
+
+def get_bundled_assets_manifest() -> dict[str, Any]:
+    """Return the bundled 3D character assets manifest from `assets/dmz_bundled_cache/asset_manifest.json`."""
+    base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    manifest_file = base_dir / "assets" / "dmz_bundled_cache" / "asset_manifest.json"
+    if manifest_file.is_file():
+        try:
+            return json.loads(manifest_file.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    try:
+        from extract_dmz_bundled_assets import ensure_bundled_cache_populated
+
+        return ensure_bundled_cache_populated()
+    except Exception:
+        return {"hairs": [], "bodies": [], "skins": [], "overlays": [], "auras": {}}

@@ -1,0 +1,28 @@
+{
+  "name": "Solaris",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFE11A",
+    "inner": "#FFF6A0",
+    "core": "#FFFFFF",
+    "edge": "#FF9A1A",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.2
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFD24A",
+      "rate": 0.35
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "#FFF0A0",
+      "alpha": 0.75
+    }
+  ]
+}

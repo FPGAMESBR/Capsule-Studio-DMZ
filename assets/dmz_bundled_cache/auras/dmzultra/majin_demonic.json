@@ -1,0 +1,28 @@
+{
+  "name": "Demonic Majin",
+  "kind": "invented",
+  "colors": {
+    "skin": "#B36BFF",
+    "inner": "#FF6FD0",
+    "core": "#FFE6FA",
+    "edge": "#FF6FD0",
+    "edgeAmount": 0.5
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FF8FA3",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#E0B8FF",
+      "rate": 0.3
+    },
+    {
+      "kind": "spark",
+      "color": "#FF8FA3",
+      "rate": 0.25
+    }
+  ]
+}

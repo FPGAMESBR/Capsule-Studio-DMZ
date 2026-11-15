@@ -1,0 +1,26 @@
+{
+  "name": "Mecha Frieza",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "#FF6052",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.2
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FF6052",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#FF8A6A",
+      "rate": 0.3
+    }
+  ]
+}

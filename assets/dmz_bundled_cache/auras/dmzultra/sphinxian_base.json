@@ -1,0 +1,38 @@
+{
+  "name": "Sphinxian ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "mix($form,#E8B04A,0.35)",
+    "inner": "#FFE8A8",
+    "core": "#FFF8E0",
+    "edge": "#8A5A1A",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "tongues": 1.1
+  },
+  "particles": [
+    {
+      "kind": "sand",
+      "color": "#D8B070",
+      "rate": 0.8,
+      "swirl": 0.15,
+      "life": 26
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "vortex",
+      "color": "#E8C47A",
+      "color2": "#FFF0C0",
+      "alpha": 0.75
+    }
+  ],
+  "ground": {
+    "color": "#E8C47A",
+    "swirl": 0.6
+  },
+  "sound": {
+    "pitch": 0.95
+  }
+}

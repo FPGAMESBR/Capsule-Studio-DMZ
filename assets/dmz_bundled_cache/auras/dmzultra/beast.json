@@ -1,0 +1,49 @@
+{
+  "name": "Beast",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,$extra,0.3)",
+    "core": "light($form,0.85)",
+    "edge": "$extra",
+    "edgeAmount": 0.5
+  },
+  "shape": {
+    "tongues": 1.45,
+    "lines": 1.25,
+    "speed": 1.2,
+    "calm": 0.32,
+    "wild": 1.2,
+    "height": 1.1
+  },
+  "flicker": {
+    "rate": 26,
+    "depth": 0.09
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.7
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.45)",
+      "rate": 0.35,
+      "rise": 0.06
+    },
+    {
+      "kind": "mote",
+      "color": "light($extra,0.4)",
+      "rate": 0.2,
+      "rise": 0.05
+    }
+  ],
+  "ground": {
+    "color": "mix($form,$extra,0.35)",
+    "cracks": 1.4
+  },
+  "sound": {
+    "pitch": 0.9
+  }
+}

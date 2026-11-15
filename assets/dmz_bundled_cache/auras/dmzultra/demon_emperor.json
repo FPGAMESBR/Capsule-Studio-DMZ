@@ -1,0 +1,30 @@
+{
+  "name": "Demon Emperor",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "$extra",
+    "core": "#FFFFFF",
+    "edge": "#7A2CFF",
+    "edgeAmount": 0.55
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#C9A6FF",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#C9A6FF",
+      "rate": 0.4
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "#C9A6FF",
+      "alpha": 0.7
+    }
+  ]
+}

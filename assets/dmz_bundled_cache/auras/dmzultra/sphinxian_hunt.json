@@ -1,0 +1,25 @@
+{
+  "extends": "sphinxian_base",
+  "name": "Hunting Instinct",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "#E8C47A",
+    "edgeAmount": 0.35
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.4
+  },
+  "ornaments": [
+    {
+      "kind": "vortex",
+      "color": "#E8C47A",
+      "color2": "light($form,0.5)",
+      "alpha": 0.75
+    }
+  ]
+}

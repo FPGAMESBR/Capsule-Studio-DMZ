@@ -1,0 +1,34 @@
+{
+  "name": "Guru's Awakening",
+  "kind": "invented",
+  "colors": {
+    "skin": "#B36BFF",
+    "inner": "#E0B8FF",
+    "core": "#FFF4FF",
+    "edge": "#5C2A8F",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.4
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#E0B8FF",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#E0B8FF",
+      "rate": 0.35
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "#C89AFF",
+      "alpha": 0.5,
+      "speed": 0.5
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "Golden Frieza",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FFB400",
+    "inner": "#FFD440",
+    "core": "#FFF0B0",
+    "edge": "#8A3BFF",
+    "edgeAmount": 0.2
+  },
+  "shape": {
+    "smooth": 0.35,
+    "tongues": 1.0,
+    "calm": 0.14
+  },
+  "flicker": {
+    "rate": 18,
+    "depth": 0.06
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#FFE07A",
+      "rate": 0.3,
+      "rise": 0.05
+    }
+  ],
+  "ground": {
+    "color": "#FFC83D"
+  },
+  "sound": {
+    "pitch": 1.05
+  }
+}

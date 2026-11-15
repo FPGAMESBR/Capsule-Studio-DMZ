@@ -1,0 +1,29 @@
+{
+  "name": "Giant Namekian",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.8)",
+    "edge": "mix($form,#7CFF5A,0.4)",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "width": 1.4,
+    "height": 1.15,
+    "speed": 0.8
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.5)",
+      "rate": 0.2
+    }
+  ],
+  "ground": {
+    "cracks": 1.4
+  },
+  "sound": {
+    "pitch": 0.75
+  }
+}

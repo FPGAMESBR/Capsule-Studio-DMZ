@@ -1,0 +1,74 @@
+{
+  "name": "Ultra Instinct Sign",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.55)",
+    "core": "#FFFFFF",
+    "edge": "light($form,0.7)",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "height": 0.95,
+    "width": 0.95,
+    "rise": 0.35,
+    "smooth": 0.8,
+    "tongues": 0.7,
+    "lines": 0.5,
+    "speed": 0.7,
+    "hollow": 0.95,
+    "calm": 0.06,
+    "wild": 0.5
+  },
+  "flicker": {
+    "rate": 9,
+    "depth": 0.12
+  },
+  "shell": {
+    "scale": 0.5,
+    "power": 0.75,
+    "skin": "#DDE6FF",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "smooth": 0.8,
+    "rise": 0.3
+  },
+  "lightning": {
+    "mode": "none",
+    "color": "$lightning",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "wisp",
+      "color": "#D8E2FF",
+      "rate": 0.25,
+      "rise": 0.05,
+      "life": 26
+    },
+    {
+      "kind": "mote",
+      "color": "#FFFFFF",
+      "rate": 0.2,
+      "rise": 0.04,
+      "life": 30
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#C8D4FF",
+      "alpha": 0.7
+    }
+  ],
+  "ground": {
+    "color": "#B8C4FF",
+    "glow": 0.7,
+    "cracks": 0.0,
+    "swirl": 0.3
+  },
+  "sound": {
+    "pitch": 1.25,
+    "volume": 0.7
+  }
+}

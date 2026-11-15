@@ -1,0 +1,6027 @@
+{
+  "default": "ki",
+  "forms": {
+    "*/beast/beast": "beast",
+    "*/friezabiodata/blackbioandroid": "black_frieza",
+    "*/friezabiodata/goldenbioandroid": "golden_frieza",
+    "*/frostgodforms/black": "black_frieza",
+    "*/frostgodforms/golden": "golden_frieza",
+    "*/godki/divineki": "divine_ki",
+    "*/godki/godki": "god_ki",
+    "*/kaioken/x10": "kaioken",
+    "*/kaioken/x100": "kaioken_x100",
+    "*/kaioken/x2": "kaioken",
+    "*/kaioken/x20": "kaioken",
+    "*/kaioken/x3": "kaioken",
+    "*/kaioken/x4": "kaioken",
+    "*/piccolobiodata/orangebioandroid": "orange_piccolo",
+    "*/piccolobiodata/orangegiantbioandroid": "orange_piccolo_giant",
+    "*/ultimate/ultimate": "ultimate",
+    "*/ultraego/mastered": "ultra_ego_mastered",
+    "*/ultraego/sign": "ultra_ego",
+    "*/ultrainstinct/mastered": "ui_mastered",
+    "*/ultrainstinct/sign": "ui_sign",
+    "*/ultrainstinct/true": "ui_true",
+    "angel/angelforms/attendant": "angel_halo",
+    "angel/angelforms/celestialguide": "angel_halo",
+    "angel/angelforms/haloawakening": "angel_halo",
+    "angel/godforms/autonomousgrace": "angel_grace",
+    "angel/godforms/grandradiance": "angel_radiance",
+    "angel/godforms/highangel": "angel_grace",
+    "angel/legendaryforms/lawlesslight": "angel_unbound",
+    "angel/legendaryforms/starbreaker": "angel_unbound",
+    "angel/legendaryforms/unboundhalo": "angel_unbound",
+    "angel/severedforms/dethroned": "angel_fallen",
+    "angel/severedforms/severedhalo": "angel_fallen",
+    "bioandroid/bioevolution/hyperperfect": "cell_hyper",
+    "bioandroid/bioevolution/perfect": "cell_perfect",
+    "bioandroid/bioevolution/semiperfect": "cell_semi",
+    "bioandroid/bioevolution/superperfect": "cell_super_perfect",
+    "bioandroid/bioevolution/ultraperfect": "cell_hyper",
+    "bioandroid/biogodforms/perfectblue": "bio_blue",
+    "bioandroid/biogodforms/perfectgod": "bio_god",
+    "bioandroid/cellmax/corruptedgiant": "cell_max",
+    "bioandroid/coreforms/absolutebio": "bio_core",
+    "bioandroid/coreforms/bioascension": "bio_core",
+    "bioandroid/coreforms/bioperfected": "bio_core",
+    "bioandroid/coreforms/evolutionarycore": "bio_core",
+    "bioandroid/coreforms/superperfectbio": "bio_core",
+    "bioandroid/geneticforms/absoluteperfection": "bio_core",
+    "bioandroid/geneticforms/imperfectgenesis": "bio_core",
+    "bioandroid/genomealien/alienstrain1": "genome",
+    "bioandroid/genomealien/alienstrain2": "genome",
+    "bioandroid/genomealien/alienstrain3": "genome",
+    "bioandroid/genomeandroid/androidstrain1": "genome",
+    "bioandroid/genomeandroid/androidstrain2": "genome",
+    "bioandroid/genomeandroid/androidstrain3": "genome",
+    "bioandroid/genomeangel/angelstrain1": "genome",
+    "bioandroid/genomeangel/angelstrain2": "genome",
+    "bioandroid/genomeangel/angelstrain3": "genome",
+    "bioandroid/genomedemon/demonstrain1": "genome",
+    "bioandroid/genomedemon/demonstrain2": "genome",
+    "bioandroid/genomedemon/demonstrain3": "genome",
+    "bioandroid/genomefrostdemon/frostdemonstrain1": "genome",
+    "bioandroid/genomefrostdemon/frostdemonstrain2": "genome",
+    "bioandroid/genomefrostdemon/frostdemonstrain3": "genome",
+    "bioandroid/genomeglind/glindstrain1": "genome",
+    "bioandroid/genomeglind/glindstrain2": "genome",
+    "bioandroid/genomeglind/glindstrain3": "genome",
+    "bioandroid/genomehuman/humanstrain1": "genome",
+    "bioandroid/genomehuman/humanstrain2": "genome",
+    "bioandroid/genomehuman/humanstrain3": "genome",
+    "bioandroid/genomemajin/majinstrain1": "genome",
+    "bioandroid/genomemajin/majinstrain2": "genome",
+    "bioandroid/genomemajin/majinstrain3": "genome",
+    "bioandroid/genomenamekian/namekianstrain1": "genome",
+    "bioandroid/genomenamekian/namekianstrain2": "genome",
+    "bioandroid/genomenamekian/namekianstrain3": "genome",
+    "bioandroid/genomesaiyan/saiyanstrain1": "genome",
+    "bioandroid/genomesaiyan/saiyanstrain2": "genome",
+    "bioandroid/genomesaiyan/saiyanstrain3": "genome",
+    "bioandroid/genomesphinxian/sphinxianstrain1": "genome",
+    "bioandroid/genomesphinxian/sphinxianstrain2": "genome",
+    "bioandroid/genomesphinxian/sphinxianstrain3": "genome",
+    "bioandroid/genometaimujin/taimujinstrain1": "genome",
+    "bioandroid/genometaimujin/taimujinstrain2": "genome",
+    "bioandroid/genometaimujin/taimujinstrain3": "genome",
+    "bioandroid/legendaryforms/xeno": "cell_xeno",
+    "bioandroid/legendaryforms/xenofp": "cell_xeno",
+    "bioandroid/legendaryforms/xenomax": "cell_xeno",
+    "bioandroid/parasiteforms/hellcorruption": "hell_corruption",
+    "bioandroid/parasiteforms/tuffleparasite": "tuffle",
+    "demon/makaioshinforms/awakening": "demon_makaioshin",
+    "demon/makaioshinforms/beast": "demon_makaioshin",
+    "demon/makaioshinforms/demonking": "demon_makaioshin",
+    "demon/souleaterforms/crimsonregent": "demon_crimson",
+    "demon/souleaterforms/demonemperor": "demon_emperor",
+    "demon/souleaterforms/soulharvester": "demon_soul_harvester",
+    "demon/superforms/archdemon": "demon_awakened",
+    "demon/superforms/awakened": "demon_awakened",
+    "demon/superforms/sovereign": "demon_awakened",
+    "frostdemon/emperorforms/frozensovereign": "frozen_sovereign",
+    "frostdemon/emperorforms/hellfireemperor": "hellfire_emperor",
+    "frostdemon/evolutionforms/fifth": "frost_fifth",
+    "frostdemon/evolutionforms/fifthfullpower": "frost_fifth",
+    "frostdemon/evolutionforms/final": "frost_final",
+    "frostdemon/evolutionforms/fullpower": "frost_full_power",
+    "frostdemon/evolutionforms/second": "frost_evolution",
+    "frostdemon/evolutionforms/third": "frost_evolution",
+    "frostdemon/glacierforms/absolutefrost": "glacier_void",
+    "frostdemon/glacierforms/divinefrost": "glacier_divine",
+    "frostdemon/glacierforms/emperorfrost": "glacier",
+    "frostdemon/glacierforms/eternalfrost": "glacier_void",
+    "frostdemon/glacierforms/truefrost": "glacier",
+    "frostdemon/legendaryforms/mecha": "mecha",
+    "frostdemon/legendaryforms/metal": "metal",
+    "frostdemon/legendaryforms/metalcore": "metal_core",
+    "frostdemon/tyrantforms/chilledlegacy": "chilled",
+    "frostdemon/tyrantforms/darkemperor": "dark_emperor",
+    "frostdemon/tyrantforms/goldencooler": "golden_cooler",
+    "glind/kishinforms/demongodawakened": "glind_kishin",
+    "glind/kishinforms/demongodtrue": "glind_kishin",
+    "glind/legendaryforms/darkking": "glind_dark_king",
+    "glind/legendaryforms/timepower_darkking": "glind_time_dark",
+    "glind/legendaryforms/timepower_realmoflight": "glind_realm_light",
+    "glind/legendaryforms/transcended": "glind_true",
+    "glind/superforms/absorption": "glind_super",
+    "glind/superforms/buffed": "glind_rage",
+    "glind/superforms/outofcontrol": "glind_rage",
+    "glind/superforms/super": "glind_super",
+    "glind/superforms/trueform": "glind_true",
+    "heeter/superforms/berserkheeter": "heeter_berserk",
+    "heeter/superforms/evolvedheeter": "heeter_evolved",
+    "heeter/superforms/superheeter": "heeter",
+    "human/androidforms/androidbase": "android",
+    "human/androidforms/fusedandroid": "fused_android",
+    "human/androidforms/superandroid": "super_android",
+    "human/fistforms/beyondhuman": "human_fist",
+    "human/fistforms/divinemartialist": "human_fist_god",
+    "human/fistforms/godfist": "human_fist_god",
+    "human/fistforms/limitbreaker": "human_fist",
+    "human/fistforms/transcendent": "human_fist_god",
+    "human/gammaframeforms/gammaframe": "gamma",
+    "human/gammaframeforms/gammaoverdrive": "gamma",
+    "human/gammaframeforms/majincircuit": "majin_circuit",
+    "human/legendaryforms/chou_shiyoken": "shiyoken",
+    "human/legendaryforms/shin_shiyoken": "shiyoken",
+    "human/legendaryforms/shiyoken": "shiyoken",
+    "human/sageforms/craneascendant": "crane",
+    "human/sageforms/spiritbombsage": "spirit_sage",
+    "human/superforms/buffed": "human_buffed",
+    "human/superforms/fullpower": "human_full_power",
+    "human/superforms/overdrive": "human_overdrive",
+    "human/superforms/solaris": "solaris",
+    "human/superforms/supernova": "supernova",
+    "human/thrallforms/cybermercenary": "thrall",
+    "human/thrallforms/darkmasked": "thrall",
+    "human/thrallforms/majinthrall": "thrall",
+    "majin/chaosforms/absorbedascendant": "majin_demonic",
+    "majin/chaosforms/rampagemajin": "majin_chaos",
+    "majin/legendaryforms/giantinnocencedemon": "majin_innocence",
+    "majin/legendaryforms/innocencedemon": "majin_innocence",
+    "majin/legendaryforms/superdemon": "super_buu",
+    "majin/maliceforms/absorptiontyrant": "dark_mask",
+    "majin/maliceforms/darkmaskbuu": "dark_mask",
+    "majin/maliceforms/hatredincarnate": "majin_hatred",
+    "majin/miraforms/chaosmajin": "majin_chaos",
+    "majin/miraforms/demonicmajin": "majin_demonic",
+    "majin/miraforms/divinemajin": "majin_divine",
+    "majin/miraforms/majinawakening": "majin_awaken",
+    "majin/miraforms/puremajin": "majin_awaken",
+    "majin/pureforms/evil": "evil_buu",
+    "majin/pureforms/kid": "kid_buu",
+    "majin/pureforms/primalmajin": "primal_majin",
+    "majin/pureforms/super": "super_buu",
+    "majin/pureforms/ultra": "ultra_buu",
+    "majin/reflectionforms/ascendedmimic": "mimic_ascended",
+    "majin/reflectionforms/godmimic": "mimic_god",
+    "majin/reflectionforms/goldenmimic": "mimic_gold",
+    "makaijin/abyssforms/abyssaldemon": "makaijin_abyss",
+    "makaijin/abyssforms/demonawakening": "makaijin_abyss",
+    "makaijin/abyssforms/demongod": "makaijin_demon_god",
+    "makaijin/abyssforms/demonsovereign": "makaijin_demon_god",
+    "makaijin/abyssforms/highdemon": "makaijin_abyss",
+    "makaijin/demonkingforms/kingofdemons": "makaijin_king",
+    "makaijin/demonkingforms/makaioshin": "makaijin_king",
+    "makaijin/infernalforms/demonrealmlord": "makaijin_inferno",
+    "makaijin/infernalforms/infernalflame": "makaijin_inferno",
+    "makaijin/legendaryforms/abyssborn": "makaijin_pit",
+    "makaijin/legendaryforms/giantofthepit": "makaijin_pit",
+    "makaijin/legendaryforms/pitlord": "makaijin_pit",
+    "makaijin/superforms/abyssalsovereign": "makaijin_blood",
+    "makaijin/superforms/demonblood": "makaijin_blood",
+    "makaijin/superforms/hornedfury": "makaijin_blood",
+    "makaijin/superforms/realmtyrant": "makaijin_blood",
+    "namekian/daimaoforms/demonkingmantle": "daimao",
+    "namekian/daimaoforms/demonkingyouth": "daimao",
+    "namekian/divineforms/awakenedgoldengiant": "orange_piccolo_giant",
+    "namekian/divineforms/golden": "orange_piccolo",
+    "namekian/divineforms/potentialunleashed": "piccolo_pu",
+    "namekian/divineforms/supernamekiangod": "super_namekian_god",
+    "namekian/dragonforms/guruawakening": "guru_awakening",
+    "namekian/dragonforms/porungaascendant": "porunga_ascendant",
+    "namekian/elderforms/ascendednamekian": "namek_elder",
+    "namekian/elderforms/awakenednamekian": "namek_elder",
+    "namekian/elderforms/divinenamekian": "namek_divine",
+    "namekian/elderforms/dragonnamekian": "namek_divine",
+    "namekian/elderforms/primalnamekian": "namek_primal",
+    "namekian/legendaryforms/buffednamek": "evil_namek",
+    "namekian/legendaryforms/evilgiantnamek": "evil_namek",
+    "namekian/legendaryforms/evilnamek": "evil_namek",
+    "namekian/superforms/dragonclan": "dragon_clan",
+    "namekian/superforms/fullpower": "namek_full_power",
+    "namekian/superforms/giant": "namek_giant",
+    "namekian/superforms/supernamekian": "super_namekian",
+    "saiyan/beastforms/beast": "beast",
+    "saiyan/corruptedforms/evilsaiyan": "evil_saiyan",
+    "saiyan/corruptedforms/evilsupersaiyan": "evil_ssj",
+    "saiyan/corruptedforms/majinmark": "majin_mark",
+    "saiyan/evildivineforms/supersaiyanrose": "rose",
+    "saiyan/evildivineforms/supersaiyanrose3": "rose_3",
+    "saiyan/evildivineforms/supersaiyanroseevolved": "rose_evolved",
+    "saiyan/evildivineforms/supersaiyanrosefullpower": "rose_full_power",
+    "saiyan/falseform/falsesupersaiyan": "false_ssj",
+    "saiyan/godforms/supersaiyanblue": "ssb",
+    "saiyan/godforms/supersaiyanblueevolved": "ssb_evolved",
+    "saiyan/godforms/supersaiyanblueperfected": "ssb_perfected",
+    "saiyan/godforms/supersaiyangod": "ssg",
+    "saiyan/godritual/supersaiyangodritual": "ssg_ritual",
+    "saiyan/legendaryforms/ikari": "lssj_wrath",
+    "saiyan/legendaryforms/ssjfullpower": "lssj",
+    "saiyan/legendaryforms/ssjhybrid": "lssj",
+    "saiyan/legendaryforms/ssjlegendary3": "lssj3",
+    "saiyan/legendaryforms/ssjlegendary4": "lssj4",
+    "saiyan/oozaru/goldenoozaru": "golden_oozaru",
+    "saiyan/oozaru/oozaru": "oozaru",
+    "saiyan/oozaru/supersaiyan4": "ssj4",
+    "saiyan/oozaru/supersaiyan4fp": "ssj4_full_power",
+    "saiyan/oozaru/supersaiyan4lb": "ssj4_limit_breaker",
+    "saiyan/oozaru/supersaiyan5": "ssj5",
+    "saiyan/ssgrades/supersaiyan": "ssj",
+    "saiyan/ssgrades/supersaiyangrade2": "ssj_grade2",
+    "saiyan/ssgrades/supersaiyangrade3": "ssj_grade3",
+    "saiyan/supersaiyan/supersaiyan2": "ssj2",
+    "saiyan/supersaiyan/supersaiyan3": "ssj3",
+    "saiyan/supersaiyan/supersaiyan4": "ssj4",
+    "saiyan/supersaiyan/supersaiyanmastered": "ssj_full_power",
+    "saiyan/ultraforms/ultra": "ultra_violet",
+    "saiyan/ultraforms/ultrassj2": "ultra_violet_2",
+    "saiyan/ultraforms/ultrassj3": "ultra_violet_3",
+    "saiyan/ultraforms/ultrassj4": "ultra_violet_4",
+    "seiunjin/blackholeforms/eventcollapse": "seiunjin_void",
+    "seiunjin/blackholeforms/voideater": "seiunjin_void",
+    "seiunjin/cosmosforms/eventhorizon": "seiunjin_cosmos",
+    "seiunjin/cosmosforms/starforged": "seiunjin_cosmos",
+    "seiunjin/legendaryforms/coronagiant": "seiunjin_flare",
+    "seiunjin/legendaryforms/flarebloom": "seiunjin_flare",
+    "seiunjin/legendaryforms/supernovaheart": "seiunjin_flare",
+    "seiunjin/superforms/nebula": "seiunjin_star",
+    "seiunjin/superforms/pulsar": "seiunjin_star",
+    "seiunjin/superforms/quasarbody": "seiunjin_star",
+    "seiunjin/superforms/starbirth": "seiunjin_star",
+    "sekhari/crownforms/celestialsekhari": "sekhari_crown",
+    "sekhari/crownforms/eternalsekhari": "sekhari_crown",
+    "sekhari/crownforms/royalsekhari": "sekhari_crown",
+    "sekhari/crownforms/sekhariascendant": "sekhari_crown",
+    "sekhari/crownforms/sphinxawakening": "sekhari_crown",
+    "sekhari/devourerforms/ammitascendant": "sekhari_devourer",
+    "sekhari/devourerforms/heartdevourer": "sekhari_devourer",
+    "sekhari/legendaryforms/dunetitan": "sekhari_feral",
+    "sekhari/legendaryforms/feralpride": "sekhari_feral",
+    "sekhari/legendaryforms/suneater": "sekhari_feral",
+    "sekhari/predatorforms/eclipseprowler": "sekhari_predator",
+    "sekhari/predatorforms/solarlion": "sekhari_predator",
+    "sekhari/superforms/awakenedguardian": "sekhari_mane",
+    "sekhari/superforms/divinebeast": "sekhari_mane",
+    "sekhari/superforms/pharaohascendant": "sekhari_crown",
+    "sekhari/superforms/sunmane": "sekhari_mane",
+    "sphinxian/divinehuntforms/celestialpredator": "sphinxian_divine",
+    "sphinxian/divinehuntforms/eclipsefang": "sphinxian_divine",
+    "sphinxian/divinehuntforms/moonstalker": "sphinxian_divine",
+    "sphinxian/superforms/apex": "sphinxian_hunt",
+    "sphinxian/superforms/huntinginstinct": "sphinxian_hunt",
+    "sphinxian/superforms/primordial": "sphinxian_hunt",
+    "taimujin/chronoforms/chronozenith": "taimujin_chrono",
+    "taimujin/chronoforms/pureprogress": "taimujin_chrono",
+    "taimujin/eonforms/chronowarrior": "taimujin_eon",
+    "taimujin/eonforms/eternaltaimujin": "taimujin_eon",
+    "taimujin/eonforms/temporalascendant": "taimujin_eon",
+    "taimujin/eonforms/temporalawakening": "taimujin_eon",
+    "taimujin/eonforms/timewalker": "taimujin_eon",
+    "taimujin/godforms/absolutetime": "taimujin_god",
+    "taimujin/godforms/divinechronos": "taimujin_god",
+    "taimujin/godforms/timesovereign": "taimujin_god",
+    "taimujin/legendaryforms/endofhours": "taimujin_torn",
+    "taimujin/legendaryforms/fracturedhour": "taimujin_torn",
+    "taimujin/legendaryforms/timetorn": "taimujin_torn",
+    "taimujin/ravagerforms/breakermask": "taimujin_ravager",
+    "taimujin/ravagerforms/chronoravager": "taimujin_ravager",
+    "taimujin/taimujinforms/chronofocus": "taimujin_focus",
+    "taimujin/taimujinforms/eternalassassin": "taimujin_focus",
+    "taimujin/taimujinforms/timebreaker": "taimujin_focus"
+  },
+  "groups": {
+    "*/beast": "beast",
+    "*/friezabiodata": "golden_frieza",
+    "*/frostgodforms": "golden_frieza",
+    "*/godki": "god_ki",
+    "*/kaioken": "kaioken",
+    "*/piccolobiodata": "orange_piccolo",
+    "*/ultimate": "ultimate",
+    "*/ultraego": "ultra_ego",
+    "*/ultrainstinct": "ui_sign",
+    "angel/angelforms": "angel_halo",
+    "angel/godforms": "angel_grace",
+    "angel/legendaryforms": "angel_unbound",
+    "angel/severedforms": "angel_fallen",
+    "bioandroid/bioevolution": "cell_perfect",
+    "bioandroid/biogodforms": "bio_god",
+    "bioandroid/cellmax": "cell_max",
+    "bioandroid/coreforms": "bio_core",
+    "bioandroid/geneticforms": "bio_core",
+    "bioandroid/genomealien": "genome",
+    "bioandroid/genomeandroid": "genome",
+    "bioandroid/genomeangel": "genome",
+    "bioandroid/genomedemon": "genome",
+    "bioandroid/genomefrostdemon": "genome",
+    "bioandroid/genomeglind": "genome",
+    "bioandroid/genomehuman": "genome",
+    "bioandroid/genomemajin": "genome",
+    "bioandroid/genomenamekian": "genome",
+    "bioandroid/genomesaiyan": "genome",
+    "bioandroid/genomesphinxian": "genome",
+    "bioandroid/genometaimujin": "genome",
+    "bioandroid/legendaryforms": "cell_xeno",
+    "bioandroid/parasiteforms": "tuffle",
+    "demon/makaioshinforms": "demon_makaioshin",
+    "demon/souleaterforms": "demon_crimson",
+    "demon/superforms": "demon_awakened",
+    "frostdemon/emperorforms": "frozen_sovereign",
+    "frostdemon/evolutionforms": "frost_evolution",
+    "frostdemon/glacierforms": "glacier",
+    "frostdemon/legendaryforms": "metal",
+    "frostdemon/tyrantforms": "chilled",
+    "glind/kishinforms": "glind_kishin",
+    "glind/legendaryforms": "glind_true",
+    "glind/superforms": "glind_super",
+    "heeter/superforms": "heeter",
+    "human/androidforms": "android",
+    "human/fistforms": "human_fist",
+    "human/gammaframeforms": "gamma",
+    "human/legendaryforms": "shiyoken",
+    "human/sageforms": "spirit_sage",
+    "human/superforms": "human_full_power",
+    "human/thrallforms": "thrall",
+    "majin/chaosforms": "majin_chaos",
+    "majin/legendaryforms": "majin_innocence",
+    "majin/maliceforms": "dark_mask",
+    "majin/miraforms": "majin_awaken",
+    "majin/pureforms": "kid_buu",
+    "majin/reflectionforms": "mimic_gold",
+    "makaijin/abyssforms": "makaijin_abyss",
+    "makaijin/demonkingforms": "makaijin_king",
+    "makaijin/infernalforms": "makaijin_inferno",
+    "makaijin/legendaryforms": "makaijin_pit",
+    "makaijin/superforms": "makaijin_blood",
+    "namekian/daimaoforms": "daimao",
+    "namekian/divineforms": "orange_piccolo",
+    "namekian/dragonforms": "guru_awakening",
+    "namekian/elderforms": "namek_elder",
+    "namekian/legendaryforms": "evil_namek",
+    "namekian/superforms": "namek_full_power",
+    "saiyan/beastforms": "beast",
+    "saiyan/corruptedforms": "evil_saiyan",
+    "saiyan/evildivineforms": "rose",
+    "saiyan/falseform": "false_ssj",
+    "saiyan/godforms": "ssb",
+    "saiyan/godritual": "ssg_ritual",
+    "saiyan/legendaryforms": "lssj",
+    "saiyan/oozaru": "oozaru",
+    "saiyan/ssgrades": "ssj",
+    "saiyan/supersaiyan": "ssj",
+    "saiyan/ultraforms": "ultra_violet",
+    "seiunjin/blackholeforms": "seiunjin_void",
+    "seiunjin/cosmosforms": "seiunjin_cosmos",
+    "seiunjin/legendaryforms": "seiunjin_flare",
+    "seiunjin/superforms": "seiunjin_star",
+    "sekhari/crownforms": "sekhari_crown",
+    "sekhari/devourerforms": "sekhari_devourer",
+    "sekhari/legendaryforms": "sekhari_feral",
+    "sekhari/predatorforms": "sekhari_predator",
+    "sekhari/superforms": "sekhari_mane",
+    "sphinxian/divinehuntforms": "sphinxian_divine",
+    "sphinxian/superforms": "sphinxian_hunt",
+    "taimujin/chronoforms": "taimujin_chrono",
+    "taimujin/eonforms": "taimujin_eon",
+    "taimujin/godforms": "taimujin_god",
+    "taimujin/legendaryforms": "taimujin_torn",
+    "taimujin/ravagerforms": "taimujin_ravager",
+    "taimujin/taimujinforms": "taimujin_focus"
+  },
+  "races": {
+    "angel": "angel_base",
+    "bioandroid": "bioandroid_base",
+    "cerealian": "cerealian_base",
+    "demon": "demon_base",
+    "frostdemon": "frostdemon_base",
+    "glind": "glind_base",
+    "heeter": "heeter_base",
+    "human": "human_base",
+    "majin": "majin_base",
+    "makaijin": "makaijin_base",
+    "namekian": "namekian_base",
+    "saiyan": "saiyan_base",
+    "seiunjin": "seiunjin_base",
+    "sekhari": "sekhari_base",
+    "sphinxian": "sphinxian_base",
+    "taimujin": "taimujin_base"
+  },
+  "bleach": {
+    "races": [
+      "bleach_hollow",
+      "bleach_quincy",
+      "soulreaper",
+      "fullbringer"
+    ],
+    "groups": [
+      "*/visoredmask",
+      "bioandroid/genomesoulreaper"
+    ]
+  },
+  "named": {
+    "jiren": "jiren",
+    "jiren_full": "jiren_full",
+    "toppo": "toppo",
+    "hit": "hit"
+  },
+  "accents": {
+    "evil_eye": "demon_evil_eye"
+  },
+  "styles": {
+    "android": {
+      "name": "Android",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.5)",
+        "core": "#FFFFFF",
+        "edge": "#9FE8FF",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "smooth": 0.5,
+        "hollow": 0.95,
+        "calm": 0.05,
+        "width": 0.9,
+        "height": 0.9
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#9FE8FF",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "#9FE8FF",
+          "size": 0.9,
+          "alpha": 0.35,
+          "speed": 1.0
+        }
+      ],
+      "ground": {
+        "glow": 0.6,
+        "cracks": 0.5
+      },
+      "sound": {
+        "pitch": 1.15,
+        "volume": 0.8
+      }
+    },
+    "angel_base": {
+      "extends": "angel_halo",
+      "name": "Angel ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.6)",
+        "core": "#FFFFFF",
+        "edge": "#9FD8FF",
+        "edgeAmount": 0.35
+      }
+    },
+    "angel_fallen": {
+      "name": "Severed Halo",
+      "kind": "invented",
+      "colors": {
+        "skin": "#24242C",
+        "inner": "#0C0C10",
+        "core": "#D8203A",
+        "edge": "#B0122B",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.7
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#B0122B",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#18181E",
+          "rate": 0.3
+        },
+        {
+          "kind": "petal",
+          "color": "#3A3A44",
+          "rate": 0.2,
+          "life": 40
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "halo",
+          "color": "#B0122B",
+          "color2": "#2E2E3A",
+          "alpha": 0.7,
+          "speed": 0.4
+        }
+      ]
+    },
+    "angel_grace": {
+      "extends": "angel_halo",
+      "name": "Autonomous Grace",
+      "kind": "invented",
+      "colors": {
+        "skin": "light($form,0.1)",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#B9A2FF",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "rise": 0.6,
+        "peel": 0.45,
+        "smooth": 0.5,
+        "tongues": 1.3,
+        "hollow": 0.94,
+        "calm": 0.08
+      },
+      "particles": [
+        {
+          "kind": "wisp",
+          "color": "#F4EEFF",
+          "rate": 0.4,
+          "life": 24
+        },
+        {
+          "kind": "petal",
+          "color": "#FFFFFF",
+          "rate": 0.2,
+          "life": 44
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "halo",
+          "color": "#FFFFFF",
+          "color2": "#E6DCFF",
+          "alpha": 0.95
+        },
+        {
+          "kind": "haze",
+          "color": "#F4EEFF",
+          "alpha": 0.6
+        }
+      ]
+    },
+    "angel_halo": {
+      "name": "Halo",
+      "kind": "invented",
+      "colors": {
+        "skin": "light($form,0.15)",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#9FD8FF",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.55,
+        "hollow": 0.94,
+        "calm": 0.06,
+        "tongues": 0.8,
+        "rise": 0.3
+      },
+      "flicker": {
+        "rate": 14,
+        "depth": 0.08
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#CFEFFF",
+        "rate": 0.35
+      },
+      "particles": [
+        {
+          "kind": "petal",
+          "color": "#FFFFFF",
+          "rate": 0.25,
+          "life": 44
+        },
+        {
+          "kind": "mote",
+          "color": "#EAF4FF",
+          "rate": 0.15
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "halo",
+          "color": "#FFFFFF",
+          "color2": "#CFEFFF",
+          "alpha": 0.9
+        }
+      ],
+      "ground": {
+        "glow": 0.6,
+        "cracks": 0.0
+      },
+      "sound": {
+        "pitch": 1.2,
+        "volume": 0.85
+      }
+    },
+    "angel_radiance": {
+      "extends": "angel_halo",
+      "name": "Grand Radiance: Perfected Instinct",
+      "kind": "invented",
+      "colors": {
+        "skin": "#E9EEF8",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#F2E2B0",
+        "edgeAmount": 0.55
+      },
+      "shape": {
+        "smooth": 0.75,
+        "hollow": 0.96,
+        "calm": 0.02,
+        "tongues": 0.5,
+        "rise": 0.2,
+        "width": 0.86,
+        "height": 0.92
+      },
+      "flicker": {
+        "rate": 8,
+        "depth": 0.04
+      },
+      "shell": {
+        "scale": 0.5,
+        "power": 0.55,
+        "skin": "#D9DEE8",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "smooth": 0.8
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#F6F1E0",
+        "rate": 0.12
+      },
+      "particles": [
+        {
+          "kind": "wisp",
+          "color": "#D9DEE8",
+          "rate": 0.22,
+          "life": 40
+        },
+        {
+          "kind": "orbit",
+          "color": "#F2E2B0",
+          "rate": 0.12
+        },
+        {
+          "kind": "mote",
+          "color": "#FFFFFF",
+          "rate": 0.3
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "halo",
+          "color": "#F2E2B0",
+          "color2": "#FFFFFF",
+          "alpha": 0.95
+        },
+        {
+          "kind": "rings",
+          "color": "#D9DEE8",
+          "color2": "#F2E2B0",
+          "alpha": 0.45,
+          "size": 1.1,
+          "speed": 0.35
+        },
+        {
+          "kind": "haze",
+          "color": "#E9EEF8",
+          "alpha": 0.3
+        }
+      ],
+      "ground": {
+        "color": "#D9DEE8",
+        "glow": 0.7,
+        "cracks": 0.0
+      }
+    },
+    "angel_unbound": {
+      "name": "Unbound Halo",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFF4C2",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#FF7A3D",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "tongues": 1.3,
+        "calm": 0.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFF4C2",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF9A5A",
+          "rate": 0.4
+        },
+        {
+          "kind": "petal",
+          "color": "#FFF4C2",
+          "rate": 0.15,
+          "life": 40
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "halo",
+          "color": "#FF7A3D",
+          "color2": "#FFF4C2",
+          "alpha": 0.9,
+          "speed": 2.5
+        }
+      ]
+    },
+    "beast": {
+      "name": "Beast",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,$extra,0.3)",
+        "core": "light($form,0.85)",
+        "edge": "$extra",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "tongues": 1.45,
+        "lines": 1.25,
+        "speed": 1.2,
+        "calm": 0.32,
+        "wild": 1.2,
+        "height": 1.1
+      },
+      "flicker": {
+        "rate": 26,
+        "depth": 0.09
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.7
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.45)",
+          "rate": 0.35,
+          "rise": 0.06
+        },
+        {
+          "kind": "mote",
+          "color": "light($extra,0.4)",
+          "rate": 0.2,
+          "rise": 0.05
+        }
+      ],
+      "ground": {
+        "color": "mix($form,$extra,0.35)",
+        "cracks": 1.4
+      },
+      "sound": {
+        "pitch": 0.9
+      }
+    },
+    "bio_blue": {
+      "extends": "ssb",
+      "name": "Perfect Blue",
+      "kind": "invented",
+      "colors": {
+        "skin": "#3DBAFF",
+        "inner": "#7FE6FF",
+        "core": "#FFFFFF",
+        "edge": "#1E8A3A",
+        "edgeAmount": 0.3
+      }
+    },
+    "bio_core": {
+      "name": "Bio Core",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,$extra,0.5)",
+        "core": "#FFFFFF",
+        "edge": "$extra",
+        "edgeAmount": 0.35
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "light($form,0.5)",
+          "rate": 0.25
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "helix",
+          "color": "$form",
+          "color2": "$extra",
+          "alpha": 0.65,
+          "size": 0.95
+        }
+      ]
+    },
+    "bio_god": {
+      "extends": "ssg",
+      "name": "Perfect God",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF3D62",
+        "inner": "#FFA24A",
+        "core": "#FFE7C4",
+        "edge": "#3DDC5A",
+        "edgeAmount": 0.3
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFB060",
+          "rate": 0.4
+        },
+        {
+          "kind": "spark",
+          "color": "#9CFF8A",
+          "rate": 0.2
+        }
+      ]
+    },
+    "bioandroid_base": {
+      "name": "Bio-Android ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.82)",
+        "edge": "mix($form,#3DDC5A,0.5)",
+        "edgeAmount": 0.28
+      },
+      "shape": {
+        "tongues": 1.1
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "mix(light($form,0.5),#9CFF8A,0.4)",
+          "rate": 0.18
+        }
+      ]
+    },
+    "black_frieza": {
+      "name": "Black Frieza",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,$extra,0.35)",
+        "core": "light($form,0.85)",
+        "edge": "$extra",
+        "edgeAmount": 0.55
+      },
+      "shape": {
+        "tongues": 1.2,
+        "calm": 0.22
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "$lightning",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "light($extra,0.5)",
+          "rate": 0.25
+        },
+        {
+          "kind": "mote",
+          "color": "$form",
+          "rate": 0.15,
+          "rise": 0.04
+        }
+      ],
+      "ground": {
+        "color": "mix($form,$extra,0.5)",
+        "glow": 0.8
+      },
+      "sound": {
+        "pitch": 0.85
+      }
+    },
+    "cell_hyper": {
+      "extends": "cell_super_perfect",
+      "name": "Ultra Perfect Form",
+      "kind": "game",
+      "colors": {
+        "skin": "#FFE66B",
+        "inner": "#FFFDC0",
+        "core": "#FFFFFF",
+        "edge": "#5AD7FF",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "width": 1.12
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#5AD7FF",
+        "rate": 0.65
+      }
+    },
+    "cell_max": {
+      "name": "Cell Max",
+      "kind": "canon",
+      "colors": {
+        "skin": "#EA5269",
+        "inner": "#FFB0BE",
+        "core": "#FFF0F2",
+        "edge": "#8BA644",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "width": 1.5,
+        "height": 1.3,
+        "speed": 0.8,
+        "calm": 0.35,
+        "wild": 1.2
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#EEDDE2",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF7A8A",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "color": "#EA5269",
+        "cracks": 2.0
+      },
+      "sound": {
+        "pitch": 0.65,
+        "volume": 1.2
+      }
+    },
+    "cell_perfect": {
+      "name": "Perfect Form",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FFF06A",
+        "inner": "#FFFDC0",
+        "core": "#FFFFFF",
+        "edge": "#7C28B0",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "tongues": 1.15,
+        "calm": 0.2
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFFDC0",
+          "rate": 0.25
+        },
+        {
+          "kind": "spark",
+          "color": "#B8F0FF",
+          "rate": 0.15
+        }
+      ]
+    },
+    "cell_semi": {
+      "name": "Semi-Perfect",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.82)",
+        "edge": "#3DDC5A",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "tongues": 1.1
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#9CFF8A",
+          "rate": 0.15
+        }
+      ]
+    },
+    "cell_super_perfect": {
+      "extends": "cell_perfect",
+      "name": "Super Perfect Form",
+      "kind": "canon",
+      "shape": {
+        "wild": 1.15,
+        "calm": 0.28,
+        "tongues": 1.3
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#1AA1C7",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#8AE8FF",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "#FFFDC0",
+          "rate": 0.25
+        }
+      ]
+    },
+    "cell_xeno": {
+      "name": "Cell Xeno",
+      "kind": "game",
+      "colors": {
+        "skin": "#2C0A4A",
+        "inner": "#12041E",
+        "core": "#B04BFF",
+        "edge": "#8A3BFF",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.6
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#8A3BFF",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#1A0626",
+          "rate": 0.3
+        },
+        {
+          "kind": "spark",
+          "color": "#B04BFF",
+          "rate": 0.2
+        }
+      ]
+    },
+    "cerealian_base": {
+      "name": "Cerealian ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "mix($form,#3AE0B0,0.5)",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.3,
+        "calm": 0.12
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "mix(light($form,0.5),#BFFFE8,0.3)",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "reticle",
+          "color": "#7CFFD8",
+          "color2": "#FFFFFF",
+          "alpha": 0.75,
+          "speed": 1.0
+        }
+      ]
+    },
+    "chilled": {
+      "name": "Chilled Legacy",
+      "kind": "invented",
+      "colors": {
+        "skin": "#3A1A5A",
+        "inner": "#120A18",
+        "core": "#B06BFF",
+        "edge": "#6A00A8",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.65
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#120A18",
+          "rate": 0.25
+        },
+        {
+          "kind": "frost",
+          "color": "#8A40C8",
+          "rate": 0.15
+        }
+      ]
+    },
+    "crane": {
+      "name": "Crane Ascendant",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF6A3D",
+        "inner": "#FFD24A",
+        "core": "#FFF4D8",
+        "edge": "#1A1A22",
+        "edgeAmount": 0.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFB37A",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFB37A",
+          "rate": 0.35
+        }
+      ]
+    },
+    "daimao": {
+      "name": "Demon King's mantle",
+      "kind": "invented",
+      "colors": {
+        "skin": "#2A0A3A",
+        "inner": "#120A18",
+        "core": "#B04BFF",
+        "edge": "#5B0F7A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.7
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#120A18",
+          "rate": 0.3
+        },
+        {
+          "kind": "mote",
+          "color": "#7A1FAA",
+          "rate": 0.15
+        }
+      ]
+    },
+    "dark_emperor": {
+      "name": "Dark Emperor",
+      "kind": "invented",
+      "colors": {
+        "skin": "#2A0A10",
+        "inner": "#120408",
+        "core": "#FF2A40",
+        "edge": "#A3162A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.7,
+        "tongues": 1.2
+      },
+      "lightning": {
+        "mode": "charge",
+        "color": "#FF2A40",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#120408",
+          "rate": 0.3
+        },
+        {
+          "kind": "ember",
+          "color": "#A3162A",
+          "rate": 0.3
+        }
+      ]
+    },
+    "dark_mask": {
+      "name": "Dark Masked",
+      "kind": "game",
+      "colors": {
+        "skin": "#D6206E",
+        "inner": "#2A0A1A",
+        "core": "#FF6FB0",
+        "edge": "#FF6FB0",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.55
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF4FA0",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#2A0A1A",
+          "rate": 0.3
+        },
+        {
+          "kind": "steam",
+          "color": "#D6206E",
+          "rate": 0.2
+        }
+      ]
+    },
+    "demon_awakened": {
+      "name": "Awakened Demon",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "dark($form,0.45)",
+        "core": "light($form,0.8)",
+        "edge": "#8A0F1E",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.2,
+        "tongues": 1.3
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "light($form,0.4)",
+          "rate": 0.4
+        },
+        {
+          "kind": "smoke",
+          "color": "#1A0408",
+          "rate": 0.15
+        }
+      ]
+    },
+    "demon_base": {
+      "name": "Demon ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "mix($form,#8A0F1E,0.5)",
+        "inner": "#2A0408",
+        "core": "mix($form,#FF5A2A,0.5)",
+        "edge": "#FF3A2A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.35,
+        "tongues": 1.25
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF5A2A",
+          "rate": 0.45
+        },
+        {
+          "kind": "smoke",
+          "color": "#1A0408",
+          "rate": 0.15
+        }
+      ]
+    },
+    "demon_crimson": {
+      "name": "Crimson Regent",
+      "kind": "invented",
+      "colors": {
+        "skin": "#D0263A",
+        "inner": "#3A0A14",
+        "core": "#FF5A6A",
+        "edge": "#FF5A6A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.45,
+        "tongues": 1.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF5A6A",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF5A6A",
+          "rate": 0.5
+        },
+        {
+          "kind": "smoke",
+          "color": "#1A0408",
+          "rate": 0.25
+        }
+      ]
+    },
+    "demon_emperor": {
+      "name": "Demon Emperor",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "$extra",
+        "core": "#FFFFFF",
+        "edge": "#7A2CFF",
+        "edgeAmount": 0.55
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#C9A6FF",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#C9A6FF",
+          "rate": 0.4
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "#C9A6FF",
+          "alpha": 0.7
+        }
+      ]
+    },
+    "demon_evil_eye": {
+      "name": "Evil Third Eye",
+      "kind": "invented",
+      "colors": {
+        "skin": "#8A0F1E",
+        "inner": "#2A0408",
+        "core": "#FF3A2A",
+        "edge": "#FF2A2A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.45,
+        "tongues": 1.3,
+        "calm": 0.25
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF6A2A",
+          "rate": 0.6
+        },
+        {
+          "kind": "smoke",
+          "color": "#1A0408",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "eye",
+          "color": "#FF2A2A",
+          "color2": "#FFD0A0",
+          "alpha": 1.0
+        }
+      ],
+      "sound": {
+        "pitch": 0.85
+      }
+    },
+    "demon_makaioshin": {
+      "name": "Makaioshin",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "$extra",
+        "core": "#F5A0D5",
+        "edge": "$extra",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "murk": 0.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#F5A0D5",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#F5A0D5",
+          "rate": 0.4
+        },
+        {
+          "kind": "smoke",
+          "color": "#2A0A1A",
+          "rate": 0.2
+        }
+      ]
+    },
+    "demon_soul_harvester": {
+      "name": "Soul Harvester",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "#FFFFFF",
+        "edge": "#0A6A5A",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.3
+      },
+      "particles": [
+        {
+          "kind": "wisp",
+          "color": "#BFFFF0",
+          "rate": 0.45,
+          "rise": 0.08,
+          "life": 26
+        },
+        {
+          "kind": "mote",
+          "color": "#BFFFF0",
+          "rate": 0.2
+        }
+      ]
+    },
+    "divine_ki": {
+      "extends": "god_ki",
+      "name": "Divine Ki",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF8C2E",
+        "inner": "#FFD7A8",
+        "core": "#FFFFFF",
+        "edge": "#FFD7A8",
+        "edgeAmount": 0.4
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFD7A8",
+          "rate": 0.3,
+          "life": 30
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#FFB070",
+          "alpha": 0.45
+        }
+      ]
+    },
+    "dragon_clan": {
+      "name": "Dragon Clan",
+      "kind": "invented",
+      "colors": {
+        "skin": "#F2FFF0",
+        "inner": "#C8FFD8",
+        "core": "#FFFFFF",
+        "edge": "#39E27A",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "smooth": 0.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#C8FFD8",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#C8FFD8",
+          "rate": 0.3
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "scales",
+          "color": "#39E27A",
+          "alpha": 0.7
+        }
+      ]
+    },
+    "evil_buu": {
+      "name": "Evil Buu",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "dark($form,0.25)",
+        "core": "light($form,0.8)",
+        "edge": "#9A7A7A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.1,
+        "smooth": 0.25
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#D8C8D0",
+          "rate": 0.4
+        }
+      ]
+    },
+    "evil_namek": {
+      "name": "Evil Namekian",
+      "kind": "invented",
+      "colors": {
+        "skin": "#6A0B0B",
+        "inner": "#2A0404",
+        "core": "#FF3A2A",
+        "edge": "#D9180F",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.5,
+        "tongues": 1.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#D9180F",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#2A0404",
+          "rate": 0.25
+        },
+        {
+          "kind": "ember",
+          "color": "#D9180F",
+          "rate": 0.25
+        }
+      ]
+    },
+    "evil_saiyan": {
+      "name": "Evil Saiyan",
+      "kind": "game",
+      "colors": {
+        "skin": "#1A0A12",
+        "inner": "#08040C",
+        "core": "#FF4A4A",
+        "edge": "#D0102A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.65,
+        "tongues": 1.25
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#120A18",
+          "rate": 0.3
+        },
+        {
+          "kind": "ember",
+          "color": "#D0102A",
+          "rate": 0.25
+        }
+      ],
+      "ground": {
+        "color": "#D0102A"
+      }
+    },
+    "evil_ssj": {
+      "extends": "evil_saiyan",
+      "name": "Evil Super Saiyan",
+      "kind": "game",
+      "colors": {
+        "skin": "#1A0A12",
+        "inner": "#2A0A10",
+        "core": "#FFD84D",
+        "edge": "#C8102E",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "murk": 0.55,
+        "tongues": 1.35,
+        "calm": 0.3
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#C8102E",
+        "rate": 0.55
+      }
+    },
+    "false_ssj": {
+      "name": "False Super Saiyan",
+      "kind": "canon",
+      "colors": {
+        "skin": "#F4E06A",
+        "inner": "#FFF4B8",
+        "core": "#FFFFFF",
+        "edge": "#8A1A0A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.3,
+        "calm": 0.3,
+        "wild": 1.2
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFB040",
+          "rate": 0.3
+        }
+      ]
+    },
+    "frost_evolution": {
+      "name": "Frost Demon transformation",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "#B36BFF",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "width": 0.95,
+        "calm": 0.14
+      },
+      "particles": [
+        {
+          "kind": "frost",
+          "color": "light($form,0.6)",
+          "rate": 0.2
+        }
+      ]
+    },
+    "frost_fifth": {
+      "name": "Fifth Form",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.85)",
+        "edge": "#6A1FC4",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.2,
+        "calm": 0.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#C79BFF",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "frost",
+          "color": "light($form,0.6)",
+          "rate": 0.2
+        }
+      ]
+    },
+    "frost_final": {
+      "name": "Final Form",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.45)",
+        "core": "light($form,0.88)",
+        "edge": "#E07BFF",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "smooth": 0.3,
+        "width": 0.88,
+        "calm": 0.08
+      },
+      "flicker": {
+        "rate": 18,
+        "depth": 0.05
+      },
+      "particles": [
+        {
+          "kind": "frost",
+          "color": "light($form,0.65)",
+          "rate": 0.15
+        }
+      ]
+    },
+    "frost_full_power": {
+      "extends": "frost_final",
+      "name": "100% Full Power",
+      "kind": "canon",
+      "shape": {
+        "calm": 0.3,
+        "wild": 1.2,
+        "smooth": 0.1,
+        "tongues": 1.25
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#F02B16",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#FF6A5A",
+          "rate": 0.2
+        },
+        {
+          "kind": "frost",
+          "color": "light($form,0.65)",
+          "rate": 0.15
+        }
+      ]
+    },
+    "frostdemon_base": {
+      "name": "Frost Demon ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "mix($form,#B36BFF,0.5)",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "width": 0.9,
+        "calm": 0.1,
+        "smooth": 0.2
+      },
+      "particles": [
+        {
+          "kind": "frost",
+          "color": "light($form,0.65)",
+          "rate": 0.25
+        }
+      ]
+    },
+    "frozen_sovereign": {
+      "extends": "glacier",
+      "name": "Frozen Sovereign",
+      "kind": "invented",
+      "shape": {
+        "width": 1.15,
+        "tongues": 1.1
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#E8FBFF",
+        "rate": 0.4
+      }
+    },
+    "fused_android": {
+      "extends": "super_android",
+      "name": "Fused Android",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.45)",
+        "core": "#FFFFFF",
+        "edge": "#E63232",
+        "edgeAmount": 0.35
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#E63232",
+        "rate": 0.45
+      }
+    },
+    "gamma": {
+      "name": "Gamma Frame",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.5)",
+        "core": "#FFFFFF",
+        "edge": "#68D8EE",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "smooth": 0.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#68D8EE",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#68D8EE",
+          "rate": 0.35
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "#68D8EE",
+          "alpha": 0.45,
+          "speed": 1.4
+        }
+      ]
+    },
+    "genome": {
+      "name": "Genome strain",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "$extra",
+        "edgeAmount": 0.4
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.5)",
+          "rate": 0.25
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "helix",
+          "color": "$form",
+          "color2": "$extra",
+          "alpha": 0.6,
+          "size": 0.9
+        }
+      ]
+    },
+    "glacier": {
+      "name": "Glacier",
+      "kind": "invented",
+      "colors": {
+        "skin": "#BFF3FF",
+        "inner": "#F0FCFF",
+        "core": "#FFFFFF",
+        "edge": "#5AB8FF",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.3,
+        "tongues": 0.9
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#E8FBFF",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "frost",
+          "color": "#E8FBFF",
+          "rate": 0.5,
+          "gravity": 0.001
+        },
+        {
+          "kind": "mote",
+          "color": "#FFFFFF",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "scales",
+          "color": "#E8FBFF",
+          "alpha": 0.6,
+          "size": 1.0
+        }
+      ],
+      "ground": {
+        "color": "#BFF3FF",
+        "swirl": 0.3
+      }
+    },
+    "glacier_divine": {
+      "name": "Divine Frost",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFD24A",
+        "inner": "#FFF4C8",
+        "core": "#FFFFFF",
+        "edge": "#BFF3FF",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.35
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFFFFF",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "frost",
+          "color": "#FFF4C8",
+          "rate": 0.3,
+          "gravity": 0.001
+        },
+        {
+          "kind": "spark",
+          "color": "#BFF3FF",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "scales",
+          "color": "#FFF4C8",
+          "alpha": 0.6
+        }
+      ]
+    },
+    "glacier_void": {
+      "name": "Absolute Frost",
+      "kind": "invented",
+      "colors": {
+        "skin": "#9A4DFF",
+        "inner": "#E5C7FF",
+        "core": "#FFFFFF",
+        "edge": "#3A0F6B",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.25
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#90E0EF",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "frost",
+          "color": "#E5C7FF",
+          "rate": 0.35,
+          "gravity": 0.001
+        },
+        {
+          "kind": "mote",
+          "color": "#90E0EF",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "scales",
+          "color": "#E5C7FF",
+          "alpha": 0.55
+        }
+      ]
+    },
+    "glind_base": {
+      "name": "Glind ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.82)",
+        "edge": "mix($form,#BE76E3,0.5)",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "tongues": 1.15
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "light($form,0.6)",
+          "rate": 0.2
+        }
+      ]
+    },
+    "glind_dark_king": {
+      "name": "Dark King",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "dark($form,0.55)",
+        "core": "#FF3A3A",
+        "edge": "#FF3A3A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.35,
+        "tongues": 1.25
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "dark($form,0.6)",
+          "rate": 0.25
+        },
+        {
+          "kind": "ember",
+          "color": "$form",
+          "rate": 0.25
+        }
+      ]
+    },
+    "glind_kishin": {
+      "name": "Demon God",
+      "kind": "invented",
+      "colors": {
+        "skin": "#BE76E3",
+        "inner": "#4B0082",
+        "core": "#F0D8FF",
+        "edge": "#4B0082",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.4
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#BE76E3",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#2A0A4A",
+          "rate": 0.25
+        },
+        {
+          "kind": "spark",
+          "color": "#BE76E3",
+          "rate": 0.25
+        }
+      ]
+    },
+    "glind_rage": {
+      "name": "Glind rage",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.8)",
+        "edge": "dark($form,0.4)",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.4,
+        "calm": 0.35,
+        "wild": 1.2
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "light($form,0.4)",
+          "rate": 0.35
+        }
+      ],
+      "ground": {
+        "cracks": 1.4
+      }
+    },
+    "glind_realm_light": {
+      "name": "Realm of Light",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFF3C4",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#FFD24A",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.45
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFF3C4",
+          "rate": 0.35
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "#FFE08A",
+          "color2": "#FFFFFF",
+          "alpha": 0.7
+        }
+      ],
+      "ground": {
+        "ripples": 40
+      }
+    },
+    "glind_super": {
+      "name": "Glind ascension",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "light($form,0.6)",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.2
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "light($form,0.6)",
+          "rate": 0.3
+        }
+      ]
+    },
+    "glind_time_dark": {
+      "extends": "glind_dark_king",
+      "name": "Dark King, time power",
+      "kind": "invented",
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "#FF3A3A",
+          "color2": "#FFD0D0",
+          "alpha": 0.7,
+          "speed": 1.6
+        }
+      ],
+      "ground": {
+        "ripples": 36
+      }
+    },
+    "glind_true": {
+      "name": "Glind true form",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "#BE3C48",
+        "edgeAmount": 0.4
+      },
+      "lightning": {
+        "mode": "charge",
+        "color": "light($form,0.5)",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.5)",
+          "rate": 0.3
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "$form",
+          "alpha": 0.45,
+          "speed": 0.8
+        }
+      ]
+    },
+    "god_ki": {
+      "name": "God Ki",
+      "kind": "canon",
+      "colors": {
+        "skin": "#4FA8FF",
+        "inner": "#DCEFFF",
+        "core": "#FFFFFF",
+        "edge": "#BFE6FF",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.75,
+        "hollow": 0.96,
+        "calm": 0.04,
+        "wild": 0.5,
+        "tongues": 0.7,
+        "height": 0.92,
+        "width": 0.92
+      },
+      "flicker": {
+        "rate": 16,
+        "depth": 0.08
+      },
+      "lightning": {
+        "mode": "none",
+        "color": "$lightning",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#DCEFFF",
+          "rate": 0.2,
+          "life": 32
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#BFE6FF",
+          "alpha": 0.45
+        }
+      ],
+      "ground": {
+        "glow": 0.5,
+        "cracks": 0.0
+      },
+      "sound": {
+        "pitch": 1.2,
+        "volume": 0.6
+      }
+    },
+    "golden_cooler": {
+      "name": "Golden Cooler",
+      "kind": "game",
+      "colors": {
+        "skin": "#3A2A08",
+        "inner": "#120A04",
+        "core": "#FFC233",
+        "edge": "#FFC233",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "murk": 0.55
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFC233",
+          "rate": 0.3
+        },
+        {
+          "kind": "smoke",
+          "color": "#1A1204",
+          "rate": 0.15
+        }
+      ]
+    },
+    "golden_frieza": {
+      "name": "Golden Frieza",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FFB400",
+        "inner": "#FFD440",
+        "core": "#FFF0B0",
+        "edge": "#8A3BFF",
+        "edgeAmount": 0.2
+      },
+      "shape": {
+        "smooth": 0.35,
+        "tongues": 1.0,
+        "calm": 0.14
+      },
+      "flicker": {
+        "rate": 18,
+        "depth": 0.06
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFE07A",
+          "rate": 0.3,
+          "rise": 0.05
+        }
+      ],
+      "ground": {
+        "color": "#FFC83D"
+      },
+      "sound": {
+        "pitch": 1.05
+      }
+    },
+    "golden_oozaru": {
+      "name": "Golden Great Ape",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FFC21A",
+        "inner": "#FFDD45",
+        "core": "#FFF3B0",
+        "edge": "#FF9F1A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "width": 1.3,
+        "height": 1.1,
+        "calm": 0.25
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFE27A",
+          "rate": 0.4
+        }
+      ],
+      "ground": {
+        "color": "#FFD23A",
+        "cracks": 1.5
+      },
+      "sound": {
+        "pitch": 0.7
+      }
+    },
+    "guru_awakening": {
+      "name": "Guru's Awakening",
+      "kind": "invented",
+      "colors": {
+        "skin": "#B36BFF",
+        "inner": "#E0B8FF",
+        "core": "#FFF4FF",
+        "edge": "#5C2A8F",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.4
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#E0B8FF",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#E0B8FF",
+          "rate": 0.35
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "#C89AFF",
+          "alpha": 0.5,
+          "speed": 0.5
+        }
+      ]
+    },
+    "heeter": {
+      "name": "Super Heeter",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "#FFF8E0",
+        "edge": "#4A3A2A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "tongues": 1.3,
+        "speed": 1.2,
+        "murk": 0.1
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#4A3A2A",
+          "rate": 0.3,
+          "rise": 0.05
+        },
+        {
+          "kind": "ember",
+          "color": "$form",
+          "rate": 0.45
+        }
+      ]
+    },
+    "heeter_base": {
+      "extends": "heeter",
+      "name": "Heeter ki",
+      "kind": "fallback"
+    },
+    "heeter_berserk": {
+      "extends": "heeter",
+      "name": "Berserk Heeter",
+      "kind": "invented",
+      "colors": {
+        "skin": "#B0101E",
+        "inner": "#3A0408",
+        "core": "#FF6A3A",
+        "edge": "#E0283A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.45,
+        "calm": 0.35,
+        "wild": 1.2
+      },
+      "flicker": {
+        "rate": 24,
+        "depth": 0.1,
+        "pulse": 0.2,
+        "pulseRate": 2.0
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#E0283A",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#1A0404",
+          "rate": 0.35
+        },
+        {
+          "kind": "ember",
+          "color": "#FF3A2A",
+          "rate": 0.5
+        }
+      ],
+      "sound": {
+        "pitch": 0.8
+      }
+    },
+    "heeter_evolved": {
+      "extends": "heeter",
+      "name": "Evolved Heeter",
+      "kind": "invented",
+      "shape": {
+        "width": 1.15,
+        "calm": 0.3,
+        "tongues": 1.4
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#4A3A2A",
+          "rate": 0.3,
+          "rise": 0.05
+        },
+        {
+          "kind": "ember",
+          "color": "$form",
+          "rate": 0.6
+        }
+      ]
+    },
+    "hell_corruption": {
+      "name": "Hell Corruption",
+      "kind": "invented",
+      "colors": {
+        "skin": "#39B54A",
+        "inner": "#310A0F",
+        "core": "#FF5A3A",
+        "edge": "#FF5A3A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.55
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#39B54A",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#310A0F",
+          "rate": 0.3
+        },
+        {
+          "kind": "ember",
+          "color": "#39B54A",
+          "rate": 0.2
+        }
+      ]
+    },
+    "hellfire_emperor": {
+      "name": "Hellfire Emperor",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF6A1A",
+        "inner": "#FFD24A",
+        "core": "#FFF4D8",
+        "edge": "#B3001B",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.5,
+        "speed": 1.3,
+        "calm": 0.35
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFB37A",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFB37A",
+          "rate": 0.7
+        },
+        {
+          "kind": "smoke",
+          "color": "#2A0A0A",
+          "rate": 0.2
+        }
+      ],
+      "ground": {
+        "color": "#FF6A1A",
+        "cracks": 1.4
+      }
+    },
+    "hit": {
+      "name": "Hit, Time-Skip",
+      "kind": "canon",
+      "colors": {
+        "skin": "#6A4BFF",
+        "inner": "#C8B8FF",
+        "core": "#F4F0FF",
+        "edge": "#3A1A8A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "smooth": 0.4,
+        "calm": 0.1
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#C8B8FF",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "#C8B8FF",
+          "color2": "#FFFFFF",
+          "alpha": 0.6,
+          "speed": 3.0
+        }
+      ],
+      "ground": {
+        "ripples": 25
+      }
+    },
+    "human_base": {
+      "name": "Earthling ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.82)",
+        "edge": "light($form,0.5)",
+        "edgeAmount": 0.18
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.5)",
+          "rate": 0.18
+        }
+      ]
+    },
+    "human_buffed": {
+      "name": "Max Power",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.8)",
+        "edge": "light($form,0.5)",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "width": 1.2,
+        "tongues": 1.2,
+        "calm": 0.25
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.5)",
+          "rate": 0.2
+        }
+      ],
+      "ground": {
+        "cracks": 1.2
+      }
+    },
+    "human_fist": {
+      "name": "Martial Limit",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.5)",
+        "core": "#FFFFFF",
+        "edge": "light($form,0.55)",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.3
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "light($form,0.6)",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "cracks": 1.3
+      }
+    },
+    "human_fist_god": {
+      "name": "Divine Fist",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.5)",
+        "core": "#FFFFFF",
+        "edge": "#FFD24A",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "smooth": 0.35
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFD24A",
+          "rate": 0.3
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "light($form,0.5)",
+          "alpha": 0.6
+        }
+      ]
+    },
+    "human_full_power": {
+      "name": "Full Power",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.82)",
+        "edge": "light($form,0.55)",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "calm": 0.3,
+        "wild": 1.15,
+        "tongues": 1.3
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "light($form,0.6)",
+          "rate": 0.25
+        }
+      ]
+    },
+    "human_overdrive": {
+      "name": "Overdrive",
+      "kind": "game",
+      "colors": {
+        "skin": "#FFFD99",
+        "inner": "#FFFFE0",
+        "core": "#FFFFFF",
+        "edge": "#E6F2F5",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.3,
+        "calm": 0.28
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#E6F2F5",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#FFFFFF",
+          "rate": 0.3
+        }
+      ]
+    },
+    "jiren": {
+      "name": "Jiren",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FF3A2A",
+        "inner": "#FF8A5A",
+        "core": "#FFE8D8",
+        "edge": "#8A0A0A",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.2,
+        "calm": 0.2,
+        "tongues": 1.1
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF8A5A",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "cracks": 1.6
+      }
+    },
+    "jiren_full": {
+      "extends": "jiren",
+      "name": "Jiren, full power",
+      "kind": "canon",
+      "shape": {
+        "wild": 1.25,
+        "calm": 0.35,
+        "width": 1.2,
+        "height": 1.15
+      }
+    },
+    "kaioken": {
+      "name": "Kaioken",
+      "kind": "canon",
+      "over": true,
+      "colors": {
+        "skin": "#FF1E1E",
+        "inner": "#FF4A3A",
+        "core": "#FFB0A0",
+        "edge": "#A00018",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "tongues": 1.35,
+        "lines": 1.3,
+        "speed": 1.25,
+        "calm": 0.3
+      },
+      "flicker": {
+        "rate": 26,
+        "depth": 0.1,
+        "pulse": 0.22,
+        "pulseRate": 2.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF6A6A",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#FF7A6A",
+          "rate": 0.35,
+          "rise": 0.09,
+          "life": 16
+        },
+        {
+          "kind": "ember",
+          "color": "#FF4A3A",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "color": "#FF3A3A",
+        "glow": 1.2,
+        "cracks": 1.2
+      },
+      "sound": {
+        "pitch": 0.9,
+        "volume": 1.05
+      }
+    },
+    "kaioken_x100": {
+      "extends": "kaioken",
+      "name": "Kaioken x100",
+      "kind": "game",
+      "shape": {
+        "tongues": 1.5,
+        "lines": 1.4,
+        "speed": 1.35,
+        "calm": 0.4,
+        "wild": 1.3,
+        "width": 1.1,
+        "height": 1.1
+      },
+      "flicker": {
+        "rate": 30,
+        "depth": 0.14,
+        "pulse": 0.35,
+        "pulseRate": 3.0
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#FF4A4A",
+        "rate": 0.7
+      },
+      "ground": {
+        "color": "#FF2A2A",
+        "glow": 1.4,
+        "cracks": 1.6
+      },
+      "sound": {
+        "pitch": 0.82,
+        "volume": 1.15
+      }
+    },
+    "ki": {
+      "name": "Ki flame",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.8)",
+        "edge": "light($form,0.55)",
+        "edgeAmount": 0.2
+      },
+      "shape": {
+        "tongues": 1.1
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.5)",
+          "rate": 0.18
+        }
+      ]
+    },
+    "ki_unknown_race": {
+      "extends": "ki",
+      "name": "Ki flame (another mod's race)",
+      "kind": "fallback"
+    },
+    "kid_buu": {
+      "name": "Kid Buu",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "#FF6FD0",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 0.9,
+        "smooth": 0.3,
+        "calm": 0.25
+      },
+      "flicker": {
+        "rate": 30,
+        "depth": 0.12
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#FFB8E8",
+          "rate": 0.55,
+          "rise": 0.08
+        },
+        {
+          "kind": "mote",
+          "color": "#FFD8F0",
+          "rate": 0.15
+        }
+      ],
+      "sound": {
+        "pitch": 1.2
+      }
+    },
+    "lssj": {
+      "name": "Legendary Super Saiyan",
+      "kind": "canon",
+      "colors": {
+        "skin": "#2EF02E",
+        "inner": "#A8FF4A",
+        "core": "#E0FFB0",
+        "edge": "#1A9A1A",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "width": 1.25,
+        "height": 1.15,
+        "tongues": 1.3,
+        "speed": 1.15,
+        "calm": 0.35,
+        "wild": 1.25
+      },
+      "flicker": {
+        "rate": 24,
+        "depth": 0.1,
+        "pulse": 0.12,
+        "pulseRate": 1.2
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#7CFF5A",
+        "rate": 0.7
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#C8FF8A",
+          "rate": 0.4
+        },
+        {
+          "kind": "ember",
+          "color": "#7CFF5A",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "color": "#4CFF3A",
+        "cracks": 1.8
+      },
+      "sound": {
+        "pitch": 0.85,
+        "volume": 1.1
+      }
+    },
+    "lssj3": {
+      "extends": "lssj",
+      "name": "Legendary Super Saiyan 3",
+      "kind": "game",
+      "colors": {
+        "skin": "#5AFF3A",
+        "inner": "#EAFF7A",
+        "core": "#FAFFE0",
+        "edge": "#1A9A1A",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "height": 1.35,
+        "tongues": 1.45
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#B6FF7A",
+        "rate": 0.75
+      }
+    },
+    "lssj4": {
+      "extends": "lssj3",
+      "name": "Legendary Super Saiyan 4",
+      "kind": "game",
+      "colors": {
+        "skin": "#36E83A",
+        "inner": "#FFE04A",
+        "core": "#FFF8D0",
+        "edge": "#FF3A2A",
+        "edgeAmount": 0.25
+      }
+    },
+    "lssj_wrath": {
+      "name": "Wrath State",
+      "kind": "canon",
+      "colors": {
+        "skin": "#2EDB3A",
+        "inner": "#0E6A1E",
+        "core": "#E0FFC0",
+        "edge": "#A0FF40",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.25,
+        "calm": 0.4,
+        "wild": 1.3,
+        "tongues": 1.35,
+        "width": 1.15
+      },
+      "lightning": {
+        "mode": "charge",
+        "color": "#6CFF4A",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#6CFF4A",
+          "rate": 0.35
+        },
+        {
+          "kind": "smoke",
+          "color": "#0A2A0E",
+          "rate": 0.15
+        }
+      ],
+      "ground": {
+        "color": "#2EDB3A",
+        "cracks": 1.6
+      },
+      "sound": {
+        "pitch": 0.8
+      }
+    },
+    "majin_awaken": {
+      "name": "Majin Awakening",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF6FD0",
+        "inner": "#FFC0EC",
+        "core": "#FFFFFF",
+        "edge": "#B0157A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.25
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#FFC0EC",
+          "rate": 0.4
+        }
+      ]
+    },
+    "majin_base": {
+      "name": "Majin ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "mix($form,#FF6FD0,0.5)",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.25,
+        "tongues": 0.9,
+        "calm": 0.22
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "mix(light($form,0.6),#FFC8EC,0.4)",
+          "rate": 0.3
+        }
+      ]
+    },
+    "majin_chaos": {
+      "name": "Chaos Majin",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF3B3B",
+        "inner": "#FF9A8A",
+        "core": "#FFE8E8",
+        "edge": "#2A0A0A",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "murk": 0.15,
+        "tongues": 1.4,
+        "calm": 0.35
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF7A7A",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF7A7A",
+          "rate": 0.4
+        },
+        {
+          "kind": "steam",
+          "color": "#FF9A9A",
+          "rate": 0.2
+        }
+      ]
+    },
+    "majin_circuit": {
+      "name": "Majin Circuit",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF6DB0",
+        "inner": "#FFC0DC",
+        "core": "#FFFFFF",
+        "edge": "#EA6EA0",
+        "edgeAmount": 0.4
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#FF9AD0",
+          "rate": 0.3
+        },
+        {
+          "kind": "steam",
+          "color": "#FFB0D8",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "#FF6DB0",
+          "alpha": 0.45,
+          "speed": 1.2
+        }
+      ]
+    },
+    "majin_demonic": {
+      "name": "Demonic Majin",
+      "kind": "invented",
+      "colors": {
+        "skin": "#B36BFF",
+        "inner": "#FF6FD0",
+        "core": "#FFE6FA",
+        "edge": "#FF6FD0",
+        "edgeAmount": 0.5
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF8FA3",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#E0B8FF",
+          "rate": 0.3
+        },
+        {
+          "kind": "spark",
+          "color": "#FF8FA3",
+          "rate": 0.25
+        }
+      ]
+    },
+    "majin_divine": {
+      "name": "Divine Majin",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFF4C2",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#FF6FD0",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "smooth": 0.4
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFFFFF",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#FFF4F8",
+          "rate": 0.3
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "halo",
+          "color": "#FFD8F0",
+          "color2": "#FFFFFF",
+          "alpha": 0.8
+        }
+      ]
+    },
+    "majin_hatred": {
+      "name": "Hatred Incarnate",
+      "kind": "invented",
+      "colors": {
+        "skin": "#5A2E4A",
+        "inner": "#1A0A14",
+        "core": "#C8B4C0",
+        "edge": "#C8B4C0",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.6
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#2A1420",
+          "rate": 0.35
+        }
+      ]
+    },
+    "majin_innocence": {
+      "name": "Majin Buu",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.45)",
+        "core": "light($form,0.88)",
+        "edge": "#FF8AD0",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.4,
+        "width": 1.15
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#FFC8EC",
+          "rate": 0.45
+        }
+      ]
+    },
+    "majin_mark": {
+      "name": "Majin mark",
+      "kind": "canon",
+      "colors": {
+        "skin": "#120A18",
+        "inner": "#08040C",
+        "core": "#FFE27A",
+        "edge": "#C8102E",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.6,
+        "tongues": 1.2,
+        "calm": 0.24
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#A1FFF9",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#120A18",
+          "rate": 0.3
+        },
+        {
+          "kind": "spark",
+          "color": "#A1FFF9",
+          "rate": 0.2
+        }
+      ],
+      "ground": {
+        "color": "#C8102E"
+      }
+    },
+    "makaijin_abyss": {
+      "name": "Abyss",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "$extra",
+        "core": "light($form,0.5)",
+        "edge": "#FF6A1F",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF6A1F",
+          "rate": 0.4
+        },
+        {
+          "kind": "smoke",
+          "color": "#12060A",
+          "rate": 0.25
+        }
+      ]
+    },
+    "makaijin_base": {
+      "name": "Makaijin ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "dark($form,0.35)",
+        "core": "light($form,0.6)",
+        "edge": "#2A0A0A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "tongues": 1.3
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "light($form,0.3)",
+          "rate": 0.45
+        },
+        {
+          "kind": "smoke",
+          "color": "#1A0A0A",
+          "rate": 0.15
+        }
+      ]
+    },
+    "makaijin_blood": {
+      "name": "Demon Blood",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.85)",
+        "edge": "#2A0A0A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.35,
+        "calm": 0.25
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFB627",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFB627",
+          "rate": 0.45
+        }
+      ]
+    },
+    "makaijin_demon_god": {
+      "name": "Demon God",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "#FFB347",
+        "core": "#FFF0D8",
+        "edge": "#1A0508",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "height": 1.12
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF8A5A",
+          "rate": 0.5
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "#FFB347",
+          "alpha": 0.7
+        }
+      ]
+    },
+    "makaijin_inferno": {
+      "name": "Infernal Flame",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "#FFC04A",
+        "core": "#FFF4D8",
+        "edge": "#8A0F1E",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.6,
+        "speed": 1.35,
+        "calm": 0.4,
+        "wild": 1.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFC04A",
+          "rate": 0.8
+        },
+        {
+          "kind": "smoke",
+          "color": "#2A0A0A",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#FFC04A",
+          "alpha": 0.7
+        }
+      ],
+      "ground": {
+        "cracks": 1.5
+      },
+      "sound": {
+        "pitch": 0.9
+      }
+    },
+    "makaijin_king": {
+      "name": "King of Demons",
+      "kind": "invented",
+      "colors": {
+        "skin": "#3A0508",
+        "inner": "#12060A",
+        "core": "#FF5A1F",
+        "edge": "#B3122A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.75
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF5A1F",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#12060A",
+          "rate": 0.35
+        },
+        {
+          "kind": "ember",
+          "color": "#FF5A1F",
+          "rate": 0.35
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "#FF5A1F",
+          "color2": "#B3122A",
+          "alpha": 0.75
+        }
+      ]
+    },
+    "makaijin_pit": {
+      "name": "Pit Lord",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "dark($form,0.5)",
+        "core": "#FF7A2E",
+        "edge": "#FF5A00",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.35,
+        "width": 1.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF5A00",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF5A00",
+          "rate": 0.5
+        },
+        {
+          "kind": "smoke",
+          "color": "#2A0A0A",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "cracks": 1.8
+      }
+    },
+    "mecha": {
+      "name": "Mecha Frieza",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "#FF6052",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF6052",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#FF8A6A",
+          "rate": 0.3
+        }
+      ]
+    },
+    "metal": {
+      "name": "Metal Cooler",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "#B5FDFF",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.25
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#B5FDFF",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#B5FDFF",
+          "rate": 0.35
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "#B5FDFF",
+          "size": 0.9,
+          "alpha": 0.45,
+          "speed": 1.2
+        }
+      ]
+    },
+    "metal_core": {
+      "extends": "metal",
+      "name": "Metal Cooler Core",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "dark($form,0.4)",
+        "core": "#FF3A3A",
+        "edge": "#FF3A3A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.3
+      }
+    },
+    "mimic_ascended": {
+      "extends": "mimic_gold",
+      "name": "Ascended Mimic",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFD24A",
+        "inner": "#FFF2B0",
+        "core": "#FFFFFF",
+        "edge": "#8EE4F2",
+        "edgeAmount": 0.5
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#8EE4F2",
+        "rate": 0.45
+      }
+    },
+    "mimic_god": {
+      "extends": "mimic_gold",
+      "name": "God Mimic",
+      "kind": "invented",
+      "colors": {
+        "skin": "#E8506E",
+        "inner": "#FFD24A",
+        "core": "#FFF4D8",
+        "edge": "#FFD24A",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "smooth": 0.5
+      }
+    },
+    "mimic_gold": {
+      "name": "Golden Mimic",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFD24A",
+        "inner": "#FFF2B0",
+        "core": "#FFFFFF",
+        "edge": "#C0C0C0",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.35
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFF2B0",
+          "rate": 0.25
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "#FFF2B0",
+          "alpha": 0.5,
+          "speed": 0.8
+        }
+      ]
+    },
+    "namek_divine": {
+      "name": "Divine Namekian",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.5)",
+        "core": "#FFFFFF",
+        "edge": "#FFD24A",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#FFF3B0",
+          "rate": 0.3
+        },
+        {
+          "kind": "mote",
+          "color": "light($form,0.6)",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "scales",
+          "color": "#FFD24A",
+          "alpha": 0.6
+        }
+      ]
+    },
+    "namek_elder": {
+      "name": "Elder Namekian",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.5)",
+        "core": "#FFFFFF",
+        "edge": "light($form,0.5)",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.4,
+        "hollow": 0.9,
+        "calm": 0.1
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.5)",
+          "rate": 0.3,
+          "rise": 0.04
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "light($form,0.4)",
+          "alpha": 0.5,
+          "speed": 0.5
+        }
+      ]
+    },
+    "namek_full_power": {
+      "name": "Full Power Namekian",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.82)",
+        "edge": "mix($form,#7CFF5A,0.4)",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "calm": 0.3,
+        "tongues": 1.3,
+        "wild": 1.15
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "light($form,0.6)",
+          "rate": 0.25
+        }
+      ]
+    },
+    "namek_giant": {
+      "name": "Giant Namekian",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.8)",
+        "edge": "mix($form,#7CFF5A,0.4)",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "width": 1.4,
+        "height": 1.15,
+        "speed": 0.8
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.5)",
+          "rate": 0.2
+        }
+      ],
+      "ground": {
+        "cracks": 1.4
+      },
+      "sound": {
+        "pitch": 0.75
+      }
+    },
+    "namek_primal": {
+      "name": "Primal Namekian",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.8)",
+        "edge": "$extra",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.3,
+        "calm": 0.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "mix($form,#FFB060,0.4)",
+          "rate": 0.4
+        }
+      ]
+    },
+    "namekian_base": {
+      "name": "Namekian ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "mix($form,#7CFF5A,0.4)",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "height": 1.05,
+        "smooth": 0.15,
+        "calm": 0.12
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "mix(light($form,0.5),#C8FFB0,0.35)",
+          "rate": 0.2,
+          "rise": 0.05
+        }
+      ]
+    },
+    "oozaru": {
+      "name": "Great Ape",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.7)",
+        "edge": "#C24A2A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "smooth": 0.4,
+        "width": 1.3,
+        "murk": 0.1
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#A8A098",
+          "rate": 0.3,
+          "rise": 0.08
+        }
+      ],
+      "ground": {
+        "cracks": 1.5
+      },
+      "sound": {
+        "pitch": 0.65
+      }
+    },
+    "orange_piccolo": {
+      "name": "Orange Piccolo",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FF5A1A",
+        "inner": "#FF9A3A",
+        "core": "#FFD8A0",
+        "edge": "#C21A0A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "tongues": 1.25,
+        "calm": 0.22
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFB060",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "color": "#FF7A3A"
+      },
+      "sound": {
+        "pitch": 0.9
+      }
+    },
+    "orange_piccolo_giant": {
+      "extends": "orange_piccolo",
+      "name": "Orange Piccolo, giant",
+      "kind": "canon",
+      "shape": {
+        "width": 1.45,
+        "height": 1.2,
+        "speed": 0.8,
+        "tongues": 1.1
+      },
+      "ground": {
+        "color": "#FF7A3A",
+        "cracks": 1.6
+      },
+      "sound": {
+        "pitch": 0.7
+      }
+    },
+    "piccolo_pu": {
+      "name": "Piccolo, Potential Unleashed",
+      "kind": "canon",
+      "colors": {
+        "skin": "#D3F08A",
+        "inner": "#F4FFE2",
+        "core": "#FFFFFF",
+        "edge": "#7FA828",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.45,
+        "calm": 0.08,
+        "hollow": 0.92
+      },
+      "flicker": {
+        "rate": 26,
+        "depth": 0.1
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#EEF7C4",
+          "rate": 0.2
+        }
+      ],
+      "sound": {
+        "pitch": 1.1
+      }
+    },
+    "porunga_ascendant": {
+      "name": "Porunga Ascendant",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFD24A",
+        "inner": "#FFF0A0",
+        "core": "#FFFFFF",
+        "edge": "#39E27A",
+        "edgeAmount": 0.45
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFF0A0",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#FFF0A0",
+          "rate": 0.3
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "scales",
+          "color": "#39E27A",
+          "alpha": 0.75
+        }
+      ]
+    },
+    "primal_majin": {
+      "name": "Primal Majin",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF6FD0",
+        "inner": "#1A0714",
+        "core": "#FF9BE3",
+        "edge": "#FF9BE3",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.45
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF9BE3",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#FF9BE3",
+          "rate": 0.3
+        },
+        {
+          "kind": "smoke",
+          "color": "#1A0714",
+          "rate": 0.2
+        }
+      ]
+    },
+    "rose": {
+      "name": "Super Saiyan Rose",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,#FF7AC0,0.35)",
+        "core": "light($form,0.8)",
+        "edge": "mix($form,#FF5AB0,0.6)",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "tongues": 1.15,
+        "calm": 0.2,
+        "smooth": 0.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#F2D8FF",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "petal",
+          "color": "#FF7FC0",
+          "rate": 0.35,
+          "life": 40
+        },
+        {
+          "kind": "mote",
+          "color": "#FFD0EC",
+          "rate": 0.2
+        }
+      ],
+      "ground": {
+        "color": "#FF6FB8"
+      },
+      "sound": {
+        "pitch": 0.98
+      }
+    },
+    "rose_3": {
+      "extends": "rose_evolved",
+      "name": "Super Saiyan Rose 3",
+      "kind": "game",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,#FF8AD0,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "mix($form,#FF4AA8,0.6)",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "height": 1.25,
+        "tongues": 1.4,
+        "calm": 0.28
+      }
+    },
+    "rose_evolved": {
+      "extends": "rose",
+      "name": "Super Saiyan Rose Evolved",
+      "kind": "game",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,#FF70C0,0.35)",
+        "core": "light($form,0.8)",
+        "edge": "mix($form,#FF4AA8,0.6)",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "wild": 1.15,
+        "tongues": 1.25,
+        "calm": 0.24
+      }
+    },
+    "rose_full_power": {
+      "extends": "rose_3",
+      "name": "Super Saiyan Rose Full Power",
+      "kind": "game",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,#FF8AD0,0.45)",
+        "core": "light($form,0.85)",
+        "edge": "mix($form,#FF4AA8,0.6)",
+        "edgeAmount": 0.55
+      },
+      "shape": {
+        "width": 1.15,
+        "calm": 0.3
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#F0D8FA",
+        "rate": 0.6
+      }
+    },
+    "saiyan_base": {
+      "name": "Saiyan ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.35)",
+        "core": "light($form,0.82)",
+        "edge": "light($form,0.6)",
+        "edgeAmount": 0.22
+      },
+      "shape": {
+        "tongues": 1.15,
+        "lines": 1.1
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.55)",
+          "rate": 0.2,
+          "rise": 0.07
+        }
+      ]
+    },
+    "seiunjin_base": {
+      "name": "Seiun-jin ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "#FFFFFF",
+        "edge": "$extra",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.3
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.6)",
+          "rate": 0.3,
+          "life": 26
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "orbit",
+          "color": "light($form,0.5)",
+          "color2": "#FFFFFF",
+          "alpha": 0.8
+        }
+      ]
+    },
+    "seiunjin_cosmos": {
+      "extends": "seiunjin_base",
+      "name": "Cosmos",
+      "kind": "invented",
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.6)",
+          "rate": 0.4,
+          "life": 26
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "orbit",
+          "color": "light($form,0.5)",
+          "color2": "$extra",
+          "alpha": 0.85,
+          "size": 1.3
+        },
+        {
+          "kind": "rings",
+          "color": "light($form,0.4)",
+          "alpha": 0.35,
+          "speed": 0.5
+        }
+      ]
+    },
+    "seiunjin_flare": {
+      "extends": "seiunjin_base",
+      "name": "Stellar Flare",
+      "kind": "invented",
+      "shape": {
+        "tongues": 1.35,
+        "calm": 0.3,
+        "smooth": 0.1
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "$extra",
+          "rate": 0.4
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "light($form,0.5)",
+          "alpha": 0.6
+        },
+        {
+          "kind": "orbit",
+          "color": "light($form,0.5)",
+          "color2": "#FFFFFF",
+          "alpha": 0.7
+        }
+      ]
+    },
+    "seiunjin_star": {
+      "extends": "seiunjin_base",
+      "name": "Starbirth",
+      "kind": "invented",
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.6)",
+          "rate": 0.35,
+          "life": 26
+        },
+        {
+          "kind": "spark",
+          "color": "#FFFFFF",
+          "rate": 0.15
+        }
+      ]
+    },
+    "seiunjin_void": {
+      "name": "Event Horizon",
+      "kind": "invented",
+      "colors": {
+        "skin": "#1A1030",
+        "inner": "#050510",
+        "core": "#8A60DE",
+        "edge": "#6B3FD0",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.7
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#8A60DE",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "rise",
+          "color": "#6B3FD0",
+          "rate": 0.5,
+          "life": 36
+        },
+        {
+          "kind": "smoke",
+          "color": "#0A0618",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "orbit",
+          "color": "#8A60DE",
+          "color2": "#1A1030",
+          "alpha": 0.8,
+          "size": 0.9,
+          "speed": -1.5
+        }
+      ],
+      "ground": {
+        "swirl": 0.7
+      }
+    },
+    "sekhari_base": {
+      "name": "Sekhari ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "#FFF8E0",
+        "edge": "mix($form,#B3001B,0.5)",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "tongues": 1.25
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "light($form,0.3)",
+          "rate": 0.35
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "light($form,0.4)",
+          "alpha": 0.7
+        }
+      ]
+    },
+    "sekhari_crown": {
+      "extends": "sekhari_base",
+      "name": "Royal Crown",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.45)",
+        "core": "#FFFFFF",
+        "edge": "$extra",
+        "edgeAmount": 0.4
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "light($form,0.4)",
+          "alpha": 0.8,
+          "size": 1.2
+        },
+        {
+          "kind": "rings",
+          "color": "$extra",
+          "alpha": 0.4,
+          "speed": 0.6
+        }
+      ]
+    },
+    "sekhari_devourer": {
+      "name": "Heart Devourer",
+      "kind": "invented",
+      "colors": {
+        "skin": "#2A1A08",
+        "inner": "#120A04",
+        "core": "#E0A82A",
+        "edge": "#E0A82A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.65
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#E0A82A",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#1A1206",
+          "rate": 0.3
+        },
+        {
+          "kind": "ember",
+          "color": "#E0A82A",
+          "rate": 0.3
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "eye",
+          "color": "#E0A82A",
+          "color2": "#FFF0C0",
+          "alpha": 0.8
+        }
+      ]
+    },
+    "sekhari_feral": {
+      "extends": "sekhari_base",
+      "name": "Feral Pride",
+      "kind": "invented",
+      "shape": {
+        "tongues": 1.5,
+        "calm": 0.35,
+        "wild": 1.2
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "light($form,0.3)",
+          "rate": 0.55
+        },
+        {
+          "kind": "sand",
+          "color": "mix($form,#D8B070,0.5)",
+          "rate": 0.3,
+          "swirl": 0.12
+        }
+      ]
+    },
+    "sekhari_mane": {
+      "extends": "sekhari_base",
+      "name": "Sun Mane",
+      "kind": "invented",
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.4
+      }
+    },
+    "sekhari_predator": {
+      "extends": "sekhari_base",
+      "name": "Predator",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "$extra",
+        "core": "#FFF8E0",
+        "edge": "$extra",
+        "edgeAmount": 0.4
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "$extra",
+          "alpha": 0.75
+        }
+      ]
+    },
+    "shiyoken": {
+      "name": "Shiyoken",
+      "kind": "invented",
+      "colors": {
+        "skin": "#A10000",
+        "inner": "#FF4F4F",
+        "core": "#FFD8D8",
+        "edge": "#FF4F4F",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.25,
+        "tongues": 1.4
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF4F4F",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF4F4F",
+          "rate": 0.35
+        }
+      ]
+    },
+    "solaris": {
+      "name": "Solaris",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFE11A",
+        "inner": "#FFF6A0",
+        "core": "#FFFFFF",
+        "edge": "#FF9A1A",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.2
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFD24A",
+          "rate": 0.35
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "#FFF0A0",
+          "alpha": 0.75
+        }
+      ]
+    },
+    "sphinxian_base": {
+      "name": "Sphinxian ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "mix($form,#E8B04A,0.35)",
+        "inner": "#FFE8A8",
+        "core": "#FFF8E0",
+        "edge": "#8A5A1A",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "tongues": 1.1
+      },
+      "particles": [
+        {
+          "kind": "sand",
+          "color": "#D8B070",
+          "rate": 0.8,
+          "swirl": 0.15,
+          "life": 26
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "vortex",
+          "color": "#E8C47A",
+          "color2": "#FFF0C0",
+          "alpha": 0.75
+        }
+      ],
+      "ground": {
+        "color": "#E8C47A",
+        "swirl": 0.6
+      },
+      "sound": {
+        "pitch": 0.95
+      }
+    },
+    "sphinxian_divine": {
+      "extends": "sphinxian_base",
+      "name": "Divine Hunt",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.45)",
+        "core": "#FFFFFF",
+        "edge": "#E8C47A",
+        "edgeAmount": 0.4
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "sand",
+          "color": "mix($form,#E8C47A,0.5)",
+          "rate": 0.6,
+          "swirl": 0.15,
+          "life": 26
+        },
+        {
+          "kind": "mote",
+          "color": "light($form,0.6)",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "vortex",
+          "color": "light($form,0.4)",
+          "color2": "#FFF0C0",
+          "alpha": 0.8,
+          "size": 1.15
+        }
+      ]
+    },
+    "sphinxian_hunt": {
+      "extends": "sphinxian_base",
+      "name": "Hunting Instinct",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "#E8C47A",
+        "edgeAmount": 0.35
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.4
+      },
+      "ornaments": [
+        {
+          "kind": "vortex",
+          "color": "#E8C47A",
+          "color2": "light($form,0.5)",
+          "alpha": 0.75
+        }
+      ]
+    },
+    "spirit_sage": {
+      "name": "Spirit Bomb Sage",
+      "kind": "invented",
+      "colors": {
+        "skin": "#9FE8FF",
+        "inner": "#E8FAFF",
+        "core": "#FFFFFF",
+        "edge": "#5AC8FF",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.45,
+        "calm": 0.1
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#BFF3FF",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "rise",
+          "color": "#CFF6FF",
+          "rate": 0.6,
+          "life": 40
+        },
+        {
+          "kind": "mote",
+          "color": "#E8FAFF",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "swirl": 0.4
+      }
+    },
+    "ssb": {
+      "name": "Super Saiyan Blue",
+      "kind": "canon",
+      "colors": {
+        "skin": "#1F9BFF",
+        "inner": "#6EE2FF",
+        "core": "#FFFFFF",
+        "edge": "#0A4FD8",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.15,
+        "lines": 1.25,
+        "calm": 0.2
+      },
+      "flicker": {
+        "rate": 24,
+        "depth": 0.08
+      },
+      "shell": {
+        "scale": 0.6,
+        "power": 0.55,
+        "skin": "#BFF4FF",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "smooth": 0.5
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#CFF6FF",
+          "rate": 0.25
+        },
+        {
+          "kind": "mote",
+          "color": "#8FE8FF",
+          "rate": 0.2
+        }
+      ],
+      "ground": {
+        "color": "#3DBAFF"
+      },
+      "sound": {
+        "pitch": 1.05
+      }
+    },
+    "ssb_evolved": {
+      "extends": "ssb",
+      "name": "Super Saiyan Blue Evolved",
+      "kind": "canon",
+      "colors": {
+        "skin": "#2B3BFF",
+        "inner": "#3D9BFF",
+        "core": "#E6F0FF",
+        "edge": "#12107A",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "calm": 0.3,
+        "wild": 1.15,
+        "tongues": 1.3
+      },
+      "shell": {
+        "scale": 0.58,
+        "power": 0.5,
+        "skin": "#9FD0FF",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "smooth": 0.45
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#D0E0FF",
+        "rate": 0.55
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#B0C8FF",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "#6FA0FF",
+          "rate": 0.2
+        }
+      ],
+      "ground": {
+        "color": "#3050FF"
+      }
+    },
+    "ssb_perfected": {
+      "extends": "ssb",
+      "name": "Perfected Super Saiyan Blue",
+      "kind": "canon",
+      "shape": {
+        "calm": 0.05,
+        "smooth": 0.5,
+        "width": 0.9,
+        "height": 0.95
+      },
+      "flicker": {
+        "rate": 40,
+        "depth": 0.12
+      },
+      "shell": {
+        "scale": 0.6,
+        "power": 0.75,
+        "skin": "#CFF8FF",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "smooth": 0.6
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#BFF4FF",
+          "rate": 0.15
+        }
+      ],
+      "ground": {
+        "color": "#3DBAFF",
+        "cracks": 0.3,
+        "glow": 0.8
+      }
+    },
+    "ssg": {
+      "name": "Super Saiyan God",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FF3A1E",
+        "inner": "#FF7A2E",
+        "core": "#FFC890",
+        "edge": "#FF1E5A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "smooth": 0.65,
+        "tongues": 0.8,
+        "lines": 0.6,
+        "speed": 0.85,
+        "hollow": 0.92,
+        "calm": 0.2,
+        "height": 1.05
+      },
+      "flicker": {
+        "rate": 34,
+        "depth": 0.24
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFB060",
+          "rate": 0.45,
+          "rise": 0.05
+        }
+      ],
+      "ground": {
+        "color": "#FF6A3A",
+        "glow": 0.8,
+        "cracks": 0.6
+      },
+      "sound": {
+        "pitch": 1.08
+      }
+    },
+    "ssg_ritual": {
+      "extends": "ssg",
+      "name": "Super Saiyan God ritual",
+      "kind": "canon",
+      "shape": {
+        "smooth": 0.85,
+        "calm": 0.12
+      },
+      "flicker": {
+        "rate": 18,
+        "depth": 0.12,
+        "pulse": 0.2,
+        "pulseRate": 0.8
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFC060",
+          "rate": 1.0,
+          "rise": 0.09,
+          "life": 30
+        },
+        {
+          "kind": "orbit",
+          "color": "#FFE0A0",
+          "rate": 0.5
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "#FFB060",
+          "size": 1.2,
+          "speed": 0.6,
+          "alpha": 0.6
+        }
+      ]
+    },
+    "ssj": {
+      "name": "Super Saiyan",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FFD21A",
+        "inner": "#FFE040",
+        "core": "#FFF2A0",
+        "edge": "#FFB000",
+        "edgeAmount": 0.2
+      },
+      "shape": {
+        "tongues": 1.25,
+        "lines": 1.2,
+        "speed": 1.1,
+        "calm": 0.2
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFE27A",
+          "rate": 0.25,
+          "rise": 0.07
+        }
+      ],
+      "ground": {
+        "color": "#FFD23A"
+      }
+    },
+    "ssj2": {
+      "extends": "ssj",
+      "name": "Super Saiyan 2",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FFD420",
+        "inner": "#FFE24A",
+        "core": "#FFF6B8",
+        "edge": "#FFFFFF",
+        "edgeAmount": 0.15
+      },
+      "shape": {
+        "calm": 0.3,
+        "speed": 1.3,
+        "tongues": 1.3,
+        "lines": 1.3
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#A6F4FF",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#CFFBFF",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "#FFE98A",
+          "rate": 0.25,
+          "rise": 0.08
+        }
+      ]
+    },
+    "ssj3": {
+      "extends": "ssj2",
+      "name": "Super Saiyan 3",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FFCC1A",
+        "inner": "#FFDE44",
+        "core": "#FFF4B0",
+        "edge": "#FFFFFF",
+        "edgeAmount": 0.15
+      },
+      "shape": {
+        "height": 1.28,
+        "width": 1.12,
+        "tongues": 1.45,
+        "calm": 0.32
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#A1FFF9",
+        "rate": 0.75
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#CFFBFF",
+          "rate": 0.5
+        },
+        {
+          "kind": "mote",
+          "color": "#FFE27A",
+          "rate": 0.4,
+          "rise": 0.09
+        }
+      ],
+      "ground": {
+        "color": "#FFC928",
+        "cracks": 1.3
+      },
+      "sound": {
+        "pitch": 0.92
+      }
+    },
+    "ssj4": {
+      "name": "Super Saiyan 4",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FF3D2A",
+        "inner": "#FFB02E",
+        "core": "#FFF1C8",
+        "edge": "#B3001B",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.2,
+        "calm": 0.22,
+        "lines": 1.15
+      },
+      "lightning": {
+        "mode": "charge",
+        "color": "#FFC85A",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF7A3A",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "#FFD27A",
+          "rate": 0.2
+        }
+      ],
+      "ground": {
+        "color": "#FF5A2A"
+      },
+      "sound": {
+        "pitch": 0.9
+      }
+    },
+    "ssj4_full_power": {
+      "extends": "ssj4",
+      "name": "Full Power Super Saiyan 4",
+      "kind": "game",
+      "colors": {
+        "skin": "#FF2424",
+        "inner": "#FFCB3A",
+        "core": "#FFF4D0",
+        "edge": "#7A0010",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "wild": 1.2,
+        "calm": 0.3,
+        "tongues": 1.35
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#FFD24A",
+        "rate": 0.6
+      }
+    },
+    "ssj4_limit_breaker": {
+      "extends": "ssj4",
+      "name": "Super Saiyan 4 Limit Breaker",
+      "kind": "game",
+      "colors": {
+        "skin": "#FF1E5A",
+        "inner": "#FF86CE",
+        "core": "#FFE6F4",
+        "edge": "#FF2F8D",
+        "edgeAmount": 0.5
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#FF2F8D",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "orbit",
+          "color": "#FF164F",
+          "rate": 1.2,
+          "size": 0.05,
+          "life": 16
+        },
+        {
+          "kind": "spark",
+          "color": "#FFFFFF",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "color": "#FF1E5A"
+      }
+    },
+    "ssj5": {
+      "name": "Super Saiyan 5",
+      "kind": "game",
+      "colors": {
+        "skin": "#E6E9F0",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#9FA8BA",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "tongues": 1.25,
+        "smooth": 0.15,
+        "calm": 0.24
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#FFFFFF",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "orbit",
+          "color": "#E6E9F0",
+          "rate": 1.2,
+          "size": 0.05,
+          "life": 16
+        },
+        {
+          "kind": "spark",
+          "color": "#FFFFFF",
+          "rate": 0.3
+        }
+      ],
+      "ground": {
+        "color": "#DCE2EE"
+      }
+    },
+    "ssj_full_power": {
+      "extends": "ssj",
+      "name": "Full Power Super Saiyan",
+      "kind": "canon",
+      "shape": {
+        "calm": 0.06,
+        "width": 0.9,
+        "height": 0.9,
+        "smooth": 0.35,
+        "tongues": 1.1
+      },
+      "flicker": {
+        "rate": 21,
+        "depth": 0.05
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFE27A",
+          "rate": 0.12,
+          "rise": 0.05
+        }
+      ]
+    },
+    "ssj_grade2": {
+      "extends": "ssj",
+      "name": "Super Saiyan Grade 2",
+      "kind": "canon",
+      "shape": {
+        "width": 1.15,
+        "calm": 0.24,
+        "tongues": 1.3
+      },
+      "ground": {
+        "color": "#FFD23A",
+        "cracks": 1.2
+      }
+    },
+    "ssj_grade3": {
+      "extends": "ssj",
+      "name": "Super Saiyan Grade 3",
+      "kind": "canon",
+      "shape": {
+        "width": 1.3,
+        "height": 0.95,
+        "speed": 0.8,
+        "tongues": 1.0,
+        "calm": 0.28
+      },
+      "ground": {
+        "color": "#FFD23A",
+        "cracks": 1.4
+      },
+      "sound": {
+        "pitch": 0.85
+      }
+    },
+    "super_android": {
+      "extends": "android",
+      "name": "Super Android",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.45)",
+        "core": "#FFFFFF",
+        "edge": "#3A8AFF",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "smooth": 0.2,
+        "calm": 0.2,
+        "wild": 1.1,
+        "width": 1.1,
+        "height": 1.0
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#9FE8FF",
+          "rate": 0.35
+        }
+      ],
+      "ground": {
+        "glow": 1.0,
+        "cracks": 1.0
+      }
+    },
+    "super_buu": {
+      "name": "Super Buu",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "#FF4FA0",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "tongues": 1.1,
+        "smooth": 0.2
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#FFB0D8",
+          "rate": 0.45
+        }
+      ]
+    },
+    "super_namekian": {
+      "name": "Super Namekian",
+      "kind": "game",
+      "colors": {
+        "skin": "#7FFF00",
+        "inner": "#D8FF8A",
+        "core": "#FFFFFF",
+        "edge": "#2E8A00",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.2,
+        "calm": 0.24
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFFFFF",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#E0FFC0",
+          "rate": 0.3
+        }
+      ]
+    },
+    "super_namekian_god": {
+      "name": "Super Namekian God",
+      "kind": "invented",
+      "colors": {
+        "skin": "#39D8FF",
+        "inner": "#BDF4FF",
+        "core": "#FFFFFF",
+        "edge": "#0A66A8",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.3
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#EAFBFF",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#EAFBFF",
+          "rate": 0.3
+        },
+        {
+          "kind": "mote",
+          "color": "#BDF4FF",
+          "rate": 0.2
+        }
+      ]
+    },
+    "supernova": {
+      "name": "Supernova",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFF4C2",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#FFB84A",
+        "edgeAmount": 0.45
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FFD86B",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#FFD86B",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "#FFF4C2",
+          "rate": 0.2
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "#FFD86B",
+          "alpha": 0.8,
+          "size": 1.15
+        }
+      ]
+    },
+    "taimujin_base": {
+      "name": "Taimu-jin ki",
+      "kind": "fallback",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.45)",
+        "core": "#FFFFFF",
+        "edge": "mix($form,#FFFFFF,0.5)",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "smooth": 0.35,
+        "calm": 0.12
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "light($form,0.6)",
+          "rate": 0.2,
+          "swirl": 0.04
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "light($form,0.5)",
+          "color2": "#FFFFFF",
+          "alpha": 0.7,
+          "speed": 1.0
+        }
+      ],
+      "ground": {
+        "ripples": 40
+      },
+      "sound": {
+        "pitch": 1.1
+      }
+    },
+    "taimujin_chrono": {
+      "extends": "taimujin_base",
+      "name": "Chrono",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.5)",
+        "core": "#FFFFFF",
+        "edge": "$extra",
+        "edgeAmount": 0.35
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.4
+      },
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "$extra",
+          "color2": "#FFFFFF",
+          "alpha": 0.75,
+          "size": 1.1
+        }
+      ]
+    },
+    "taimujin_eon": {
+      "extends": "taimujin_base",
+      "name": "Eon",
+      "kind": "invented",
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.4
+      },
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "light($form,0.45)",
+          "color2": "#FFFFFF",
+          "alpha": 0.75,
+          "size": 1.2
+        },
+        {
+          "kind": "rings",
+          "color": "light($form,0.5)",
+          "alpha": 0.4,
+          "speed": 0.6
+        }
+      ],
+      "ground": {
+        "ripples": 30
+      }
+    },
+    "taimujin_focus": {
+      "extends": "taimujin_base",
+      "name": "Chrono Focus",
+      "kind": "invented",
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.4
+      },
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "light($form,0.5)",
+          "color2": "#FFFFFF",
+          "alpha": 0.75,
+          "speed": 1.8
+        }
+      ]
+    },
+    "taimujin_god": {
+      "extends": "taimujin_base",
+      "name": "Time God",
+      "kind": "invented",
+      "shape": {
+        "smooth": 0.45,
+        "calm": 0.1
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.4
+      },
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "light($form,0.45)",
+          "color2": "#FFFFFF",
+          "alpha": 0.85,
+          "size": 1.35,
+          "speed": 0.8
+        },
+        {
+          "kind": "crown",
+          "color": "light($form,0.5)",
+          "alpha": 0.5
+        }
+      ],
+      "ground": {
+        "ripples": 32
+      }
+    },
+    "taimujin_ravager": {
+      "name": "Chrono Ravager",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "#2E2E3A",
+        "core": "#FF3B30",
+        "edge": "#FF3B30",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "murk": 0.4,
+        "tongues": 1.25
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "#FF3B30",
+        "rate": 0.45
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF3B30",
+          "rate": 0.35
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "#FF3B30",
+          "color2": "#FFD0C8",
+          "alpha": 0.7,
+          "speed": 3.0
+        }
+      ],
+      "ground": {
+        "ripples": 24
+      }
+    },
+    "taimujin_torn": {
+      "extends": "taimujin_base",
+      "name": "Time-Torn",
+      "kind": "invented",
+      "colors": {
+        "skin": "$form",
+        "inner": "$extra",
+        "core": "#FFFFFF",
+        "edge": "$extra",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "tongues": 1.3,
+        "calm": 0.3,
+        "smooth": 0.1
+      },
+      "lightning": {
+        "mode": "form",
+        "color": "$lightning",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "$extra",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "light($form,0.6)",
+          "rate": 0.2,
+          "swirl": -0.05
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "clock",
+          "color": "$extra",
+          "color2": "#FFFFFF",
+          "alpha": 0.9,
+          "speed": -2.5
+        }
+      ],
+      "ground": {
+        "ripples": 20
+      }
+    },
+    "thrall": {
+      "name": "Majin Thrall",
+      "kind": "invented",
+      "colors": {
+        "skin": "#120A18",
+        "inner": "#0A050C",
+        "core": "#C8204A",
+        "edge": "#8B1E3F",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.75
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#120A18",
+          "rate": 0.3
+        },
+        {
+          "kind": "ember",
+          "color": "#8B1E3F",
+          "rate": 0.2
+        }
+      ]
+    },
+    "toppo": {
+      "name": "Toppo, God of Destruction mode",
+      "kind": "canon",
+      "colors": {
+        "skin": "#8A2BE2",
+        "inner": "#3A0A5A",
+        "core": "#F0C8FF",
+        "edge": "#5AFFB0",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "murk": 0.3,
+        "tongues": 1.25
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#2A0A3A",
+          "rate": 0.25
+        },
+        {
+          "kind": "ember",
+          "color": "#C88AFF",
+          "rate": 0.3
+        }
+      ]
+    },
+    "tuffle": {
+      "name": "Tuffle Parasite",
+      "kind": "game",
+      "colors": {
+        "skin": "#39B54A",
+        "inner": "#0E1410",
+        "core": "#B8FFB0",
+        "edge": "#B8FFB0",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "murk": 0.35
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#0E1410",
+          "rate": 0.2
+        },
+        {
+          "kind": "spark",
+          "color": "#8AE89A",
+          "rate": 0.2
+        }
+      ]
+    },
+    "ui_mastered": {
+      "name": "Mastered Ultra Instinct",
+      "kind": "canon",
+      "colors": {
+        "skin": "light($form,0.25)",
+        "inner": "light($form,0.7)",
+        "core": "#FFFFFF",
+        "edge": "light($form,0.85)",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "rise": 0.7,
+        "peel": 0.65,
+        "smooth": 0.55,
+        "tongues": 1.6,
+        "lines": 0.8,
+        "speed": 0.75,
+        "hollow": 0.93,
+        "calm": 0.1,
+        "wild": 0.6
+      },
+      "flicker": {
+        "rate": 12,
+        "depth": 0.1
+      },
+      "shell": {
+        "scale": 0.55,
+        "power": 0.4,
+        "skin": "#F4F7FF",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "smooth": 0.7,
+        "rise": 0.5
+      },
+      "lightning": {
+        "mode": "none",
+        "color": "$lightning",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "wisp",
+          "color": "#F0F4FF",
+          "rate": 0.7,
+          "rise": 0.1,
+          "swirl": 0.05,
+          "life": 24
+        },
+        {
+          "kind": "orbit",
+          "color": "#F8FBFF",
+          "rate": 0.9,
+          "size": 0.045
+        },
+        {
+          "kind": "mote",
+          "color": "#FFFFFF",
+          "rate": 0.3,
+          "rise": 0.05,
+          "life": 30
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#E2E9FF",
+          "alpha": 0.8
+        }
+      ],
+      "ground": {
+        "color": "#DDE6FF",
+        "glow": 0.8,
+        "cracks": 0.0,
+        "swirl": 0.5
+      },
+      "sound": {
+        "pitch": 1.3,
+        "volume": 0.65
+      }
+    },
+    "ui_sign": {
+      "name": "Ultra Instinct Sign",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "light($form,0.55)",
+        "core": "#FFFFFF",
+        "edge": "light($form,0.7)",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "height": 0.95,
+        "width": 0.95,
+        "rise": 0.35,
+        "smooth": 0.8,
+        "tongues": 0.7,
+        "lines": 0.5,
+        "speed": 0.7,
+        "hollow": 0.95,
+        "calm": 0.06,
+        "wild": 0.5
+      },
+      "flicker": {
+        "rate": 9,
+        "depth": 0.12
+      },
+      "shell": {
+        "scale": 0.5,
+        "power": 0.75,
+        "skin": "#DDE6FF",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "smooth": 0.8,
+        "rise": 0.3
+      },
+      "lightning": {
+        "mode": "none",
+        "color": "$lightning",
+        "rate": 0.5
+      },
+      "particles": [
+        {
+          "kind": "wisp",
+          "color": "#D8E2FF",
+          "rate": 0.25,
+          "rise": 0.05,
+          "life": 26
+        },
+        {
+          "kind": "mote",
+          "color": "#FFFFFF",
+          "rate": 0.2,
+          "rise": 0.04,
+          "life": 30
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#C8D4FF",
+          "alpha": 0.7
+        }
+      ],
+      "ground": {
+        "color": "#B8C4FF",
+        "glow": 0.7,
+        "cracks": 0.0,
+        "swirl": 0.3
+      },
+      "sound": {
+        "pitch": 1.25,
+        "volume": 0.7
+      }
+    },
+    "ui_true": {
+      "extends": "ui_mastered",
+      "name": "True Ultra Instinct",
+      "kind": "game",
+      "colors": {
+        "skin": "light($form,0.35)",
+        "inner": "light($form,0.75)",
+        "core": "#FFFFFF",
+        "edge": "$extra",
+        "edgeAmount": 0.4
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#CFE0FF",
+        "rate": 0.45
+      }
+    },
+    "ultimate": {
+      "name": "Potential Unleashed (Gohan)",
+      "kind": "canon",
+      "colors": {
+        "skin": "#F4F8FF",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "edge": "#9FD8FF",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "smooth": 0.45,
+        "hollow": 0.92,
+        "calm": 0.1
+      },
+      "flicker": {
+        "rate": 30,
+        "depth": 0.14
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#FFFFFF",
+          "rate": 0.25
+        },
+        {
+          "kind": "mote",
+          "color": "#EAF4FF",
+          "rate": 0.2
+        }
+      ],
+      "sound": {
+        "pitch": 1.1
+      }
+    },
+    "ultra_buu": {
+      "extends": "super_buu",
+      "name": "Super Buu (Gohan absorbed)",
+      "kind": "canon",
+      "shape": {
+        "wild": 1.15,
+        "tongues": 1.25,
+        "calm": 0.25
+      },
+      "lightning": {
+        "mode": "charge",
+        "color": "#F02B16",
+        "rate": 0.45
+      }
+    },
+    "ultra_ego": {
+      "name": "Ultra Ego",
+      "kind": "canon",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,$extra,0.35)",
+        "core": "light($form,0.8)",
+        "edge": "$extra",
+        "edgeAmount": 0.6
+      },
+      "shape": {
+        "tongues": 1.4,
+        "lines": 1.1,
+        "calm": 0.28,
+        "height": 1.08
+      },
+      "flicker": {
+        "rate": 22,
+        "depth": 0.1
+      },
+      "lightning": {
+        "mode": "charge",
+        "color": "#F2B8FF",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF5FD2",
+          "rate": 0.45,
+          "rise": 0.06
+        },
+        {
+          "kind": "smoke",
+          "color": "#3A0A4A",
+          "rate": 0.15
+        }
+      ],
+      "ground": {
+        "color": "#B04BE8",
+        "glow": 1.1
+      },
+      "sound": {
+        "pitch": 0.95
+      }
+    },
+    "ultra_ego_mastered": {
+      "extends": "ultra_ego",
+      "name": "Mastered Ultra Ego",
+      "kind": "game",
+      "colors": {
+        "skin": "$form",
+        "inner": "mix($form,$extra,0.4)",
+        "core": "light($form,0.85)",
+        "edge": "$extra",
+        "edgeAmount": 0.7
+      },
+      "shape": {
+        "width": 1.12,
+        "height": 1.15,
+        "wild": 1.2,
+        "tongues": 1.5
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#FFB8EC",
+        "rate": 0.55
+      }
+    },
+    "ultra_violet": {
+      "name": "Ultra (DragonMineZ)",
+      "kind": "game",
+      "colors": {
+        "skin": "#9B6BFF",
+        "inner": "#D8C8FF",
+        "core": "#FFFFFF",
+        "edge": "#5A2ACF",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.2,
+        "smooth": 0.25,
+        "calm": 0.18
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#E0D4FF",
+          "rate": 0.25
+        },
+        {
+          "kind": "spark",
+          "color": "#FFFFFF",
+          "rate": 0.15
+        }
+      ],
+      "ground": {
+        "color": "#9B6BFF"
+      }
+    },
+    "ultra_violet_2": {
+      "extends": "ultra_violet",
+      "name": "Ultra 2 (DragonMineZ)",
+      "kind": "game",
+      "colors": {
+        "skin": "#A855F7",
+        "inner": "#E9D5FF",
+        "core": "#FFFFFF",
+        "edge": "#6D28D9",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "tongues": 1.3,
+        "calm": 0.26,
+        "smooth": 0.15
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#E9D5FF",
+        "rate": 0.55
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#E9D5FF",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "#E0D4FF",
+          "rate": 0.2
+        }
+      ]
+    },
+    "ultra_violet_3": {
+      "extends": "ultra_violet_2",
+      "name": "Ultra 3 (DragonMineZ)",
+      "kind": "game",
+      "colors": {
+        "skin": "#9333EA",
+        "inner": "#E9D5FF",
+        "core": "#FFFFFF",
+        "edge": "#581C87",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "height": 1.25,
+        "tongues": 1.45,
+        "calm": 0.3
+      }
+    },
+    "ultra_violet_4": {
+      "extends": "ultra_violet_3",
+      "name": "Ultra 4 (DragonMineZ)",
+      "kind": "game",
+      "colors": {
+        "skin": "#7C3AED",
+        "inner": "#DDD6FE",
+        "core": "#F5F0FF",
+        "edge": "#FF3D8A",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "height": 1.1,
+        "tongues": 1.3
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#C4B5FD",
+          "rate": 0.3
+        },
+        {
+          "kind": "spark",
+          "color": "#DDD6FE",
+          "rate": 0.3
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Super Namekian God",
+  "kind": "invented",
+  "colors": {
+    "skin": "#39D8FF",
+    "inner": "#BDF4FF",
+    "core": "#FFFFFF",
+    "edge": "#0A66A8",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.3
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#EAFBFF",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#EAFBFF",
+      "rate": 0.3
+    },
+    {
+      "kind": "mote",
+      "color": "#BDF4FF",
+      "rate": 0.2
+    }
+  ]
+}

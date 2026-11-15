@@ -1,0 +1,38 @@
+{
+  "name": "Super Saiyan 5",
+  "kind": "game",
+  "colors": {
+    "skin": "#E6E9F0",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "edge": "#9FA8BA",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "tongues": 1.25,
+    "smooth": 0.15,
+    "calm": 0.24
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#FFFFFF",
+    "rate": 0.6
+  },
+  "particles": [
+    {
+      "kind": "orbit",
+      "color": "#E6E9F0",
+      "rate": 1.2,
+      "size": 0.05,
+      "life": 16
+    },
+    {
+      "kind": "spark",
+      "color": "#FFFFFF",
+      "rate": 0.3
+    }
+  ],
+  "ground": {
+    "color": "#DCE2EE"
+  }
+}

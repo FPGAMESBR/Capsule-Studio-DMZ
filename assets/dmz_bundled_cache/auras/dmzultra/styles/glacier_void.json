@@ -1,0 +1,39 @@
+{
+  "name": "Absolute Frost",
+  "kind": "invented",
+  "colors": {
+    "skin": "#9A4DFF",
+    "inner": "#E5C7FF",
+    "core": "#FFFFFF",
+    "edge": "#3A0F6B",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.25
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#90E0EF",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "frost",
+      "color": "#E5C7FF",
+      "rate": 0.35,
+      "gravity": 0.001
+    },
+    {
+      "kind": "mote",
+      "color": "#90E0EF",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "scales",
+      "color": "#E5C7FF",
+      "alpha": 0.55
+    }
+  ]
+}

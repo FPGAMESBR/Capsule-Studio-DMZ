@@ -1,0 +1,21 @@
+{
+  "name": "Glind ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.82)",
+    "edge": "mix($form,#BE76E3,0.5)",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "tongues": 1.15
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "light($form,0.6)",
+      "rate": 0.2
+    }
+  ]
+}

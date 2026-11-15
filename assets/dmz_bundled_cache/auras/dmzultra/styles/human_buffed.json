@@ -1,0 +1,26 @@
+{
+  "name": "Max Power",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.8)",
+    "edge": "light($form,0.5)",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "width": 1.2,
+    "tongues": 1.2,
+    "calm": 0.25
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.5)",
+      "rate": 0.2
+    }
+  ],
+  "ground": {
+    "cracks": 1.2
+  }
+}

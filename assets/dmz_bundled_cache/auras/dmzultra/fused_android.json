@@ -1,0 +1,17 @@
+{
+  "extends": "super_android",
+  "name": "Fused Android",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.45)",
+    "core": "#FFFFFF",
+    "edge": "#E63232",
+    "edgeAmount": 0.35
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#E63232",
+    "rate": 0.45
+  }
+}

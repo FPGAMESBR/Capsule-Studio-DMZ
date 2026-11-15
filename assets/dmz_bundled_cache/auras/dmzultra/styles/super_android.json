@@ -1,0 +1,30 @@
+{
+  "extends": "android",
+  "name": "Super Android",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.45)",
+    "core": "#FFFFFF",
+    "edge": "#3A8AFF",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "smooth": 0.2,
+    "calm": 0.2,
+    "wild": 1.1,
+    "width": 1.1,
+    "height": 1.0
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#9FE8FF",
+      "rate": 0.35
+    }
+  ],
+  "ground": {
+    "glow": 1.0,
+    "cracks": 1.0
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "Super Saiyan 4",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FF3D2A",
+    "inner": "#FFB02E",
+    "core": "#FFF1C8",
+    "edge": "#B3001B",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.2,
+    "calm": 0.22,
+    "lines": 1.15
+  },
+  "lightning": {
+    "mode": "charge",
+    "color": "#FFC85A",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FF7A3A",
+      "rate": 0.35
+    },
+    {
+      "kind": "mote",
+      "color": "#FFD27A",
+      "rate": 0.2
+    }
+  ],
+  "ground": {
+    "color": "#FF5A2A"
+  },
+  "sound": {
+    "pitch": 0.9
+  }
+}

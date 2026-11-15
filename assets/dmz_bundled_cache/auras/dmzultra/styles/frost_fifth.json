@@ -1,0 +1,27 @@
+{
+  "name": "Fifth Form",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.85)",
+    "edge": "#6A1FC4",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.2,
+    "calm": 0.2
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#C79BFF",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "frost",
+      "color": "light($form,0.6)",
+      "rate": 0.2
+    }
+  ]
+}

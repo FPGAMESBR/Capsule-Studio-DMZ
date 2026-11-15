@@ -1,0 +1,52 @@
+{
+  "name": "God Ki",
+  "kind": "canon",
+  "colors": {
+    "skin": "#4FA8FF",
+    "inner": "#DCEFFF",
+    "core": "#FFFFFF",
+    "edge": "#BFE6FF",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.75,
+    "hollow": 0.96,
+    "calm": 0.04,
+    "wild": 0.5,
+    "tongues": 0.7,
+    "height": 0.92,
+    "width": 0.92
+  },
+  "flicker": {
+    "rate": 16,
+    "depth": 0.08
+  },
+  "lightning": {
+    "mode": "none",
+    "color": "$lightning",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#DCEFFF",
+      "rate": 0.2,
+      "life": 32
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#BFE6FF",
+      "alpha": 0.45
+    }
+  ],
+  "ground": {
+    "glow": 0.5,
+    "cracks": 0.0
+  },
+  "sound": {
+    "pitch": 1.2,
+    "volume": 0.6
+  }
+}

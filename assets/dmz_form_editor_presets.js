@@ -116,7 +116,7 @@
     (sagaObj.quests || []).forEach((q) => {
       const opt = document.createElement("option");
       opt.value = q.valor;
-      const star = q.usado ? " ★" : "";
+      const star = q.usado ? " [Ativo]" : "";
       opt.textContent =
         q.numero > 0
           ? `Cap. ${q.numero} — ${q.titulo}${star} (${q.valor})`
@@ -141,7 +141,7 @@
     sGroupSel.textContent = "";
     const freeOpt = document.createElement("option");
     freeOpt.value = "";
-    freeOpt.textContent = "🔓 Sem Saga — Desbloqueio Livre";
+    freeOpt.textContent = "Sem Saga — Desbloqueio Livre";
     sGroupSel.appendChild(freeOpt);
 
     sagas.forEach((s) => {
@@ -226,7 +226,7 @@
         vals,
         lookup.byRef,
         false,
-        "🔓 Nenhuma forma prévia exigida",
+        "Nenhuma forma prévia exigida",
         (rem) => {
           el("rq_prev").value = vals.filter((x) => x !== rem).join(",");
           refreshPrevPills();
@@ -242,7 +242,7 @@
         vals,
         lookup.byRef,
         true,
-        "🔓 Nenhuma incompatibilidade definida",
+        "Nenhuma incompatibilidade definida",
         (rem) => {
           el("rq_incomp").value = vals.filter((x) => x !== rem).join(", ");
           refreshIncompPills();

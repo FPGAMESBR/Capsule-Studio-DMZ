@@ -1,0 +1,35 @@
+{
+  "format_version": "1.12.0",
+  "kiforge_meta": {
+    "hair_name": "Preset Oficial DMZ #05 (Careca)",
+    "global_color": "#000000",
+    "source": "dragonminez:HairPresets"
+  },
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.dmz.hair.preset_05",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 4.0,
+        "visible_bounds_height": 4.5,
+        "visible_bounds_offset": [
+          0.0,
+          1.5,
+          0.0
+        ]
+      },
+      "bones": [
+        {
+          "name": "Head",
+          "pivot": [
+            0.0,
+            24.0,
+            0.0
+          ],
+          "cubes": []
+        }
+      ]
+    }
+  ]
+}

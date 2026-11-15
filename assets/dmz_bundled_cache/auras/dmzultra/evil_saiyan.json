@@ -1,0 +1,30 @@
+{
+  "name": "Evil Saiyan",
+  "kind": "game",
+  "colors": {
+    "skin": "#1A0A12",
+    "inner": "#08040C",
+    "core": "#FF4A4A",
+    "edge": "#D0102A",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "murk": 0.65,
+    "tongues": 1.25
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#120A18",
+      "rate": 0.3
+    },
+    {
+      "kind": "ember",
+      "color": "#D0102A",
+      "rate": 0.25
+    }
+  ],
+  "ground": {
+    "color": "#D0102A"
+  }
+}

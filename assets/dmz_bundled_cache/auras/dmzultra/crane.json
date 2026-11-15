@@ -1,0 +1,23 @@
+{
+  "name": "Crane Ascendant",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FF6A3D",
+    "inner": "#FFD24A",
+    "core": "#FFF4D8",
+    "edge": "#1A1A22",
+    "edgeAmount": 0.3
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FFB37A",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFB37A",
+      "rate": 0.35
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "extends": "taimujin_base",
+  "name": "Eon",
+  "kind": "invented",
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.4
+  },
+  "ornaments": [
+    {
+      "kind": "clock",
+      "color": "light($form,0.45)",
+      "color2": "#FFFFFF",
+      "alpha": 0.75,
+      "size": 1.2
+    },
+    {
+      "kind": "rings",
+      "color": "light($form,0.5)",
+      "alpha": 0.4,
+      "speed": 0.6
+    }
+  ],
+  "ground": {
+    "ripples": 30
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "extends": "ssg",
+  "name": "Perfect God",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FF3D62",
+    "inner": "#FFA24A",
+    "core": "#FFE7C4",
+    "edge": "#3DDC5A",
+    "edgeAmount": 0.3
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFB060",
+      "rate": 0.4
+    },
+    {
+      "kind": "spark",
+      "color": "#9CFF8A",
+      "rate": 0.2
+    }
+  ]
+}

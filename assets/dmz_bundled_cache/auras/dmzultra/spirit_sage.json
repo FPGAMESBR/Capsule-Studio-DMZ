@@ -1,0 +1,36 @@
+{
+  "name": "Spirit Bomb Sage",
+  "kind": "invented",
+  "colors": {
+    "skin": "#9FE8FF",
+    "inner": "#E8FAFF",
+    "core": "#FFFFFF",
+    "edge": "#5AC8FF",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.45,
+    "calm": 0.1
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#BFF3FF",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "rise",
+      "color": "#CFF6FF",
+      "rate": 0.6,
+      "life": 40
+    },
+    {
+      "kind": "mote",
+      "color": "#E8FAFF",
+      "rate": 0.3
+    }
+  ],
+  "ground": {
+    "swirl": 0.4
+  }
+}

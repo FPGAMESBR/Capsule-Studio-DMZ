@@ -1,0 +1,22 @@
+{
+  "extends": "evil_saiyan",
+  "name": "Evil Super Saiyan",
+  "kind": "game",
+  "colors": {
+    "skin": "#1A0A12",
+    "inner": "#2A0A10",
+    "core": "#FFD84D",
+    "edge": "#C8102E",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "murk": 0.55,
+    "tongues": 1.35,
+    "calm": 0.3
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#C8102E",
+    "rate": 0.55
+  }
+}

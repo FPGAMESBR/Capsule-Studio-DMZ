@@ -1,0 +1,34 @@
+{
+  "name": "Divine Majin",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFF4C2",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "edge": "#FF6FD0",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "smooth": 0.4
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FFFFFF",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#FFF4F8",
+      "rate": 0.3
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "halo",
+      "color": "#FFD8F0",
+      "color2": "#FFFFFF",
+      "alpha": 0.8
+    }
+  ]
+}

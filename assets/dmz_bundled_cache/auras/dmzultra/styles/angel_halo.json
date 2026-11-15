@@ -1,0 +1,56 @@
+{
+  "name": "Halo",
+  "kind": "invented",
+  "colors": {
+    "skin": "light($form,0.15)",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "edge": "#9FD8FF",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.55,
+    "hollow": 0.94,
+    "calm": 0.06,
+    "tongues": 0.8,
+    "rise": 0.3
+  },
+  "flicker": {
+    "rate": 14,
+    "depth": 0.08
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#CFEFFF",
+    "rate": 0.35
+  },
+  "particles": [
+    {
+      "kind": "petal",
+      "color": "#FFFFFF",
+      "rate": 0.25,
+      "life": 44
+    },
+    {
+      "kind": "mote",
+      "color": "#EAF4FF",
+      "rate": 0.15
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "halo",
+      "color": "#FFFFFF",
+      "color2": "#CFEFFF",
+      "alpha": 0.9
+    }
+  ],
+  "ground": {
+    "glow": 0.6,
+    "cracks": 0.0
+  },
+  "sound": {
+    "pitch": 1.2,
+    "volume": 0.85
+  }
+}

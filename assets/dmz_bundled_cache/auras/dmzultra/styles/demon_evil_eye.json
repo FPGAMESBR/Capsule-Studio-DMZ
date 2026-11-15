@@ -1,0 +1,39 @@
+{
+  "name": "Evil Third Eye",
+  "kind": "invented",
+  "colors": {
+    "skin": "#8A0F1E",
+    "inner": "#2A0408",
+    "core": "#FF3A2A",
+    "edge": "#FF2A2A",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "murk": 0.45,
+    "tongues": 1.3,
+    "calm": 0.25
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FF6A2A",
+      "rate": 0.6
+    },
+    {
+      "kind": "smoke",
+      "color": "#1A0408",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "eye",
+      "color": "#FF2A2A",
+      "color2": "#FFD0A0",
+      "alpha": 1.0
+    }
+  ],
+  "sound": {
+    "pitch": 0.85
+  }
+}

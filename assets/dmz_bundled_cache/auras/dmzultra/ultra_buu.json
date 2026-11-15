@@ -1,0 +1,15 @@
+{
+  "extends": "super_buu",
+  "name": "Super Buu (Gohan absorbed)",
+  "kind": "canon",
+  "shape": {
+    "wild": 1.15,
+    "tongues": 1.25,
+    "calm": 0.25
+  },
+  "lightning": {
+    "mode": "charge",
+    "color": "#F02B16",
+    "rate": 0.45
+  }
+}

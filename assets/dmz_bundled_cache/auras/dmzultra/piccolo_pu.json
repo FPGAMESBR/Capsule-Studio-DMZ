@@ -1,0 +1,30 @@
+{
+  "name": "Piccolo, Potential Unleashed",
+  "kind": "canon",
+  "colors": {
+    "skin": "#D3F08A",
+    "inner": "#F4FFE2",
+    "core": "#FFFFFF",
+    "edge": "#7FA828",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.45,
+    "calm": 0.08,
+    "hollow": 0.92
+  },
+  "flicker": {
+    "rate": 26,
+    "depth": 0.1
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#EEF7C4",
+      "rate": 0.2
+    }
+  ],
+  "sound": {
+    "pitch": 1.1
+  }
+}

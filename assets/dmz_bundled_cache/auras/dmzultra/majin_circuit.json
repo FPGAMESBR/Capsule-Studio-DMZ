@@ -1,0 +1,31 @@
+{
+  "name": "Majin Circuit",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FF6DB0",
+    "inner": "#FFC0DC",
+    "core": "#FFFFFF",
+    "edge": "#EA6EA0",
+    "edgeAmount": 0.4
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#FF9AD0",
+      "rate": 0.3
+    },
+    {
+      "kind": "steam",
+      "color": "#FFB0D8",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "#FF6DB0",
+      "alpha": 0.45,
+      "speed": 1.2
+    }
+  ]
+}

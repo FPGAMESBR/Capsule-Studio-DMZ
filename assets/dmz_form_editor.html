@@ -24,18 +24,18 @@
     </div>
 
     <div class="topbar-actions">
-      <button id="btnLangToggle" class="btn btn-lang" title="Alternar Idioma / Toggle Language">🌐 EN</button>
-      <button id="btnOpenAddForm" class="btn btn-emerald" data-i18n="btn_add_form" title="Adicionar nova transformação (Wizard)">+ Nova Forma</button>
-      <button id="btnOpenAddons" class="btn btn-amber" data-i18n="btn_addons" title="Gerenciador de Addons e Mods DMZ">🧩 Addons</button>
-      <button id="btnOpenSettings" class="btn" data-i18n="btn_config_folder" title="Configurar pastas do Modpack e Backups">⚙️ Pastas</button>
-      <button id="btnOpenBackupsFolder" class="btn btn-cyan" title="Abrir pasta local de backups .zip">📁 Backups</button>
-      <button id="btnUndo" class="btn" data-i18n="btn_undo" title="Desfazer (Ctrl+Z)" disabled>↶ Desfazer</button>
-      <button id="btnRedo" class="btn" data-i18n="btn_redo" title="Refazer (Ctrl+Y)" disabled>↷ Refazer</button>
-      <button id="btnOpenBatch" class="btn btn-violet" data-i18n="btn_batch" title="Balanceamento em Lote Avançado">⚡ Escala em Lote</button>
-      <button id="btnCanonicalBalance" class="btn btn-violet" title="Aplicar balanceamento canônico em todas as raças">⚖️ Auto-Balancear</button>
-      <button id="btnReloadModpack" class="btn" data-i18n="btn_reload" title="Recarregar Modpack ou JSON">↻ Ler Modpack</button>
-      <button id="btnSaveJson" class="btn btn-cyan" data-i18n="btn_save_json" title="Salvar JSON (Ctrl+S)">💾 Salvar JSON</button>
-      <button id="btnApplyModpack" class="btn btn-primary" data-i18n="btn_apply" title="Salvar e Aplicar no Modpack (com Diff prévio)">🚀 Salvar + Aplicar no Modpack</button>
+      <button id="btnLangToggle" class="btn btn-lang" title="Alternar Idioma / Toggle Language">EN / PT</button>
+      <button id="btnOpenAddForm" data-alias="newFormBtn" class="btn btn-emerald" data-i18n="btn_add_form" title="Adicionar nova transformação (Wizard)">+ Nova Forma</button>
+      <button id="btnOpenAddons" class="btn btn-amber" data-i18n="btn_addons" title="Gerenciador de Addons e Mods DMZ">Addons</button>
+      <button id="btnOpenSettings" data-alias="openConfigBtn" class="btn" data-i18n="btn_config_folder" title="Configurar pastas do Modpack e Backups">Pastas</button>
+      <button id="btnOpenBackupsFolder" class="btn btn-cyan" data-i18n="btn_backups" title="Abrir pasta local de backups .zip">Backups</button>
+      <button id="btnUndo" class="btn" data-i18n="btn_undo" title="Desfazer (Ctrl+Z)" disabled>Desfazer</button>
+      <button id="btnRedo" class="btn" data-i18n="btn_redo" title="Refazer (Ctrl+Y)" disabled>Refazer</button>
+      <button id="btnOpenBatch" data-alias="scaleGroupBtn" class="btn btn-violet" data-i18n="btn_batch" title="Balanceamento em Lote Avançado">Escala em Lote</button>
+      <button id="btnCanonicalBalance" class="btn btn-violet" data-i18n="btn_canonical" title="Aplicar balanceamento canônico em todas as raças">Auto-Balancear</button>
+      <button id="btnReloadModpack" class="btn" data-i18n="btn_reload" title="Recarregar Modpack ou JSON">Ler Modpack</button>
+      <button id="btnSaveJson" class="btn btn-cyan" data-i18n="btn_save_json" title="Salvar JSON (Ctrl+S)">Salvar JSON</button>
+      <button id="btnApplyModpack" class="btn btn-primary" data-i18n="btn_apply" title="Salvar e Aplicar no Modpack (com Diff prévio)">Salvar + Aplicar no Modpack</button>
     </div>
   </header>
 
@@ -45,79 +45,80 @@
     <aside class="col-left">
       <div class="col-left-header">
         <div class="config-folder-strip">
-          <span class="folder-strip-label">📁 Pasta Config:</span>
-          <button id="btnChooseFolderSidebar" class="btn btn-xs btn-cyan" title="Escolher pasta do modpack">Escolher...</button>
+          <span class="folder-strip-label" data-i18n="folder_strip_label">Pasta Config:</span>
+          <button id="btnChooseFolderSidebar" data-alias="chooseConfigQuickBtn" class="btn btn-xs btn-cyan" data-i18n="btn_choose_folder" title="Escolher pasta do modpack">Escolher...</button>
         </div>
         <div class="field-group" style="margin-bottom:6px;">
-          <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700;">Raça / Escopo Ativo</label>
+          <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700;" data-i18n="race_scope_label">Raça / Escopo Ativo</label>
           <select id="raceSelectDropdown" class="select-field">
             <!-- Populated 100% dynamically from scanned race directories -->
           </select>
         </div>
         <div class="search-box-wrap">
-          <input id="treeSearchInput" type="text" class="input-field input-sm" placeholder="Filtrar grupos e estágios..." />
+          <input id="treeSearchInput" type="text" class="input-field input-sm" placeholder="Filtrar grupos e estágios..." data-i18n-ph="search_placeholder" />
         </div>
       </div>
 
       <!-- Accordion Tree of Groups & Sub-Forms -->
-      <div id="treeAccordionList" class="tree-accordion-container">
+      <div id="treeAccordionList" data-alias="treeGroupsContainer" class="tree-accordion-container">
         <!-- Rendered dynamically via JS -->
       </div>
 
       <!-- Column Footer Actions -->
       <div class="col-left-footer">
-        <button id="btnWizardNewForm" class="btn btn-sm btn-emerald" style="flex:1;">+ Nova Forma</button>
-        <button id="btnOpenReorderModal" class="btn btn-sm btn-violet" style="flex:1;" title="Reorganizar ordem e níveis">⇅ Reorganizar</button>
+        <button id="btnWizardNewForm" data-alias="newFormBtnBottom" class="btn btn-sm btn-emerald" style="flex:1;" data-i18n="btn_add_form">+ Nova Forma</button>
+        <button id="btnOpenReorderModal" data-alias="reorgOrderBtn reorgStageBtn" class="btn btn-sm btn-violet" style="flex:1;" data-i18n="btn_reorder" title="Reorganizar ordem e níveis">Reorganizar</button>
+        <button id="btnOrganizeTiers" data-alias="organizeTiersBtn" class="btn btn-sm btn-cyan" style="flex:1;" data-i18n="btn_organize_tiers" title="Ordenar grupos e estágios automaticamente por Tier T1→T10 (soma dos 6 atributos principais)">Ordenar T1-T10</button>
       </div>
     </aside>
 
     <!-- COLUNA 2: Viewport 3D Three.js + Simulador de Dreno & Atributos Reais (Centro) -->
     <section class="col-center">
       <!-- Staging Dock Bar ("Gaveta de Espera / Fora da Árvore") -->
-      <div class="staging-dock-bar">
-        <button id="btnToggleStagingDock" class="btn btn-xs btn-amber">
-          <span>📥 Gaveta de Importados</span>
+      <div id="stagingDockBar" class="staging-dock-bar empty">
+        <button id="btnToggleStagingDock" data-alias="dockHeaderToggle" class="btn btn-xs btn-amber">
+          <span data-i18n="staging_dock_title">Gaveta de Importados</span>
           <span id="stagingBadgeCount" class="badge badge-amber" style="margin-left:4px;">0</span>
-          <span id="stagingToggleIcon" style="margin-left:4px;">▼</span>
+          <span id="stagingToggleIcon" style="margin-left:4px;">v</span>
         </button>
         <div style="display:flex; gap:6px;">
-          <button id="btnImportStaging" class="btn btn-xs btn-cyan" title="Importar transformações (JSON / Clipboard)">📥 Importar</button>
-          <button id="btnExportSelective" class="btn btn-xs btn-violet" title="Exportar raças/árvores/formas seletivamente">📤 Compartilhar</button>
+          <button id="btnImportStaging" data-alias="importDockBtn" class="btn btn-xs btn-cyan" data-i18n="btn_import" title="Importar transformações (JSON / Clipboard)">Importar</button>
+          <button id="btnExportSelective" data-alias="exportShareBtn" class="btn btn-xs btn-violet" data-i18n="btn_share" title="Exportar raças/árvores/formas seletivamente">Compartilhar</button>
         </div>
       </div>
 
       <!-- Collapsible Staging Dock Drawer -->
       <div id="stagingDockDrawer" class="staging-dock-drawer" style="display:none;">
         <div class="staging-dock-header">
-          <span class="text-xs text-muted">Formas aguardando alocação na árvore:</span>
-          <span class="text-xs text-muted">Clique em <b>Alocar ➔</b> para encaixar no modpack</span>
+          <span class="text-xs text-muted" data-i18n="staging_awaiting">Formas aguardando alocação na árvore:</span>
+          <span class="text-xs text-muted" data-i18n="staging_hint">Selecione Raça/Grupo no card e clique em <b>Alocar</b></span>
         </div>
         <div id="stagingDockList" class="staging-dock-list">
           <!-- Staged items rendered here -->
         </div>
       </div>
 
-      <!-- Viewport 3D Three.js (Minecraft Voxel Rig) -->
-      <div id="threeViewportContainer" class="three-viewport-frame">
+      <!-- Viewport 3D Three.js (GeckoLib .geo.json Engine) -->
+      <div id="threeViewportContainer" data-alias="viewport3dContainer" class="three-viewport-frame viewport-3d-wrap">
         <div id="threeCanvasWrap" class="three-canvas-wrap"></div>
         <div class="three-overlay-controls">
           <div class="three-pill-group">
-            <button id="btnThreeRotate" class="btn-three-pill" title="Pausar / Retomar rotação automática">🔄 Girar</button>
-            <button id="btnThreeFront" class="btn-three-pill" title="Visão Frontal">Frontal</button>
-            <button id="btnThreeBack" class="btn-three-pill" title="Visão Traseira">Costas</button>
+            <button id="btnThreeRotate" class="btn-three-pill" data-i18n="btn_rotate" title="Pausar / Retomar rotação automática">Girar</button>
+            <button id="btnThreeFront" class="btn-three-pill" data-i18n="btn_front" title="Visão Frontal">Frontal</button>
+            <button id="btnThreeBack" class="btn-three-pill" data-i18n="btn_back" title="Visão Traseira">Costas</button>
             <button id="btnThreeZoomIn" class="btn-three-pill" title="Aproximar Zoom">Zoom +</button>
             <button id="btnThreeZoomOut" class="btn-three-pill" title="Afastar Zoom">Zoom -</button>
-            <button id="btnThreeReset" class="btn-three-pill" title="Resetar Câmera">Reset</button>
-            <button id="btnThreeAuraToggle" class="btn-three-pill active" title="Ligar / Desligar Aura e Manto de Ki">✨ Aura: ON</button>
+            <button id="btnThreeReset" class="btn-three-pill" data-i18n="btn_reset_cam" title="Resetar Câmera">Reset</button>
+            <button id="btnThreeAuraToggle" data-alias="toggle3dAuraBtn" class="btn-three-pill active" data-i18n="btn_aura_toggle" title="Ligar / Desligar Aura e Manto de Ki">Aura: ON</button>
           </div>
-          <div id="threeModelInfoBadge" class="three-info-badge">Minecraft Voxel Rig</div>
+          <div id="threeModelInfoBadge" class="three-info-badge">GeckoLib .geo.json</div>
         </div>
       </div>
 
       <!-- Atributos Reais & Barras Dinâmicas de HP, KI e STM -->
       <div class="stats-calculator-card">
         <div class="stats-calc-header">
-          <span class="stats-calc-title">⚔️ Atributos do Guerreiro &amp; Status Reais Calculados</span>
+          <span class="stats-calc-title" data-i18n="stats_calc_title">Atributos do Guerreiro &amp; Status Reais Calculados</span>
           <span id="statsRaceScalingBadge" class="badge badge-addon">Scaling: Base</span>
         </div>
 
@@ -129,24 +130,24 @@
             <span id="finalStrVal" class="attr-final">100.0</span>
           </div>
           <div class="attr-box">
-            <span class="attr-label">DEF</span>
+            <span class="attr-label" title="SPD no jogo = Golpe Especial / Strike Power (skpMultiplier)">SPD</span>
+            <input id="attrSpd" type="number" class="attr-input" value="100" min="1" step="5" />
+            <span id="finalSpdVal" class="attr-final">100.0</span>
+          </div>
+          <div class="attr-box">
+            <span class="attr-label">RES (DEF)</span>
             <input id="attrDef" type="number" class="attr-input" value="100" min="1" step="5" />
             <span id="finalDefVal" class="attr-final">100.0</span>
           </div>
           <div class="attr-box">
-            <span class="attr-label">SPD</span>
-            <input id="attrSpd" type="number" class="attr-input" value="100" min="1" step="5" />
-            <span id="finalSpdVal" class="attr-final">100.0</span>
+            <span class="attr-label">VIT</span>
+            <input id="attrVit" type="number" class="attr-input" value="100" min="1" step="5" />
+            <span id="finalVitVal" class="attr-final">100.0</span>
           </div>
           <div class="attr-box">
             <span class="attr-label">PWR</span>
             <input id="attrPwr" type="number" class="attr-input" value="100" min="1" step="5" />
             <span id="finalPwrVal" class="attr-final">100.0</span>
-          </div>
-          <div class="attr-box">
-            <span class="attr-label">SKP</span>
-            <input id="attrSkp" type="number" class="attr-input" value="100" min="1" step="5" />
-            <span id="finalSkpVal" class="attr-final">100.0</span>
           </div>
           <div class="attr-box">
             <span class="attr-label">ENE</span>
@@ -160,7 +161,7 @@
           <!-- HP Bar -->
           <div class="stat-bar-row">
             <div class="stat-bar-meta">
-              <span class="bar-name red">❤️ VIDA (HP)</span>
+              <span class="bar-name red" data-i18n="hp_label">VIDA (HP)</span>
               <span id="barHpVal" class="bar-val">3.200 / 3.200</span>
             </div>
             <div class="bar-track">
@@ -171,7 +172,7 @@
           <!-- KI Bar -->
           <div class="stat-bar-row">
             <div class="stat-bar-meta">
-              <span class="bar-name blue">⚡ ENERGIA (KI)</span>
+              <span class="bar-name blue" data-i18n="ki_label">ENERGIA (KI)</span>
               <span id="barKiVal" class="bar-val">6.500 / 6.500</span>
             </div>
             <div class="bar-track">
@@ -182,7 +183,7 @@
           <!-- STM Bar -->
           <div class="stat-bar-row">
             <div class="stat-bar-meta">
-              <span class="bar-name yellow">🔥 ESTAMINA (STM)</span>
+              <span class="bar-name yellow" data-i18n="stm_label">ESTAMINA (STM)</span>
               <span id="barStmVal" class="bar-val">1.500 / 1.500</span>
             </div>
             <div class="bar-track">
@@ -191,17 +192,26 @@
           </div>
         </div>
 
-        <!-- Simulador de Dreno em Tempo Real -->
+        <!-- Simulador de Dreno em Tempo Real (20 TPS) + Maestria & Stack -->
         <div class="drain-simulator-bar">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button id="btnDrainSimPlay" class="btn-drain-play" title="Iniciar / Pausar Dreno em Tempo Real">▶</button>
-            <button id="btnDrainSimReset" class="btn btn-xs" title="Recarregar barras instantaneamente">🔄 Reset</button>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button id="btnDrainSimPlay" class="btn-drain-play" title="Iniciar / Pausar Dreno em Tempo Real (20 TPS)">Play</button>
+            <button id="btnDrainSimReset" class="btn btn-xs" data-i18n="btn_sim_reset" title="Recarregar barras instantaneamente">Reset</button>
+            <div style="display:flex; align-items:center; gap:4px; background:#0B0F19; padding:2px 6px; border:1px solid #1E293B; border-radius:4px;">
+              <span class="text-xs text-muted" data-i18n="lbl_sim_mastery">Maestria:</span>
+              <input id="simMasterySlider" type="range" min="0" max="100" step="5" value="0" style="width:68px; accent-color:#38BDF8;" />
+              <span id="simMasteryPctVal" class="text-xs" style="color:#38BDF8; font-weight:700; min-width:30px;">0%</span>
+            </div>
+            <label style="display:flex; align-items:center; gap:4px; font-size:11px; color:#E2E8F0; cursor:pointer;">
+              <input id="chkSimStackActive" type="checkbox" style="accent-color:#F59E0B;" />
+              <span data-i18n="lbl_sim_stack">Stack (Kaioken)</span>
+            </label>
             <div class="drain-rate-meta">
               <span id="drainRateInfo" class="drain-rate-text">-0.0 Ki/s · -0.0 STM/s</span>
             </div>
           </div>
           <div class="autonomy-wrapper">
-            <span id="autonomyBadge" class="autonomy-pill">⏱️ Autonomia: ∞</span>
+            <span id="autonomyBadge" class="autonomy-pill">Autonomia: ∞</span>
           </div>
         </div>
       </div>
@@ -227,25 +237,33 @@
               <div id="inspSub" class="inspector-sub">raca · arvore · id</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button id="btnDuplicateStage" class="btn btn-sm btn-cyan" title="Duplicar / Clonar esta sub-forma">+ Clonar</button>
-              <button id="btnAutoScaleStage" class="btn btn-sm btn-violet" title="Gerar escala automática (+X% mult / +Y% drain)">📈 Escalar</button>
-              <button id="btnDeleteForm" class="btn btn-sm btn-danger" title="Excluir sub-forma">🗑️</button>
+              <button id="btnDuplicateStage" data-alias="cloneStageBtn" class="btn btn-sm btn-cyan" data-i18n="btn_clone" title="Duplicar / Clonar esta sub-forma">+ Clonar</button>
+              <button id="btnAutoScaleStage" data-alias="scaleGroupBtn" class="btn btn-sm btn-violet" data-i18n="btn_scale" title="Gerar escala automática (+X% mult / +Y% drain)">Escalar</button>
+              <button id="btnDeleteForm" data-alias="deleteFormHeadBtn" class="btn btn-sm btn-danger" data-i18n="btn_delete" title="Excluir sub-forma">Excluir</button>
             </div>
           </div>
 
           <!-- Seletor Rápido de Estágios do Grupo -->
           <div class="stage-quick-nav">
-            <span class="text-xs text-muted" style="flex-shrink:0;">Estágio:</span>
+            <span class="text-xs text-muted" style="flex-shrink:0;" data-i18n="lbl_stage_quick">Estágio:</span>
             <select id="stageQuickSelect" class="select-field select-sm" style="flex:1;">
               <!-- Stages of current tree populated here -->
             </select>
           </div>
 
+          <!-- Mover para outro Grupo / Raça -->
+          <div class="stage-move-bar" style="margin-top:4px; padding:4px 8px; background:#0B0F19; border:1px solid #1E293B; border-radius:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="text-xs text-muted" style="font-weight:600; flex-shrink:0;" data-i18n="move_form_label">Mover Forma:</span>
+            <select id="inspMoveRaceSelect" class="select-field select-sm" style="flex:1; min-width:110px;" title="Raça de destino"></select>
+            <select id="inspMoveTreeSelect" class="select-field select-sm" style="flex:1; min-width:110px;" title="Grupo / Árvore de destino"></select>
+            <button id="btnConfirmMoveForm" type="button" class="btn btn-xs btn-cyan" data-i18n="btn_move" title="Mover esta transformação para a raça e grupo selecionados">Mover</button>
+          </div>
+
           <!-- Abas de Edição -->
           <div class="inspector-tabs-nav">
-            <button id="tabBtnStats" class="tab-btn active" data-tab="stats">📊 Multiplicadores &amp; Dreno</button>
-            <button id="tabBtnVisual" class="tab-btn" data-tab="visual">🎨 Visual &amp; FX Studio</button>
-            <button id="tabBtnReqs" class="tab-btn" data-tab="reqs">📜 Sagas &amp; Requisitos</button>
+            <button id="tabBtnStats" class="tab-btn active" data-tab="stats" data-i18n="tab_stats">Multiplicadores &amp; Dreno</button>
+            <button id="tabBtnVisual" class="tab-btn" data-tab="visual" data-i18n="tab_visual">Visual &amp; FX Studio</button>
+            <button id="tabBtnReqs" class="tab-btn" data-tab="reqs" data-i18n="tab_reqs">Sagas &amp; Requisitos</button>
           </div>
         </div>
 
@@ -256,9 +274,9 @@
             <!-- Custo TP & Slot -->
             <div class="card">
               <div class="card-title">
-                <span>1. Custo de TP &amp; Desbloqueio</span>
+                <span data-i18n="sec_tp_title">1. Custo de TP &amp; Desbloqueio</span>
                 <span id="inspTpPreview" class="badge badge-tp">0 TP</span>
-                <span class="card-chevron">▼</span>
+                <span class="card-chevron">v</span>
               </div>
               <div class="grid-2">
                 <div class="field-group">
@@ -283,7 +301,7 @@
                 <input id="chkBuyMaster" type="checkbox" />
               </label>
               <div id="masterInfoBox" class="field-group" style="margin-top:6px;">
-                <label>🥋 Mestre que Ensina:</label>
+                <label>Mestre que Ensina:</label>
                 <select id="inpMasterSelect" class="select-field">
                   <option value="">— Nenhum mestre vinculado —</option>
                 </select>
@@ -293,48 +311,56 @@
             <!-- Multiplicadores de Status (BP) -->
             <div class="card">
               <div class="card-title">
-                <span>2. Multiplicadores de Status (BP)</span>
+                <span data-i18n="sec_mult_title">2. Multiplicadores de Status (BP)</span>
                 <div style="display:flex; align-items:center; gap:6px;">
                   <span id="inspTierDetail" class="tier-badge tier-1">Tier 1</span>
                   <span id="inspBpPreview" class="badge badge-bp">1.0x</span>
                 </div>
               </div>
+              <!-- 6 Atributos Principais (Padrão / Branco) -->
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="mult_str">Força Física (STR)</label>
+                  <label for="mult_str" data-i18n="lbl_str">Força Física (STR)</label>
                   <input id="mult_str" type="number" step="0.05" min="0" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="mult_pwr">Poder de Ki (PWR)</label>
-                  <input id="mult_pwr" type="number" step="0.05" min="0" class="input-field" />
+                  <label for="mult_spd" data-i18n="lbl_spd">Golpe / SPD no Jogo (SKP)</label>
+                  <input id="mult_spd" type="number" step="0.05" min="0" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="mult_def">Resistência / Defesa (DEF)</label>
+                  <label for="mult_def" data-i18n="lbl_def">Resistência / Defesa (RES / DEF)</label>
                   <input id="mult_def" type="number" step="0.05" min="0" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="mult_skp">Golpe Especial (SKP)</label>
-                  <input id="mult_skp" type="number" step="0.05" min="0" class="input-field" />
-                </div>
-                <div class="field-group">
-                  <label for="mult_spd">Velocidade Movimento (SPD)</label>
-                  <input id="mult_spd" type="number" step="0.01" min="0" class="input-field" />
-                </div>
-                <div class="field-group">
-                  <label for="mult_atk_spd">Velocidade de Ataque</label>
-                  <input id="mult_atk_spd" type="number" step="0.01" min="0" class="input-field" />
-                </div>
-                <div class="field-group field-yellow">
-                  <label for="mult_stm">Multiplicador Estamina (STM)</label>
-                  <input id="mult_stm" type="number" step="0.05" min="0" class="input-field" />
-                </div>
-                <div class="field-group field-yellow">
-                  <label for="mult_vit">Multiplicador Vitalidade (VIT)</label>
+                  <label for="mult_vit" data-i18n="lbl_vit">Vitalidade (VIT)</label>
                   <input id="mult_vit" type="number" step="0.05" min="0" class="input-field" />
                 </div>
-                <div class="field-group field-yellow">
-                  <label for="mult_ene">Multiplicador Energia (ENE)</label>
+                <div class="field-group">
+                  <label for="mult_pwr" data-i18n="lbl_pwr">Poder de Ki (PWR)</label>
+                  <input id="mult_pwr" type="number" step="0.05" min="0" class="input-field" />
+                </div>
+                <div class="field-group">
+                  <label for="mult_ene" data-i18n="lbl_ene">Energia / Ki (ENE)</label>
                   <input id="mult_ene" type="number" step="0.05" min="0" class="input-field" />
+                </div>
+              </div>
+
+              <!-- 3 Parâmetros Internos de Combate (Destacados em Amarelo) -->
+              <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #334155;">
+                <span class="text-xs" style="color:#FBBF24; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">Parâmetros Internos de Combate do Jogo (Avançado)</span>
+                <div class="grid-3" style="margin-top:6px;">
+                  <div class="field-group field-yellow">
+                    <label for="mult_skp" data-i18n="lbl_skp">Vel. Movimento (speedMultiplier)</label>
+                    <input id="mult_skp" type="number" step="0.01" min="0" class="input-field" />
+                  </div>
+                  <div class="field-group field-yellow">
+                    <label for="mult_stm" data-i18n="lbl_stm">Multiplicador Estamina (STM)</label>
+                    <input id="mult_stm" type="number" step="0.05" min="0" class="input-field" />
+                  </div>
+                  <div class="field-group field-yellow">
+                    <label for="mult_atk_spd" data-i18n="lbl_atk_spd">Velocidade de Ataque (ATK SPD)</label>
+                    <input id="mult_atk_spd" type="number" step="0.01" min="0" class="input-field" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -346,30 +372,30 @@
               </div>
               <div class="grid-3">
                 <div class="field-group">
-                  <label for="dr_ki">Dreno Ki (/s)</label>
-                  <input id="dr_ki" type="number" step="0.01" min="0" class="input-field" />
+                  <label for="dr_ki" data-i18n="lbl_dr_ki">Dreno Ki (/s)</label>
+                  <input id="dr_ki" type="number" step="0.01" min="-100" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="dr_stm">Dreno Estamina (/s)</label>
-                  <input id="dr_stm" type="number" step="0.01" min="0" class="input-field" />
+                  <label for="dr_stm" data-i18n="lbl_dr_stm">Dreno Estamina (/s)</label>
+                  <input id="dr_stm" type="number" step="0.01" min="-100" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="dr_hp">Dreno Vida (/s)</label>
-                  <input id="dr_hp" type="number" step="0.01" min="0" class="input-field" />
+                  <label for="dr_hp" data-i18n="lbl_dr_hp">Dreno Vida (/s)</label>
+                  <input id="dr_hp" type="number" step="0.01" min="-100" class="input-field" />
                 </div>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="dr_stm_hit">Mult. Estamina por Golpe</label>
+                  <label for="dr_stm_hit" data-i18n="lbl_dr_stm_hit">Mult. Estamina por Golpe</label>
                   <input id="dr_stm_hit" type="number" step="0.05" min="0" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="dr_stack_mult">Mult. Dreno ao Empilhar</label>
+                  <label for="dr_stack_mult" data-i18n="lbl_dr_stack_mult">Mult. Dreno ao Empilhar</label>
                   <input id="dr_stack_mult" type="number" step="0.1" min="1" class="input-field" />
                 </div>
               </div>
               <label class="toggle-row">
-                <span>Permitir Empilhar com Kaioken/Buffs (formStackable)</span>
+                <span data-i18n="lbl_stackable">Permitir Empilhar com Kaioken/Buffs (formStackable)</span>
                 <input id="chkStackable" type="checkbox" />
               </label>
             </div>
@@ -377,39 +403,39 @@
             <!-- Maestria -->
             <div class="card">
               <div class="card-title">
-                <span>4. Maestria da Forma</span>
+                <span data-i18n="sec_mastery_title">4. Maestria da Forma</span>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="mst_max">Maestria Máxima</label>
+                  <label for="mst_max" data-i18n="lbl_mst_max">Maestria Máxima</label>
                   <input id="mst_max" type="number" step="1" min="1" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="mst_instant">Nível p/ Transf. Instantânea</label>
+                  <label for="mst_instant" data-i18n="lbl_mst_instant">Nível p/ Transf. Instantânea</label>
                   <input id="mst_instant" type="number" step="1" min="0" class="input-field" />
                 </div>
               </div>
               <div class="grid-3">
                 <div class="field-group">
-                  <label for="mst_hit_dealt">Ganho Golpe Dado</label>
+                  <label for="mst_hit_dealt" data-i18n="lbl_mst_dealt">Ganho Golpe Dado</label>
                   <input id="mst_hit_dealt" type="number" step="0.005" min="0" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="mst_hit_rcv">Ganho Dano Recebido</label>
+                  <label for="mst_hit_rcv" data-i18n="lbl_mst_rcv">Ganho Dano Recebido</label>
                   <input id="mst_hit_rcv" type="number" step="0.005" min="0" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="mst_passive">Ganho Passivo 5s</label>
+                  <label for="mst_passive" data-i18n="lbl_mst_passive">Ganho Passivo 5s</label>
                   <input id="mst_passive" type="number" step="0.005" min="0" class="input-field" />
                 </div>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="mst_cost_mult">Mult. Custo Ki Maestria Máx</label>
+                  <label for="mst_cost_mult" data-i18n="lbl_mst_cost_mult">Mult. Custo Ki Maestria Máx</label>
                   <input id="mst_cost_mult" type="number" step="0.05" min="0" class="input-field" />
                 </div>
                 <div class="field-group">
-                  <label for="mst_stat_mult">Mult. Status Maestria Máx</label>
+                  <label for="mst_stat_mult" data-i18n="lbl_mst_stat_mult">Mult. Status Maestria Máx</label>
                   <input id="mst_stat_mult" type="number" step="0.05" min="0" class="input-field" />
                 </div>
               </div>
@@ -420,26 +446,55 @@
           <div id="tabPanelVisual" class="tab-panel">
             <div class="card">
               <div class="card-title">
-                <span>🎨 Modelagem &amp; Geometria</span>
+                <span data-i18n="sec_modeling_title">Modelagem &amp; Geometria</span>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="visHairType">Modelo de Cabelo (hairType)</label>
+                  <label for="visHairType" data-i18n="lbl_hair_type">Modelo de Cabelo (hairType / HairPresets)</label>
                   <select id="visHairType" class="select-field">
-                    <option value="base">Base (Rente / Normal)</option>
-                    <option value="ssj1">SSJ1 (Espetado Clássico)</option>
+                    <option value="base">Base (Cabelo Canônico DMZ)</option>
+                    <option value="ssj1">SSJ1 (Super Saiyajin Clássico)</option>
                     <option value="ssj2">SSJ2 (Pontudo &amp; Mechas Finas)</option>
-                    <option value="ssj3">SSJ3 (Longo até a Cintura / Sem Sobrancelha)</option>
-                    <option value="ssj4">SSJ4 (Selvagem + Pelagem Corporal + Cauda)</option>
+                    <option value="ssj3">SSJ3 (Longo até a Cintura)</option>
+                    <option value="ssj3_long">SSJ3 Extra Longo (Canônico)</option>
+                    <option value="ssj4">SSJ4 (Juba Primal + Cauda)</option>
                     <option value="beast">Beast (Spikes Verticais Gigantes)</option>
-                    <option value="oozaru">Oozaru / Gigante (Mandíbula &amp; Fangs)</option>
-                    <option value="namekian">Namekian (Antenas &amp; Pele Verde)</option>
-                    <option value="demon">Demon Cold (Chifres &amp; Carapaça)</option>
-                    <option value="bald">Careca / Monge</option>
+                    <option value="preset_01">Preset #01 (Goku Clássico)</option>
+                    <option value="preset_02">Preset #02 (Vegeta / Príncipe)</option>
+                    <option value="preset_03">Preset #03 (Trunks do Futuro)</option>
+                    <option value="preset_04">Preset #04 (Gohan Jovem)</option>
+                    <option value="preset_05">Preset #05 (Sphinxian / Vazio)</option>
+                    <option value="preset_06">Preset #06 (Broly / Berserker)</option>
+                    <option value="preset_07">Preset #07 (Demon / Gogeta)</option>
+                    <option value="preset_08">Preset #08 (Cabelo Longo Guerreiro)</option>
+                    <option value="preset_09">Preset #09 (Yamcha / Rebelde)</option>
+                    <option value="preset_10">Preset #10 (Estilo Curto Espetado)</option>
+                    <option value="preset_11">Preset #11 (Angel / Whis)</option>
+                    <option value="preset_12">Preset #12 (Curto Clássico)</option>
+                    <option value="preset_13">Preset #13 (Pontas Elevadas)</option>
+                    <option value="preset_14">Preset #14 (Franja Dividida)</option>
+                    <option value="preset_15">Preset #15 (Franja Lateral)</option>
+                    <option value="preset_16">Preset #16 (Guerreiro Clássico 16)</option>
+                    <option value="preset_17">Preset #17 (Androide 17 / Liso)</option>
+                    <option value="preset_18">Preset #18 (Gohan Adulto)</option>
+                    <option value="preset_19">Preset #19 (Mohawk Alto)</option>
+                    <option value="preset_20">Preset #20 (Volume Dorsal)</option>
+                    <option value="preset_21">Preset #21 (Longo Caído)</option>
+                    <option value="preset_22">Preset #22 (Fios Curtos)</option>
+                    <option value="preset_23">Preset #23 (Topete Frontal)</option>
+                    <option value="preset_24">Preset #24 (Médio Texturizado)</option>
+                    <option value="preset_25">Preset #25 (Longo Repicado)</option>
+                    <option value="preset_26">Preset #26 (Curto Assimétrico)</option>
+                    <option value="preset_27">Preset #27 (Mechas Altas)</option>
+                    <option value="preset_28">Preset #28 (Glind / Supreme Kai)</option>
+                    <option value="oozaru">Oozaru / Gigante</option>
+                    <option value="namekian">Namekian (Antenas)</option>
+                    <option value="demon">Frost Demon / Arcosiano</option>
+                    <option value="bald">Careca / Monge (Preset #05)</option>
                   </select>
                 </div>
                 <div class="field-group">
-                  <label for="visModelType">Modelo de Corpo (modelType)</label>
+                  <label for="visModelType" data-i18n="lbl_model_type">Modelo de Corpo (modelType)</label>
                   <select id="visModelType" class="select-field">
                     <option value="player">Padrão Steve / Player (64x64)</option>
                     <option value="slim">Slim / Alex (Braços 3px)</option>
@@ -449,7 +504,26 @@
                 </div>
               </div>
 
-              <div class="grid-2" style="margin-top:6px;">
+              <!-- Seletor das 3 Auras Reais dos Mods -->
+              <div class="field-group" style="margin-top:8px;">
+                <label for="visAuraStyle" data-i18n="lbl_aura_style">Estilo da Aura Real (3 Sistemas de Mods)</label>
+                <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <select id="visAuraStyle" class="select-field" style="flex:1; min-width:180px;">
+                    <option value="dragonminez" data-i18n="opt_aura_dmz">Aura Clássica (DragonMineZ — ki_aura.geo.json)</option>
+                    <option value="dmzultra" data-i18n="opt_aura_ultra">Aura Ultra (DMZ Ultra — Multi-Camadas Flame &amp; Ring)</option>
+                    <option value="dmzsparking" data-i18n="opt_aura_sparking">Aura Sparking! ZERO (DMZ Sparking — Shader GLSL)</option>
+                  </select>
+                  <button type="button" class="btn btn-xs btn-aura-preset" data-aura-style="dragonminez">Clássica</button>
+                  <button type="button" class="btn btn-xs btn-cyan btn-aura-preset" data-aura-style="dmzultra">Ultra</button>
+                  <button type="button" class="btn btn-xs btn-violet btn-aura-preset" data-aura-style="dmzsparking">Sparking</button>
+                </div>
+              </div>
+
+              <div class="grid-3" style="margin-top:6px;">
+                <div class="field-group">
+                  <label for="visCustomModel">customModel (JSON DMZ)</label>
+                  <input id="visCustomModel" type="text" placeholder="ex: buffed, slim, oozaru" class="input-field" />
+                </div>
                 <div class="field-group">
                   <label for="visModelScale">Escala do Modelo</label>
                   <input id="visModelScale" type="number" step="0.05" min="0.5" max="3.0" value="1.0" class="input-field" />
@@ -459,12 +533,27 @@
                   <input id="visEmissiveToggle" type="checkbox" />
                 </label>
               </div>
+
+              <div class="grid-2" style="margin-top:8px;">
+                <div class="field-group">
+                  <label for="visModModelSelect">Modelo 3D Real dos Mods (.geo.json GeckoLib)</label>
+                  <select id="visModModelSelect" class="select-field">
+                    <option value="">(Automático da Raça / Modelo .geo.json Real)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="visSkinVariantSelect">Skin / Textura da Raça (.png Real)</label>
+                  <select id="visSkinVariantSelect" class="select-field">
+                    <option value="">(Skin Oficial da Raça + Olhos .png)</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <!-- Paleta de Cores com Color Pickers -->
             <div class="card">
               <div class="card-title">
-                <span>🌈 Cores de Ki &amp; Guerreiro</span>
+                <span data-i18n="sec_colors_title">Cores de Ki &amp; Guerreiro</span>
               </div>
               
               <!-- Presets Rápidos Dragon Ball -->
@@ -543,7 +632,7 @@
             <!-- Efeitos FX: Sparks/Raios & Manto de Ki -->
             <div class="card">
               <div class="card-title">
-                <span>⚡ Efeitos FX: Raios &amp; Manto de Ki</span>
+                <span data-i18n="sec_fx_title">Efeitos FX: Raios &amp; Manto de Ki</span>
               </div>
               
               <!-- Seção Raios -->
@@ -575,7 +664,7 @@
               <div class="fx-section-box" style="margin-top:8px;">
                 <label class="toggle-row" style="margin-bottom:6px;">
                   <span style="font-weight:700; color:#A78BFA;">Manto de Ki (Segunda Pele Translúcida Pulsante)</span>
-                  <input id="visCloakToggle" type="checkbox" />
+                  <input id="visCloakToggle" data-alias="fxCloakEnabled" type="checkbox" />
                 </label>
                 <div class="grid-2">
                   <div class="field-group">
@@ -598,7 +687,7 @@
           <div id="tabPanelReqs" class="tab-panel">
             <div class="card">
               <div class="card-title">
-                <span>📜 Requisitos de Nível &amp; Desbloqueio</span>
+                <span data-i18n="sec_reqs_title">Requisitos de Nível &amp; Desbloqueio</span>
               </div>
               <div class="grid-2">
                 <div class="field-group">
@@ -613,7 +702,7 @@
 
               <!-- Saga Obrigatória -->
               <div class="field-group" style="margin-top:8px;">
-                <label for="req_saga_select">📜 Saga Obrigatória para Desbloqueio</label>
+                <label for="req_saga_select">Saga Obrigatória para Desbloqueio</label>
                 <select id="req_saga_select" class="select-field" style="margin-bottom:4px;">
                   <option value="">— Nenhuma saga exigida —</option>
                 </select>
@@ -622,7 +711,7 @@
 
               <!-- Forma Prévia -->
               <div class="field-group" style="margin-top:8px;">
-                <label for="req_prev_form_select">⚡ Forma Prévia Obrigatória (Requisito)</label>
+                <label for="req_prev_form_select">Forma Prévia Obrigatória (Requisito)</label>
                 <select id="req_prev_form_select" class="select-field" style="margin-bottom:4px;">
                   <option value="">— Nenhuma forma prévia exigida —</option>
                 </select>
@@ -631,11 +720,11 @@
 
               <!-- Incompatibilidades -->
               <div class="field-group" style="margin-top:8px;">
-                <label for="req_incompatible_select">🚫 Formas Incompatíveis (Bloqueio Mútuo)</label>
+                <label for="req_incompatible_select">Formas Incompatíveis (Bloqueio Mútuo)</label>
                 <div id="incompatibleTagsContainer" class="incompatible-tags-box"></div>
                 <div style="display:flex; gap:6px; margin-top:4px;">
                   <select id="req_incompatible_select" class="select-field" style="flex:1;">
-                    <option value="">➕ Adicionar forma ao bloqueio mútuo...</option>
+                    <option value="">Adicionar forma ao bloqueio mútuo...</option>
                   </select>
                   <button type="button" class="btn btn-xs btn-incompat-quick" data-incompat-quick="ultimate">Ultimate</button>
                 </div>
@@ -650,14 +739,14 @@
   <!-- ==================== MODAIS ==================== -->
 
   <!-- Modal 1: Assistente de Criação ("Nova Forma / Wizard") -->
-  <div id="wizardModal" class="modal-backdrop">
+  <div id="wizardModal" data-alias="newFormModal" class="modal-backdrop">
     <div class="modal-card modal-add-form modal-wizard">
       <div class="modal-header">
         <div>
-          <h3 style="margin:0; color:#38BDF8;" data-i18n="add_sec1_title">✨ Assistente de Criação de Forma (Wizard)</h3>
+          <h3 style="margin:0; color:#38BDF8;" data-i18n="add_sec1_title">Assistente de Criação de Forma (Wizard)</h3>
           <p class="text-xs text-muted" style="margin:2px 0 0 0;">Crie uma nova transformação configurando dados, balanceamento, visual e requisitos passo a passo.</p>
         </div>
-        <button id="btnCloseWizardHeader" class="btn-close-modal">✕</button>
+        <button id="btnCloseWizardHeader" class="btn-close-modal">&times;</button>
       </div>
 
       <!-- Hidden compatibility hooks for existing tests -->
@@ -736,11 +825,11 @@
           </div>
           <div class="grid-3" style="margin-top:8px;">
             <div class="field-group">
-              <label for="wzSkp">Golpe (SKP)</label>
+              <label for="wzSkp">Golpe / SPD no Jogo (SKP)</label>
               <input id="wzSkp" type="number" step="0.1" value="1.8" class="input-field" />
             </div>
             <div class="field-group">
-              <label for="wzSpd">Velocidade (SPD)</label>
+              <label for="wzSpd">Vel. Movimento (speedMult)</label>
               <input id="wzSpd" type="number" step="0.05" value="1.15" class="input-field" />
             </div>
             <div class="field-group">
@@ -820,11 +909,11 @@
 
       <!-- Wizard Footer Navigation -->
       <div class="modal-footer" style="display:flex; justify-content:space-between; margin-top:12px;">
-        <button id="btnWizardPrev" class="btn" style="visibility:hidden;">◀ Voltar</button>
+        <button id="btnWizardPrev" class="btn" style="visibility:hidden;">Voltar</button>
         <div style="display:flex; gap:8px;">
           <button id="btnWizardCancel" class="btn">Cancelar</button>
-          <button id="btnWizardNext" class="btn btn-primary">Próximo ▶</button>
-          <button id="btnWizardFinish" class="btn btn-emerald" style="display:none;">✨ Criar e Abrir no Editor</button>
+          <button id="btnWizardNext" class="btn btn-primary">Próximo</button>
+          <button id="btnWizardFinish" class="btn btn-emerald" style="display:none;">Criar e Abrir no Editor</button>
         </div>
       </div>
     </div>
@@ -835,10 +924,10 @@
     <div class="modal-card modal-diff">
       <div class="modal-header">
         <div>
-          <h3 style="margin:0; color:#38BDF8;">🔍 Revisar Alterações (Diff Visual)</h3>
+          <h3 style="margin:0; color:#38BDF8;" data-i18n="diff_modal_title">Revisar Alterações (Diff Visual)</h3>
           <p class="text-xs text-muted" style="margin:2px 0 0 0;">Compare as alterações feitas na sessão com o estado original do Modpack antes de gravar no disco.</p>
         </div>
-        <button id="btnCloseDiffHeader" class="btn-close-modal">✕</button>
+        <button id="btnCloseDiffHeader" class="btn-close-modal">&times;</button>
       </div>
 
       <div class="diff-summary-bar">
@@ -852,7 +941,7 @@
               <th>Status</th>
               <th>Transformação</th>
               <th>Raça / Árvore</th>
-              <th>Alterações Detectadas (Antes ➔ Depois)</th>
+              <th>Alterações Detectadas (Antes -&gt; Depois)</th>
             </tr>
           </thead>
           <tbody id="diffTableBody">
@@ -865,8 +954,68 @@
         <span class="text-xs text-muted">Gravação atômica via <code>.tmp</code> com backup em <code>backups/</code> e atualização de <code>.dmzultra_hash</code>.</span>
         <div style="display:flex; gap:8px;">
           <button id="btnCancelDiff" class="btn">Voltar sem Gravar</button>
-          <button id="btnConfirmApplyModpack" class="btn btn-primary">🚀 Confirmar e Gravar no Modpack</button>
+          <button id="btnConfirmApplyModpack" class="btn btn-primary" data-i18n="btn_confirm_diff">Confirmar e Gravar no Modpack</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Importação Real: Arquivo .json ou Colar Texto -->
+  <div id="importModal" class="modal-backdrop">
+    <div class="modal-card modal-import" style="max-width:640px; width:92%;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#38BDF8;" data-i18n="import_modal_title">Importar Transformações (Arquivo JSON ou Texto)</h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;">Carregue um arquivo .json ou cole o código para analisar e enviar para a Gaveta de Importados.</p>
+        </div>
+        <button id="btnCloseImportHeader" class="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding:14px; display:flex; flex-direction:column; gap:12px;">
+        <!-- Seletor de Arquivo com Drag & Drop Zone -->
+        <div id="importDropZone" class="import-drop-zone" style="border:2px dashed #38BDF8; border-radius:8px; padding:20px; text-align:center; background:rgba(56,189,248,0.05); cursor:pointer; transition:all 0.2s ease;">
+          <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+          <div style="font-size:16px; margin-bottom:6px; font-weight:700; color:var(--accent-cyan);">ARQUIVO JSON</div>
+          <div style="font-weight:600; color:#F8FAFC;">Clique para selecionar um arquivo .json</div>
+          <div class="text-xs text-muted" style="margin-top:4px;">ou arraste e solte o arquivo .json aqui</div>
+          <div id="importFileNameDisplay" class="badge badge-cyan" style="display:none; margin-top:8px;"></div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="flex:1; height:1px; background:#1E293B;"></div>
+          <span class="text-xs text-muted">OU COLE O TEXTO JSON</span>
+          <div style="flex:1; height:1px; background:#1E293B;"></div>
+        </div>
+
+        <!-- Textarea para colar JSON -->
+        <div class="field-group">
+          <label for="importJsonTextarea" style="font-weight:600; font-size:11px;">Código JSON:</label>
+          <textarea id="importJsonTextarea" rows="6" class="input-field" style="font-family:var(--font-mono); font-size:11px; resize:vertical;" placeholder='Cole aqui o JSON de transformações ou pacote exportado...'></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <button id="btnParseImportJson" type="button" class="btn btn-sm btn-cyan">Analisar e Pré-visualizar Formas</button>
+          <span id="importParseStatus" class="text-xs text-muted"></span>
+        </div>
+
+        <!-- Box de Resumo da Pré-visualização -->
+        <div id="importSummaryBox" style="display:none; background:#0B0F19; border:1px solid #1E293B; border-radius:6px; padding:10px; max-height:160px; overflow-y:auto;">
+          <!-- Injected preview list -->
+        </div>
+
+        <!-- Destino da importação -->
+        <div style="background:#0F172A; border:1px solid #1E293B; border-radius:6px; padding:10px;">
+          <div class="text-xs text-muted" style="font-weight:600; margin-bottom:6px;">Destino das formas importadas:</div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;">
+            <input type="radio" name="importDestRadio" value="staging" checked />
+            <span><b>Gaveta de Importados (Staging Dock)</b> — recomendado (permite inspecionar e alocar uma a uma)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding:12px 14px; border-top:1px solid #1E293B;">
+        <button id="btnCancelImport" class="btn">Cancelar</button>
+        <button id="btnConfirmImport" class="btn btn-primary" disabled data-i18n="btn_import">Confirmar Importação</button>
       </div>
     </div>
   </div>
@@ -876,46 +1025,64 @@
     <div class="modal-card modal-export">
       <div class="modal-header">
         <div>
-          <h3 style="margin:0; color:#A78BFA;">📤 Compartilhar Transformações (Exportação Seletiva)</h3>
+          <h3 style="margin:0; color:#A78BFA;" data-i18n="export_modal_title">Compartilhar Transformações (Exportação Seletiva)</h3>
           <p class="text-xs text-muted" style="margin:2px 0 0 0;">Selecione exatamente quais raças, grupos ou sub-formas deseja empacotar em JSON autocontido.</p>
         </div>
-        <button id="btnCloseExportHeader" class="btn-close-modal">✕</button>
+        <button id="btnCloseExportHeader" class="btn-close-modal">&times;</button>
       </div>
 
-      <div class="export-selection-tree" id="exportSelectionTree">
+      <div class="export-actions-bar" style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <button id="btnExportSelectAll" type="button" class="btn btn-xs btn-cyan">Marcar Tudo</button>
+        <button id="btnExportDeselectAll" type="button" class="btn btn-xs">Desmarcar Tudo</button>
+        <button id="btnExportExpandAll" type="button" class="btn btn-xs">Expandir Todos</button>
+        <button id="btnExportCollapseAll" type="button" class="btn btn-xs">Recolher Todos</button>
+      </div>
+
+      <div class="export-selection-tree" id="exportSelectionTree" style="max-height:360px; overflow-y:auto; background:#0B0F19; border:1px solid #1E293B; border-radius:6px; padding:10px;">
         <!-- Checkboxes for races, trees, and forms -->
       </div>
 
       <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
         <span id="exportSelectedCount" class="text-xs text-muted">0 formas selecionadas</span>
         <div style="display:flex; gap:8px;">
-          <button id="btnCopyExportClipboard" class="btn btn-cyan">📋 Copiar Código (Clipboard)</button>
-          <button id="btnSaveExportJson" class="btn btn-primary">💾 Exportar Arquivo (.json)</button>
+          <button id="btnCopyExportClipboard" class="btn btn-cyan">Copiar Código (Clipboard)</button>
+          <button id="btnSaveExportJson" class="btn btn-primary">Exportar Arquivo (.json)</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Modal 4: Reorganização de Ordem (Drag & Drop + Up/Down) -->
-  <div id="reorderModal" class="modal-backdrop">
+  <div id="reorderModal" data-alias="reorgModal" class="modal-backdrop">
     <div class="modal-card modal-reorder">
       <div class="modal-header">
         <div>
-          <h3 style="margin:0; color:#A78BFA;">⇅ Reorganizar Ordem dos Estágios</h3>
-          <p class="text-xs text-muted" style="margin:2px 0 0 0;">Arraste ou use as setas para reposicionar as formas dentro do grupo.</p>
+          <h3 style="margin:0; color:#A78BFA;" data-i18n="reorder_modal_title">Reorganizar Ordem &amp; Níveis</h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;">Arraste ou use as setas para reposicionar itens e ajustar a progressão.</p>
         </div>
-        <button id="btnCloseReorderHeader" class="btn-close-modal">✕</button>
+        <button id="btnCloseReorderHeader" class="btn-close-modal">&times;</button>
       </div>
 
-      <div class="reorder-options-bar">
+      <!-- Segmented Tabs: Stages vs Groups -->
+      <div class="reorder-mode-tabs" style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+        <button id="reorderTabStages" type="button" class="btn btn-sm btn-cyan active">Estágios do Grupo</button>
+        <button id="reorderTabGroups" type="button" class="btn btn-sm btn-violet">Grupos Principais (Form Lines)</button>
+        <button id="btnReorderByTierQuick" type="button" class="btn btn-sm btn-emerald" style="margin-left:auto;" title="Ordenar grupos e estágios automaticamente por Tier T1→T10">Auto-Ordenar T1→T10</button>
+      </div>
+
+      <div id="reorderOptionsBar" class="reorder-options-bar" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
         <label class="toggle-row">
           <span>Atualizar <code>unlockOnSkillLevel</code> sequencialmente (1, 2, 3...)</span>
           <input id="chkReorderSequentialSkill" type="checkbox" checked />
         </label>
+        <label class="toggle-row">
+          <span>Encadear forma prévia sequencialmente (<code>forma_previa</code> / <code>formRequisite</code>)</span>
+          <input id="chkReorderChainForms" type="checkbox" checked />
+        </label>
       </div>
 
       <div id="reorderList" class="reorder-sortable-list">
-        <!-- Stages injected here with up/down buttons and drag handles -->
+        <!-- Stages or Groups injected here with up/down buttons and drag handles -->
       </div>
 
       <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
@@ -930,10 +1097,10 @@
     <div class="modal-card modal-integrity">
       <div class="modal-header">
         <div>
-          <h3 style="margin:0; color:#38BDF8;">🩺 Diagnóstico de Integridade do Modpack</h3>
+          <h3 style="margin:0; color:#38BDF8;" data-i18n="integrity_modal_title">Diagnóstico de Integridade do Modpack</h3>
           <p class="text-xs text-muted" style="margin:2px 0 0 0;">Verificação automática de referências órfãs, sagas inexistentes e colisões de ID.</p>
         </div>
-        <button id="btnCloseIntegrityHeader" class="btn-close-modal">✕</button>
+        <button id="btnCloseIntegrityHeader" class="btn-close-modal">&times;</button>
       </div>
 
       <div id="integrityReportContent" class="integrity-report-body">
@@ -951,17 +1118,17 @@
     <div class="modal-card modal-settings">
       <div class="modal-header">
         <div>
-          <h3 style="margin:0;" data-i18n="settings_title">⚙️ Selecionar Pasta do Modpack ou Arquivo JSON</h3>
+          <h3 style="margin:0;" data-i18n="settings_title">Selecionar Pasta do Modpack ou Arquivo JSON</h3>
           <p style="color:var(--text-secondary); font-size:12px; margin:4px 0 0 0;" data-i18n="settings_desc">
             Selecione onde fica a pasta config/dragonminez do seu Modpack ou o arquivo .json de transformações.
           </p>
         </div>
-        <button id="btnHeaderCloseSettings" type="button" class="btn-close-modal">✕</button>
+        <button id="btnHeaderCloseSettings" type="button" class="btn-close-modal">&times;</button>
       </div>
 
       <div id="knownLocationsBox" class="known-locations-box">
         <div style="font-weight:600; margin-bottom:4px; color:var(--accent-cyan); display:flex; align-items:center; gap:6px;">
-          <span data-i18n="settings_detected_title">⚡ Pastas &amp; Arquivos Detectados no seu PC (1 Clique para Selecionar)</span>
+          <span data-i18n="settings_detected_title">Pastas &amp; Arquivos Detectados no seu PC (1 Clique para Selecionar)</span>
         </div>
         <div id="knownLocationsList">
           <div style="font-size:12px; color:var(--text-muted);" data-i18n="settings_searching">Procurando...</div>
@@ -972,44 +1139,48 @@
         <label for="inpModpackPath" data-i18n="lbl_modpack_path">Pasta do Modpack / Config DragonMineZ</label>
         <div class="filter-row">
           <input id="inpModpackPath" type="text" class="input-field" style="flex:1;" placeholder="Em branco — clique em Procurar Pasta..." />
-          <button id="btnBrowseFolder" type="button" class="btn btn-cyan" data-i18n="btn_browse_folder">📂 Procurar Pasta...</button>
+          <button id="btnBrowseFolder" type="button" class="btn btn-cyan" data-i18n="btn_browse_folder">Procurar Pasta...</button>
         </div>
       </div>
 
-      <div class="field-group">
+      <!-- Mantido oculto apenas para retrocompatibilidade interna; o sistema opera diretamente sobre a pasta do Modpack -->
+      <div class="field-group" style="display:none;">
         <label for="inpJsonPath" data-i18n="lbl_json_path">Arquivo .JSON de Transformações</label>
         <div class="filter-row">
           <input id="inpJsonPath" type="text" class="input-field" style="flex:1;" placeholder="Em branco — clique em Procurar JSON..." />
-          <button id="btnBrowseJson" type="button" class="btn btn-cyan" data-i18n="btn_browse_json">📄 Procurar JSON...</button>
+          <button id="btnBrowseJson" type="button" class="btn btn-cyan" data-i18n="btn_browse_json">Procurar JSON...</button>
         </div>
       </div>
 
-      <div class="quick-btns" style="display:flex; justify-content:space-between; align-items:center;">
-        <button id="btnResetDefaultPath" type="button" class="btn btn-sm">🧹 Limpar Caminhos</button>
-        <button id="btnOpenBackupsDirSettings" type="button" class="btn btn-sm btn-cyan">📁 Abrir Pasta de Backups (.zip)</button>
+      <div class="quick-btns" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <button id="btnResetDefaultPath" type="button" class="btn btn-sm" data-i18n="btn_clean_paths">Limpar Caminhos</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="btnRestoreOriginalModpack" type="button" class="btn btn-sm btn-amber" data-i18n="btn_restore_original" title="Restaurar arquivos originais do modpack a partir do backup limpo">Restaurar Original</button>
+          <button id="btnOpenBackupsDirSettings" type="button" class="btn btn-sm btn-cyan" data-i18n="btn_open_backups_dir">Abrir Pasta de Backups (.zip)</button>
+        </div>
       </div>
 
       <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
-        <button id="btnCloseSettings" type="button" class="btn">Fechar</button>
-        <button id="btnSaveSettings" type="button" class="btn btn-primary">Salvar e Carregar</button>
+        <button id="btnCloseSettings" type="button" class="btn" data-i18n="btn_close">Fechar</button>
+        <button id="btnSaveSettings" type="button" class="btn btn-primary" data-i18n="btn_save_connect">Salvar e Conectar</button>
       </div>
     </div>
   </div>
 
   <!-- Modal 7: Batch Balancing Studio Modal -->
-  <div id="batchModal" class="modal-backdrop">
+  <div id="batchModal" data-alias="scaleModal" class="modal-backdrop">
     <div class="modal-card modal-batch-studio">
       <div class="modal-header">
         <div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <h3 style="margin:0; color:#A78BFA;" data-i18n="batch_studio_title">⚡ Balanceamento em Lote Avançado</h3>
+            <h3 style="margin:0; color:#A78BFA;" data-i18n="batch_studio_title">Balanceamento em Lote Avançado</h3>
             <span id="batchSelectedFormsCount" class="badge badge-bp" style="font-size:10px;">0 selecionadas</span>
           </div>
           <p style="color:var(--text-secondary); font-size:12px; margin:4px 0 0 0;" data-i18n="batch_studio_desc">
             Balanceie atributos, aplique regras dinâmicas e filtre transformações por raça e seleção individual.
           </p>
         </div>
-        <button id="btnHeaderCloseBatch" type="button" class="btn-close-modal">✕</button>
+        <button id="btnHeaderCloseBatch" type="button" class="btn-close-modal">&times;</button>
       </div>
 
       <!-- Seção 1: Filtro de Raça & Seleção de Transformações -->
@@ -1048,9 +1219,9 @@
             <span id="batchListSummary">Carregando transformações...</span>
           </div>
           <div style="display:flex; gap:5px;">
-            <button id="btnBatchSelectAll" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;">✓ Marcar Todas</button>
-            <button id="btnBatchDeselectAll" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;">✗ Desmarcar Todas</button>
-            <button id="btnBatchInvertSel" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;">⇄ Inverter</button>
+            <button id="btnBatchSelectAll" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;">Marcar Todas</button>
+            <button id="btnBatchDeselectAll" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;">Desmarcar Todas</button>
+            <button id="btnBatchInvertSel" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;">Inverter</button>
           </div>
         </div>
 
@@ -1067,7 +1238,7 @@
         <div class="field-group">
           <label for="batchRuleSelect" data-i18n="lbl_batch_rule">Tipo de Regra</label>
           <select id="batchRuleSelect" class="select-field">
-            <option value="teto_hierarquico" selected>⭐ 1. Teto Hierárquico por Tiers (Preservar Progressão Lore) [Recomendado]</option>
+            <option value="teto_hierarquico" selected>1. Teto Hierárquico por Tiers (Preservar Progressão Lore) [Recomendado]</option>
             <option value="escala_simples">2. Escala Multiplicativa Direta (Simple Scale)</option>
             <option value="risco_recompensa">3. Risco &amp; Recompensa (+Bônus de Status, +Dreno de Ki/Stamina)</option>
             <option value="teto_maximo">4. Teto Rígido Individual ou de Soma (Impossible Cap)</option>
@@ -1083,7 +1254,7 @@
       <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-default); padding-top:10px;">
         <button id="btnCloseBatch" type="button" class="btn">Cancelar</button>
         <button id="btnConfirmBatch" type="button" class="btn btn-primary" style="padding:8px 22px; font-weight:700;">
-          <span data-i18n="btn_apply_batch">⚡ Aplicar Balanceamento em Lote</span>
+          <span data-i18n="btn_apply_batch">Aplicar Balanceamento em Lote</span>
         </button>
       </div>
     </div>
@@ -1094,17 +1265,17 @@
     <div class="modal-card modal-addons">
       <div class="modal-header">
         <div>
-          <h3 style="margin:0; color:#F59E0B;" data-i18n="modal_addons_title">🧩 Gerenciador de Addons e Mods DMZ</h3>
+          <h3 style="margin:0; color:#F59E0B;" data-i18n="modal_addons_title">Gerenciador de Addons e Mods DMZ</h3>
           <p style="color:var(--text-secondary); font-size:12px; margin:4px 0 0 0;" data-i18n="modal_addons_desc">
             Ative ou desative mods da pasta mods com segurança renomeando para <code>.jar.disabled</code> sem corromper arquivos.
           </p>
         </div>
-        <button id="btnHeaderCloseAddons" type="button" class="btn-close-modal">✕</button>
+        <button id="btnHeaderCloseAddons" type="button" class="btn-close-modal">&times;</button>
       </div>
 
       <div class="quick-btns" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <button id="btnOpenModsFolder" type="button" class="btn btn-sm btn-amber" data-i18n="btn_open_mods">📁 Abrir Pasta Mods</button>
-        <button id="btnReloadAddons" type="button" class="btn btn-sm" data-i18n="btn_reload_mods">🔄 Recarregar Mods</button>
+        <button id="btnOpenModsFolder" type="button" class="btn btn-sm btn-amber" data-i18n="btn_open_mods">Abrir Pasta Mods</button>
+        <button id="btnReloadAddons" type="button" class="btn btn-sm" data-i18n="btn_reload_mods">Recarregar Mods</button>
       </div>
 
       <div class="addons-table-wrap">
@@ -1132,9 +1303,10 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <!-- Scripts: Three.js Voxel Rig + OrbitControls + Presets + Studio Core -->
+  <!-- Scripts: Three.js + OrbitControls + Real GeckoLib 3D Engine + Presets + Studio Core -->
   <script src="/assets/three.min.js"></script>
   <script src="/assets/OrbitControls.js"></script>
+  <script src="/assets/dmz_3d_engine.js"></script>
   <script src="/assets/dmz_form_editor_presets.js"></script>
   <script src="/assets/dmz_form_editor.js"></script>
 </body>

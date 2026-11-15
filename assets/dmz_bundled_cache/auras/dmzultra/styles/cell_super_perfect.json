@@ -1,0 +1,27 @@
+{
+  "extends": "cell_perfect",
+  "name": "Super Perfect Form",
+  "kind": "canon",
+  "shape": {
+    "wild": 1.15,
+    "calm": 0.28,
+    "tongues": 1.3
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#1AA1C7",
+    "rate": 0.6
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#8AE8FF",
+      "rate": 0.35
+    },
+    {
+      "kind": "mote",
+      "color": "#FFFDC0",
+      "rate": 0.25
+    }
+  ]
+}

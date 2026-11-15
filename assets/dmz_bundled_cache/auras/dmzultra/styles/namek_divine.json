@@ -1,0 +1,38 @@
+{
+  "name": "Divine Namekian",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.5)",
+    "core": "#FFFFFF",
+    "edge": "#FFD24A",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.3
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#FFF3B0",
+      "rate": 0.3
+    },
+    {
+      "kind": "mote",
+      "color": "light($form,0.6)",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "scales",
+      "color": "#FFD24A",
+      "alpha": 0.6
+    }
+  ]
+}

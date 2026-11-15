@@ -1,0 +1,26 @@
+{
+  "name": "Majin Thrall",
+  "kind": "invented",
+  "colors": {
+    "skin": "#120A18",
+    "inner": "#0A050C",
+    "core": "#C8204A",
+    "edge": "#8B1E3F",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.75
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#120A18",
+      "rate": 0.3
+    },
+    {
+      "kind": "ember",
+      "color": "#8B1E3F",
+      "rate": 0.2
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Glind ascension",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "light($form,0.6)",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.2
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "light($form,0.6)",
+      "rate": 0.3
+    }
+  ]
+}

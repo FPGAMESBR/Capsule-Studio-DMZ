@@ -1,0 +1,31 @@
+{
+  "name": "Cerealian ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "mix($form,#3AE0B0,0.5)",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.3,
+    "calm": 0.12
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "mix(light($form,0.5),#BFFFE8,0.3)",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "reticle",
+      "color": "#7CFFD8",
+      "color2": "#FFFFFF",
+      "alpha": 0.75,
+      "speed": 1.0
+    }
+  ]
+}

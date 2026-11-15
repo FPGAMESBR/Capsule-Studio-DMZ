@@ -1,0 +1,31 @@
+{
+  "name": "Demon God",
+  "kind": "invented",
+  "colors": {
+    "skin": "#BE76E3",
+    "inner": "#4B0082",
+    "core": "#F0D8FF",
+    "edge": "#4B0082",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.4
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#BE76E3",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#2A0A4A",
+      "rate": 0.25
+    },
+    {
+      "kind": "spark",
+      "color": "#BE76E3",
+      "rate": 0.25
+    }
+  ]
+}

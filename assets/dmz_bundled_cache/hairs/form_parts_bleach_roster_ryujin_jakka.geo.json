@@ -1,0 +1,540 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.dmzultra.form_parts_bleach_roster_ryujin_jakka",
+        "texture_width": 128,
+        "texture_height": 128,
+        "visible_bounds_width": 8,
+        "visible_bounds_height": 6,
+        "visible_bounds_offset": [
+          0,
+          1.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "waist",
+          "pivot": [
+            0,
+            12,
+            0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "waist"
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "waist"
+        },
+        {
+          "name": "right_arm",
+          "pivot": [
+            -5,
+            22,
+            0
+          ],
+          "parent": "waist"
+        },
+        {
+          "name": "left_arm",
+          "pivot": [
+            5,
+            22,
+            0
+          ],
+          "parent": "waist"
+        },
+        {
+          "name": "right_leg",
+          "pivot": [
+            -1.9,
+            12,
+            0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "left_leg",
+          "pivot": [
+            1.9,
+            12,
+            0
+          ],
+          "parent": "root"
+        },
+        {
+          "name": "part.rjw_shell_m#1",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            12.0,
+            0.0
+          ]
+        },
+        {
+          "name": "part.rjw_shell_m#1.x",
+          "parent": "part.rjw_shell_m#1",
+          "pivot": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -11.0,
+                -3.0,
+                -6.1
+              ],
+              "size": [
+                22.0,
+                38.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    45
+                  ],
+                  "uv_size": [
+                    22.0,
+                    38.0
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -11.0,
+                -3.0,
+                6.1
+              ],
+              "size": [
+                22.0,
+                38.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    25,
+                    45
+                  ],
+                  "uv_size": [
+                    22.0,
+                    38.0
+                  ]
+                }
+              },
+              "pivot": [
+                0.0,
+                35.0,
+                6.1
+              ],
+              "rotation": [
+                -180.0,
+                -0.0,
+                -180.0
+              ]
+            },
+            {
+              "origin": [
+                2.75,
+                -3.0,
+                0.0
+              ],
+              "size": [
+                14.0,
+                38.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    93,
+                    45
+                  ],
+                  "uv_size": [
+                    14.0,
+                    38.0
+                  ]
+                }
+              },
+              "pivot": [
+                9.75,
+                35.0,
+                0.0
+              ],
+              "rotation": [
+                -0.0,
+                90.0,
+                -0.0
+              ]
+            },
+            {
+              "origin": [
+                -16.75,
+                -3.0,
+                0.0
+              ],
+              "size": [
+                14.0,
+                38.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    109,
+                    45
+                  ],
+                  "uv_size": [
+                    14.0,
+                    38.0
+                  ]
+                }
+              },
+              "pivot": [
+                -9.75,
+                35.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -90.0,
+                -0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "part.rjw_shell_m#2",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            12.0,
+            0.0
+          ]
+        },
+        {
+          "name": "part.rjw_shell_m#2.x",
+          "parent": "part.rjw_shell_m#2",
+          "pivot": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -13.0,
+                -5.0,
+                -7.6
+              ],
+              "size": [
+                26.0,
+                42.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    1
+                  ],
+                  "uv_size": [
+                    26.0,
+                    42.0
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -13.0,
+                -5.0,
+                7.6
+              ],
+              "size": [
+                26.0,
+                42.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    29,
+                    1
+                  ],
+                  "uv_size": [
+                    26.0,
+                    42.0
+                  ]
+                }
+              },
+              "pivot": [
+                0.0,
+                37.0,
+                7.6
+              ],
+              "rotation": [
+                -180.0,
+                -0.0,
+                -180.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "part.rjw_shell_f#1",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            12.0,
+            0.0
+          ]
+        },
+        {
+          "name": "part.rjw_shell_f#1.x",
+          "parent": "part.rjw_shell_f#1",
+          "pivot": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -10.0,
+                -3.0,
+                -6.1
+              ],
+              "size": [
+                20.0,
+                38.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    49,
+                    45
+                  ],
+                  "uv_size": [
+                    20.0,
+                    38.0
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -10.0,
+                -3.0,
+                6.1
+              ],
+              "size": [
+                20.0,
+                38.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    71,
+                    45
+                  ],
+                  "uv_size": [
+                    20.0,
+                    38.0
+                  ]
+                }
+              },
+              "pivot": [
+                0.0,
+                35.0,
+                6.1
+              ],
+              "rotation": [
+                -180.0,
+                -0.0,
+                -180.0
+              ]
+            },
+            {
+              "origin": [
+                1.75,
+                -3.0,
+                0.0
+              ],
+              "size": [
+                14.0,
+                38.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    85
+                  ],
+                  "uv_size": [
+                    14.0,
+                    38.0
+                  ]
+                }
+              },
+              "pivot": [
+                8.75,
+                35.0,
+                0.0
+              ],
+              "rotation": [
+                -0.0,
+                90.0,
+                -0.0
+              ]
+            },
+            {
+              "origin": [
+                -15.75,
+                -3.0,
+                0.0
+              ],
+              "size": [
+                14.0,
+                38.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    17,
+                    85
+                  ],
+                  "uv_size": [
+                    14.0,
+                    38.0
+                  ]
+                }
+              },
+              "pivot": [
+                -8.75,
+                35.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -90.0,
+                -0.0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "part.rjw_shell_f#2",
+          "parent": "body",
+          "pivot": [
+            0.0,
+            12.0,
+            0.0
+          ]
+        },
+        {
+          "name": "part.rjw_shell_f#2.x",
+          "parent": "part.rjw_shell_f#2",
+          "pivot": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -12.0,
+                -5.0,
+                -7.6
+              ],
+              "size": [
+                24.0,
+                42.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    57,
+                    1
+                  ],
+                  "uv_size": [
+                    24.0,
+                    42.0
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -12.0,
+                -5.0,
+                7.6
+              ],
+              "size": [
+                24.0,
+                42.0,
+                0.0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    83,
+                    1
+                  ],
+                  "uv_size": [
+                    24.0,
+                    42.0
+                  ]
+                }
+              },
+              "pivot": [
+                0.0,
+                37.0,
+                7.6
+              ],
+              "rotation": [
+                -180.0,
+                -0.0,
+                -180.0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

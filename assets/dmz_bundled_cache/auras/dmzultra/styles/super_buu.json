@@ -1,0 +1,22 @@
+{
+  "name": "Super Buu",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "#FF4FA0",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "tongues": 1.1,
+    "smooth": 0.2
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#FFB0D8",
+      "rate": 0.45
+    }
+  ]
+}

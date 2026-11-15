@@ -1,0 +1,20 @@
+{
+  "extends": "cell_super_perfect",
+  "name": "Ultra Perfect Form",
+  "kind": "game",
+  "colors": {
+    "skin": "#FFE66B",
+    "inner": "#FFFDC0",
+    "core": "#FFFFFF",
+    "edge": "#5AD7FF",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "width": 1.12
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#5AD7FF",
+    "rate": 0.65
+  }
+}

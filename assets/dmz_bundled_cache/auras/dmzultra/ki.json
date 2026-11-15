@@ -1,0 +1,21 @@
+{
+  "name": "Ki flame",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.8)",
+    "edge": "light($form,0.55)",
+    "edgeAmount": 0.2
+  },
+  "shape": {
+    "tongues": 1.1
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.5)",
+      "rate": 0.18
+    }
+  ]
+}

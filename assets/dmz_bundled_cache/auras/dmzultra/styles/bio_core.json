@@ -1,0 +1,32 @@
+{
+  "name": "Bio Core",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,$extra,0.5)",
+    "core": "#FFFFFF",
+    "edge": "$extra",
+    "edgeAmount": 0.35
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "light($form,0.5)",
+      "rate": 0.25
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "helix",
+      "color": "$form",
+      "color2": "$extra",
+      "alpha": 0.65,
+      "size": 0.95
+    }
+  ]
+}

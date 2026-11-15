@@ -1,0 +1,30 @@
+{
+  "name": "Porunga Ascendant",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFD24A",
+    "inner": "#FFF0A0",
+    "core": "#FFFFFF",
+    "edge": "#39E27A",
+    "edgeAmount": 0.45
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FFF0A0",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#FFF0A0",
+      "rate": 0.3
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "scales",
+      "color": "#39E27A",
+      "alpha": 0.75
+    }
+  ]
+}

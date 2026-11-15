@@ -1,0 +1,33 @@
+{
+  "name": "Divine Fist",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.5)",
+    "core": "#FFFFFF",
+    "edge": "#FFD24A",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "smooth": 0.35
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFD24A",
+      "rate": 0.3
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "light($form,0.5)",
+      "alpha": 0.6
+    }
+  ]
+}

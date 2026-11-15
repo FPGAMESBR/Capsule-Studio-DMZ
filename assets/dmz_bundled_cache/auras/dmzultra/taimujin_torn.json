@@ -1,0 +1,47 @@
+{
+  "extends": "taimujin_base",
+  "name": "Time-Torn",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "$extra",
+    "core": "#FFFFFF",
+    "edge": "$extra",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "tongues": 1.3,
+    "calm": 0.3,
+    "smooth": 0.1
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "$extra",
+      "rate": 0.35
+    },
+    {
+      "kind": "mote",
+      "color": "light($form,0.6)",
+      "rate": 0.2,
+      "swirl": -0.05
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "clock",
+      "color": "$extra",
+      "color2": "#FFFFFF",
+      "alpha": 0.9,
+      "speed": -2.5
+    }
+  ],
+  "ground": {
+    "ripples": 20
+  }
+}

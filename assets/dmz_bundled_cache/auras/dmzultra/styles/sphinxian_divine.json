@@ -1,0 +1,40 @@
+{
+  "extends": "sphinxian_base",
+  "name": "Divine Hunt",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.45)",
+    "core": "#FFFFFF",
+    "edge": "#E8C47A",
+    "edgeAmount": 0.4
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "sand",
+      "color": "mix($form,#E8C47A,0.5)",
+      "rate": 0.6,
+      "swirl": 0.15,
+      "life": 26
+    },
+    {
+      "kind": "mote",
+      "color": "light($form,0.6)",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "vortex",
+      "color": "light($form,0.4)",
+      "color2": "#FFF0C0",
+      "alpha": 0.8,
+      "size": 1.15
+    }
+  ]
+}

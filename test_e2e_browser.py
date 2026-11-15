@@ -244,6 +244,195 @@ async def run_e2e_checks(page_ws_url: str, target_url: str) -> dict[str, any]:
         )
         results["drain_simulator"] = sim_res.get("result", {}).get("value")
 
+        # 8. Check Tree Item Heights and Legibility (Anti-Squishing Verification)
+        tree_heights_res = await send_cmd(
+            "Runtime.evaluate",
+            {
+                "expression": """(() => {
+                    const group = document.querySelector('.tree-group');
+                    const groupHeader = document.querySelector('.tree-group-header');
+                    const stage = document.querySelector('.tree-stage-item');
+                    return {
+                        group_offsetHeight: group ? group.offsetHeight : 0,
+                        header_offsetHeight: groupHeader ? groupHeader.offsetHeight : 0,
+                        header_text: groupHeader ? groupHeader.textContent.trim() : '',
+                        stage_offsetHeight: stage ? stage.offsetHeight : 0,
+                        stage_text: stage ? stage.textContent.trim() : ''
+                    };
+                })()""",
+                "returnByValue": True,
+            },
+        )
+        results["tree_legibility"] = tree_heights_res.get("result", {}).get("value")
+
+        # 9. Test Race Change & Auto-selection
+        race_change_res = await send_cmd(
+            "Runtime.evaluate",
+            {
+                "expression": """(() => {
+                    const sel = document.getElementById('raceSelectDropdown');
+                    if (!sel) return { success: false, error: 'no race select' };
+                    // Find an available specific race option different from current selection
+                    const options = Array.from(sel.options).map(o => o.value).filter(v => v !== 'all' && v !== 'universal' && v !== sel.value);
+                    const targetRace = options.find(v => v === 'heeter') || options.find(v => v === 'saiyan') || options[0];
+                    if (!targetRace) return { success: false, error: 'no target race option found' };
+
+                    sel.value = targetRace;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+
+                    const activeForm = window.state ? window.state.activeForm : null;
+                    const inspTitle = document.getElementById('inspTitle') ? document.getElementById('inspTitle').textContent.trim() : '';
+                    const inspSub = document.getElementById('inspSub') ? document.getElementById('inspSub').textContent.trim() : '';
+                    return {
+                        targetRace: targetRace,
+                        selectedRace: window.state ? window.state.selectedRace : null,
+                        activeFormRace: activeForm ? activeForm.raca : null,
+                        activeFormId: activeForm ? activeForm.id : null,
+                        inspectorTitle: inspTitle,
+                        inspectorSub: inspSub
+                    };
+                })()""",
+                "returnByValue": True,
+            },
+        )
+        results["race_change_test"] = race_change_res.get("result", {}).get("value")
+
+        # 10. Test Buttons and Alias Wiring
+        buttons_res = await send_cmd(
+            "Runtime.evaluate",
+            {
+                "expression": """(() => {
+                    const btnNames = [
+                        'chooseConfigQuickBtn',
+                        'openConfigBtn',
+                        'newFormBtn',
+                        'newFormBtnBottom',
+                        'reorgOrderBtn',
+                        'reorgStageBtn',
+                        'cloneStageBtn',
+                        'scaleGroupBtn',
+                        'deleteFormHeadBtn',
+                        'importDockBtn',
+                        'exportShareBtn',
+                        'dockHeaderToggle',
+                        'toggle3dAuraBtn',
+                        'fxCloakEnabled'
+                    ];
+                    const report = {};
+                    btnNames.forEach(id => {
+                        const el = document.getElementById(id);
+                        report[id] = {
+                            exists: !!el,
+                            tag: el ? el.tagName : null
+                        };
+                    });
+                    return report;
+                })()""",
+                "returnByValue": True,
+            },
+        )
+        results["buttons_wiring"] = buttons_res.get("result", {}).get("value")
+
+        # 11. Test Import Modal (Dedicated Modal without prompt)
+        import_modal_res = await send_cmd(
+            "Runtime.evaluate",
+            {
+                "expression": """(() => {
+                    const importBtn = document.getElementById('importDockBtn') || document.getElementById('btnImportStaging');
+                    if (importBtn) importBtn.click();
+                    const modal = document.getElementById('importModal');
+                    const dropZone = document.getElementById('importDropZone');
+                    const fileInput = document.getElementById('importFileInput');
+                    const textarea = document.getElementById('importJsonTextarea');
+                    const confirmBtn = document.getElementById('btnConfirmImport');
+                    const isVisible = modal && window.getComputedStyle(modal).display !== 'none';
+                    if (modal) modal.style.display = 'none'; // close it after check
+                    return {
+                        modal_exists: !!modal,
+                        drop_zone_exists: !!dropZone,
+                        file_input_exists: !!fileInput,
+                        textarea_exists: !!textarea,
+                        confirm_btn_exists: !!confirmBtn,
+                        opened_on_click: isVisible
+                    };
+                })()""",
+                "returnByValue": True,
+            },
+        )
+        results["import_modal"] = import_modal_res.get("result", {}).get("value")
+
+        # 12. Test Export Modal 3-Tier Tree and Live Counter
+        export_modal_res = await send_cmd(
+            "Runtime.evaluate",
+            {
+                "expression": """(() => {
+                    const exportBtn = document.getElementById('exportShareBtn') || document.getElementById('btnExportSelective');
+                    if (exportBtn) exportBtn.click();
+                    const modal = document.getElementById('exportModal');
+                    const tree = document.getElementById('exportSelectionTree');
+                    const countEl = document.getElementById('exportSelectedCount');
+                    const selectAllBtn = document.getElementById('btnExportSelectAll');
+                    const deselectAllBtn = document.getElementById('btnExportDeselectAll');
+                    const isVisible = modal && window.getComputedStyle(modal).display !== 'none';
+                    const raceCheckboxes = tree ? tree.querySelectorAll('.export-race-chk').length : 0;
+                    const treeCheckboxes = tree ? tree.querySelectorAll('.export-tree-chk').length : 0;
+                    const formCheckboxes = tree ? tree.querySelectorAll('.export-form-chk').length : 0;
+                    const countText = countEl ? countEl.textContent.trim() : '';
+
+                    // Test deselect all and select all
+                    let deselectWorks = false;
+                    let selectWorks = false;
+                    if (deselectAllBtn) {
+                        deselectAllBtn.click();
+                        deselectWorks = tree.querySelectorAll('.export-form-chk:checked').length === 0;
+                    }
+                    if (selectAllBtn) {
+                        selectAllBtn.click();
+                        selectWorks = tree.querySelectorAll('.export-form-chk:checked').length === formCheckboxes;
+                    }
+
+                    if (modal) modal.style.display = 'none'; // close after check
+                    return {
+                        modal_exists: !!modal,
+                        opened_on_click: isVisible,
+                        tree_exists: !!tree,
+                        race_checkboxes: raceCheckboxes,
+                        tree_checkboxes: treeCheckboxes,
+                        form_checkboxes: formCheckboxes,
+                        count_text: countText,
+                        deselect_works: deselectWorks,
+                        select_works: selectWorks
+                    };
+                })()""",
+                "returnByValue": True,
+            },
+        )
+        results["export_modal"] = export_modal_res.get("result", {}).get("value")
+
+        # 13. Test Inspector Move Form Controls & Tree Drag/Drop
+        move_and_dnd_res = await send_cmd(
+            "Runtime.evaluate",
+            {
+                "expression": """(() => {
+                    const moveRace = document.getElementById('inspMoveRaceSelect');
+                    const moveTree = document.getElementById('inspMoveTreeSelect');
+                    const moveBtn = document.getElementById('btnConfirmMoveForm');
+                    const stage = document.querySelector('.tree-stage-item');
+                    const modSelect = document.getElementById('visModModelSelect');
+                    return {
+                        move_race_exists: !!moveRace,
+                        move_tree_exists: !!moveTree,
+                        move_btn_exists: !!moveBtn,
+                        move_race_options: moveRace ? moveRace.options.length : 0,
+                        stage_draggable: stage ? stage.draggable : false,
+                        mod_model_select_exists: !!modSelect
+                    };
+                })()""",
+                "returnByValue": True,
+            },
+        )
+        results["move_and_dnd"] = move_and_dnd_res.get("result", {}).get("value")
+
     return results
 
 
@@ -360,6 +549,56 @@ def main() -> int:
             print(f"[PASS] Drain simulator play button and autonomy badge verified (Autonomy: '{drain_info.get('autonomy_text')}').")
         else:
             print("[FAIL] Drain simulator controls missing!")
+            passed = False
+
+        # (g) Tree legibility (anti-squishing verification)
+        tree_leg = results.get("tree_legibility", {})
+        if tree_leg.get("header_offsetHeight", 0) >= 28 and tree_leg.get("header_text"):
+            print(f"[PASS] Tree cards legibility verified: header height {tree_leg.get('header_offsetHeight')}px ('{tree_leg.get('header_text')[:30]}...'), stage height {tree_leg.get('stage_offsetHeight')}px.")
+        else:
+            print(f"[FAIL] Tree cards squished or empty: {tree_leg}")
+            passed = False
+
+        # (h) Race change & Auto-selection
+        rc = results.get("race_change_test", {})
+        target_r = rc.get("targetRace")
+        if target_r and rc.get("selectedRace") == target_r and (rc.get("inspectorSub", "").startswith(target_r) or rc.get("activeFormRace") == target_r):
+            print(f"[PASS] Race change to '{target_r}' auto-selected form '{rc.get('activeFormId')}' (inspector: '{rc.get('inspectorTitle')}').")
+        else:
+            print(f"[FAIL] Race change did not auto-select form of chosen race: {rc}")
+            passed = False
+
+        # (i) Buttons wiring and aliases
+        bw = results.get("buttons_wiring", {})
+        missing_btns = [btn for btn, data in bw.items() if not data.get("exists")]
+        if not missing_btns:
+            print(f"[PASS] All {len(bw)} action buttons & aliases exist and are accessible in the DOM.")
+        else:
+            print(f"[FAIL] Missing action buttons/aliases: {missing_btns}")
+            passed = False
+
+        # (j) Dedicated Import Modal
+        imp = results.get("import_modal", {})
+        if imp.get("modal_exists") and imp.get("drop_zone_exists") and imp.get("textarea_exists") and imp.get("opened_on_click"):
+            print("[PASS] Dedicated Import Modal verified (file drop zone + text paste + confirm button without prompt).")
+        else:
+            print(f"[FAIL] Dedicated Import Modal check failed: {imp}")
+            passed = False
+
+        # (k) Granular 3-Tier Export Modal
+        exp = results.get("export_modal", {})
+        if exp.get("modal_exists") and exp.get("tree_checkboxes", 0) > 0 and exp.get("form_checkboxes", 0) > 0 and exp.get("select_works") and exp.get("deselect_works"):
+            print(f"[PASS] Granular 3-Tier Export Modal verified ({exp.get('race_checkboxes')} races, {exp.get('tree_checkboxes')} trees, {exp.get('form_checkboxes')} forms, live count: '{exp.get('count_text')}').")
+        else:
+            print(f"[FAIL] Granular Export Modal check failed: {exp}")
+            passed = False
+
+        # (l) Move Form in Inspector and HTML5 Drag & Drop
+        mvd = results.get("move_and_dnd", {})
+        if mvd.get("move_race_exists") and mvd.get("move_btn_exists") and mvd.get("stage_draggable") and mvd.get("mod_model_select_exists"):
+            print(f"[PASS] Form relocation controls (races: {mvd.get('move_race_options')}), HTML5 stage drag & drop (draggable=true), and mod model selector verified.")
+        else:
+            print(f"[FAIL] Move form / Drag & drop controls check failed: {mvd}")
             passed = False
 
         if passed:

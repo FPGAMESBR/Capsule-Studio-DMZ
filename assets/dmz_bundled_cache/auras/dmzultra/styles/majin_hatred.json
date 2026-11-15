@@ -1,0 +1,21 @@
+{
+  "name": "Hatred Incarnate",
+  "kind": "invented",
+  "colors": {
+    "skin": "#5A2E4A",
+    "inner": "#1A0A14",
+    "core": "#C8B4C0",
+    "edge": "#C8B4C0",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.6
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#2A1420",
+      "rate": 0.35
+    }
+  ]
+}

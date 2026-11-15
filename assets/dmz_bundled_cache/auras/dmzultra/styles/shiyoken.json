@@ -1,0 +1,27 @@
+{
+  "name": "Shiyoken",
+  "kind": "invented",
+  "colors": {
+    "skin": "#A10000",
+    "inner": "#FF4F4F",
+    "core": "#FFD8D8",
+    "edge": "#FF4F4F",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.25,
+    "tongues": 1.4
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FF4F4F",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FF4F4F",
+      "rate": 0.35
+    }
+  ]
+}

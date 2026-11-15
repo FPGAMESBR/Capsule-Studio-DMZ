@@ -1,0 +1,28 @@
+{
+  "name": "Orange Piccolo",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FF5A1A",
+    "inner": "#FF9A3A",
+    "core": "#FFD8A0",
+    "edge": "#C21A0A",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "tongues": 1.25,
+    "calm": 0.22
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFB060",
+      "rate": 0.3
+    }
+  ],
+  "ground": {
+    "color": "#FF7A3A"
+  },
+  "sound": {
+    "pitch": 0.9
+  }
+}

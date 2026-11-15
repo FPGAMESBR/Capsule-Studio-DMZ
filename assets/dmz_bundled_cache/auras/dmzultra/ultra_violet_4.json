@@ -1,0 +1,28 @@
+{
+  "extends": "ultra_violet_3",
+  "name": "Ultra 4 (DragonMineZ)",
+  "kind": "game",
+  "colors": {
+    "skin": "#7C3AED",
+    "inner": "#DDD6FE",
+    "core": "#F5F0FF",
+    "edge": "#FF3D8A",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "height": 1.1,
+    "tongues": 1.3
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#C4B5FD",
+      "rate": 0.3
+    },
+    {
+      "kind": "spark",
+      "color": "#DDD6FE",
+      "rate": 0.3
+    }
+  ]
+}

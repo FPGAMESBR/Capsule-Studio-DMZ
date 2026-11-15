@@ -1,0 +1,46 @@
+{
+  "name": "Ultra Ego",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,$extra,0.35)",
+    "core": "light($form,0.8)",
+    "edge": "$extra",
+    "edgeAmount": 0.6
+  },
+  "shape": {
+    "tongues": 1.4,
+    "lines": 1.1,
+    "calm": 0.28,
+    "height": 1.08
+  },
+  "flicker": {
+    "rate": 22,
+    "depth": 0.1
+  },
+  "lightning": {
+    "mode": "charge",
+    "color": "#F2B8FF",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FF5FD2",
+      "rate": 0.45,
+      "rise": 0.06
+    },
+    {
+      "kind": "smoke",
+      "color": "#3A0A4A",
+      "rate": 0.15
+    }
+  ],
+  "ground": {
+    "color": "#B04BE8",
+    "glow": 1.1
+  },
+  "sound": {
+    "pitch": 0.95
+  }
+}

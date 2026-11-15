@@ -1,0 +1,39 @@
+{
+  "name": "Heart Devourer",
+  "kind": "invented",
+  "colors": {
+    "skin": "#2A1A08",
+    "inner": "#120A04",
+    "core": "#E0A82A",
+    "edge": "#E0A82A",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.65
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#E0A82A",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#1A1206",
+      "rate": 0.3
+    },
+    {
+      "kind": "ember",
+      "color": "#E0A82A",
+      "rate": 0.3
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "eye",
+      "color": "#E0A82A",
+      "color2": "#FFF0C0",
+      "alpha": 0.8
+    }
+  ]
+}

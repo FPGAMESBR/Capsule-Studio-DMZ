@@ -1,0 +1,34 @@
+{
+  "extends": "ultra_violet",
+  "name": "Ultra 2 (DragonMineZ)",
+  "kind": "game",
+  "colors": {
+    "skin": "#A855F7",
+    "inner": "#E9D5FF",
+    "core": "#FFFFFF",
+    "edge": "#6D28D9",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "tongues": 1.3,
+    "calm": 0.26,
+    "smooth": 0.15
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#E9D5FF",
+    "rate": 0.55
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#E9D5FF",
+      "rate": 0.35
+    },
+    {
+      "kind": "mote",
+      "color": "#E0D4FF",
+      "rate": 0.2
+    }
+  ]
+}

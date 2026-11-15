@@ -1,0 +1,80 @@
+{
+  "name": "Mastered Ultra Instinct",
+  "kind": "canon",
+  "colors": {
+    "skin": "light($form,0.25)",
+    "inner": "light($form,0.7)",
+    "core": "#FFFFFF",
+    "edge": "light($form,0.85)",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "rise": 0.7,
+    "peel": 0.65,
+    "smooth": 0.55,
+    "tongues": 1.6,
+    "lines": 0.8,
+    "speed": 0.75,
+    "hollow": 0.93,
+    "calm": 0.1,
+    "wild": 0.6
+  },
+  "flicker": {
+    "rate": 12,
+    "depth": 0.1
+  },
+  "shell": {
+    "scale": 0.55,
+    "power": 0.4,
+    "skin": "#F4F7FF",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "smooth": 0.7,
+    "rise": 0.5
+  },
+  "lightning": {
+    "mode": "none",
+    "color": "$lightning",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "wisp",
+      "color": "#F0F4FF",
+      "rate": 0.7,
+      "rise": 0.1,
+      "swirl": 0.05,
+      "life": 24
+    },
+    {
+      "kind": "orbit",
+      "color": "#F8FBFF",
+      "rate": 0.9,
+      "size": 0.045
+    },
+    {
+      "kind": "mote",
+      "color": "#FFFFFF",
+      "rate": 0.3,
+      "rise": 0.05,
+      "life": 30
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#E2E9FF",
+      "alpha": 0.8
+    }
+  ],
+  "ground": {
+    "color": "#DDE6FF",
+    "glow": 0.8,
+    "cracks": 0.0,
+    "swirl": 0.5
+  },
+  "sound": {
+    "pitch": 1.3,
+    "volume": 0.65
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "extends": "glind_dark_king",
+  "name": "Dark King, time power",
+  "kind": "invented",
+  "ornaments": [
+    {
+      "kind": "clock",
+      "color": "#FF3A3A",
+      "color2": "#FFD0D0",
+      "alpha": 0.7,
+      "speed": 1.6
+    }
+  ],
+  "ground": {
+    "ripples": 36
+  }
+}

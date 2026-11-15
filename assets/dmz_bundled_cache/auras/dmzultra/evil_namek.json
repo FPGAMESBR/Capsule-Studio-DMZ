@@ -1,0 +1,32 @@
+{
+  "name": "Evil Namekian",
+  "kind": "invented",
+  "colors": {
+    "skin": "#6A0B0B",
+    "inner": "#2A0404",
+    "core": "#FF3A2A",
+    "edge": "#D9180F",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.5,
+    "tongues": 1.2
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#D9180F",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#2A0404",
+      "rate": 0.25
+    },
+    {
+      "kind": "ember",
+      "color": "#D9180F",
+      "rate": 0.25
+    }
+  ]
+}

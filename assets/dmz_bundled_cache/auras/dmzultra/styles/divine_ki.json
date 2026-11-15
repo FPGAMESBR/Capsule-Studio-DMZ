@@ -1,0 +1,27 @@
+{
+  "extends": "god_ki",
+  "name": "Divine Ki",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FF8C2E",
+    "inner": "#FFD7A8",
+    "core": "#FFFFFF",
+    "edge": "#FFD7A8",
+    "edgeAmount": 0.4
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFD7A8",
+      "rate": 0.3,
+      "life": 30
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#FFB070",
+      "alpha": 0.45
+    }
+  ]
+}

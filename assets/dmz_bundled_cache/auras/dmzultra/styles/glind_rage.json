@@ -1,0 +1,26 @@
+{
+  "name": "Glind rage",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.8)",
+    "edge": "dark($form,0.4)",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.4,
+    "calm": 0.35,
+    "wild": 1.2
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "light($form,0.4)",
+      "rate": 0.35
+    }
+  ],
+  "ground": {
+    "cracks": 1.4
+  }
+}

@@ -107,7 +107,7 @@ kiforge-dmz-studio/
 ### Option A: Standalone Executable (No Python Required)
 1. Download **`KiForge_DMZ_Form_Studio.exe`** from the [Releases](https://github.com/) section.
 2. Double-click the `.exe` to launch the application.
-3. Click **⚙️ Config Folder** to link your Minecraft modpack's `config/dragonminez` directory or an existing `Dragon_Mine_Z_Transformacoes.json` catalog.
+3. Click **Config Folder** to link your Minecraft modpack root directory or `config/dragonminez` directory.
 
 ### Option B: Running from Source
 ```bash
@@ -133,21 +133,21 @@ python -m PyInstaller --noconfirm KiForge_DMZ_Form_Studio.spec
 
 ---
 
-## 🛡️ Security & Reliability / Segurança e Confiabilidade
+## Security & Reliability / Segurança e Confiabilidade
 
 - **Zero Path Traversal**: Strict path boundary validation (`validate_allowed_path`) ensures the tool never accesses or modifies files outside user-authorized directories.
 - **CSRF Token Protection**: The integrated local API server operates strictly on loopback (`127.0.0.1`) and validates per-session cryptographic HMAC tokens on every mutating request.
-- **Automated Timestamped Backups**: Every write to live modpack configurations creates a full backup under `config/dragonminez/backups_editor/<YYYYMMDD_HHMMSS>/` before applying modifications.
+- **Automated Centralized Backups & `.dmzultra_hash` Sync**: Every write to live modpack configurations creates a clean restore point (`backups/ultimo_original_<instance>/`) and a timestamped ZIP archive (`backups/backup_<instance>_<YYYYMMDD_HHMMSS>.zip`) inside the KiForge root folder, while recalculating SHA-256 `.dmzultra_hash` files so `dmzultra` never rejects edited configurations.
 
 ---
 
-## 📜 License / Licença
+## License / Licença
 
 This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for full details.
 
 ---
 
-## 👤 Author / Autor
+## Author / Autor
 
-Developed by **Franklin Pereira Barboza (FPGAMESBR)**  
+Developed by **FPGAMESBR**  
 *Dragon Mine Z: Definitive Edition Team*

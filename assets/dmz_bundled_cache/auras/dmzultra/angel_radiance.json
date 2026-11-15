@@ -1,0 +1,82 @@
+{
+  "extends": "angel_halo",
+  "name": "Grand Radiance: Perfected Instinct",
+  "kind": "invented",
+  "colors": {
+    "skin": "#E9EEF8",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "edge": "#F2E2B0",
+    "edgeAmount": 0.55
+  },
+  "shape": {
+    "smooth": 0.75,
+    "hollow": 0.96,
+    "calm": 0.02,
+    "tongues": 0.5,
+    "rise": 0.2,
+    "width": 0.86,
+    "height": 0.92
+  },
+  "flicker": {
+    "rate": 8,
+    "depth": 0.04
+  },
+  "shell": {
+    "scale": 0.5,
+    "power": 0.55,
+    "skin": "#D9DEE8",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "smooth": 0.8
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#F6F1E0",
+    "rate": 0.12
+  },
+  "particles": [
+    {
+      "kind": "wisp",
+      "color": "#D9DEE8",
+      "rate": 0.22,
+      "life": 40
+    },
+    {
+      "kind": "orbit",
+      "color": "#F2E2B0",
+      "rate": 0.12
+    },
+    {
+      "kind": "mote",
+      "color": "#FFFFFF",
+      "rate": 0.3
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "halo",
+      "color": "#F2E2B0",
+      "color2": "#FFFFFF",
+      "alpha": 0.95
+    },
+    {
+      "kind": "rings",
+      "color": "#D9DEE8",
+      "color2": "#F2E2B0",
+      "alpha": 0.45,
+      "size": 1.1,
+      "speed": 0.35
+    },
+    {
+      "kind": "haze",
+      "color": "#E9EEF8",
+      "alpha": 0.3
+    }
+  ],
+  "ground": {
+    "color": "#D9DEE8",
+    "glow": 0.7,
+    "cracks": 0.0
+  }
+}

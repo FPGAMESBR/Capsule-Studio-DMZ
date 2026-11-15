@@ -1,0 +1,27 @@
+{
+  "name": "Perfect Form",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FFF06A",
+    "inner": "#FFFDC0",
+    "core": "#FFFFFF",
+    "edge": "#7C28B0",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "tongues": 1.15,
+    "calm": 0.2
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#FFFDC0",
+      "rate": 0.25
+    },
+    {
+      "kind": "spark",
+      "color": "#B8F0FF",
+      "rate": 0.15
+    }
+  ]
+}

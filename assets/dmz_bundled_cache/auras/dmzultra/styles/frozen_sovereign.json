@@ -1,0 +1,14 @@
+{
+  "extends": "glacier",
+  "name": "Frozen Sovereign",
+  "kind": "invented",
+  "shape": {
+    "width": 1.15,
+    "tongues": 1.1
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#E8FBFF",
+    "rate": 0.4
+  }
+}

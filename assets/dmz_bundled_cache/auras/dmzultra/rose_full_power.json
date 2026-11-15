@@ -1,0 +1,21 @@
+{
+  "extends": "rose_3",
+  "name": "Super Saiyan Rose Full Power",
+  "kind": "game",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,#FF8AD0,0.45)",
+    "core": "light($form,0.85)",
+    "edge": "mix($form,#FF4AA8,0.6)",
+    "edgeAmount": 0.55
+  },
+  "shape": {
+    "width": 1.15,
+    "calm": 0.3
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#F0D8FA",
+    "rate": 0.6
+  }
+}

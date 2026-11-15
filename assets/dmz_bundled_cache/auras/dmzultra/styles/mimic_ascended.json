@@ -1,0 +1,17 @@
+{
+  "extends": "mimic_gold",
+  "name": "Ascended Mimic",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFD24A",
+    "inner": "#FFF2B0",
+    "core": "#FFFFFF",
+    "edge": "#8EE4F2",
+    "edgeAmount": 0.5
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#8EE4F2",
+    "rate": 0.45
+  }
+}

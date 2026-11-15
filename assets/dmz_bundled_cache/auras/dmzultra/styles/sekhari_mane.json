@@ -1,0 +1,10 @@
+{
+  "extends": "sekhari_base",
+  "name": "Sun Mane",
+  "kind": "invented",
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.4
+  }
+}

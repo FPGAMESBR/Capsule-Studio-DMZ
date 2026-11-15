@@ -1,0 +1,33 @@
+{
+  "extends": "seiunjin_base",
+  "name": "Cosmos",
+  "kind": "invented",
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.6)",
+      "rate": 0.4,
+      "life": 26
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "orbit",
+      "color": "light($form,0.5)",
+      "color2": "$extra",
+      "alpha": 0.85,
+      "size": 1.3
+    },
+    {
+      "kind": "rings",
+      "color": "light($form,0.4)",
+      "alpha": 0.35,
+      "speed": 0.5
+    }
+  ]
+}

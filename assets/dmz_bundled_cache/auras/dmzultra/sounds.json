@@ -1,0 +1,963 @@
+{
+  "_about": "Aura sounds (tools/aura_sounds.py writes this file; docs/aura_sounds/SPEC.md). A set is four sound events, dmzultra:aura.<set>.ignite/loop/down(/accent). styles: which aura style wears which set, with an optional pitch tint; a style not here takes the set of the style it extends, then the \"default\" set. bleach: a Bleach state's set (prefixes for whole lines); a state not here keeps its reiatsu sounds. join: seconds into the ignite at which the loop comes in.",
+  "default": "ki",
+  "accentEvery": [
+    2.5,
+    6.0
+  ],
+  "sets": {
+    "ki": {
+      "title": "Ki flame",
+      "join": 1.25,
+      "accent": false
+    },
+    "human": {
+      "title": "Earthling",
+      "join": 1.1,
+      "accent": false
+    },
+    "ssj": {
+      "title": "Super Saiyan",
+      "join": 1.6,
+      "accent": false
+    },
+    "ssj2": {
+      "title": "Super Saiyan 2",
+      "join": 1.4,
+      "accent": true
+    },
+    "ssj3": {
+      "title": "Super Saiyan 3",
+      "join": 2.05,
+      "accent": true
+    },
+    "ssj4": {
+      "title": "Super Saiyan 4 and the Great Ape",
+      "join": 1.65,
+      "accent": false
+    },
+    "lssj": {
+      "title": "Legendary Super Saiyan",
+      "join": 1.85,
+      "accent": true
+    },
+    "god": {
+      "title": "Super Saiyan God and God Ki",
+      "join": 1.85,
+      "accent": false
+    },
+    "blue": {
+      "title": "Super Saiyan Blue",
+      "join": 1.45,
+      "accent": false
+    },
+    "rose": {
+      "title": "Super Saiyan Rose",
+      "join": 1.55,
+      "accent": false
+    },
+    "ui": {
+      "title": "Ultra Instinct",
+      "join": 1.25,
+      "accent": false
+    },
+    "kaioken": {
+      "title": "Kaioken",
+      "join": 1.15,
+      "accent": false
+    },
+    "beast": {
+      "title": "Beast",
+      "join": 1.45,
+      "accent": true
+    },
+    "ultra_ego": {
+      "title": "Ultra Ego and God of Destruction",
+      "join": 1.65,
+      "accent": false
+    },
+    "golden": {
+      "title": "Golden and Black Frieza",
+      "join": 1.55,
+      "accent": false
+    },
+    "frost": {
+      "title": "Frost Demon",
+      "join": 1.45,
+      "accent": false
+    },
+    "machine": {
+      "title": "Androids and Machines",
+      "join": 1.55,
+      "accent": false
+    },
+    "namek": {
+      "title": "Namekian",
+      "join": 1.55,
+      "accent": false
+    },
+    "majin": {
+      "title": "Majin",
+      "join": 1.35,
+      "accent": false
+    },
+    "majin_dark": {
+      "title": "Evil Majin",
+      "join": 1.45,
+      "accent": true
+    },
+    "bio": {
+      "title": "Bio-Android",
+      "join": 1.45,
+      "accent": true
+    },
+    "angel": {
+      "title": "Angel",
+      "join": 1.65,
+      "accent": false
+    },
+    "demon": {
+      "title": "Demon",
+      "join": 1.65,
+      "accent": false
+    },
+    "makaijin": {
+      "title": "Makaijin",
+      "join": 1.65,
+      "accent": false
+    },
+    "jiren": {
+      "title": "Jiren",
+      "join": 0.95,
+      "accent": false
+    },
+    "hit": {
+      "title": "Hit, Time-Skip",
+      "join": 1.15,
+      "accent": false
+    },
+    "seiunjin": {
+      "title": "Seiun-jin",
+      "join": 1.55,
+      "accent": false
+    },
+    "sekhari": {
+      "title": "Sekhari",
+      "join": 1.55,
+      "accent": false
+    },
+    "sphinxian": {
+      "title": "Sphinxian",
+      "join": 1.55,
+      "accent": false
+    },
+    "taimujin": {
+      "title": "Taimu-jin",
+      "join": 1.35,
+      "accent": false
+    },
+    "glind": {
+      "title": "Glind",
+      "join": 1.65,
+      "accent": false
+    },
+    "heeter": {
+      "title": "Heeter",
+      "join": 1.35,
+      "accent": false
+    },
+    "cerealian": {
+      "title": "Cerealian",
+      "join": 1.25,
+      "accent": false
+    },
+    "bleach_shikai": {
+      "title": "Shikai",
+      "join": 1.15,
+      "accent": false
+    },
+    "bleach_bankai": {
+      "title": "Bankai",
+      "join": 1.75,
+      "accent": false
+    },
+    "bleach_hollow": {
+      "title": "Hollow",
+      "join": 1.55,
+      "accent": false
+    },
+    "bleach_quincy": {
+      "title": "Quincy",
+      "join": 1.45,
+      "accent": false
+    },
+    "bleach_fullbring": {
+      "title": "Fullbring",
+      "join": 1.45,
+      "accent": false
+    },
+    "bleach_mugetsu": {
+      "title": "Mugetsu and the Hogyoku",
+      "join": 2.45,
+      "accent": false
+    }
+  },
+  "styles": {
+    "android": {
+      "set": "machine"
+    },
+    "angel_base": {
+      "set": "angel"
+    },
+    "angel_fallen": {
+      "set": "angel",
+      "pitch": 0.86
+    },
+    "angel_grace": {
+      "set": "angel",
+      "pitch": 1.04
+    },
+    "angel_halo": {
+      "set": "angel"
+    },
+    "angel_radiance": {
+      "set": "angel",
+      "pitch": 1.08
+    },
+    "angel_unbound": {
+      "set": "angel",
+      "pitch": 0.96
+    },
+    "beast": {
+      "set": "beast"
+    },
+    "bio_blue": {
+      "set": "blue",
+      "pitch": 0.97
+    },
+    "bio_core": {
+      "set": "bio",
+      "pitch": 1.04
+    },
+    "bio_god": {
+      "set": "god",
+      "pitch": 0.94
+    },
+    "bioandroid_base": {
+      "set": "bio"
+    },
+    "black_frieza": {
+      "set": "golden",
+      "pitch": 0.9
+    },
+    "cell_hyper": {
+      "set": "bio",
+      "pitch": 1.06
+    },
+    "cell_max": {
+      "set": "bio",
+      "pitch": 0.82
+    },
+    "cell_perfect": {
+      "set": "bio"
+    },
+    "cell_semi": {
+      "set": "bio",
+      "pitch": 0.96
+    },
+    "cell_super_perfect": {
+      "set": "bio",
+      "pitch": 1.03
+    },
+    "cell_xeno": {
+      "set": "bio",
+      "pitch": 0.9
+    },
+    "cerealian_base": {
+      "set": "cerealian"
+    },
+    "chilled": {
+      "set": "frost",
+      "pitch": 0.9
+    },
+    "crane": {
+      "set": "human",
+      "pitch": 1.06
+    },
+    "daimao": {
+      "set": "demon",
+      "pitch": 0.9
+    },
+    "dark_emperor": {
+      "set": "demon",
+      "pitch": 0.88
+    },
+    "dark_mask": {
+      "set": "demon",
+      "pitch": 1.06
+    },
+    "demon_awakened": {
+      "set": "demon",
+      "pitch": 0.96
+    },
+    "demon_base": {
+      "set": "demon"
+    },
+    "demon_crimson": {
+      "set": "demon",
+      "pitch": 1.03
+    },
+    "demon_emperor": {
+      "set": "demon",
+      "pitch": 0.92
+    },
+    "demon_evil_eye": {
+      "set": "demon",
+      "pitch": 1.05
+    },
+    "demon_makaioshin": {
+      "set": "demon",
+      "pitch": 1.08
+    },
+    "demon_soul_harvester": {
+      "set": "demon",
+      "pitch": 0.94
+    },
+    "divine_ki": {
+      "set": "god",
+      "pitch": 1.04
+    },
+    "dragon_clan": {
+      "set": "namek",
+      "pitch": 1.02
+    },
+    "evil_buu": {
+      "set": "majin_dark",
+      "pitch": 0.94
+    },
+    "evil_namek": {
+      "set": "demon",
+      "pitch": 1.0
+    },
+    "evil_saiyan": {
+      "set": "demon",
+      "pitch": 1.1
+    },
+    "evil_ssj": {
+      "set": "demon",
+      "pitch": 1.12
+    },
+    "false_ssj": {
+      "set": "ssj",
+      "pitch": 0.93
+    },
+    "frost_evolution": {
+      "set": "frost",
+      "pitch": 1.04
+    },
+    "frost_fifth": {
+      "set": "frost",
+      "pitch": 0.92
+    },
+    "frost_final": {
+      "set": "frost"
+    },
+    "frost_full_power": {
+      "set": "frost",
+      "pitch": 0.96
+    },
+    "frostdemon_base": {
+      "set": "frost"
+    },
+    "frozen_sovereign": {
+      "set": "frost",
+      "pitch": 0.94
+    },
+    "fused_android": {
+      "set": "machine",
+      "pitch": 0.92
+    },
+    "gamma": {
+      "set": "machine",
+      "pitch": 1.05
+    },
+    "genome": {
+      "set": "bio",
+      "pitch": 0.98
+    },
+    "glacier": {
+      "set": "frost",
+      "pitch": 1.06
+    },
+    "glacier_divine": {
+      "set": "frost",
+      "pitch": 1.1
+    },
+    "glacier_void": {
+      "set": "frost",
+      "pitch": 0.86
+    },
+    "glind_base": {
+      "set": "glind"
+    },
+    "glind_dark_king": {
+      "set": "glind",
+      "pitch": 0.88
+    },
+    "glind_kishin": {
+      "set": "glind",
+      "pitch": 0.92
+    },
+    "glind_rage": {
+      "set": "glind",
+      "pitch": 1.04
+    },
+    "glind_realm_light": {
+      "set": "glind",
+      "pitch": 1.1
+    },
+    "glind_super": {
+      "set": "glind",
+      "pitch": 1.03
+    },
+    "glind_time_dark": {
+      "set": "glind",
+      "pitch": 0.85
+    },
+    "glind_true": {
+      "set": "glind",
+      "pitch": 0.96
+    },
+    "god_ki": {
+      "set": "god"
+    },
+    "golden_cooler": {
+      "set": "golden",
+      "pitch": 0.88
+    },
+    "golden_frieza": {
+      "set": "golden"
+    },
+    "golden_oozaru": {
+      "set": "ssj4",
+      "pitch": 0.88
+    },
+    "guru_awakening": {
+      "set": "namek",
+      "pitch": 1.06
+    },
+    "heeter": {
+      "set": "heeter"
+    },
+    "heeter_base": {
+      "set": "heeter",
+      "pitch": 0.95
+    },
+    "heeter_berserk": {
+      "set": "heeter",
+      "pitch": 0.9
+    },
+    "heeter_evolved": {
+      "set": "heeter",
+      "pitch": 1.05
+    },
+    "hell_corruption": {
+      "set": "demon",
+      "pitch": 0.95
+    },
+    "hellfire_emperor": {
+      "set": "demon",
+      "pitch": 1.04
+    },
+    "hit": {
+      "set": "hit"
+    },
+    "human_base": {
+      "set": "human"
+    },
+    "human_buffed": {
+      "set": "human",
+      "pitch": 0.96
+    },
+    "human_fist": {
+      "set": "human",
+      "pitch": 1.04
+    },
+    "human_fist_god": {
+      "set": "god",
+      "pitch": 1.05
+    },
+    "human_full_power": {
+      "set": "human",
+      "pitch": 0.94
+    },
+    "human_overdrive": {
+      "set": "human",
+      "pitch": 1.1
+    },
+    "jiren": {
+      "set": "jiren"
+    },
+    "jiren_full": {
+      "set": "jiren",
+      "pitch": 1.04
+    },
+    "kaioken": {
+      "set": "kaioken"
+    },
+    "kaioken_x100": {
+      "set": "kaioken",
+      "pitch": 1.08
+    },
+    "ki": {
+      "set": "ki"
+    },
+    "ki_unknown_race": {
+      "set": "ki"
+    },
+    "kid_buu": {
+      "set": "majin_dark"
+    },
+    "lssj": {
+      "set": "lssj"
+    },
+    "lssj3": {
+      "set": "lssj",
+      "pitch": 0.94
+    },
+    "lssj4": {
+      "set": "lssj",
+      "pitch": 0.9
+    },
+    "lssj_wrath": {
+      "set": "lssj",
+      "pitch": 0.97
+    },
+    "majin_awaken": {
+      "set": "majin",
+      "pitch": 1.04
+    },
+    "majin_base": {
+      "set": "majin"
+    },
+    "majin_chaos": {
+      "set": "majin_dark",
+      "pitch": 1.04
+    },
+    "majin_circuit": {
+      "set": "majin",
+      "pitch": 1.08
+    },
+    "majin_demonic": {
+      "set": "majin_dark",
+      "pitch": 0.97
+    },
+    "majin_divine": {
+      "set": "majin",
+      "pitch": 1.12
+    },
+    "majin_hatred": {
+      "set": "majin_dark",
+      "pitch": 0.9
+    },
+    "majin_innocence": {
+      "set": "majin"
+    },
+    "majin_mark": {
+      "set": "majin_dark",
+      "pitch": 0.96
+    },
+    "makaijin_abyss": {
+      "set": "makaijin",
+      "pitch": 0.88
+    },
+    "makaijin_base": {
+      "set": "makaijin"
+    },
+    "makaijin_blood": {
+      "set": "makaijin",
+      "pitch": 1.03
+    },
+    "makaijin_demon_god": {
+      "set": "makaijin",
+      "pitch": 1.06
+    },
+    "makaijin_inferno": {
+      "set": "makaijin",
+      "pitch": 1.1
+    },
+    "makaijin_king": {
+      "set": "makaijin",
+      "pitch": 0.92
+    },
+    "makaijin_pit": {
+      "set": "makaijin",
+      "pitch": 0.85
+    },
+    "mecha": {
+      "set": "machine",
+      "pitch": 0.94
+    },
+    "metal": {
+      "set": "machine",
+      "pitch": 0.9
+    },
+    "metal_core": {
+      "set": "machine",
+      "pitch": 0.86
+    },
+    "mimic_ascended": {
+      "set": "golden",
+      "pitch": 1.08
+    },
+    "mimic_god": {
+      "set": "god",
+      "pitch": 0.98
+    },
+    "mimic_gold": {
+      "set": "golden",
+      "pitch": 1.05
+    },
+    "namek_divine": {
+      "set": "namek",
+      "pitch": 1.06
+    },
+    "namek_elder": {
+      "set": "namek",
+      "pitch": 0.92
+    },
+    "namek_full_power": {
+      "set": "namek",
+      "pitch": 0.97
+    },
+    "namek_giant": {
+      "set": "namek",
+      "pitch": 0.84
+    },
+    "namek_primal": {
+      "set": "namek",
+      "pitch": 0.95
+    },
+    "namekian_base": {
+      "set": "namek"
+    },
+    "oozaru": {
+      "set": "ssj4",
+      "pitch": 0.84
+    },
+    "orange_piccolo": {
+      "set": "namek",
+      "pitch": 0.94
+    },
+    "orange_piccolo_giant": {
+      "set": "namek",
+      "pitch": 0.84
+    },
+    "piccolo_pu": {
+      "set": "namek",
+      "pitch": 1.04
+    },
+    "porunga_ascendant": {
+      "set": "namek",
+      "pitch": 0.88
+    },
+    "primal_majin": {
+      "set": "majin_dark",
+      "pitch": 0.86
+    },
+    "rose": {
+      "set": "rose"
+    },
+    "rose_3": {
+      "set": "rose",
+      "pitch": 0.92
+    },
+    "rose_evolved": {
+      "set": "rose",
+      "pitch": 0.95
+    },
+    "rose_full_power": {
+      "set": "rose",
+      "pitch": 0.9
+    },
+    "saiyan_base": {
+      "set": "ki"
+    },
+    "seiunjin_base": {
+      "set": "seiunjin"
+    },
+    "seiunjin_cosmos": {
+      "set": "seiunjin",
+      "pitch": 0.96
+    },
+    "seiunjin_flare": {
+      "set": "seiunjin",
+      "pitch": 1.06
+    },
+    "seiunjin_star": {
+      "set": "seiunjin",
+      "pitch": 1.03
+    },
+    "seiunjin_void": {
+      "set": "seiunjin",
+      "pitch": 0.84
+    },
+    "sekhari_base": {
+      "set": "sekhari"
+    },
+    "sekhari_crown": {
+      "set": "sekhari",
+      "pitch": 1.05
+    },
+    "sekhari_devourer": {
+      "set": "sekhari",
+      "pitch": 0.88
+    },
+    "sekhari_feral": {
+      "set": "sekhari",
+      "pitch": 0.95
+    },
+    "sekhari_mane": {
+      "set": "sekhari",
+      "pitch": 1.08
+    },
+    "sekhari_predator": {
+      "set": "sekhari",
+      "pitch": 0.92
+    },
+    "shiyoken": {
+      "set": "kaioken",
+      "pitch": 0.94
+    },
+    "solaris": {
+      "set": "seiunjin",
+      "pitch": 1.08
+    },
+    "sphinxian_base": {
+      "set": "sphinxian"
+    },
+    "sphinxian_divine": {
+      "set": "sphinxian",
+      "pitch": 1.06
+    },
+    "sphinxian_hunt": {
+      "set": "sphinxian",
+      "pitch": 0.95
+    },
+    "spirit_sage": {
+      "set": "god",
+      "pitch": 1.12
+    },
+    "ssb": {
+      "set": "blue"
+    },
+    "ssb_evolved": {
+      "set": "blue",
+      "pitch": 0.94
+    },
+    "ssb_perfected": {
+      "set": "blue",
+      "pitch": 1.04
+    },
+    "ssg": {
+      "set": "god"
+    },
+    "ssg_ritual": {
+      "set": "god",
+      "pitch": 0.96
+    },
+    "ssj": {
+      "set": "ssj"
+    },
+    "ssj2": {
+      "set": "ssj2"
+    },
+    "ssj3": {
+      "set": "ssj3"
+    },
+    "ssj4": {
+      "set": "ssj4"
+    },
+    "ssj4_full_power": {
+      "set": "ssj4",
+      "pitch": 1.03
+    },
+    "ssj4_limit_breaker": {
+      "set": "ssj4",
+      "pitch": 1.06
+    },
+    "ssj5": {
+      "set": "ssj4",
+      "pitch": 1.1
+    },
+    "ssj_full_power": {
+      "set": "ssj",
+      "pitch": 0.98
+    },
+    "ssj_grade2": {
+      "set": "ssj",
+      "pitch": 0.95
+    },
+    "ssj_grade3": {
+      "set": "ssj",
+      "pitch": 0.9
+    },
+    "super_android": {
+      "set": "machine",
+      "pitch": 0.96
+    },
+    "super_buu": {
+      "set": "majin",
+      "pitch": 0.94
+    },
+    "super_namekian": {
+      "set": "namek",
+      "pitch": 1.04
+    },
+    "super_namekian_god": {
+      "set": "namek",
+      "pitch": 1.08
+    },
+    "supernova": {
+      "set": "seiunjin",
+      "pitch": 1.12
+    },
+    "taimujin_base": {
+      "set": "taimujin"
+    },
+    "taimujin_chrono": {
+      "set": "taimujin",
+      "pitch": 1.03
+    },
+    "taimujin_eon": {
+      "set": "taimujin",
+      "pitch": 0.94
+    },
+    "taimujin_focus": {
+      "set": "taimujin",
+      "pitch": 1.06
+    },
+    "taimujin_god": {
+      "set": "taimujin",
+      "pitch": 1.1
+    },
+    "taimujin_ravager": {
+      "set": "taimujin",
+      "pitch": 0.86
+    },
+    "taimujin_torn": {
+      "set": "taimujin",
+      "pitch": 0.92
+    },
+    "thrall": {
+      "set": "majin_dark",
+      "pitch": 0.92
+    },
+    "toppo": {
+      "set": "ultra_ego",
+      "pitch": 1.05
+    },
+    "tuffle": {
+      "set": "machine",
+      "pitch": 0.82
+    },
+    "ui_mastered": {
+      "set": "ui"
+    },
+    "ui_sign": {
+      "set": "ui",
+      "pitch": 0.97
+    },
+    "ui_true": {
+      "set": "ui",
+      "pitch": 1.03
+    },
+    "ultimate": {
+      "set": "ki",
+      "pitch": 1.06
+    },
+    "ultra_buu": {
+      "set": "majin",
+      "pitch": 0.9
+    },
+    "ultra_ego": {
+      "set": "ultra_ego"
+    },
+    "ultra_ego_mastered": {
+      "set": "ultra_ego",
+      "pitch": 0.95
+    },
+    "ultra_violet": {
+      "set": "ui",
+      "pitch": 0.9
+    },
+    "ultra_violet_2": {
+      "set": "ui",
+      "pitch": 0.93
+    },
+    "ultra_violet_3": {
+      "set": "ui",
+      "pitch": 0.96
+    },
+    "ultra_violet_4": {
+      "set": "ui",
+      "pitch": 0.99
+    }
+  },
+  "bleach": {
+    "states": {
+      "SHIKAI": {
+        "set": "bleach_shikai"
+      },
+      "TRUE_SHIKAI": {
+        "set": "bleach_shikai",
+        "pitch": 0.95
+      },
+      "BANKAI": {
+        "set": "bleach_bankai"
+      },
+      "TRUE_BANKAI": {
+        "set": "bleach_bankai",
+        "pitch": 0.94
+      },
+      "MASK": {
+        "set": "bleach_hollow"
+      },
+      "TYBW_HOLLOW": {
+        "set": "bleach_hollow",
+        "pitch": 0.95
+      },
+      "HOLLOWBORN": {
+        "set": "bleach_hollow",
+        "pitch": 1.04
+      },
+      "VASTO_LORDE": {
+        "set": "bleach_hollow",
+        "pitch": 0.88
+      },
+      "HOLLOW_STAGE": {
+        "set": "bleach_hollow",
+        "pitch": 1.08
+      },
+      "ARRANCAR": {
+        "set": "bleach_hollow",
+        "pitch": 1.02
+      },
+      "RESURRECCION": {
+        "set": "bleach_hollow",
+        "pitch": 0.92
+      },
+      "MUGETSU": {
+        "set": "bleach_mugetsu"
+      },
+      "HOGYOKU": {
+        "set": "bleach_mugetsu",
+        "pitch": 1.06
+      }
+    },
+    "prefixes": {
+      "QUINCY_": "bleach_quincy",
+      "FB_": "bleach_fullbring"
+    }
+  }
+}

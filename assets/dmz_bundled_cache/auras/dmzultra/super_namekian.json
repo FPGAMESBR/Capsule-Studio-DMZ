@@ -1,0 +1,27 @@
+{
+  "name": "Super Namekian",
+  "kind": "game",
+  "colors": {
+    "skin": "#7FFF00",
+    "inner": "#D8FF8A",
+    "core": "#FFFFFF",
+    "edge": "#2E8A00",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.2,
+    "calm": 0.24
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#FFFFFF",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#E0FFC0",
+      "rate": 0.3
+    }
+  ]
+}

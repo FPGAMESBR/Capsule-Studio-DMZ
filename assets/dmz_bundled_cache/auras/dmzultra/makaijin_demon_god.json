@@ -1,0 +1,33 @@
+{
+  "name": "Demon God",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "#FFB347",
+    "core": "#FFF0D8",
+    "edge": "#1A0508",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "height": 1.12
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FF8A5A",
+      "rate": 0.5
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "#FFB347",
+      "alpha": 0.7
+    }
+  ]
+}

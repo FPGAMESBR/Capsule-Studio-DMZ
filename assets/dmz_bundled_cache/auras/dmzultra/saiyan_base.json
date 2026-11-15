@@ -1,0 +1,23 @@
+{
+  "name": "Saiyan ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.82)",
+    "edge": "light($form,0.6)",
+    "edgeAmount": 0.22
+  },
+  "shape": {
+    "tongues": 1.15,
+    "lines": 1.1
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.55)",
+      "rate": 0.2,
+      "rise": 0.07
+    }
+  ]
+}

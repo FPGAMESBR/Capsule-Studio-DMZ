@@ -1,0 +1,24 @@
+{
+  "extends": "sekhari_base",
+  "name": "Predator",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "$extra",
+    "core": "#FFF8E0",
+    "edge": "$extra",
+    "edgeAmount": 0.4
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "$extra",
+      "alpha": 0.75
+    }
+  ]
+}

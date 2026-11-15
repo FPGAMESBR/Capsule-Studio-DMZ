@@ -1,0 +1,41 @@
+{
+  "name": "Severed Halo",
+  "kind": "invented",
+  "colors": {
+    "skin": "#24242C",
+    "inner": "#0C0C10",
+    "core": "#D8203A",
+    "edge": "#B0122B",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "murk": 0.7
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#B0122B",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#18181E",
+      "rate": 0.3
+    },
+    {
+      "kind": "petal",
+      "color": "#3A3A44",
+      "rate": 0.2,
+      "life": 40
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "halo",
+      "color": "#B0122B",
+      "color2": "#2E2E3A",
+      "alpha": 0.7,
+      "speed": 0.4
+    }
+  ]
+}

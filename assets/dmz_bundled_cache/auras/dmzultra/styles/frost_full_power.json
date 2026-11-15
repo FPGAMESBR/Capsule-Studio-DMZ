@@ -1,0 +1,28 @@
+{
+  "extends": "frost_final",
+  "name": "100% Full Power",
+  "kind": "canon",
+  "shape": {
+    "calm": 0.3,
+    "wild": 1.2,
+    "smooth": 0.1,
+    "tongues": 1.25
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#F02B16",
+    "rate": 0.5
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#FF6A5A",
+      "rate": 0.2
+    },
+    {
+      "kind": "frost",
+      "color": "light($form,0.65)",
+      "rate": 0.15
+    }
+  ]
+}

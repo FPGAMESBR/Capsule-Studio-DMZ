@@ -1,0 +1,5 @@
+{
+  "extends": "ki",
+  "name": "Ki flame (another mod's race)",
+  "kind": "fallback"
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Super Saiyan God",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FF3A1E",
+    "inner": "#FF7A2E",
+    "core": "#FFC890",
+    "edge": "#FF1E5A",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "smooth": 0.65,
+    "tongues": 0.8,
+    "lines": 0.6,
+    "speed": 0.85,
+    "hollow": 0.92,
+    "calm": 0.2,
+    "height": 1.05
+  },
+  "flicker": {
+    "rate": 34,
+    "depth": 0.24
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFB060",
+      "rate": 0.45,
+      "rise": 0.05
+    }
+  ],
+  "ground": {
+    "color": "#FF6A3A",
+    "glow": 0.8,
+    "cracks": 0.6
+  },
+  "sound": {
+    "pitch": 1.08
+  }
+}

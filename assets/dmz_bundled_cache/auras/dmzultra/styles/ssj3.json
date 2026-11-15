@@ -1,0 +1,43 @@
+{
+  "extends": "ssj2",
+  "name": "Super Saiyan 3",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FFCC1A",
+    "inner": "#FFDE44",
+    "core": "#FFF4B0",
+    "edge": "#FFFFFF",
+    "edgeAmount": 0.15
+  },
+  "shape": {
+    "height": 1.28,
+    "width": 1.12,
+    "tongues": 1.45,
+    "calm": 0.32
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#A1FFF9",
+    "rate": 0.75
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#CFFBFF",
+      "rate": 0.5
+    },
+    {
+      "kind": "mote",
+      "color": "#FFE27A",
+      "rate": 0.4,
+      "rise": 0.09
+    }
+  ],
+  "ground": {
+    "color": "#FFC928",
+    "cracks": 1.3
+  },
+  "sound": {
+    "pitch": 0.92
+  }
+}

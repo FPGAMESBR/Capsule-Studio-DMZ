@@ -1,0 +1,12 @@
+{
+  "extends": "lssj3",
+  "name": "Legendary Super Saiyan 4",
+  "kind": "game",
+  "colors": {
+    "skin": "#36E83A",
+    "inner": "#FFE04A",
+    "core": "#FFF8D0",
+    "edge": "#FF3A2A",
+    "edgeAmount": 0.25
+  }
+}

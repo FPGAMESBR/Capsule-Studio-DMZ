@@ -1,0 +1,17 @@
+{
+  "extends": "ui_mastered",
+  "name": "True Ultra Instinct",
+  "kind": "game",
+  "colors": {
+    "skin": "light($form,0.35)",
+    "inner": "light($form,0.75)",
+    "core": "#FFFFFF",
+    "edge": "$extra",
+    "edgeAmount": 0.4
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#CFE0FF",
+    "rate": 0.45
+  }
+}

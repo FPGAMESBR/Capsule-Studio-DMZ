@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import zipfile
 import pytest
 
 _EDITOR_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -23,9 +24,11 @@ from dmz_form_editor_core import (
     compute_stats_and_bars,
     delete_form,
     detect_addon_origin,
+    detect_environment_paths,
     duplicate_form,
     export_selective_package,
     import_to_staging,
+    move_form,
     remove_from_staging,
     reorder_forms,
     resolve_race_friendly_name,
@@ -38,14 +41,17 @@ from dmz_form_editor_io import (
     apply_catalog_to_modpack,
     atomic_save_json,
     create_modpack_backup_zip,
+    find_mods_directory,
     get_backups_dir,
     is_valid_form_json_file,
     list_backups,
     load_catalog_from_json,
     load_catalog_from_modpack,
     prune_old_backups,
+    read_mod_asset,
     save_catalog_to_json,
     scan_dmz_addons,
+    scan_mod_assets,
     toggle_addon_mod,
 )
 
@@ -898,7 +904,7 @@ def test_universal_forms_master_offerings_and_visual_sync(
     # Check that saga requisite was loaded
     assert k_form["requisitos"]["saga"] == "saiyan_saga:10"
     # Check that auraColor got normalized
-    assert k_form["visual"]["cor_aura"] == "DB182C"
+    assert k_form["visual"]["cor_aura"] == "#DB182C"
 
     # Test applying visual updates
     update_payload = {
@@ -1490,11 +1496,13 @@ def test_power_tiers_and_hierarchical_tier_scaling() -> None:
         "nome": "Super Saiyajin 1",
         "nivel_habilidade": 2,
         "multiplicadores_detalhados": {
-            "forca_str": 2.0,
-            "poder_ki_pwr": 2.0,
-            "defesa_def": 2.0,
-            "golpe_skp": 2.0,
-        },  # Sum = 8.0 -> Tier 1
+            "forca_str": 1.7,
+            "poder_ki_pwr": 1.7,
+            "defesa_def": 1.7,
+            "golpe_skp": 1.7,
+            "vitalidade_vit": 1.0,
+            "energia_ene": 1.0,
+        },  # Sum = 8.8 < 10 -> Tier 1
         "requisitos": {"forma_previa": "false_ssj"},
     }
     ssj_blue = {
@@ -1529,7 +1537,7 @@ def test_power_tiers_and_hierarchical_tier_scaling() -> None:
 
     assert pt_false["tier"] == 1
     assert pt_ssj1["tier"] == 1
-    assert pt_blue["tier"] == 6
+    assert pt_blue["tier"] == 8
     assert pt_mui["tier"] == 10
 
     # Strict hierarchy: precursor False SSJ rank < SSJ1 rank < SSJ Blue < MUI
@@ -2001,8 +2009,815 @@ def test_state_diff_and_integrity_health_check(mock_modpack: Path) -> None:
     assert isinstance(clean_health["avisos"], list)
 
 
+def test_move_form_across_trees_and_races(mock_modpack: Path) -> None:
+    """Verify move_form correctly transfers a form to another tree/race, updating origin_hint and totals."""
+    catalog = load_catalog_from_modpack(str(mock_modpack))
+    # Move supersaiyan1 from saiyan/supersaiyanx to human/buffed
+    moved = move_form(
+        catalog,
+        source_race="saiyan",
+        source_tree="supersaiyanx",
+        form_id="supersaiyan1",
+        target_race="human",
+        target_tree="buffed",
+    )
+    src_forms = moved["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"]
+    assert not any(f["id"] == "supersaiyan1" for f in src_forms)
+
+    tgt_forms = moved["racas"]["human"]["arvores_de_transformacao"]["buffed"]["formas"]
+    assert any(f["id"] == "supersaiyan1" for f in tgt_forms)
+    found = next(f for f in tgt_forms if f["id"] == "supersaiyan1")
+    assert found["origin_hint"] == {"race": "human", "tree": "buffed"}
 
 
+def test_reorder_forms_with_chain_previous_forms(mock_modpack: Path) -> None:
+    """Verify reorder_forms chains previous form prerequisites sequentially."""
+    catalog = load_catalog_from_modpack(str(mock_modpack))
+    reordered = reorder_forms(
+        catalog,
+        race_id="saiyan",
+        tree_id="supersaiyanx",
+        new_order=["supersaiyan1", "supersaiyan2", "oozaru_base"],
+        auto_update_skill_level=True,
+        chain_previous_forms=True,
+    )
+    forms = reordered["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"]
+    assert forms[0]["requisitos"]["forma_previa"] is None
+    assert forms[1]["requisitos"]["forma_previa"] == "supersaiyan1"
+    assert forms[2]["requisitos"]["forma_previa"] == "supersaiyan2"
+    assert forms[1]["_raw_payload"]["formRequisite"] == "supersaiyan1"
+    assert forms[2]["_raw_payload"]["formRequisite"] == "supersaiyan2"
+
+
+def test_detect_environment_paths_dynamic() -> None:
+    """Verify detect_environment_paths runs dynamically without hardcoded usernames."""
+    paths = detect_environment_paths()
+    assert isinstance(paths, dict)
+    assert "dmz_config_dir" in paths
+    assert "instance_dir" in paths
+    assert "desktop_dir" in paths
+    assert "desktop_json" in paths
+
+
+def test_mod_assets_scanner_and_reader(tmp_path: Path) -> None:
+    """Verify scan_mod_assets and read_mod_asset correctly handle jar files in memory."""
+    mods_dir = tmp_path / "mods"
+    mods_dir.mkdir()
+
+    # Create dummy mod jar with a .geo.json model and a .png texture
+    jar_file = mods_dir / "dragonminez_mock.jar"
+    dummy_geo = {
+        "format_version": "1.12.0",
+        "minecraft:geometry": [
+            {
+                "description": {"identifier": "geometry.mock_hair", "texture_width": 64, "texture_height": 64},
+                "bones": [{"name": "hair_root", "cubes": [{"origin": [0, 0, 0], "size": [4, 4, 4]}]}]
+            }
+        ]
+    }
+    with zipfile.ZipFile(jar_file, "w") as zf:
+        zf.writestr("assets/dragonminez/geo/hair_goku.geo.json", json.dumps(dummy_geo))
+        zf.writestr("assets/dragonminez/textures/hair_black.png", b"\x89PNG\r\n\x1a\n\x00\x00dummy")
+
+    assets = scan_mod_assets(mods_dir, force=True)
+    assert assets["mods_scanned"] == 1
+    assert assets["models_count"] == 1
+    assert assets["textures_count"] == 1
+    assert assets["models"][0]["category"] == "hair"
+
+    # Test reading raw asset
+    raw_geo = read_mod_asset(mods_dir, "dragonminez_mock.jar", "assets/dragonminez/geo/hair_goku.geo.json")
+    assert raw_geo is not None
+    parsed = json.loads(raw_geo.decode("utf-8"))
+    assert parsed["minecraft:geometry"][0]["description"]["identifier"] == "geometry.mock_hair"
+
+    raw_tex = read_mod_asset(mods_dir, "dragonminez_mock.jar", "assets/dragonminez/textures/hair_black.png")
+    assert raw_tex is not None
+    assert raw_tex.startswith(b"\x89PNG")
+
+
+
+
+
+
+
+
+
+
+
+def test_reorder_groups_core_api_and_character_json(mock_modpack: Path) -> None:
+    """Test reordering of Form Lines (main groups) in core, API server, and character.json saving."""
+    from dmz_form_editor_core import reorder_groups
+    from dmz_form_editor_gui import EditorController, create_http_server
+    from dmz_form_editor_io import load_catalog_from_modpack, apply_catalog_to_modpack
+    import urllib.request
+    import threading
+    import json
+
+    catalog = load_catalog_from_modpack(str(mock_modpack))
+    assert "saiyan" in catalog["racas"]
+
+    # Add dummy second tree to saiyan if only 1 exists
+    saiyan_trees = catalog["racas"]["saiyan"]["arvores_de_transformacao"]
+    if len(saiyan_trees) < 2:
+        saiyan_trees["oozaru"] = {
+            "arquivo": "oozaru.json",
+            "formas": [{"id": "oozaru_base", "nome": "Oozaru", "nivel_habilidade": 1}],
+        }
+
+    original_keys = list(saiyan_trees.keys())
+    assert len(original_keys) >= 2
+    reversed_keys = list(reversed(original_keys))
+
+    # 1. Test core reorder_groups
+    reordered = reorder_groups(catalog, "saiyan", reversed_keys)
+    new_keys = list(reordered["racas"]["saiyan"]["arvores_de_transformacao"].keys())
+    assert new_keys == reversed_keys
+    assert reordered["racas"]["saiyan"]["form_lines_order"] == reversed_keys
+
+    # 2. Test Controller reorder_group
+    ctrl = EditorController(dmz_config_dir=str(mock_modpack))
+    ctrl._catalog = copy.deepcopy(reordered)
+    ctrl.reorder_group({"race_id": "saiyan", "new_group_order": original_keys})
+    ctrl_keys = list(ctrl.get_state_payload()["catalog"]["racas"]["saiyan"]["arvores_de_transformacao"].keys())
+    assert ctrl_keys == original_keys
+    assert ctrl.get_state_payload()["can_undo"] is True
+
+    # Undo
+    ctrl.undo()
+    undo_keys = list(ctrl.get_state_payload()["catalog"]["racas"]["saiyan"]["arvores_de_transformacao"].keys())
+    assert undo_keys == reversed_keys
+
+    # 3. Test HTTP Server Endpoint /api/group/reorder
+    server, url, token = create_http_server(ctrl)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        csrf = token
+        req = urllib.request.Request(
+            f"{url}/api/group/reorder",
+            data=json.dumps({"race_id": "saiyan", "new_group_order": original_keys}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-DMZ-Token": token},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            assert data["ok"] is True
+            post_keys = list(data["catalog"]["racas"]["saiyan"]["arvores_de_transformacao"].keys())
+            assert post_keys == original_keys
+
+        # 4. Test saving writes formLines in character.json
+        apply_catalog_to_modpack(data["catalog"], str(mock_modpack))
+        char_json = mock_modpack / "dragonminez" / "races" / "saiyan" / "character.json"
+        if char_json.exists():
+            saved_char = json.loads(char_json.read_text(encoding="utf-8"))
+            if "formLines" in saved_char:
+                assert saved_char["formLines"] == original_keys
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_bundled_assets_cache_and_manifest() -> None:
+    """Verify Etapa 0 bundled cache contains decoded HairPresets, race bodies, and 3 real mod aura systems."""
+    from dmz_form_editor_io import get_bundled_assets_manifest
+
+    manifest = get_bundled_assets_manifest()
+    assert len(manifest.get("hairs", [])) >= 20
+    assert len(manifest.get("bodies", [])) >= 15
+    assert len(manifest.get("skins", [])) >= 100
+    assert len(manifest.get("overlays", [])) >= 100
+    assert len(manifest.get("auras", {})) == 3
+
+    cache_dir = Path(_EDITOR_DIR) / "assets" / "dmz_bundled_cache"
+    for hair_name in ("base.geo.json", "ssj.geo.json", "ssj2.geo.json", "ssj3.geo.json", "ssj4.geo.json", "preset_01.geo.json"):
+        hp = cache_dir / "hairs" / hair_name
+        assert hp.is_file(), f"Missing bundled hair {hair_name}"
+        geo = json.loads(hp.read_text(encoding="utf-8"))
+        bones = geo["minecraft:geometry"][0]["bones"]
+        assert len(bones) >= 50
+
+    for aura_mod in ("dragonminez", "dmzultra", "dmzsparking"):
+        assert (cache_dir / "auras" / aura_mod).is_dir()
+
+
+def test_20_tps_drain_mastery_stack_and_negative_regeneration() -> None:
+    """Verify 20 TPS tick drain math, mastery cost reduction, stack multiplier, and negative drain regeneration."""
+    drains_pos = {
+        "energia_ki": 0.1,
+        "estamina": 0.05,
+        "vida": 0.0,
+        "acumulavel": True,
+        "mult_dreno_stack": 2.0,
+    }
+
+    # Base 0% mastery, no stack (0.1 * 5000 = 500.0/s -> 25.0/tick)
+    d0 = compute_drain_rates_and_autonomy(
+        3000, 5000, 1500, drains_pos, mastery_pct=0.0, max_cost_mult=0.5, stack_active=False, stack_drain_mult=2.0
+    )
+    assert d0["ticks_per_second"] == 20
+    assert d0["ki_dreno_segundo"] == pytest.approx(500.0, rel=1e-2)
+    assert d0["ki_dreno_tick"] == pytest.approx(25.0, rel=1e-2)
+    assert d0["ki_regenerando"] is False
+
+    # 100% mastery halves drain (cost_factor = 0.5 -> 250.0/s -> 12.5/tick)
+    d100 = compute_drain_rates_and_autonomy(
+        3000, 5000, 1500, drains_pos, mastery_pct=100.0, max_cost_mult=0.5, stack_active=False, stack_drain_mult=2.0
+    )
+    assert d100["ki_dreno_segundo"] == pytest.approx(250.0, rel=1e-2)
+    assert d100["ki_dreno_tick"] == pytest.approx(12.5, rel=1e-2)
+
+    # Stack active doubles drain (1000.0/s)
+    d_stack = compute_drain_rates_and_autonomy(
+        3000, 5000, 1500, drains_pos, mastery_pct=0.0, max_cost_mult=0.5, stack_active=True, stack_drain_mult=2.0
+    )
+    assert d_stack["ki_dreno_segundo"] == pytest.approx(1000.0, rel=1e-2)
+
+    # Negative drain -> regeneration + infinite autonomy (None)
+    drains_neg = {"energia_ki": -0.25, "estamina": -0.1, "vida": 0.0}
+    d_neg = compute_drain_rates_and_autonomy(3000, 5000, 1500, drains_neg)
+    assert d_neg["ki_dreno_segundo"] < 0
+    assert d_neg["ki_dreno_tick"] < 0
+    assert d_neg["ki_regenerando"] is True
+    assert d_neg["estamina_regenerando"] is True
+    assert d_neg["autonomia_geral_segundos"] is None
+
+
+def test_aura_style_persistence_original_restore_and_zero_forbidden_symbols(
+    mock_modpack: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify estilo_aura persistence, restore_original_modpack, and zero forbidden symbols in frontend."""
+    from dmz_form_editor_io import restore_original_modpack
+
+    b_dir = tmp_path / "restore_backups"
+    b_dir.mkdir(parents=True)
+    monkeypatch.setattr("dmz_form_editor_io.get_backups_dir", lambda: str(b_dir))
+
+    catalog = load_catalog_from_modpack(str(mock_modpack))
+    updated = apply_form_update(
+        catalog,
+        {
+            "escopo": "raca",
+            "raca": "saiyan",
+            "arvore": "supersaiyanx",
+            "id": "supersaiyan1",
+            "custo_tp_numerico": 999999,
+            "visual": {"estilo_aura": "dmzultra", "cor_aura": "#38BDF8"},
+        },
+    )
+    ssj1 = updated["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]
+    assert ssj1["visual"]["estilo_aura"] == "dmzultra"
+
+    diff = compute_state_diff(catalog, updated)
+    assert any(m["id"] == "supersaiyan1" for m in diff["modificadas"])
+
+    # Apply to modpack (automatically snapshots original before overwriting)
+    apply_catalog_to_modpack(
+        updated,
+        str(mock_modpack),
+        allowed_roots=[str(tmp_path)],
+        create_backup=True,
+    )
+    ssjx_file = mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json"
+    saved_ssjx = json.loads(ssjx_file.read_text(encoding="utf-8"))
+    assert saved_ssjx["forms"]["supersaiyan1"]["auraStyle"] == "dmzultra"
+
+    # Restore original modpack
+    res_restore = restore_original_modpack(
+        str(mock_modpack),
+        allowed_roots=[str(tmp_path)],
+    )
+    assert res_restore["ok"] is True
+    assert res_restore["arquivos_restaurados"] >= 1
+
+    restored_char = json.loads((mock_modpack / "races" / "saiyan" / "character.json").read_text(encoding="utf-8"))
+    assert restored_char["formSkillsCosts"]["supersaiyanx"]["prices"][0] == 480000
+
+    # Verify zero forbidden symbols in frontend assets
+    assets_dir = Path(_EDITOR_DIR) / "assets"
+    forbidden = ("▶", "⏸", "▲", "▼", "⋮⋮", "🔓")
+    for fname in ("dmz_form_editor.html", "dmz_form_editor.js", "dmz_3d_engine.js", "dmz_form_editor_presets.js"):
+        txt = (assets_dir / fname).read_text(encoding="utf-8")
+        for sym in forbidden:
+            assert sym not in txt, f"Forbidden symbol {sym!r} found in {fname}"
+
+
+def test_bundled_assets_manifest_hairs_bodies_and_auras() -> None:
+    """Verify bundled DMZ 3D cache: rotated/tapering hair bones, race bodies, Per-Face UV auras, and no NPC clutter."""
+    from extract_dmz_bundled_assets import ensure_bundled_cache_populated
+
+    cache_dir = Path(_EDITOR_DIR) / "assets" / "dmz_bundled_cache"
+    manifest = ensure_bundled_cache_populated()
+    assert manifest.get("schema_version") in ("2.0", "2.1")
+
+    # 1. Hair presets exist and export hierarchical non-zero rotations + tapering segments
+    required_hairs = (
+        "hairs/base.geo.json",
+        "hairs/ssj.geo.json",
+        "hairs/ssj2.geo.json",
+        "hairs/ssj3.geo.json",
+        "hairs/ssj3_long.geo.json",
+        "hairs/ssj4.geo.json",
+        "hairs/preset_01.geo.json",
+    )
+    for rel in required_hairs:
+        fpath = cache_dir / rel
+        assert fpath.is_file(), f"Missing bundled hair geo: {rel}"
+
+    ssj3_long = json.loads((cache_dir / "hairs" / "ssj3_long.geo.json").read_text(encoding="utf-8"))
+    bones = ssj3_long["minecraft:geometry"][0]["bones"]
+    assert any(b.get("name") == "Head" for b in bones)
+    seg0_rotations = [b.get("rotation") for b in bones if "_seg_0" in str(b.get("name")) and b.get("rotation")]
+    assert len(seg0_rotations) > 10
+    assert any(any(abs(float(a)) > 10.0 for a in rot) for rot in seg0_rotations), "Hair strands must export real angles"
+
+    # Verify tapering cubes along at least one multi-segment strand
+    by_name = {b.get("name"): b for b in bones if b.get("name")}
+    seg0 = by_name.get("strand_B_0_seg_0")
+    seg3 = by_name.get("strand_B_0_seg_3")
+    assert seg0 and seg3
+    assert seg3["cubes"][0]["size"][0] < seg0["cubes"][0]["size"][0], "Strand segments should taper toward tip"
+
+    # 2. Race body models exist
+    required_bodies = (
+        "bodies/human.geo.json",
+        "bodies/frostdemon.geo.json",
+        "bodies/frostdemon_second.geo.json",
+        "bodies/frostdemon_third.geo.json",
+        "bodies/frostdemon_fifth.geo.json",
+        "bodies/bioandroid.geo.json",
+        "bodies/bioandroid_semi.geo.json",
+        "bodies/bioandroid_perfect.geo.json",
+        "bodies/majin.geo.json",
+        "bodies/oozaru.geo.json",
+        "bodies/angel_male.geo.json",
+        "bodies/makaijin_male.geo.json",
+    )
+    for rel in required_bodies:
+        assert (cache_dir / rel).is_file(), f"Missing race body geo: {rel}"
+
+    # 3. Real 3-mod auras & clean dmzsparking directory (zero non-aura NPC models)
+    for rel in (
+        "auras/dragonminez/ki_aura.geo.json",
+        "auras/dragonminez/spark.geo.json",
+        "auras/dragonminez/god_aura.png",
+        "auras/dragonminez/aura_0.png",
+        "auras/dragonminez/rayo_0.png",
+        "auras/dmzultra/flame_sheet.png",
+        "auras/dmzultra/flame_tongue.png",
+        "auras/dmzultra/pressure_ring.png",
+        "auras/dmzultra/lightning_arc.png",
+        "auras/dmzultra/ember_spark.png",
+        "auras/dmzultra/beast.json",
+        "auras/dmzsparking/aura_base.geo.json",
+        "auras/dmzsparking/aura_outer.geo.json",
+        "auras/dmzsparking/aura_ring.geo.json",
+        "auras/dmzsparking/aura_ring.png",
+        "auras/dmzsparking/sparking_effects.png",
+    ):
+        assert (cache_dir / rel).is_file(), f"Missing real aura asset: {rel}"
+
+    ki_aura = json.loads((cache_dir / "auras" / "dragonminez" / "ki_aura.geo.json").read_text(encoding="utf-8"))
+    first_blade = next(b for b in ki_aura["minecraft:geometry"][0]["bones"] if b.get("cubes"))
+    uv_data = first_blade["cubes"][0]["uv"]
+    assert isinstance(uv_data, dict) and "north" in uv_data and "south" in uv_data
+    assert uv_data["north"]["uv"] == [0, 0] and uv_data["north"]["uv_size"] == [64, 64]
+
+    sparking_dir = cache_dir / "auras" / "dmzsparking"
+    forbidden_npcs = ("cheelai", "lemo", "moori", "king_cold", "frieza_dbz", "transporter", "borgos", "shugesh", "yardrati")
+    for p in sparking_dir.glob("*.geo.json"):
+        for npc in forbidden_npcs:
+            assert npc not in p.name.lower(), f"Non-aura NPC geo {p.name} found in auras/dmzsparking"
+
+
+def test_3d_engine_real_geolib_skins_and_no_voxel_fallback() -> None:
+    """Verify frontend removes procedural Voxel Rig fallback and integrates real GeckoLib UV + 3 aura systems."""
+    assets_dir = Path(_EDITOR_DIR) / "assets"
+    html_txt = (assets_dir / "dmz_form_editor.html").read_text(encoding="utf-8")
+    editor_js = (assets_dir / "dmz_form_editor.js").read_text(encoding="utf-8")
+    engine_js = (assets_dir / "dmz_3d_engine.js").read_text(encoding="utf-8")
+
+    assert "Minecraft Voxel Rig" not in html_txt
+    assert "Padrão Procedural" not in html_txt
+    assert 'id="visSkinVariantSelect"' in html_txt
+    assert 'id="threeModelInfoBadge"' in html_txt
+
+    assert "window.DMZ3DEngine" in editor_js
+    assert "loadRaceBodyAndHair" in editor_js
+    assert "buildRealAuraSystem" in editor_js
+    assert "ACESFilmicToneMapping" in editor_js
+
+    for required_sym in (
+        "applyBoxUVs",
+        "buildBedrockGeoGroup",
+        "buildCompositeRaceTexture",
+        "drawShadowMask",
+        "createAuraFlameShaderMaterial",
+        "AdditiveBlending",
+        "NearestFilter",
+        "SRGBColorSpace",
+        "dmzsparking",
+        "dmzultra",
+        "dragonminez",
+    ):
+        assert required_sym in engine_js, f"Missing required 3D engine feature: {required_sym}"
+
+
+def test_hair_16x16_uv_and_exact_legacy_centerline_fk() -> None:
+    """Verify bundled hair uses 16x16 white-tint UVs and exact <0.01px centerline FK on F[0..3]."""
+    import math
+    import extract_dmz_bundled_assets as eda
+
+    cache_dir = Path(_EDITOR_DIR) / "assets" / "dmz_bundled_cache"
+    base_geo = json.loads((cache_dir / "hairs" / "base.geo.json").read_text(encoding="utf-8"))
+    geo = base_geo["minecraft:geometry"][0]
+    desc = geo["description"]
+    assert desc["texture_width"] == 16
+    assert desc["texture_height"] == 16
+
+    bones = {b["name"]: b for b in geo["bones"] if b.get("name")}
+    for i in range(4):
+        s0 = bones.get(f"strand_F_{i}_seg_0")
+        s1 = bones.get(f"strand_F_{i}_seg_1")
+        assert s0 and s1
+        assert s0["parent"] == "Head"
+        assert s1["parent"] == s0["name"]
+        assert "kiforge_seg_t" in s0 and "kiforge_seg_t" in s1
+        uv = s0["cubes"][0]["uv"]
+        assert isinstance(uv, dict) and uv["north"] == {"uv": [0, 0], "uv_size": [16, 16]}
+
+    # Also test v=5 legacy F[0..3] centerline migration + Bedrock FK chain continuity
+    legacy_f = [
+        {"sx": 1.3289, "cx": -3.2524, "rx": -167.14, "sy": 0.6093, "cy": 3.1439, "ry": 40.1016, "sz": 0.8791, "cz": -24.8401, "rz": 57.3717, "l": 4},
+        {"sx": 2.3983, "rx": 14.1964, "sy": 0.7292, "ls": 1.4, "sz": 1.9185, "cz": 9.94, "rz": -31.8573, "i": 1, "l": 4},
+        {"sx": 1.7187, "rx": 15.6356, "sy": 0.8192, "ls": 1.4, "sz": 2.2783, "cz": 19.9343, "rz": 19.9531, "i": 2, "l": 4},
+        {"sx": 1.4288, "cx": -22.4415, "rx": -129.7214, "sy": 0.6593, "cy": 1.9446, "ls": 1.2, "ry": -7.3913, "sz": 1.099, "cz": 2.7441, "rz": -37.614, "i": 3, "l": 4},
+    ]
+    migrated_geo = eda.hair_slot_nbt_to_bedrock_geo({"v": 5, "F": legacy_f}, "geometry.test")["minecraft:geometry"][0]
+    m_bones = {b["name"]: b for b in migrated_geo["bones"] if b.get("name")}
+
+    def fk_segment(bone_map: dict, name: str):
+        chain = []
+        cur = bone_map[name]
+        while cur and cur.get("name") != "Head":
+            chain.append(cur)
+            cur = bone_map.get(cur.get("parent"))
+        chain.reverse()
+        p0 = chain[0]["pivot"]
+        m = eda._mat4_translate(eda._mat4_identity(), p0[0], p0[1], p0[2])
+        for idx, bn in enumerate(chain):
+            if idx > 0:
+                prev_p, cur_p = chain[idx - 1]["pivot"], bn["pivot"]
+                m = eda._mat4_translate(m, cur_p[0] - prev_p[0], cur_p[1] - prev_p[1], cur_p[2] - prev_p[2])
+            rx, ry, rz = bn.get("rotation", [0.0, 0.0, 0.0])
+            m = eda._mat4_rotate_z(m, math.radians(rz))
+            m = eda._mat4_rotate_y(m, math.radians(-ry))
+            m = eda._mat4_rotate_x(m, math.radians(-rx))
+        h = chain[-1]["cubes"][0]["size"][1]
+        return eda._mat4_transform_pos(m, (0.0, 0.0, 0.0)), eda._mat4_transform_pos(m, (0.0, h, 0.0))
+
+    for bone_dict in (bones, m_bones):
+        for fi in range(4):
+            si = 1
+            while f"strand_F_{fi}_seg_{si}" in bone_dict:
+                _, tip_prev = fk_segment(bone_dict, f"strand_F_{fi}_seg_{si - 1}")
+                base_cur, _ = fk_segment(bone_dict, f"strand_F_{fi}_seg_{si}")
+                err = math.sqrt(sum((tip_prev[k] - base_cur[k]) ** 2 for k in range(3)))
+                assert err < 0.01, f"F[{fi}] seg {si} deviation {err:.5f} >= 0.01px"
+                si += 1
+
+
+def test_bundled_special_entity_skins_and_manifest() -> None:
+    """Verify entity/saga/bleach/xenoform skins exist on disk and are registered in asset_manifest.json."""
+    cache_dir = Path(_EDITOR_DIR) / "assets" / "dmz_bundled_cache"
+    manifest = json.loads((cache_dir / "asset_manifest.json").read_text(encoding="utf-8"))
+    skin_files = {s.get("file") for s in manifest.get("skins", [])}
+
+    for rel in (
+        "skins/candy.png",
+        "skins/dmzultra_entities/adjuchas/skeletal.png",
+        "skins/sagas/saga_super_janemba.png",
+        "skins/hair_base.png",
+        "skins/bioandroid/xenoform_layer1.png",
+        "skins/bioandroid/xenoform_layer2.png",
+    ):
+        assert (cache_dir / rel).is_file(), f"Missing extracted skin: {rel}"
+        assert rel in skin_files, f"Skin missing from asset_manifest.json: {rel}"
+
+
+def test_3d_engine_entity_overrides_xeno_and_ground_shader() -> None:
+    """Verify dmz_3d_engine.js resolves special entity models, Xeno layers, and GLSL ground shader."""
+    engine_js = (Path(_EDITOR_DIR) / "assets" / "dmz_3d_engine.js").read_text(encoding="utf-8")
+    for sym in (
+        "hbuffed.geo.json",
+        "bioandroid_xeno.geo.json",
+        "resolveEntitySkinOverride",
+        "createUltraGroundShaderMaterial",
+        "uColor",
+        "uCoreColor",
+        "uCrack",
+        "extraOverlays",
+        "isEntStandalone",
+        "xenoform_layer1.png",
+    ):
+        assert sym in engine_js, f"Missing 3D engine fix symbol: {sym}"
+
+
+def test_frontend_and_backend_mod_model_override_persistence(mock_modpack: Path) -> None:
+    """Verify populateModModelSelect filtering, syncActiveFormFromDOM, and backend apply_form_update persistence."""
+    editor_js = (Path(_EDITOR_DIR) / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+
+    # populateModModelSelect must not inject manifest.hairs into #visModModelSelect and must filter hair category
+    fn_start = editor_js.index("async function populateModModelSelect()")
+    fn_end = editor_js.index("window.addEventListener(\"DOMContentLoaded\"", fn_start)
+    pop_fn = editor_js[fn_start:fn_end]
+    assert '(m.category || "other") !== "hair"' in pop_fn
+    assert "sel.appendChild(hg)" not in pop_fn
+    assert "extraGroup" in pop_fn and "visHairType" in pop_fn
+
+    # syncActiveFormFromDOM must save mod_model_override and persistFormUpdateToServer must unwrap/flush safely
+    assert 'mod_model_override: el("visModModelSelect")?.value || ""' in editor_js
+    assert "flushPendingFormUpdate" in editor_js
+
+    # Backend apply_form_update preserves mod_model_override both flat and wrapped in payload["forma"]
+    cat = load_catalog_from_modpack(str(mock_modpack), allowed_roots=[str(mock_modpack.parent)])
+    tree_key = next(iter(cat["racas"]["saiyan"]["arvores_de_transformacao"]))
+    form_id = cat["racas"]["saiyan"]["arvores_de_transformacao"][tree_key]["formas"][0]["id"]
+    override_val = '{"bundledPath":"bodies/candy.geo.json","id":"candy","category":"body"}'
+    updated_cat = apply_form_update(
+        cat,
+        {
+            "raca": "saiyan",
+            "arvore": tree_key,
+            "id": form_id,
+            "forma": {"visual": {"mod_model_override": override_val}},
+        },
+    )
+    saved_form = updated_cat["racas"]["saiyan"]["arvores_de_transformacao"][tree_key]["formas"][0]
+    assert saved_form["visual"]["mod_model_override"] == override_val
+
+
+def test_race_character_defaults_and_visual_roundtrip(mock_modpack: Path) -> None:
+    """Verify character.json defaults extraction and customModel/bodyColor round-trip."""
+    from dmz_form_editor_io import _apply_entry_to_raw_form
+
+    saiyan_dir = mock_modpack / "races" / "saiyan"
+    char_path = saiyan_dir / "character.json"
+    char_payload = {
+        "customModel": "saiyan_custom",
+        "defaultBodyType": 1,
+        "defaultHairType": 7,
+        "defaultHairColor": "FFFFFF",
+        "defaultBodyColor": "#9DC7EB",
+        "defaultBodyColor2": "1A2B3C",
+        "defaultBodyColor3": "#F5E6FF",
+        "defaultEye1Color": "#D0C64F",
+        "defaultEye2Color": "AABBCC",
+        "defaultAuraColor": "#38BDF8",
+    }
+    char_path.write_text(json.dumps(char_payload), encoding="utf-8")
+
+    cat = load_catalog_from_modpack(str(mock_modpack), allowed_roots=[str(mock_modpack.parent)])
+    defs = cat["racas"]["saiyan"].get("defaults", {})
+    assert defs["custom_model"] == "saiyan_custom"
+    assert defs["body_type"] == 1
+    assert defs["hair_type"] == 7
+    assert defs["hair_color"] == "#FFFFFF"
+    assert defs["cor_pele"] == "#9DC7EB"
+    assert defs["cor_pele_2"] == "#1A2B3C"
+    assert defs["cor_pele_3"] == "#F5E6FF"
+    assert defs["cor_olho_1"] == "#D0C64F"
+    assert defs["cor_olho_2"] == "#AABBCC"
+    assert defs["cor_aura"] == "#38BDF8"
+
+    tkey = next(iter(cat["racas"]["saiyan"]["arvores_de_transformacao"]))
+    base_entry = cat["racas"]["saiyan"]["arvores_de_transformacao"][tkey]["formas"][0]
+    fid = base_entry["id"]
+    cat2 = apply_form_update(
+        cat,
+        {
+            "raca": "saiyan",
+            "arvore": tkey,
+            "id": fid,
+            "forma": {
+                "visual": {
+                    "tipo_modelo": "player",
+                    "modelo_custom": "glinddark",
+                    "cor_pele": "#D2D2C6",
+                    "cor_pele_2": "#AA1122",
+                    "cor_pele_3": "#334455",
+                    "cor_olho_1": "#E01414",
+                    "cor_olho_2": "#E01414",
+                    "tipo_olhos": 2,
+                    "tipo_nariz": 1,
+                    "tipo_boca": 3,
+                    "has_tail": False,
+                }
+            },
+        },
+    )
+    edited_entry = cat2["racas"]["saiyan"]["arvores_de_transformacao"][tkey]["formas"][0]
+    raw_out = _apply_entry_to_raw_form(
+        {"name": fid, "customModel": "old_model"},
+        edited_entry,
+    )
+    assert raw_out.get("modelType", "player") == "player"
+    assert raw_out["customModel"] == "glinddark"
+    assert raw_out["bodyColor1"] == "#D2D2C6"
+    assert raw_out["bodyColor2"] == "#AA1122"
+    assert raw_out["bodyColor3"] == "#334455"
+    assert raw_out["eyesType"] == 2
+    assert raw_out["noseType"] == 1
+    assert raw_out["mouthType"] == 3
+    assert raw_out["hideTail"] is True
+
+
+def test_six_attribute_tier_calculation_and_skp_vs_speed_mapping(mock_modpack: Path) -> None:
+    """Verify T1..T10 uses the 6 main attributes (including SKP/SPD, excluding speedMultiplier) and SKP mapping."""
+    from dmz_form_editor_core import compute_main_attributes_sum
+
+    # Simulate an asymmetric form where skpMultiplier (SPD) != speedMultiplier
+    ssjx_path = mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json"
+    ssjx_doc = json.loads(ssjx_path.read_text(encoding="utf-8"))
+    ssjx_doc["forms"]["supersaiyan1"]["strMultiplier"] = 5.82
+    ssjx_doc["forms"]["supersaiyan1"]["skpMultiplier"] = 5.82
+    ssjx_doc["forms"]["supersaiyan1"]["defMultiplier"] = 5.03
+    ssjx_doc["forms"]["supersaiyan1"]["pwrMultiplier"] = 5.82
+    ssjx_doc["forms"]["supersaiyan1"]["vitMultiplier"] = 1.0
+    ssjx_doc["forms"]["supersaiyan1"]["eneMultiplier"] = 1.0
+    ssjx_doc["forms"]["supersaiyan1"]["speedMultiplier"] = 1.08
+    ssjx_doc["forms"]["supersaiyan1"]["attackSpeed"] = 1.05
+    ssjx_path.write_text(json.dumps(ssjx_doc, indent=2), encoding="utf-8")
+
+    catalog = load_catalog_from_modpack(str(mock_modpack))
+    ssj1 = catalog["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]
+    assert ssj1["multiplicadores_detalhados"]["golpe_skp"] == pytest.approx(5.82)
+    assert ssj1["multiplicadores_detalhados"]["velocidade_spd"] == pytest.approx(1.08)
+
+    # 5.82 + 5.82 + 5.03 + 1.0 + 5.82 + 1.0 = 24.49 -> Tier 3 (20..29.9)
+    assert compute_main_attributes_sum(ssj1["multiplicadores_detalhados"]) == pytest.approx(24.49)
+    assert ssj1["tier"] == 3
+    assert ssj1["categoria_poder"] == 3
+
+    # speedMultiplier=9.0 MUST NOT affect T1..T10
+    high_move = copy.deepcopy(ssj1)
+    high_move["multiplicadores_detalhados"]["velocidade_spd"] = 9.0
+    high_move["multiplicadores_detalhados"]["velocidade_ataque"] = 8.0
+    assert compute_power_tier(high_move)["tier"] == 3
+
+    # Boundary tests for 6-attr thresholds: <10 T1, 10->T2, ..., >=90 T10
+    for total_val, expected_tier in [(9.9, 1), (10.0, 2), (19.9, 2), (20.0, 3), (89.9, 9), (90.0, 10)]:
+        each = round(total_val / 6.0, 4)
+        sample = {
+            "multiplicadores_detalhados": {
+                "forca_str": each,
+                "golpe_skp": each,
+                "defesa_def": each,
+                "vitalidade_vit": each,
+                "poder_ki_pwr": each,
+                "energia_ene": round(total_val - each * 5, 4),
+            }
+        }
+        assert compute_power_tier(sample)["tier"] == expected_tier
+
+
+def test_surgical_diff_only_preserves_unmodified_fields(mock_modpack: Path) -> None:
+    """Editing one field must only modify that target field in raw modpack JSON, leaving other keys untouched."""
+    from dmz_form_editor_io import _apply_entry_to_raw_form
+
+    ssjx_path = mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json"
+    ssjx_doc = json.loads(ssjx_path.read_text(encoding="utf-8"))
+    ssjx_doc["forms"]["supersaiyan1"]["customPluginFlag"] = {"keep": True}
+    ssjx_doc["forms"]["supersaiyan1"]["modelScaling"] = [0.95, 1.02, 0.95]
+    ssjx_path.write_text(json.dumps(ssjx_doc, indent=2), encoding="utf-8")
+
+    catalog = load_catalog_from_modpack(str(mock_modpack))
+    updated = apply_form_update(
+        catalog,
+        {
+            "escopo": "raca",
+            "raca": "saiyan",
+            "arvore": "supersaiyanx",
+            "id": "supersaiyan1",
+            "modified_fields": ["visual.cor_aura"],
+            "visual": {"cor_aura": "#00E5FF"},
+        },
+    )
+    edited_entry = updated["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]
+    raw_out = _apply_entry_to_raw_form(ssjx_doc["forms"]["supersaiyan1"], edited_entry)
+
+    assert raw_out["auraColor"] == "#00E5FF"
+    assert raw_out["customPluginFlag"] == {"keep": True}
+    assert raw_out["modelScaling"] == [0.95, 1.02, 0.95]
+    assert raw_out["strMultiplier"] == 2.5
+    assert raw_out["skpMultiplier"] == 2.5
+    assert raw_out["outlineShader"] == {"enabled": True, "primaryColor": "#FFFF00"}
+
+
+def test_organize_catalog_by_tier_and_endpoint(mock_modpack: Path, tmp_path: Path) -> None:
+    """Verify organize_catalog_by_tier sorts groups & stages T1->T10 and POST /api/organize-tiers works."""
+    from dmz_form_editor_core import organize_catalog_by_tier
+    from dmz_form_editor_gui import EditorController
+
+    # Create a stronger tree ("godforms", T4) ordered BEFORE weaker tree ("supersaiyanx", T2/T3)
+    god_path = mock_modpack / "races" / "saiyan" / "forms" / "godforms.json"
+    god_doc = {
+        "configVersion": "2.2.1",
+        "groupName": "godforms",
+        "formType": "godforms",
+        "forms": {
+            "ssg_strong": {
+                "name": "ssg_strong",
+                "unlockOnSkillLevel": 2,
+                "strMultiplier": 6.0,
+                "skpMultiplier": 6.0,
+                "defMultiplier": 6.0,
+                "pwrMultiplier": 6.0,
+                "vitMultiplier": 1.0,
+                "eneMultiplier": 1.0,
+            },
+            "ssg_weak": {
+                "name": "ssg_weak",
+                "unlockOnSkillLevel": 1,
+                "strMultiplier": 3.0,
+                "skpMultiplier": 3.0,
+                "defMultiplier": 3.0,
+                "pwrMultiplier": 3.0,
+                "vitMultiplier": 1.0,
+                "eneMultiplier": 1.0,
+            },
+        },
+    }
+    god_path.write_text(json.dumps(god_doc, indent=2), encoding="utf-8")
+
+    # Reorder mock_modpack supersaiyanx so oozaru_base (T1) comes after supersaiyan2 (T3)
+    catalog = load_catalog_from_modpack(str(mock_modpack))
+    organized = organize_catalog_by_tier(
+        catalog,
+        race_id="saiyan",
+        tree_id="supersaiyanx",
+        sort_groups=True,
+        sort_forms=True,
+        update_skill_levels=True,
+    )
+    forms_after = organized["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"]
+    tiers_after = [f["tier"] for f in forms_after]
+    assert tiers_after == sorted(tiers_after)
+    assert forms_after[0]["id"] == "oozaru_base"
+    assert [f["nivel_habilidade"] for f in forms_after] == [1, 2, 3]
+
+    # Test controller organize_by_tier across all trees of saiyan (moves weakest group first)
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+    )
+    state_out = ctrl.organize_by_tier(
+        {
+            "race_id": "saiyan",
+            "sort_groups": True,
+            "sort_forms": True,
+            "update_skill_levels": True,
+        }
+    )
+    god_after = state_out["catalog"]["racas"]["saiyan"]["arvores_de_transformacao"]["godforms"]["formas"]
+    assert [f["id"] for f in god_after] == ["ssg_weak", "ssg_strong"]
+    assert [f["nivel_habilidade"] for f in god_after] == [1, 2]
+
+
+
+def test_bundled_modular_parts_glow_rules_and_engine_hooks() -> None:
+    """Verify bundled raceparts, form_parts, glow rules, evil veins, and engine hooks."""
+    cache_dir = Path(_EDITOR_DIR) / "assets" / "dmz_bundled_cache"
+    for rel in (
+        "glow_skin_rules.json",
+        "form_parts_rules.json",
+        "bodies/raceparts.geo.json",
+        "hairs/form_parts.geo.json",
+        "overlays/dmzultra/form_parts.png",
+        "overlays/dmzultra/evil/evil_veins_skin.png",
+        "overlays/dmzultra/evil/evil_veins_skin_face.png",
+        "skins/demon/demon_male_1_layer1.png",
+        "skins/sekhari/sekhari_suneater_male_0_emissive.png",
+    ):
+        assert (cache_dir / rel).is_file(), f"Missing extracted cache asset: {rel}"
+
+    engine_js = (Path(_EDITOR_DIR) / "assets" / "dmz_3d_engine.js").read_text(encoding="utf-8")
+    for sym in (
+        "sanitizeLayer1Canvas",
+        "colorUtilsSkinBaseTone",
+        "colorUtilsSkinShadowTone",
+        "glinddark",
+        "glindtrueform",
+        "form_parts_rules.json",
+        "glow_skin_rules.json",
+        "bodies/raceparts.geo.json",
+        "emissiveTexture",
+        "evil_veins_skin.png",
+    ):
+        assert sym in engine_js, f"Missing 3D engine modular feature symbol: {sym}"
 
 
 

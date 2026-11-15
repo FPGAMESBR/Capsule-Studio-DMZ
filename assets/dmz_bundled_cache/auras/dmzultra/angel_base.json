@@ -1,0 +1,12 @@
+{
+  "extends": "angel_halo",
+  "name": "Angel ki",
+  "kind": "fallback",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.6)",
+    "core": "#FFFFFF",
+    "edge": "#9FD8FF",
+    "edgeAmount": 0.35
+  }
+}

@@ -1,0 +1,147 @@
+# Guia Técnico Completo — Transformações, Validação, Tier (T1–T10), Modelos 3D e Auras (Dragon Mine Z + DMZ Ultra + DMZ Sparking + DMZ Revamp)
+
+Este documento consolida toda a arquitetura real extraída diretamente dos `.jar` e dos arquivos JSON ativos do modpack **Dragon Mine Z - Definitive Edition** (`dragonminez-2.2.1.jar`, `dmzultra-0.5.6.jar`, `dmzsparking-1.5.0.9.1.jar`, `dmzrevamp-2.2.4.jar`) e integrada ao **KiForge DMZ Studio**.
+
+---
+
+## 1. Visão Geral do Modpack Atual
+
+- **20 raças configuradas** em `config/dragonminez/races/` (**304 formas raciais**) + **12 grupos universais / stack** em `config/dragonminez/forms/` (**28 formas universais**) = **332 transformações totais** no catálogo atualizado (`_referencia_dmz/Dragon_Mine_Z_Transformacoes.json`).
+- **Raças carregadas (com contagem de formas):**
+  - `angel` (11), `bioandroid` (59), `bleach_hollow` (6), `bleach_quincy` (2), `cerealian` (0), `demon` (9), `frostdemon` (19), `fullbringer` (3), `glind` (11), `heeter` (3), `human` (25), `majin` (21), `makaijin` (16), `namekian` (22), `saiyan` (35), `seiunjin` (11), `sekhari` (16), `soulreaper` (11), `sphinxian` (6), `taimujin` (18).
+- **Grupos Universais (`config/dragonminez/forms/`):**
+  - `beast`, `friezabiodata`, `frostgodforms`, `godki`, `kaioken`, `kaipath_hakaishin`, `kaipath_kai`, `piccolobiodata`, `ultimate`, `ultraego`, `ultrainstinct`, `visoredmask`.
+- **Cache embutido (`assets/dmz_bundled_cache/`):**
+  - 165 geometrias de cabelo/partes (`hairs/`), 196 corpos `.geo.json` (`bodies/`), 1.220 skins (`skins/`), 1.427 overlays (`overlays/`), 991 regras em 298 tabelas de `form_parts` (`form_parts_rules.json`), 185 estilos de aura em `auras/dmzultra/ultra_aura_bundle.json`, paletas `silhouette_palettes.json` e shaders de `dragonminez`, `dmzultra` e `dmzsparking`.
+
+---
+
+## 2. O Que Torna Uma Transformação Válida (`FormConfig$FormData` & `FormValidator`)
+
+No carregamento/validação em jogo (`com.dragonminez.common.config.FormConfig$FormData` + `com.dmzultra.utilities.FormValidator` + `FormDataRequiredDmzLevelMixin`), uma transformação válida obedece às seguintes regras:
+
+### 2.1 Regra de Chave (`id` / `name`)
+- Expressão regular obrigatória (`FormValidator.validKey`): **`^[a-z0-9_]{1,32}$`** (apenas letras minúsculas ASCII, dígitos `0-9` e `_`, no máximo 32 caracteres).
+- Ao criar uma forma no KiForge, `validate_form_key` sanitiza automaticamente o ID dentro desse formato.
+
+### 2.2 Os 6 Atributos Principais vs. Parâmetros Internos
+O mod **DMZ Revamp** (`assets/dmzrevamp/lang/en_us.json` — `gui.dmzrevamp.character_stats.spd: SPD`) renomeou o atributo **`SKP` (`skpMultiplier`)** da UI do DragonMineZ para **`SPD`** ("Increases your Movement and Attack Speed while also lowering dash and attacks cooldown").
+Portanto:
+- **Os 6 Atributos Principais exibidos no HUD/Card do jogo e usados no cálculo do Tier:**
+  1. `STR` -> `strMultiplier` (`multiplicadores_detalhados.forca_str`)
+  2. `SPD` (`SKP`) -> `skpMultiplier` (`multiplicadores_detalhados.golpe_skp`)
+  3. `RES` (`DEF`) -> `defMultiplier` (`multiplicadores_detalhados.defesa_def`)
+  4. `VIT` -> `vitMultiplier` (`multiplicadores_detalhados.vitalidade_vit`)
+  5. `PWR` -> `pwrMultiplier` (`multiplicadores_detalhados.poder_ki_pwr`)
+  6. `ENE` -> `eneMultiplier` (`multiplicadores_detalhados.energia_ene`)
+- **Multiplicadores / Parâmetros Internos (NÃO entram nos 6 cards principais nem na soma T1–T10):**
+  - `speedMultiplier` (`velocidade_spd` — velocidade de locomoção/voo, range `[0.0, 10.0]`)
+  - `stmMultiplier` (`estamina_stm` — multiplicador interno de stamina, range `[0.0, 1000.0]`)
+  - `attackSpeed` (`velocidade_ataque` — cadência de ataque, range `[0.0, 10.0]`)
+
+### 2.3 Limites Numéricos Oficiais (`FormValidator.RANGES` — 33 campos)
+- **Inteiros (`INTEGERS`):**
+  - `unlockOnSkillLevel`: `[0, 50]` (deve ser `>= 1` em transformações normais de progressão)
+  - `requiredDMZLevel`: `[0, 100000]` (`FormDataRequiredDmzLevelMixin` injeta default `1`; transformações criadas usam `>= 1`)
+  - `auraLayer`, `extraAuraLayer`: `[-1, 5]`
+  - `levelRequisite`: `[0, 100000]`
+- **Multiplicadores principais & Stamina (`[0.0, 1000.0]`):** `strMultiplier`, `skpMultiplier`, `stmMultiplier`, `defMultiplier`, `vitMultiplier`, `pwrMultiplier`, `eneMultiplier`
+- **Movimento/Ataque (`[0.0, 10.0]`):** `speedMultiplier`, `attackSpeed`, `maxCostMultiplier`
+- **Intensidade de tint (`[0.0, 1.0]`):** `tintIntensity`
+- **Drenos:**
+  - `energyDrain`: `[-1000.0, 1000.0]`
+  - `staminaDrain`: `[-1000.0, 1000.0]`
+  - `healthDrain`: `[-1000.0, 1000.0]` (no `FormValidator.RANGES` estrito aceita `[-1000.0, 0.0]`, porém formas nativas do DMZ/modpack como `kaioken.json` usam valores positivos `0.033..0.33`, portanto o validador do KiForge permite `[-1000.0, 1000.0]` para preservar carregamentos e edições reais)
+  - `staminaDrainMultiplier`: `[0.0, 100.0]`
+  - `stackDrainMultiplier`: `[0.0, 100.0]`
+  - `otherworldTimeDrain`, `otherworldTimeDrainMastered`: `[0.0, 1000.0]`
+- **Maestria:**
+  - `maxMastery`: `[1.0, 100000.0]` (nunca `< 1.0`)
+  - `masteryPerHitDealt`, `masteryPerHitReceived`, `passiveMasteryEveryFiveSeconds`: `[0.0, 1000.0]`
+  - `maxStatsMultiplier`, `shareMasteryMultiplier`: `[0.0, 100.0]`
+  - `unlockOnMastery`, `stackOnMastery`, `instantTransformOnMastery`, `allowFreeTransformOnMastery`: `[0.0, 100000.0]`
+
+### 2.4 Cores (`COLOURS` — 11 campos `#RRGGBB`), Booleanos e Visual Real
+- Cores aceitas em `#RRGGBB` / string vazia: `bodyColor1`, `bodyColor2`, `bodyColor3`, `extraFormColor`, `hairColor`, `eye1Color`, `eye2Color`, `auraColor`, `extraAuraColor`, `lightningColor`, `tintColor`.
+- Booleanos (`BOOLEANS`): `keepBaseFormHeadBones`, `hasLightnings`, `formStackable`, `hideTail`, `furUsesHairColor`.
+- Escala 3D: **`modelScaling`** no formato vetor `[x, y, z]` (default `FormData`: `[0.9375, 0.9375, 0.9375]`; exemplo real: `human/fistforms/limitbreaker` = `[1.04, 1.04, 1.04]`, `bleach_hollow/hollowevolution/gillian` = `[2.0, 2.0, 2.0]`).
+- Estilo de Aura 3D: `auraType` (ex.: `"kakarot"`), `auraType3D` (ex.: `"userPreference"`, `"smooth"`, `"god"`, `"sparking"`), `aura3DStyle` (`size`, `flamePeaks`, `waveFrequency`, `waveSpeed`, `waveAmplitude`, `noiseDetail`, `upwardBias`, `coreAlpha`, `rimAlpha`, `rimPower`, `rimThreshold`, `coreColor`, `rimColor`, `noiseColor`, `bloomIntensity`, `spikeDensity`, `spikeBurstRate`, `spikeRarity`, `bandStart`, `secondBorderColor`).
+
+> **Persistência Cirúrgica (Diff-Only) no KiForge:** Ao editar uma transformação já existente, `_apply_entry_to_raw_form` compara o registro atualizado contra `_raw_payload` + `_dirty_fields` e modifica **somente as chaves realmente alteradas** (jamais injetando campos inventados ou sobrescrevendo arquivos/árvores não editadas). Apenas ao **criar** uma nova forma (`_create_raw_form_scaffold`) o KiForge preenche o conjunto completo de defaults válidos do `FormData`.
+
+---
+
+## 3. Fórmulas de Dreno por Tick, Maestria e Combate
+
+Verificado em `DragonMineZ` (`StatsData` / lógica de servidor a 20 ticks/s):
+- **`ticks_per_second`**: `20`
+- **`baseline_form_drain`**: `80.0`
+- **`cost_factor`**: `1.0 - (mastery / maxMastery) * (1.0 - maxCostMultiplier)`
+- **`stat_factor`**: `1.0 + (mastery / maxMastery) * (maxStatsMultiplier - 1.0)`
+- **Multiplicador efetivo com maestria**: `m_efetivo = 1.0 + (m_base - 1.0) * stat_factor` (quando `m_base > 1.0`)
+- **Dreno por segundo / por tick**:
+  - `ki_per_tick = (maxKi / 80.0) * (energyDrain / 20.0) * cost_factor * stackDrainMultiplier`
+  - `stamina_per_tick = (maxStamina / 80.0) * (staminaDrain / 20.0) * cost_factor * stackDrainMultiplier`
+  - `health_per_tick = (maxHealth / 80.0) * (healthDrain / 20.0) * cost_factor * stackDrainMultiplier`
+
+---
+
+## 4. Sistema de Tiers (T1 ao T10) e Motivo da Ordenação das Transformações
+
+### 4.1 Fórmula Exata de Tier (Soma dos 6 Atributos Principais)
+O Tier `T1..T10` depende **exclusivamente** da soma dos 6 atributos principais:
+
+$$\text{Soma}_6 = \text{strMultiplier} + \text{skpMultiplier} + \text{defMultiplier} + \text{vitMultiplier} + \text{pwrMultiplier} + \text{eneMultiplier}$$
+
+| Tier | Faixa da Soma dos 6 Atributos | Categoria |
+|---|---|---|
+| **T1** | `< 10` | Inicial / Inato (ex.: `Gillian`, `Shikai`) |
+| **T2** | `10 <= soma < 20` | Progressão I (ex.: `SSJ God`, `Adjuchas`, `Bankai`, `Second`) |
+| **T3** | `20 <= soma < 30` | Progressão II (ex.: `Human Limit Breaker`: `5.82 + 5.82 + 5.03 + 1.0 + 5.82 + 1.0 = 24.49 -> T3`) |
+| **T4** | `30 <= soma < 40` | Super / Místico (ex.: `SSJ2`, `Full Power Frost`, `Ikari`) |
+| **T5** | `40 <= soma < 50` | Avançado (ex.: `Human Overdrive`) |
+| **T6** | `50 <= soma < 60` | Ascendente (ex.: `SSJ3`, `Fifth Form`) |
+| **T7** | `60 <= soma < 70` | Elite (ex.: `Golden Oozaru`, `SSJ Hybrid`) |
+| **T8** | `70 <= soma < 80` | Divino / Supremo (ex.: `SSJ4`, `Chou Shiyoken`) |
+| **T9** | `80 <= soma < 90` | Lendário / Apex (ex.: `SSJ Full Power`, `Metal Core`) |
+| **T10** | `>= 90` | Transcendental / Endgame |
+
+### 4.2 Por que Formas Mais Fortes Ficavam na Parte de Cima?
+A investigação em `TransformationsHelper.getOrderedFormsForRace` + `character.json` + `_read_race_entry` revelou duas causas:
+1. Em raças como `saiyan`, `human`, `frostdemon`, `namekian` e `majin`, o arquivo `character.json` lista as chaves de `formSkillsCosts` começando por **`legendaryforms`** e **`godforms`** antes de **`superforms`** — fazendo grupos `T4–T9` ficarem no topo da lista acima de `T1–T3`.
+2. Em `bleach_hollow` e `soulreaper`, os arquivos se chamam `hollowevolution.json` e `zanpakutoforms.json` (com `"formType": "superforms"` dentro do JSON), mas `_read_race_entry` antes comparava só o nome do arquivo (`stem`), perdendo o match com `formSkillsCosts`, caindo para posição `9999` e jogando `resurreccionforms` / `truezanpakutoforms` para o topo!
+
+**Correção aplicada no KiForge:**
+- Ao carregar uma raça sem `formLines` personalizado pelo usuário, `_read_race_entry` ordena as árvores por `(min_tier_do_grupo, grupo_super_primeiro, media_soma_6, ordem_skill_stem_ou_formType)`, garantindo que grupos **T1** fiquem sempre no topo e grupos **T4–T9** (`legendaryforms`, etc.) fiquem abaixo.
+- Dentro de cada árvore, os estágios seguem `unlockOnSkillLevel` crescente (`1, 2, 3...`) desempatados por Tier crescente (`T1 -> T10`), e o botão/endpoint `/api/organize-tiers` (`organize_catalog_by_tier`) permite reordenar formas e grupos estritamente de **T1 -> T10** sob demanda.
+
+---
+
+## 5. Como Funcionam os Modelos 3D, `modelType` e `form_parts`
+
+1. **Corpos das Raças e `modelType` (`customModel` / `bodyType` / `modelScaling`):**
+   - `dragonminez-2.2.1.jar` + `dmzultra-0.5.6.jar` fornecem 196 `.geo.json` raciais (`human`, `human_slim`, `saiyan`, `namekian`, `namekian_female`, `frostdemon` + `second/third/fifth`, `bioandroid` + `semi/perfect`, `majin`, `majin_slim`, `hbuffed`, `hbuffed_slim`, `h4arms`, `h4arms_slim`, `bleach_hollow_male`, `soulreaper_male`, `seiunjin_male`, `seiunjin_slim_male`, `sekhari_*`, `makaijin_*`, `demigra_1..3`, `oozaru`, etc.).
+   - `#visModelType` alterna entre `player` (padrão), `slim` (braços 3px / `_slim.geo.json`), `buff` (musculoso / `hbuffed*.geo.json` ou variantes musculares), e `giant` (escala ampliada / Oozaru).
+   - **Importante em edição:** na aba Visual, trocar a **Raça** ou o **Estágio** força a recarga do modelo 3D `.geo.json`, da textura base e do cabelo/peças da forma selecionada (sem reutilizar geometria residual da raça anterior).
+
+2. **Tabelas `form_parts` de `dmzultra` (`sets.json` + 298 JSONs -> 991 regras):**
+   - `FormParts.java` lê `assets/dmzultra/form_parts/sets.json` em ordem de prioridade (ex.: `race_sekhari*`, `race_seiunjin*`, `race_makaijin*`, `race_evil_*`, `bleach_hollow`, `bleach_visored_kit`, além de tabelas extras na pasta como `bleach_hollow_race_stages.json` e `bleach_outfits.json`) e por último `forms.json`.
+   - Cada regra aponta para seu próprio `.geo.json` (ex.: `form_parts_bleach_hollow_race_stages.geo.json`), sua própria textura `.png` (`form_parts_bleach_hollow_race_stages.png`), sua lista de `parts`, sua paleta (`a`, `b`, `c`, `g`) e a regra opcional **`"hair"` (`helmet` | `fringe` | `bald`)**:
+     - `"hair": "helmet"` ou `"bald"` (ou presença de peças capilares completas em `parts`, como `hair_long_black` em `soulreaper/zanpakutoforms/mugetsu`): **suprime o cabelo blocky base** para evitar blocos atravessando capacetes, máscaras Hollow ou longas cabeleiras de `form_parts`.
+     - `"hair": "fringe"`: reduz/oculta os blocos traseiros/laterais deixando apenas a franja sob a máscara.
+
+---
+
+## 6. Como Funcionam os 3 Sistemas de Aura em Jogo (`dragonminez`, `dmzultra`, `dmzsparking`)
+
+1. **Aura Clássica (`dragonminez-2.2.1.jar`):**
+   - **Modo 2D / Spritesheet (`aura.fsh`):** amostragem animada (4 colunas em `god_aura.png`, `kakarot_aura.png`) usando paleta em degraus por limiar de luminância (`#3c245a` -> `#934fd3` -> `#f1a0ff` -> núcleo claro tingido pela `auraColor`).
+   - **Modo 3D (`Aura3DRenderer` + `AuraMeshFactory` + `AuraNoiseTexture`):**
+     - **Malha de Gota (`getDropletMesh(96)`):** perfil de revolução `phi = 2*t - 1`, `r = (0.8 + 0.5*(1 - t)^1.5) * sqrt(max(0, 1 - phi^2))`, renderizada com **`aura_smooth.vsh/.fsh`** (rede triangular de diamantes + `NoiseTex` 256×256 R/G + Fresnel + `INTERIOR_TINT = 0.25`) ou **`aura_god.vsh/.fsh`** (5 lobos móveis, borda `EDGE = 0.41` com transição ouro/carmesim/cor da forma).
+     - **Malha Fervilhante (`getSparkingFlameMesh(72x128)` + `aura_sparking.vsh/.fsh`):** perfil `r = (0.84 + 0.42*(1 - t)^1.25) * sqrt(max(0, 1 - phi^2))` com 18×12 fileiras, `spikeDensity`, agulhas ascendentes de ki + segundo passe externo aditivo (`fringe`) e raios (`ki_spark_0..2.png`).
+
+2. **Aura Multi-Estilos (`dmzultra-0.5.6.jar`):**
+   - `auras/forms.json` mapeia `<raca>/<grupo>/<forma>`, grupos e presets de Bleach para **185 arquivos JSON em `auras/styles/*.json`**, cada um definindo `colors` (`skin`, `inner`, `core`, `edge`, `edgeAmount`), `shape` (`smooth`, `hollow`, `calm`, `width`, `height`, `tongues`, `speed`, `murk`), `particles` (`spark`, etc.), `ornaments` (`rings`, halo) e `ground` (`glow`, `cracks`).
+
+3. **Aura Silhouette Sparking! ZERO (`dmzsparking-1.5.0.9.1.jar`):**
+   - Usa `aura/silhouette_palettes.json` + pipeline pós-máscara (`silhouette_mask`, `silhouette_down`, `silhouette_blur`, `silhouette_compose.fsh`) em 3 profundidades ao redor da silhueta: campo traseiro estriado (`deep` -> `hair`), véu e línguas ascendentes (`veil` -> `tongue`), fios brancos frontais (`thread`) + brilho na borda do corpo e do cabelo (`sheen`, `hairGlow`).

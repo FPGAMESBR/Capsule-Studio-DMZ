@@ -1,0 +1,31 @@
+{
+  "extends": "sekhari_base",
+  "name": "Royal Crown",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.45)",
+    "core": "#FFFFFF",
+    "edge": "$extra",
+    "edgeAmount": 0.4
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "light($form,0.4)",
+      "alpha": 0.8,
+      "size": 1.2
+    },
+    {
+      "kind": "rings",
+      "color": "$extra",
+      "alpha": 0.4,
+      "speed": 0.6
+    }
+  ]
+}

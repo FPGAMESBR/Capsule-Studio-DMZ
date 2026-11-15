@@ -1,0 +1,18 @@
+{
+  "extends": "orange_piccolo",
+  "name": "Orange Piccolo, giant",
+  "kind": "canon",
+  "shape": {
+    "width": 1.45,
+    "height": 1.2,
+    "speed": 0.8,
+    "tongues": 1.1
+  },
+  "ground": {
+    "color": "#FF7A3A",
+    "cracks": 1.6
+  },
+  "sound": {
+    "pitch": 0.7
+  }
+}

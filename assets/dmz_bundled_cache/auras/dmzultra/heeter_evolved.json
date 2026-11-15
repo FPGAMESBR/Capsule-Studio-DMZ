@@ -1,0 +1,23 @@
+{
+  "extends": "heeter",
+  "name": "Evolved Heeter",
+  "kind": "invented",
+  "shape": {
+    "width": 1.15,
+    "calm": 0.3,
+    "tongues": 1.4
+  },
+  "particles": [
+    {
+      "kind": "smoke",
+      "color": "#4A3A2A",
+      "rate": 0.3,
+      "rise": 0.05
+    },
+    {
+      "kind": "ember",
+      "color": "$form",
+      "rate": 0.6
+    }
+  ]
+}

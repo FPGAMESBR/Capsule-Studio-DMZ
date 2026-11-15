@@ -1,0 +1,23 @@
+{
+  "extends": "seiunjin_base",
+  "name": "Starbirth",
+  "kind": "invented",
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "light($form,0.6)",
+      "rate": 0.35,
+      "life": 26
+    },
+    {
+      "kind": "spark",
+      "color": "#FFFFFF",
+      "rate": 0.15
+    }
+  ]
+}

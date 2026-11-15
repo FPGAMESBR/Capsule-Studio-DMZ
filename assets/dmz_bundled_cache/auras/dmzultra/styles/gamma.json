@@ -1,0 +1,34 @@
+{
+  "name": "Gamma Frame",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.5)",
+    "core": "#FFFFFF",
+    "edge": "#68D8EE",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "smooth": 0.3
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#68D8EE",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#68D8EE",
+      "rate": 0.35
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "#68D8EE",
+      "alpha": 0.45,
+      "speed": 1.4
+    }
+  ]
+}

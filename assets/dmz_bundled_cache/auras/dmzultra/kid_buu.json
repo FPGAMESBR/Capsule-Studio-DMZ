@@ -1,0 +1,36 @@
+{
+  "name": "Kid Buu",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.4)",
+    "core": "light($form,0.85)",
+    "edge": "#FF6FD0",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 0.9,
+    "smooth": 0.3,
+    "calm": 0.25
+  },
+  "flicker": {
+    "rate": 30,
+    "depth": 0.12
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#FFB8E8",
+      "rate": 0.55,
+      "rise": 0.08
+    },
+    {
+      "kind": "mote",
+      "color": "#FFD8F0",
+      "rate": 0.15
+    }
+  ],
+  "sound": {
+    "pitch": 1.2
+  }
+}

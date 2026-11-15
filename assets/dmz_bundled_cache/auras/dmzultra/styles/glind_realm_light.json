@@ -1,0 +1,32 @@
+{
+  "name": "Realm of Light",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFF3C4",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "edge": "#FFD24A",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.45
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#FFF3C4",
+      "rate": 0.35
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "clock",
+      "color": "#FFE08A",
+      "color2": "#FFFFFF",
+      "alpha": 0.7
+    }
+  ],
+  "ground": {
+    "ripples": 40
+  }
+}

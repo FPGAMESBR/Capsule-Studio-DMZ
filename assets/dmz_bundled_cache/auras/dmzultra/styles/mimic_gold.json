@@ -1,0 +1,29 @@
+{
+  "name": "Golden Mimic",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFD24A",
+    "inner": "#FFF2B0",
+    "core": "#FFFFFF",
+    "edge": "#C0C0C0",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.35
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#FFF2B0",
+      "rate": 0.25
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "#FFF2B0",
+      "alpha": 0.5,
+      "speed": 0.8
+    }
+  ]
+}

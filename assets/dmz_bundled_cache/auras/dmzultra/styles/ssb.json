@@ -1,0 +1,46 @@
+{
+  "name": "Super Saiyan Blue",
+  "kind": "canon",
+  "colors": {
+    "skin": "#1F9BFF",
+    "inner": "#6EE2FF",
+    "core": "#FFFFFF",
+    "edge": "#0A4FD8",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.15,
+    "lines": 1.25,
+    "calm": 0.2
+  },
+  "flicker": {
+    "rate": 24,
+    "depth": 0.08
+  },
+  "shell": {
+    "scale": 0.6,
+    "power": 0.55,
+    "skin": "#BFF4FF",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "smooth": 0.5
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#CFF6FF",
+      "rate": 0.25
+    },
+    {
+      "kind": "mote",
+      "color": "#8FE8FF",
+      "rate": 0.2
+    }
+  ],
+  "ground": {
+    "color": "#3DBAFF"
+  },
+  "sound": {
+    "pitch": 1.05
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "extends": "ultra_violet_2",
+  "name": "Ultra 3 (DragonMineZ)",
+  "kind": "game",
+  "colors": {
+    "skin": "#9333EA",
+    "inner": "#E9D5FF",
+    "core": "#FFFFFF",
+    "edge": "#581C87",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "height": 1.25,
+    "tongues": 1.45,
+    "calm": 0.3
+  }
+}

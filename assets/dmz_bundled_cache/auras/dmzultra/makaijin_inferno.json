@@ -1,0 +1,47 @@
+{
+  "name": "Infernal Flame",
+  "kind": "invented",
+  "colors": {
+    "skin": "$form",
+    "inner": "#FFC04A",
+    "core": "#FFF4D8",
+    "edge": "#8A0F1E",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.6,
+    "speed": 1.35,
+    "calm": 0.4,
+    "wild": 1.2
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFC04A",
+      "rate": 0.8
+    },
+    {
+      "kind": "smoke",
+      "color": "#2A0A0A",
+      "rate": 0.2
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#FFC04A",
+      "alpha": 0.7
+    }
+  ],
+  "ground": {
+    "cracks": 1.5
+  },
+  "sound": {
+    "pitch": 0.9
+  }
+}

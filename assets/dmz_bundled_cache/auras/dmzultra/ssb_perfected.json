@@ -1,0 +1,35 @@
+{
+  "extends": "ssb",
+  "name": "Perfected Super Saiyan Blue",
+  "kind": "canon",
+  "shape": {
+    "calm": 0.05,
+    "smooth": 0.5,
+    "width": 0.9,
+    "height": 0.95
+  },
+  "flicker": {
+    "rate": 40,
+    "depth": 0.12
+  },
+  "shell": {
+    "scale": 0.6,
+    "power": 0.75,
+    "skin": "#CFF8FF",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "smooth": 0.6
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#BFF4FF",
+      "rate": 0.15
+    }
+  ],
+  "ground": {
+    "color": "#3DBAFF",
+    "cracks": 0.3,
+    "glow": 0.8
+  }
+}

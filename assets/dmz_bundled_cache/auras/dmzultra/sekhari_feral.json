@@ -1,0 +1,28 @@
+{
+  "extends": "sekhari_base",
+  "name": "Feral Pride",
+  "kind": "invented",
+  "shape": {
+    "tongues": 1.5,
+    "calm": 0.35,
+    "wild": 1.2
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "$lightning",
+    "rate": 0.45
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "light($form,0.3)",
+      "rate": 0.55
+    },
+    {
+      "kind": "sand",
+      "color": "mix($form,#D8B070,0.5)",
+      "rate": 0.3,
+      "swirl": 0.12
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Super Saiyan Rose",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "mix($form,#FF7AC0,0.35)",
+    "core": "light($form,0.8)",
+    "edge": "mix($form,#FF5AB0,0.6)",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "tongues": 1.15,
+    "calm": 0.2,
+    "smooth": 0.2
+  },
+  "lightning": {
+    "mode": "form",
+    "color": "#F2D8FF",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "petal",
+      "color": "#FF7FC0",
+      "rate": 0.35,
+      "life": 40
+    },
+    {
+      "kind": "mote",
+      "color": "#FFD0EC",
+      "rate": 0.2
+    }
+  ],
+  "ground": {
+    "color": "#FF6FB8"
+  },
+  "sound": {
+    "pitch": 0.98
+  }
+}

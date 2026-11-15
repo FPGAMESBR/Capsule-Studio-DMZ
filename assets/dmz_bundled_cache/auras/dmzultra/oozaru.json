@@ -1,0 +1,30 @@
+{
+  "name": "Great Ape",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.35)",
+    "core": "light($form,0.7)",
+    "edge": "#C24A2A",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "smooth": 0.4,
+    "width": 1.3,
+    "murk": 0.1
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#A8A098",
+      "rate": 0.3,
+      "rise": 0.08
+    }
+  ],
+  "ground": {
+    "cracks": 1.5
+  },
+  "sound": {
+    "pitch": 0.65
+  }
+}

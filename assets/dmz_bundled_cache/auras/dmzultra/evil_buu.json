@@ -1,0 +1,22 @@
+{
+  "name": "Evil Buu",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "dark($form,0.25)",
+    "core": "light($form,0.8)",
+    "edge": "#9A7A7A",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "murk": 0.1,
+    "smooth": 0.25
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#D8C8D0",
+      "rate": 0.4
+    }
+  ]
+}

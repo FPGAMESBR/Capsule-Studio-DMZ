@@ -1,0 +1,26 @@
+{
+  "name": "Jiren",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FF3A2A",
+    "inner": "#FF8A5A",
+    "core": "#FFE8D8",
+    "edge": "#8A0A0A",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "smooth": 0.2,
+    "calm": 0.2,
+    "tongues": 1.1
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FF8A5A",
+      "rate": 0.3
+    }
+  ],
+  "ground": {
+    "cracks": 1.6
+  }
+}

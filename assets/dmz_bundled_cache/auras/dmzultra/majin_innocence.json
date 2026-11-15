@@ -1,0 +1,22 @@
+{
+  "name": "Majin Buu",
+  "kind": "canon",
+  "colors": {
+    "skin": "$form",
+    "inner": "light($form,0.45)",
+    "core": "light($form,0.88)",
+    "edge": "#FF8AD0",
+    "edgeAmount": 0.3
+  },
+  "shape": {
+    "smooth": 0.4,
+    "width": 1.15
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#FFC8EC",
+      "rate": 0.45
+    }
+  ]
+}

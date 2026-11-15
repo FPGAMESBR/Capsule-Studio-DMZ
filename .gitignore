@@ -20,7 +20,9 @@ dist/
 htmlcov/
 
 # Local settings / Vault
+_referencia_dmz
 dmz_editor_settings.json
+kiforge_settings.json
 backups/
 *.bak
 *.bak_*
