@@ -1,0 +1,59 @@
+{
+  "extends": "god_ki",
+  "name": "Primal God",
+  "kind": "invented",
+  "colors": {
+    "skin": "#7CFFB0",
+    "inner": "#E8F7A0",
+    "core": "#FFFFFF",
+    "edge": "#5CFF7A",
+    "edgeAmount": 0.5
+  },
+  "shape": {
+    "smooth": 0.8,
+    "calm": 0.3,
+    "wild": 0.4,
+    "tongues": 0.8,
+    "height": 1.12,
+    "width": 1.1
+  },
+  "flicker": {
+    "rate": 12,
+    "depth": 0.06
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#E8F7A0",
+      "rate": 0.3,
+      "life": 36
+    },
+    {
+      "kind": "rise",
+      "color": "#7CFFB0",
+      "rate": 0.2,
+      "life": 28
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#5CFF7A",
+      "alpha": 0.5
+    },
+    {
+      "kind": "rings",
+      "color": "#E8F7A0",
+      "alpha": 0.5
+    }
+  ],
+  "ground": {
+    "color": "#7CFFB0",
+    "glow": 0.9,
+    "cracks": 0.3
+  },
+  "sound": {
+    "pitch": 0.8,
+    "volume": 0.75
+  }
+}

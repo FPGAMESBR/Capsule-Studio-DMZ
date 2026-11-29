@@ -1,0 +1,41 @@
+{
+  "name": "Tidal Glass",
+  "kind": "invented",
+  "colors": {
+    "skin": "#2E9FCF",
+    "inner": "#7FE3F0",
+    "core": "#F2FFFF",
+    "edge": "#1B4F8A",
+    "edgeAmount": 0.4
+  },
+  "shape": {
+    "tongues": 0.8,
+    "smooth": 0.75,
+    "calm": 0.35,
+    "hollow": 0.9,
+    "rise": 0.45
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#BFF6FF",
+      "rate": 0.3,
+      "life": 34
+    },
+    {
+      "kind": "rise",
+      "color": "#5CC8E8",
+      "rate": 0.15,
+      "life": 30
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "rings",
+      "color": "#9FE8FF",
+      "size": 0.9,
+      "alpha": 0.4,
+      "speed": 0.8
+    }
+  ]
+}

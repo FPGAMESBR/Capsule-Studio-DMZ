@@ -2,37 +2,67 @@
   "name": "Super Saiyan God",
   "kind": "canon",
   "colors": {
-    "skin": "#FF3A1E",
-    "inner": "#FF7A2E",
-    "core": "#FFC890",
-    "edge": "#FF1E5A",
-    "edgeAmount": 0.35
+    "skin": "#E8203A",
+    "inner": "#FF7A26",
+    "core": "#FFE9B0",
+    "edge": "#FF2A88",
+    "edgeAmount": 0.45
   },
   "shape": {
-    "smooth": 0.65,
-    "tongues": 0.8,
-    "lines": 0.6,
-    "speed": 0.85,
-    "hollow": 0.92,
-    "calm": 0.2,
-    "height": 1.05
+    "smooth": 0.3,
+    "tongues": 1.05,
+    "lines": 0.45,
+    "speed": 0.8,
+    "hollow": 0.9,
+    "calm": 0.05,
+    "wild": 1.1,
+    "width": 0.9,
+    "height": 0.86
   },
   "flicker": {
-    "rate": 34,
-    "depth": 0.24
+    "rate": 24,
+    "depth": 0.12
+  },
+  "shell": {
+    "scale": 0.55,
+    "power": 0.75,
+    "skin": "#FFB050",
+    "inner": "#FFF2CC",
+    "core": "#FFFFFF",
+    "smooth": 0.55
   },
   "particles": [
     {
       "kind": "ember",
       "color": "#FFB060",
-      "rate": 0.45,
-      "rise": 0.05
+      "rate": 0.28,
+      "charge": 4.0,
+      "rise": 0.07
+    },
+    {
+      "kind": "spark",
+      "color": "#FFD890",
+      "rate": 0.05,
+      "charge": 5.0,
+      "life": 10
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#FF8A5A",
+      "alpha": 0.4
     }
   ],
   "ground": {
-    "color": "#FF6A3A",
-    "glow": 0.8,
-    "cracks": 0.6
+    "color": "#FF7A40",
+    "glow": 1.0,
+    "cracks": 0.5
+  },
+  "power": {
+    "width": 0.45,
+    "height": 1.0,
+    "rest": 0.4
   },
   "sound": {
     "pitch": 1.08

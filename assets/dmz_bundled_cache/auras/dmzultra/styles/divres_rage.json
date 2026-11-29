@@ -1,0 +1,61 @@
+{
+  "extends": "god_ki",
+  "name": "Super Saiyan Rage",
+  "kind": "canon",
+  "colors": {
+    "skin": "#FFD84A",
+    "inner": "#FFF3B0",
+    "core": "#FFFFFF",
+    "edge": "#5FD8FF",
+    "edgeAmount": 0.55
+  },
+  "shape": {
+    "smooth": 0.45,
+    "calm": 0.0,
+    "wild": 1.1,
+    "tongues": 1.3,
+    "height": 1.05,
+    "width": 1.0
+  },
+  "flicker": {
+    "rate": 26,
+    "depth": 0.12,
+    "pulse": 0.25,
+    "pulseRate": 2.4
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#7FE3FF",
+    "rate": 0.65
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#7FE3FF",
+      "rate": 0.4,
+      "life": 14
+    },
+    {
+      "kind": "ember",
+      "color": "#FFE36A",
+      "rate": 0.3,
+      "rise": 0.05
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#5FD8FF",
+      "alpha": 0.4
+    }
+  ],
+  "ground": {
+    "color": "#FFD84A",
+    "glow": 1.0,
+    "cracks": 0.8
+  },
+  "sound": {
+    "pitch": 0.95,
+    "volume": 0.8
+  }
+}

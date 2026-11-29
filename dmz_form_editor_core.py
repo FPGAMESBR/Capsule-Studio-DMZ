@@ -32,9 +32,9 @@ def detect_environment_paths() -> dict[str, str]:
     appdata_str = os.environ.get("APPDATA", "")
     appdata = Path(appdata_str) if appdata_str else None
 
-    # 1. Check local settings file (kiforge_settings.json or dmz_editor_settings.json)
+    # 1. Check local settings file (capsule_studio_settings.json, kiforge_settings.json, or dmz_editor_settings.json)
     app_dir = Path(__file__).resolve().parent
-    for s_name in ("kiforge_settings.json", "dmz_editor_settings.json"):
+    for s_name in ("capsule_studio_settings.json", "kiforge_settings.json", "dmz_editor_settings.json"):
         s_file = app_dir / s_name
         if s_file.is_file():
             try:
@@ -160,9 +160,12 @@ RACE_FRIENDLY_NAMES: dict[str, str] = {
     "sekhari": "Sekhari",
     "shadow_dragon": "Dragão Maligno (Shadow Dragon)",
     "soulreaper": "Shinigami (Soul Reaper / Bleach)",
+    "shinjin": "Shinjin (Supremo Kaioh)",
+    "sphinxian": "Sphinxian (Deus da Destruição)",
     "taimujin": "Taimujin (Viajante do Tempo)",
     "tapion": "Guerreiro Espadachim Konatsiano (Tapion)",
     "tuffle": "Tsufurujin (Tuffle)",
+    "yardrat": "Yardratiano (Yardrat)",
     "wizard": "Mago / Feiticeiro (Wizard)",
     "alien": "Alienígena (Alien)",
 }
@@ -177,18 +180,26 @@ RACE_FRIENDLY_NAMES_BILINGUAL: dict[str, dict[str, str]] = {
     "glind": {"pt": "Glind", "en": "Glind"},
     "angel": {"pt": "Anjo (Angel)", "en": "Angel"},
     "android": {"pt": "Androide (Android)", "en": "Android"},
+    "bleach_hollow": {"pt": "Hollow (Bleach)", "en": "Hollow (Bleach)"},
+    "bleach_quincy": {"pt": "Quincy (Bleach)", "en": "Quincy (Bleach)"},
+    "cerealian": {"pt": "Cerealiano (Cerealian)", "en": "Cerealian"},
+    "demon": {"pt": "Demônio (Demon)", "en": "Demon"},
     "fullbringer": {"pt": "Fullbringer (Bleach)", "en": "Fullbringer (Bleach)"},
     "half_saiyan": {"pt": "Meio-Saiyajin (Half-Saiyan)", "en": "Half-Saiyan"},
+    "heeter": {"pt": "Heeter", "en": "Heeter"},
     "kai": {"pt": "Shin-jin / Kaioh (Kai)", "en": "Core Person / Kai"},
     "konatsian": {"pt": "Konatsiano (Konatsian)", "en": "Konatsian"},
     "makaijin": {"pt": "Makaijin (Reino dos Demônios)", "en": "Makaijin (Demon Realm)"},
     "seiunjin": {"pt": "Seiunjin (Povo Nebulosa)", "en": "Seiunjin (Nebula People)"},
     "sekhari": {"pt": "Sekhari", "en": "Sekhari"},
     "shadow_dragon": {"pt": "Dragão Maligno (Shadow Dragon)", "en": "Shadow Dragon"},
+    "shinjin": {"pt": "Shinjin (Supremo Kaioh)", "en": "Shinjin (Core Person)"},
     "soulreaper": {"pt": "Shinigami (Soul Reaper / Bleach)", "en": "Soul Reaper (Bleach)"},
+    "sphinxian": {"pt": "Sphinxian (Destruidor)", "en": "Sphinxian"},
     "taimujin": {"pt": "Taimujin (Viajante do Tempo)", "en": "Taimujin (Time Traveler)"},
     "tapion": {"pt": "Guerreiro Espadachim Konatsiano (Tapion)", "en": "Konatsian Swordsman (Tapion)"},
     "tuffle": {"pt": "Tsufurujin (Tuffle)", "en": "Tuffle"},
+    "yardrat": {"pt": "Yardratiano (Yardrat)", "en": "Yardrat"},
     "wizard": {"pt": "Mago / Feiticeiro (Wizard)", "en": "Wizard / Sorcerer"},
     "alien": {"pt": "Alienígena (Alien)", "en": "Alien"},
 }
@@ -778,13 +789,53 @@ def _build_form_entry(
             "maestria_transf_instantanea": round(
                 float(fprops.get("instantTransformOnMastery", 40.0)), 2
             ),
+            "compartilhar_com": list(fprops.get("shareMasteryWith") or []),
+            "mult_compartilhamento": round(
+                float(fprops.get("shareMasteryMultiplier", 1.0)), 3
+            ),
         },
         "requisitos": {
             "nivel_dmz_minimo": int(fprops.get("requiredDMZLevel", 1)),
             "nivel_requisito": int(fprops.get("levelRequisite", 0)),
             "saga": fprops.get("sagaRequisite") or None,
             "forma_previa": fprops.get("formRequisite") or None,
-            "incompativel_com": list(fprops.get("incompatibleWith", [])),
+            "tipo_requisito_forma": str(fprops.get("formRequisiteType") or "all"),
+            "incompativel_com": [
+                str(x).strip()
+                for x in (fprops.get("incompatibleWith") or [])
+                if str(x).strip()
+            ],
+            "maestria_desbloqueio": round(float(fprops.get("unlockOnMastery", 0.0) or 0.0), 2),
+            "maestria_stack": round(float(fprops.get("stackOnMastery", 0.0) or 0.0), 2),
+            "maestria_transf_gratis": round(float(fprops.get("allowFreeTransformOnMastery", 0.0) or 0.0), 2),
+            "dreno_outro_mundo_maestria": round(
+                float(
+                    fprops.get("otherworldTimeDrainMastered", 1.0)
+                    if fprops.get("otherworldTimeDrainMastered") is not None
+                    else 1.0
+                ),
+                3,
+            ),
+        },
+        "efeitos_passivos": [
+            {
+                "effectId": str(eff.get("effectId") or "").strip(),
+                "amplifier": int(eff.get("amplifier", 0) or 0),
+                "durationTicks": int(eff.get("durationTicks", 40) or 40),
+                "ambient": bool(eff.get("ambient", True)),
+                "visible": bool(eff.get("visible", False)),
+                "showIcon": bool(eff.get("showIcon", True)),
+            }
+            for eff in (fprops.get("mobEffects") or [])
+            if isinstance(eff, dict) and str(eff.get("effectId") or "").strip()
+        ],
+        "custos_itens": {
+            "ativacao": [
+                dict(it) for it in (fprops.get("triggerItemCosts") or []) if isinstance(it, dict)
+            ],
+            "duracao": [
+                dict(it) for it in (fprops.get("durationItemCosts") or []) if isinstance(it, dict)
+            ],
         },
         "visual": {
             "cor_aura": normalize_hex_color(fprops.get("auraColor")),
@@ -834,6 +885,23 @@ def _build_form_entry(
                 "cor_borda": normalize_hex_color(fprops.get("cloakColorBorder")) or "#FFD700",
                 "opacidade": float(fprops.get("cloakOpacity", 0.7)),
                 "velocidade_pulsacao": float(fprops.get("cloakPulseSpeed", 1.0)),
+            },
+            "outline_shader": {
+                "enabled": bool((fprops.get("outlineShader") or {}).get("enabled", False)),
+                "primaryColor": normalize_hex_color((fprops.get("outlineShader") or {}).get("primaryColor")) or "#FFFFFF",
+                "secondaryColor": normalize_hex_color((fprops.get("outlineShader") or {}).get("secondaryColor")) or "#FFFFFF",
+                "outlineThickness": float((fprops.get("outlineShader") or {}).get("outlineThickness", 1.0) or 1.0),
+                "fireIntensity": float((fprops.get("outlineShader") or {}).get("fireIntensity", 0.0) or 0.0),
+                "colorMode": str((fprops.get("outlineShader") or {}).get("colorMode") or "pulse"),
+                "bodyGlow": float((fprops.get("outlineShader") or {}).get("bodyGlow", 0.0) or 0.0),
+            } if isinstance(fprops.get("outlineShader"), dict) else {
+                "enabled": False,
+                "primaryColor": "#FFFFFF",
+                "secondaryColor": "#FFFFFF",
+                "outlineThickness": 1.0,
+                "fireIntensity": 0.0,
+                "colorMode": "pulse",
+                "bodyGlow": 0.0,
             },
         },
         "addon_origem": detect_addon_origin(group_key, form_id),
@@ -935,9 +1003,19 @@ def _normalize_loaded_entry(
         ("nivel_requisito", 0),
         ("saga", None),
         ("forma_previa", None),
+        ("tipo_requisito_forma", "all"),
         ("incompativel_com", []),
+        ("maestria_desbloqueio", 0.0),
+        ("maestria_stack", 0.0),
+        ("maestria_transf_gratis", 0.0),
+        ("dreno_outro_mundo_maestria", 1.0),
     ):
         reqs.setdefault(k, default)
+    reqs["incompativel_com"] = [
+        str(x).strip()
+        for x in (reqs.get("incompativel_com") or [])
+        if str(x).strip()
+    ]
     cloned["requisitos"] = reqs
 
     vis = dict(cloned.get("visual", {}))
@@ -1115,13 +1193,47 @@ def _merge_single_form_changes(
     if "maestria" in payload:
         maestria = dict(updated["maestria"])
         for k, v in payload["maestria"].items():
-            if k in maestria and v is not None:
+            if k == "compartilhar_com" and isinstance(v, list):
+                new_share = [str(x).strip() for x in v if str(x).strip()]
+                _mark("maestria.compartilhar_com", maestria.get("compartilhar_com"), new_share)
+                maestria["compartilhar_com"] = new_share
+            elif k in maestria and v is not None:
                 new_mv = round(float(v), 4)
                 if k == "maestria_maxima":
                     new_mv = max(1.0, new_mv)
                 _mark(f"maestria.{k}", maestria.get(k), new_mv)
                 maestria[k] = new_mv
         updated["maestria"] = maestria
+
+    if "efeitos_passivos" in payload and isinstance(payload["efeitos_passivos"], list):
+        norm_effects = []
+        for eff in payload["efeitos_passivos"]:
+            if not isinstance(eff, dict):
+                continue
+            eid = str(eff.get("effectId") or "").strip()
+            if not eid:
+                continue
+            norm_effects.append(
+                {
+                    "effectId": eid,
+                    "amplifier": max(0, min(255, int(eff.get("amplifier", 0) or 0))),
+                    "durationTicks": max(1, min(100000, int(eff.get("durationTicks", 40) or 40))),
+                    "ambient": bool(eff.get("ambient", True)),
+                    "visible": bool(eff.get("visible", False)),
+                    "showIcon": bool(eff.get("showIcon", True)),
+                }
+            )
+        _mark("efeitos_passivos", updated.get("efeitos_passivos"), norm_effects)
+        updated["efeitos_passivos"] = norm_effects
+
+    if "custos_itens" in payload and isinstance(payload["custos_itens"], dict):
+        ci_in = payload["custos_itens"]
+        new_ci = {
+            "ativacao": [dict(x) for x in (ci_in.get("ativacao") or []) if isinstance(x, dict)],
+            "duracao": [dict(x) for x in (ci_in.get("duracao") or []) if isinstance(x, dict)],
+        }
+        _mark("custos_itens", updated.get("custos_itens"), new_ci)
+        updated["custos_itens"] = new_ci
 
     if "requisitos" in payload:
         reqs = dict(updated["requisitos"])
@@ -1144,6 +1256,22 @@ def _merge_single_form_changes(
             new_fp = f_val if f_val else None
             _mark("requisitos.forma_previa", reqs.get("forma_previa"), new_fp)
             reqs["forma_previa"] = new_fp
+        if "tipo_requisito_forma" in r_in:
+            t_val = str(r_in["tipo_requisito_forma"] or "all").strip().lower()
+            if t_val not in ("all", "any"):
+                t_val = "all"
+            _mark("requisitos.tipo_requisito_forma", reqs.get("tipo_requisito_forma"), t_val)
+            reqs["tipo_requisito_forma"] = t_val
+        for rk_num, rk_lo, rk_hi, rk_dec in (
+            ("maestria_desbloqueio", 0.0, 1000.0, 2),
+            ("maestria_stack", 0.0, 1000.0, 2),
+            ("maestria_transf_gratis", 0.0, 1000.0, 2),
+            ("dreno_outro_mundo_maestria", 0.0, 100.0, 3),
+        ):
+            if rk_num in r_in and r_in[rk_num] is not None and str(r_in[rk_num]).strip() != "":
+                nv = round(max(rk_lo, min(rk_hi, float(r_in[rk_num]))), rk_dec)
+                _mark(f"requisitos.{rk_num}", reqs.get(rk_num), nv)
+                reqs[rk_num] = nv
         if "incompativel_com" in r_in:
             inc = r_in["incompativel_com"]
             if isinstance(inc, str):
@@ -1151,7 +1279,7 @@ def _merge_single_form_changes(
             elif isinstance(inc, list):
                 new_inc = [str(x).strip() for x in inc if str(x).strip()]
             else:
-                new_inc = list(reqs.get("incompativel_com", []))
+                new_inc = [str(x).strip() for x in reqs.get("incompativel_com", []) if str(x).strip()]
             _mark("requisitos.incompativel_com", reqs.get("incompativel_com"), new_inc)
             reqs["incompativel_com"] = new_inc
         updated["requisitos"] = reqs
@@ -1172,11 +1300,12 @@ def apply_form_update(
 ) -> dict[str, Any]:
     """Return a NEW catalog dictionary with the requested form update applied."""
     new_cat = copy.deepcopy(catalog)
-    escopo = update_payload.get("escopo", "raca")
+    escopo = str(update_payload.get("escopo", "raca")).strip().lower()
+    raw_race = str(update_payload.get("raca", "")).strip().lower()
     target_id = str(update_payload.get("id", ""))
 
-    if escopo == "universal":
-        grupo = str(update_payload.get("grupo", ""))
+    if escopo == "universal" or raw_race in ("universal", "formas_universais_e_stack"):
+        grupo = str(update_payload.get("grupo") or update_payload.get("arvore") or "").strip()
         grp_obj = new_cat.get("formas_universais_e_stack", {}).get(grupo)
         if not grp_obj:
             raise KeyError(f"Grupo universal não encontrado: {grupo}")
@@ -1672,7 +1801,8 @@ def _extract_fprops_from_payload(payload: dict[str, Any]) -> dict[str, Any]:
 def add_form(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
     """Immutably insert a new transformation into the catalog with full validation."""
     new_cat = copy.deepcopy(catalog)
-    escopo = payload.get("escopo", "raca")
+    escopo = str(payload.get("escopo", "raca")).strip().lower()
+    raw_race = str(payload.get("raca", "")).strip().lower()
     target_id = str(payload.get("id", "")).strip().lower()
     if not target_id:
         raise ValueError("ID da transformação não pode ser vazio.")
@@ -1683,8 +1813,8 @@ def add_form(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]
         or clean_id.replace("_", " ").title()
     )
 
-    if escopo == "universal":
-        grupo = str(payload.get("grupo", "geral")).strip().lower() or "geral"
+    if escopo == "universal" or raw_race in ("universal", "formas_universais_e_stack"):
+        grupo = str(payload.get("grupo") or payload.get("arvore") or "geral").strip().lower() or "geral"
         univ_map = new_cat.setdefault("formas_universais_e_stack", {})
         if grupo not in univ_map:
             univ_map[grupo] = {
@@ -1791,13 +1921,14 @@ def add_form(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]
 def delete_form(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
     """Immutably remove a transformation from the catalog."""
     new_cat = copy.deepcopy(catalog)
-    escopo = payload.get("escopo", "raca")
+    escopo = str(payload.get("escopo", "raca")).strip().lower()
+    raw_race = str(payload.get("raca", "")).strip().lower()
     target_id = str(payload.get("id", "")).strip().lower()
     if not target_id:
         raise ValueError("ID da transformação a ser removida não pode ser vazio.")
 
-    if escopo == "universal":
-        grupo = str(payload.get("grupo", "")).strip().lower()
+    if escopo == "universal" or raw_race in ("universal", "formas_universais_e_stack"):
+        grupo = str(payload.get("grupo") or payload.get("arvore") or "").strip().lower()
         univ_map = new_cat.get("formas_universais_e_stack", {})
         if grupo not in univ_map:
             raise KeyError(f"Grupo universal '{grupo}' não encontrado.")
@@ -2407,48 +2538,560 @@ def auto_scale_tree(
     return new_cat
 
 
+def _is_raw_dmz_form_dict(item: dict[str, Any]) -> bool:
+    """Detect whether a dict is a raw DragonMineZ FormData JSON object (camelCase keys)."""
+    raw_keys = (
+        "strMultiplier",
+        "pwrMultiplier",
+        "defMultiplier",
+        "skpMultiplier",
+        "energyDrain",
+        "staminaDrain",
+        "unlockOnSkillLevel",
+        "auraColor",
+        "hairColor",
+        "customModel",
+    )
+    return "multiplicadores_detalhados" not in item and any(k in item for k in raw_keys)
+
+
+def _convert_raw_dmz_form(
+    form_key: str,
+    fprops: dict[str, Any],
+    group_key: str = "imported",
+    form_type: str = "",
+) -> dict[str, Any]:
+    raw_id = str(fprops.get("name") or form_key or "imported_form").strip()
+    fid = validate_form_key(raw_id) or f"form_{secrets.token_hex(3)}"
+    display = str(fprops.get("displayName") or fprops.get("nome") or fid.replace("_", " ").title()).strip()
+    lvl = int(fprops.get("unlockOnSkillLevel") or 1)
+    tp_num = int(fprops.get("tpCost") if fprops.get("tpCost") is not None else 0)
+    entry = _build_form_entry(
+        form_id=fid,
+        display_name=display,
+        group_key=group_key or "imported",
+        form_type=form_type or group_key or "superforms",
+        level=lvl,
+        tp_num=tp_num,
+        buy_from_master=bool(fprops.get("buyFromMaster", False)),
+        fprops=fprops,
+        is_universal=False,
+    )
+    entry["origin_hint"] = {"race": "", "tree": group_key or "imported"}
+    return entry
+
+
+DEFAULT_MERGE_SECTIONS: dict[str, bool] = {
+    "stats": True,
+    "progression": True,
+    "drains_mastery": True,
+    "visual": True,
+    "passives": True,
+    "requirements": True,
+    "race_defaults": True,
+}
+
+
+def _sanitize_tree_filename(raw_name: str, default_stem: str = "customforms") -> tuple[str, str]:
+    """Return `(stem, filename.json)` sanitized safely; blank defaults to `customforms.json`."""
+    raw = str(raw_name or "").strip()
+    if raw.lower().endswith(".json"):
+        raw = raw[:-5]
+    stem = re.sub(r"[^a-z0-9_-]", "_", raw.lower()).strip("_-")
+    if not stem:
+        stem = default_stem
+    return stem, f"{stem}.json"
+
+
+def _sanitize_race_id(raw_race: str) -> str:
+    clean = re.sub(r"[^a-z0-9_-]", "_", str(raw_race or "").strip().lower()).strip("_-")
+    return clean or "custom_race"
+
+
+def _make_race_shell(race_id: str, race_meta: dict[str, Any] | None = None, custom_name: str = "") -> dict[str, Any]:
+    meta = race_meta if isinstance(race_meta, dict) else {}
+    pt_name = custom_name.strip() or str(meta.get("nome_exibicao_pt") or meta.get("nome_exibicao") or resolve_race_friendly_name(race_id, "pt"))
+    en_name = custom_name.strip() or str(meta.get("nome_exibicao_en") or resolve_race_friendly_name(race_id, "en"))
+    return {
+        "id_raca": race_id,
+        "nome_exibicao": pt_name,
+        "nome_exibicao_pt": pt_name,
+        "nome_exibicao_en": en_name,
+        "total_formas": 0,
+        "total_arvores": 0,
+        "arvores_de_transformacao": {},
+        "stats": copy.deepcopy(meta.get("stats") or {}),
+        "defaults": copy.deepcopy(meta.get("defaults") or {}),
+    }
+
+
+def _recalculate_catalog_totals(cat: dict[str, Any]) -> None:
+    racas = cat.get("racas") or {}
+    total_forms = 0
+    for r_obj in racas.values():
+        trees = r_obj.get("arvores_de_transformacao") or {}
+        r_count = 0
+        for t_obj in trees.values():
+            f_len = len(t_obj.get("formas") or [])
+            t_obj["total_formas"] = f_len
+            r_count += f_len
+        r_obj["total_formas"] = r_count
+        r_obj["total_arvores"] = len(trees)
+        total_forms += r_count
+    for g_obj in (cat.get("formas_universais_e_stack") or {}).values():
+        total_forms += len(g_obj.get("formas") or [])
+    cat["total_racas"] = len(racas)
+    cat["total_transformacoes"] = total_forms
+
+
+def _merge_form_by_sections(
+    existing_form: dict[str, Any],
+    incoming_form: dict[str, Any],
+    merge_sections: dict[str, bool] | None = None,
+) -> dict[str, Any]:
+    """Immutably merge only user-selected categories from incoming_form into existing_form."""
+    sec = dict(DEFAULT_MERGE_SECTIONS)
+    if isinstance(merge_sections, dict):
+        for k, v in merge_sections.items():
+            if k in sec:
+                sec[k] = bool(v)
+
+    merged = copy.deepcopy(existing_form)
+    dirty = set(str(x) for x in merged.get("_dirty_fields", []) if x)
+
+    if sec["stats"]:
+        inc_m = copy.deepcopy(incoming_form.get("multiplicadores_detalhados") or {})
+        if inc_m:
+            cur_m = dict(merged.get("multiplicadores_detalhados") or {})
+            cur_m.update(inc_m)
+            merged["multiplicadores_detalhados"] = cur_m
+            merged["multiplicador_numerico_base"] = float(cur_m.get("forca_str", 1.0))
+            merged["multiplicador_bp"] = format_bp_string(cur_m)
+            for mk in inc_m:
+                dirty.add(f"multiplicadores_detalhados.{mk}")
+
+    if sec["progression"]:
+        for pk in ("custo_tp_numerico", "custo_tp", "nivel_habilidade", "comprar_no_mestre", "mestre", "mestre_nome"):
+            if pk in incoming_form:
+                merged[pk] = copy.deepcopy(incoming_form[pk])
+                dirty.add(pk)
+
+    if sec["drains_mastery"]:
+        if isinstance(incoming_form.get("drenos"), dict):
+            cur_d = dict(merged.get("drenos") or {})
+            cur_d.update(copy.deepcopy(incoming_form["drenos"]))
+            merged["drenos"] = cur_d
+            for dk in incoming_form["drenos"]:
+                dirty.add(f"drenos.{dk}")
+        if isinstance(incoming_form.get("maestria"), dict):
+            cur_mst = dict(merged.get("maestria") or {})
+            cur_mst.update(copy.deepcopy(incoming_form["maestria"]))
+            merged["maestria"] = cur_mst
+            for mk in incoming_form["maestria"]:
+                dirty.add(f"maestria.{mk}")
+
+    if sec["visual"]:
+        if isinstance(incoming_form.get("visual"), dict):
+            merged["visual"] = copy.deepcopy(incoming_form["visual"])
+            for vk in incoming_form["visual"]:
+                dirty.add(f"visual.{vk}")
+
+    if sec["passives"]:
+        if "efeitos_passivos" in incoming_form:
+            merged["efeitos_passivos"] = copy.deepcopy(incoming_form.get("efeitos_passivos") or [])
+            dirty.add("efeitos_passivos")
+        if "custos_itens" in incoming_form:
+            merged["custos_itens"] = copy.deepcopy(incoming_form.get("custos_itens") or {"ativacao": [], "duracao": []})
+            dirty.add("custos_itens")
+
+    if sec["requirements"]:
+        if isinstance(incoming_form.get("requisitos"), dict):
+            cur_r = dict(merged.get("requisitos") or {})
+            cur_r.update(copy.deepcopy(incoming_form["requisitos"]))
+            cur_r["incompativel_com"] = [
+                str(x).strip() for x in (cur_r.get("incompativel_com") or []) if str(x).strip()
+            ]
+            merged["requisitos"] = cur_r
+            for rk in incoming_form["requisitos"]:
+                dirty.add(f"requisitos.{rk}")
+
+    pinfo = compute_power_tier(merged)
+    merged["poder_base_original"] = pinfo["base_sum"]
+    merged["categoria_poder"] = pinfo["tier"]
+    merged["tier"] = pinfo["tier"]
+    merged["tier_label"] = pinfo["tier_label"]
+    merged["tier_rank_score"] = pinfo["rank_score"]
+    if dirty:
+        merged["_dirty_fields"] = sorted(dirty)
+    return merged
+
+
+def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
+    """Parse any supported JSON format into `{races, forms, universal_groups}` preserving race metadata."""
+    parsed = items_or_json
+    if isinstance(items_or_json, str):
+        clean_str = items_or_json.lstrip("\ufeff").strip()
+        try:
+            parsed = json.loads(clean_str)
+        except Exception as exc:
+            raise ValueError(f"Invalid JSON format for import: {exc}")
+
+    races_meta: dict[str, dict[str, Any]] = {}
+    universal_groups: dict[str, dict[str, Any]] = {}
+    candidates: list[dict[str, Any]] = []
+
+    if isinstance(parsed, dict):
+        matched_container = False
+        if isinstance(parsed.get("formas"), list):
+            matched_container = True
+            candidates.extend(parsed["formas"])
+        if isinstance(parsed.get("racas"), dict):
+            matched_container = True
+            for r_key, r_obj in parsed.get("racas", {}).items():
+                if not isinstance(r_obj, dict):
+                    continue
+                r_id = _sanitize_race_id(r_key)
+                r_meta = {
+                    "id_raca": r_id,
+                    "nome_exibicao": str(r_obj.get("nome_exibicao") or resolve_race_friendly_name(r_id, "pt")),
+                    "nome_exibicao_pt": str(r_obj.get("nome_exibicao_pt") or r_obj.get("nome_exibicao") or resolve_race_friendly_name(r_id, "pt")),
+                    "nome_exibicao_en": str(r_obj.get("nome_exibicao_en") or resolve_race_friendly_name(r_id, "en")),
+                    "defaults": copy.deepcopy(r_obj.get("defaults") or {}),
+                    "stats": copy.deepcopy(r_obj.get("stats") or {}),
+                    "trees": list((r_obj.get("arvores_de_transformacao") or {}).keys()),
+                }
+                races_meta[r_id] = r_meta
+                for t_key, t_obj in (r_obj.get("arvores_de_transformacao") or {}).items():
+                    if not isinstance(t_obj, dict):
+                        continue
+                    t_stem, _ = _sanitize_tree_filename(t_key, "customforms")
+                    for f in t_obj.get("formas", []):
+                        if isinstance(f, dict):
+                            f_copy = copy.deepcopy(f)
+                            f_copy["origin_hint"] = {"race": r_id, "tree": t_stem}
+                            f_copy["origin_race_meta"] = copy.deepcopy(r_meta)
+                            candidates.append(f_copy)
+        if isinstance(parsed.get("formas_universais_e_stack"), dict):
+            matched_container = True
+            for g_key, g_obj in parsed.get("formas_universais_e_stack", {}).items():
+                if not isinstance(g_obj, dict):
+                    continue
+                g_stem, g_file = _sanitize_tree_filename(g_key, "customforms")
+                universal_groups[g_stem] = {"arquivo": g_file, "tipo": str(g_obj.get("tipo") or g_stem)}
+                for f in g_obj.get("formas", []):
+                    if isinstance(f, dict):
+                        f_copy = copy.deepcopy(f)
+                        f_copy["origin_hint"] = {"race": "universal", "tree": g_stem}
+                        candidates.append(f_copy)
+        # Single race JSON object (e.g. character.json or exported race block)
+        if not matched_container and ("arvores_de_transformacao" in parsed or "id_raca" in parsed or "racialSkill" in parsed or "defaultBodyColor" in parsed):
+            matched_container = True
+            r_id = _sanitize_race_id(str(parsed.get("id_raca") or parsed.get("raceId") or parsed.get("name") or "custom_race"))
+            r_meta = {
+                "id_raca": r_id,
+                "nome_exibicao": str(parsed.get("nome_exibicao") or resolve_race_friendly_name(r_id, "pt")),
+                "nome_exibicao_pt": str(parsed.get("nome_exibicao_pt") or parsed.get("nome_exibicao") or resolve_race_friendly_name(r_id, "pt")),
+                "nome_exibicao_en": str(parsed.get("nome_exibicao_en") or resolve_race_friendly_name(r_id, "en")),
+                "defaults": copy.deepcopy(parsed.get("defaults") or {}),
+                "stats": copy.deepcopy(parsed.get("stats") or {}),
+                "trees": list((parsed.get("arvores_de_transformacao") or {}).keys()),
+            }
+            races_meta[r_id] = r_meta
+            for t_key, t_obj in (parsed.get("arvores_de_transformacao") or {}).items():
+                if isinstance(t_obj, dict):
+                    t_stem, _ = _sanitize_tree_filename(t_key, "customforms")
+                    for f in t_obj.get("formas", []):
+                        if isinstance(f, dict):
+                            f_copy = copy.deepcopy(f)
+                            f_copy["origin_hint"] = {"race": r_id, "tree": t_stem}
+                            f_copy["origin_race_meta"] = copy.deepcopy(r_meta)
+                            candidates.append(f_copy)
+        if isinstance(parsed.get("forms"), dict):
+            matched_container = True
+            grp_key, _ = _sanitize_tree_filename(str(parsed.get("groupName") or parsed.get("formType") or "customforms"))
+            f_type = str(parsed.get("formType") or grp_key).strip()
+            for fk, fv in parsed["forms"].items():
+                if isinstance(fv, dict):
+                    candidates.append(_convert_raw_dmz_form(str(fk), fv, group_key=grp_key, form_type=f_type))
+        elif isinstance(parsed.get("forms"), list):
+            matched_container = True
+            grp_key, _ = _sanitize_tree_filename(str(parsed.get("groupName") or parsed.get("formType") or "customforms"))
+            f_type = str(parsed.get("formType") or grp_key).strip()
+            for idx, fv in enumerate(parsed["forms"]):
+                if isinstance(fv, dict):
+                    if _is_raw_dmz_form_dict(fv):
+                        candidates.append(_convert_raw_dmz_form(str(fv.get("name") or f"form_{idx+1}"), fv, group_key=grp_key, form_type=f_type))
+                    else:
+                        candidates.append(fv)
+
+        if not matched_container:
+            if parsed.get("id"):
+                candidates.append(parsed)
+            elif parsed.get("name") or _is_raw_dmz_form_dict(parsed):
+                candidates.append(_convert_raw_dmz_form(str(parsed.get("name") or "imported_form"), parsed, group_key="customforms"))
+    elif isinstance(parsed, list):
+        for idx, elem in enumerate(parsed):
+            if isinstance(elem, dict):
+                if _is_raw_dmz_form_dict(elem):
+                    candidates.append(_convert_raw_dmz_form(str(elem.get("name") or f"form_{idx+1}"), elem, group_key="customforms"))
+                else:
+                    candidates.append(elem)
+
+    normalized_forms: list[dict[str, Any]] = []
+    for item in candidates:
+        if not isinstance(item, dict):
+            continue
+        origin_hint = copy.deepcopy(item.get("origin_hint") or {})
+        origin_race_meta = copy.deepcopy(item.get("origin_race_meta")) if isinstance(item.get("origin_race_meta"), dict) else None
+        if _is_raw_dmz_form_dict(item):
+            item = _convert_raw_dmz_form(str(item.get("name") or item.get("id") or "imported_form"), item, group_key=str(origin_hint.get("tree") or "customforms"))
+        if not item.get("id") and item.get("name"):
+            item = dict(item)
+            item["id"] = validate_form_key(str(item["name"]))
+        if item.get("id"):
+            norm = _normalize_loaded_entry(item, is_universal=bool(origin_hint.get("race") == "universal"))
+            if origin_hint:
+                norm["origin_hint"] = {
+                    "race": str(origin_hint.get("race") or origin_hint.get("race_id") or ""),
+                    "tree": str(origin_hint.get("tree") or origin_hint.get("tree_id") or "customforms"),
+                }
+            if origin_race_meta:
+                norm["origin_race_meta"] = origin_race_meta
+            normalized_forms.append(norm)
+
+    return {
+        "races": races_meta,
+        "forms": normalized_forms,
+        "universal_groups": universal_groups,
+    }
+
+
+def analyze_import_payload(catalog: dict[str, Any], items_or_json: Any) -> dict[str, Any]:
+    """Inspect an import payload against the current catalog without mutating anything."""
+    bundle = _extract_import_bundle(items_or_json)
+    cur_races = catalog.get("racas") or {}
+    cur_univ = catalog.get("formas_universais_e_stack") or {}
+
+    races_new: list[dict[str, Any]] = []
+    races_existing: list[dict[str, Any]] = []
+    for r_id, r_meta in bundle["races"].items():
+        r_forms_count = sum(1 for f in bundle["forms"] if (f.get("origin_hint") or {}).get("race") == r_id)
+        summary_r = {
+            "id_raca": r_id,
+            "nome_exibicao": r_meta.get("nome_exibicao_pt") or r_meta.get("nome_exibicao") or r_id,
+            "nome_exibicao_en": r_meta.get("nome_exibicao_en") or resolve_race_friendly_name(r_id, "en"),
+            "total_formas": r_forms_count,
+            "trees": list(r_meta.get("trees") or []),
+            "racial_skill": str((r_meta.get("defaults") or {}).get("racial_skill") or ""),
+        }
+        if r_id in cur_races:
+            races_existing.append(summary_r)
+        else:
+            races_new.append(summary_r)
+
+    forms_new: list[dict[str, Any]] = []
+    forms_conflicts: list[dict[str, Any]] = []
+    for f in bundle["forms"]:
+        hint = f.get("origin_hint") or {}
+        r_id = str(hint.get("race") or "")
+        t_id = str(hint.get("tree") or "customforms")
+        fid = str(f.get("id") or "")
+        existing_match = None
+        if r_id == "universal":
+            for ef in (cur_univ.get(t_id, {}).get("formas") or []):
+                if ef.get("id") == fid:
+                    existing_match = ef
+                    break
+        elif r_id and r_id in cur_races:
+            for ef in (cur_races[r_id].get("arvores_de_transformacao", {}).get(t_id, {}).get("formas") or []):
+                if ef.get("id") == fid:
+                    existing_match = ef
+                    break
+        entry_info = {
+            "id": fid,
+            "nome": f.get("nome") or fid,
+            "race": r_id,
+            "tree": t_id,
+            "incoming_bp": f.get("multiplicador_bp") or "",
+        }
+        if existing_match is not None:
+            entry_info["existing_name"] = existing_match.get("nome") or fid
+            entry_info["existing_bp"] = existing_match.get("multiplicador_bp") or ""
+            forms_conflicts.append(entry_info)
+        else:
+            forms_new.append(entry_info)
+
+    return {
+        "ok": True,
+        "total_races": len(bundle["races"]),
+        "total_forms": len(bundle["forms"]),
+        "races_new": races_new,
+        "races_existing": races_existing,
+        "forms_new": forms_new,
+        "forms_conflicts": forms_conflicts,
+        "universal_groups": list(bundle["universal_groups"].keys()),
+        "has_races": len(bundle["races"]) > 0,
+        "has_conflicts": len(forms_conflicts) > 0 or len(races_existing) > 0,
+    }
+
+
+def execute_smart_import(
+    catalog: dict[str, Any],
+    staging_dock: list[dict[str, Any]],
+    items_or_json: Any,
+    options: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+    """Import races and/or forms with verification scope, destination (direct vs staging), and granular merge."""
+    opts = options if isinstance(options, dict) else {}
+    bundle = _extract_import_bundle(items_or_json)
+    import_scope = str(opts.get("import_scope") or "all").strip().lower()
+    if import_scope not in ("all", "forms_only", "races_only"):
+        import_scope = "all"
+    destination = str(opts.get("destination") or "staging").strip().lower()
+    if destination not in ("staging", "direct"):
+        destination = "staging"
+    conflict_mode = str(opts.get("conflict_mode") or "merge").strip().lower()
+    if conflict_mode == "replace":
+        conflict_mode = "overwrite"
+    if conflict_mode not in ("merge", "overwrite", "skip", "rename"):
+        conflict_mode = "merge"
+    merge_sections = opts.get("merge_sections") if isinstance(opts.get("merge_sections"), dict) else None
+    create_missing_races = bool(opts.get("create_missing_races", True))
+    target_race_override = str(opts.get("target_race_override") or "").strip()
+    new_race_name = str(opts.get("new_race_name") or "").strip()
+    default_tree_stem, default_tree_file = _sanitize_tree_filename(str(opts.get("default_tree_filename") or "customforms"))
+
+    new_cat = copy.deepcopy(catalog)
+    new_dock = list(staging_dock)
+    summary = {
+        "races_created": 0,
+        "races_merged": 0,
+        "forms_staged": 0,
+        "forms_added": 0,
+        "forms_merged": 0,
+        "forms_overwritten": 0,
+        "forms_renamed": 0,
+        "forms_skipped": 0,
+    }
+
+    # 1. Process races when scope includes races
+    if import_scope in ("all", "races_only") and bundle["races"]:
+        racas_map = new_cat.setdefault("racas", {})
+        merge_race_defs = True if merge_sections is None else bool(merge_sections.get("race_defaults", True))
+        for r_id, r_meta in bundle["races"].items():
+            if r_id not in racas_map:
+                if create_missing_races or import_scope == "races_only":
+                    racas_map[r_id] = _make_race_shell(r_id, r_meta)
+                    summary["races_created"] += 1
+            else:
+                if conflict_mode == "overwrite":
+                    old_trees = copy.deepcopy(racas_map[r_id].get("arvores_de_transformacao") or {})
+                    shell = _make_race_shell(r_id, r_meta)
+                    shell["arvores_de_transformacao"] = old_trees
+                    racas_map[r_id] = shell
+                    summary["races_merged"] += 1
+                elif conflict_mode == "merge" and merge_race_defs:
+                    cur_def = dict(racas_map[r_id].get("defaults") or {})
+                    cur_def.update(copy.deepcopy(r_meta.get("defaults") or {}))
+                    racas_map[r_id]["defaults"] = cur_def
+                    if r_meta.get("stats"):
+                        cur_st = dict(racas_map[r_id].get("stats") or {})
+                        cur_st.update(copy.deepcopy(r_meta["stats"]))
+                        racas_map[r_id]["stats"] = cur_st
+                    summary["races_merged"] += 1
+
+    if import_scope == "races_only":
+        _recalculate_catalog_totals(new_cat)
+        return new_cat, new_dock, summary
+
+    # 2. Process forms
+    if destination == "staging":
+        for f in bundle["forms"]:
+            f_copy = copy.deepcopy(f)
+            f_copy.setdefault("staging_id", f"stg_{secrets.token_hex(4)}")
+            new_dock.append(f_copy)
+            summary["forms_staged"] += 1
+        _recalculate_catalog_totals(new_cat)
+        return new_cat, new_dock, summary
+
+    # Direct apply with conflict policy & granular merge
+    racas_map = new_cat.setdefault("racas", {})
+    univ_map = new_cat.setdefault("formas_universais_e_stack", {})
+    fallback_race = next(iter(racas_map.keys()), "saiyan")
+
+    for f in bundle["forms"]:
+        f_copy = copy.deepcopy(f)
+        hint = f_copy.get("origin_hint") or {}
+        if target_race_override:
+            t_race = "universal" if target_race_override == "universal" else _sanitize_race_id(target_race_override)
+        else:
+            raw_r = str(hint.get("race") or "").strip()
+            t_race = "universal" if raw_r == "universal" else (_sanitize_race_id(raw_r) if raw_r else fallback_race)
+
+        raw_tree = str(opts.get("default_tree_filename") or "").strip() if target_race_override else str(hint.get("tree") or default_tree_stem)
+        t_stem, t_file = _sanitize_tree_filename(raw_tree, default_tree_stem)
+
+        if t_race == "universal":
+            grp = univ_map.setdefault(t_stem, {"arquivo": t_file, "tipo": t_stem, "formas": []})
+            forms_list = grp["formas"]
+        else:
+            if t_race not in racas_map:
+                if create_missing_races or target_race_override:
+                    racas_map[t_race] = _make_race_shell(
+                        t_race,
+                        f_copy.get("origin_race_meta"),
+                        custom_name=new_race_name if target_race_override else "",
+                    )
+                    summary["races_created"] += 1
+                else:
+                    t_race = fallback_race
+                    racas_map.setdefault(t_race, _make_race_shell(t_race))
+            trees = racas_map[t_race].setdefault("arvores_de_transformacao", {})
+            t_obj = trees.setdefault(t_stem, {"arquivo": t_file, "tipo_habilidade": t_stem, "total_formas": 0, "formas": []})
+            forms_list = t_obj["formas"]
+
+        fid = str(f_copy.get("id") or "")
+        ex_idx = next((i for i, ef in enumerate(forms_list) if ef.get("id") == fid), None)
+        if ex_idx is not None:
+            if conflict_mode == "skip":
+                summary["forms_skipped"] += 1
+            elif conflict_mode == "overwrite":
+                forms_list[ex_idx] = f_copy
+                summary["forms_overwritten"] += 1
+            elif conflict_mode == "merge":
+                forms_list[ex_idx] = _merge_form_by_sections(forms_list[ex_idx], f_copy, merge_sections)
+                summary["forms_merged"] += 1
+            elif conflict_mode == "rename":
+                cand = f"{fid}_imported"
+                ctr = 1
+                e_ids = {ef.get("id") for ef in forms_list}
+                while cand in e_ids:
+                    cand = f"{fid}_imported_{ctr}"
+                    ctr += 1
+                f_copy["id"] = cand
+                f_copy["nome"] = f"{f_copy.get('nome', fid)} (Imported)"
+                forms_list.append(f_copy)
+                summary["forms_renamed"] += 1
+        else:
+            forms_list.append(f_copy)
+            summary["forms_added"] += 1
+
+    _recalculate_catalog_totals(new_cat)
+    return new_cat, new_dock, summary
+
+
 def import_to_staging(
     staging_dock: list[dict[str, Any]], items_or_json: Any
 ) -> tuple[list[dict[str, Any]], int]:
-    """Import forms into staging dock without affecting the active modpack tree."""
+    """Import forms (Capsule Studio packages, raw DragonMineZ form files, or single forms) into staging dock."""
+    bundle = _extract_import_bundle(items_or_json)
     new_dock = list(staging_dock)
     imported_count = 0
-
-    parsed = items_or_json
-    if isinstance(items_or_json, str):
-        try:
-            parsed = json.loads(items_or_json)
-        except Exception as exc:
-            raise ValueError(f"Formato JSON inválido para importação: {exc}")
-
-    candidates: list[dict[str, Any]] = []
-    if isinstance(parsed, dict):
-        if "formas" in parsed and isinstance(parsed["formas"], list):
-            candidates.extend(parsed["formas"])
-        elif "racas" in parsed:
-            for r_key, r_obj in parsed.get("racas", {}).items():
-                for t_key, t_obj in r_obj.get("arvores_de_transformacao", {}).items():
-                    for f in t_obj.get("formas", []):
-                        f_copy = copy.deepcopy(f)
-                        f_copy["origin_hint"] = {"race": r_key, "tree": t_key}
-                        candidates.append(f_copy)
-            for g_key, g_obj in parsed.get("formas_universais_e_stack", {}).items():
-                for f in g_obj.get("formas", []):
-                    f_copy = copy.deepcopy(f)
-                    f_copy["origin_hint"] = {"race": "universal", "tree": g_key}
-                    candidates.append(f_copy)
-        elif "id" in parsed:
-            candidates.append(parsed)
-    elif isinstance(parsed, list):
-        candidates.extend(parsed)
-
-    for item in candidates:
-        if isinstance(item, dict) and item.get("id"):
-            normalized = _normalize_loaded_entry(item, is_universal=False)
-            normalized.setdefault("staging_id", f"stg_{secrets.token_hex(4)}")
-            new_dock.append(normalized)
-            imported_count += 1
-
+    for item in bundle["forms"]:
+        f_copy = copy.deepcopy(item)
+        f_copy.setdefault("staging_id", f"stg_{secrets.token_hex(4)}")
+        new_dock.append(f_copy)
+        imported_count += 1
     return new_dock, imported_count
 
 
@@ -2457,11 +3100,14 @@ def allocate_from_staging(
     staging_dock: list[dict[str, Any]],
     staging_id: str,
     target_race: str,
-    target_tree: str,
+    target_tree: str = "",
     target_index: int | None = None,
-    conflict_strategy: str = "replace",  # 'replace', 'merge', 'rename'
+    conflict_strategy: str = "replace",  # 'replace'/'overwrite', 'merge', 'rename', 'skip'
+    merge_sections: dict[str, bool] | None = None,
+    new_race_name: str = "",
+    tree_filename: str = "",
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
-    """Allocate an item from staging dock into the active working tree."""
+    """Allocate an item from staging dock into the active working tree (with optional new race, custom .json, and granular merge)."""
     new_cat = copy.deepcopy(catalog)
     new_dock = list(staging_dock)
 
@@ -2475,45 +3121,52 @@ def allocate_from_staging(
     item = copy.deepcopy(new_dock.pop(item_idx))
     form_id = item["id"]
 
+    t_stem, t_file = _sanitize_tree_filename(tree_filename or target_tree, "customforms")
+    clean_strategy = "overwrite" if conflict_strategy == "replace" else str(conflict_strategy or "overwrite").lower()
+
     is_univ = target_race in ("universal", "formas_universais_e_stack")
     if is_univ:
         univ_map = new_cat.setdefault("formas_universais_e_stack", {})
-        if target_tree not in univ_map:
-            univ_map[target_tree] = {
-                "arquivo": f"{target_tree}.json",
-                "tipo": target_tree,
+        if t_stem not in univ_map:
+            univ_map[t_stem] = {
+                "arquivo": t_file,
+                "tipo": t_stem,
                 "formas": [],
             }
-        forms_list = univ_map[target_tree]["formas"]
+        forms_list = univ_map[t_stem]["formas"]
     else:
+        clean_race = _sanitize_race_id(target_race)
         racas_map = new_cat.setdefault("racas", {})
-        if target_race not in racas_map:
-            racas_map[target_race] = {
-                "id_raca": target_race,
-                "nome_exibicao": resolve_race_friendly_name(target_race),
-                "total_formas": 0,
-                "total_arvores": 0,
-                "arvores_de_transformacao": {},
-            }
-        race_obj = racas_map[target_race]
+        if clean_race not in racas_map:
+            racas_map[clean_race] = _make_race_shell(
+                clean_race,
+                item.get("origin_race_meta"),
+                custom_name=new_race_name,
+            )
+        race_obj = racas_map[clean_race]
         trees = race_obj.setdefault("arvores_de_transformacao", {})
-        if target_tree not in trees:
-            trees[target_tree] = {
-                "arquivo": f"{target_tree}.json",
-                "tipo_habilidade": target_tree,
+        if t_stem not in trees:
+            trees[t_stem] = {
+                "arquivo": t_file,
+                "tipo_habilidade": t_stem,
                 "total_formas": 0,
                 "formas": [],
             }
-            race_obj["total_arvores"] = len(trees)
-        forms_list = trees[target_tree]["formas"]
+        forms_list = trees[t_stem]["formas"]
 
     existing_idx = next((i for i, f in enumerate(forms_list) if f["id"] == form_id), None)
     if existing_idx is not None:
-        if conflict_strategy == "replace":
+        if clean_strategy == "skip":
+            pass
+        elif clean_strategy == "overwrite":
             forms_list[existing_idx] = item
-        elif conflict_strategy == "merge":
-            forms_list[existing_idx] = _merge_single_form_changes(forms_list[existing_idx], item)
-        elif conflict_strategy == "rename":
+        elif clean_strategy == "merge":
+            forms_list[existing_idx] = (
+                _merge_form_by_sections(forms_list[existing_idx], item, merge_sections)
+                if merge_sections is not None
+                else _merge_single_form_changes(forms_list[existing_idx], item)
+            )
+        elif clean_strategy == "rename":
             candidate = f"{form_id}_custom"
             ctr = 1
             e_ids = {f["id"] for f in forms_list}
@@ -2532,18 +3185,118 @@ def allocate_from_staging(
         else:
             forms_list.append(item)
 
-    if not is_univ:
-        race_obj = new_cat["racas"][target_race]
-        race_obj["arvores_de_transformacao"][target_tree]["total_formas"] = len(forms_list)
-        race_obj["total_formas"] = sum(
-            len(t["formas"]) for t in race_obj["arvores_de_transformacao"].values()
-        )
-    new_cat["total_transformacoes"] = sum(
-        sum(len(t["formas"]) for t in r.get("arvores_de_transformacao", {}).values())
-        for r in new_cat.get("racas", {}).values()
-    ) + sum(len(g.get("formas", [])) for g in new_cat.get("formas_universais_e_stack", {}).values())
-
+    _recalculate_catalog_totals(new_cat)
     return new_cat, new_dock, item
+
+
+def allocate_all_from_staging(
+    catalog: dict[str, Any],
+    staging_dock: list[dict[str, Any]],
+    options: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+    """Batch-allocate all staged items either to their original race/.json IDs or to a single target (default customforms.json)."""
+    opts = options if isinstance(options, dict) else {}
+    target_mode = str(opts.get("target_mode") or "preserve_origin").strip().lower()
+    if target_mode not in ("preserve_origin", "single_target"):
+        target_mode = "preserve_origin"
+
+    conflict_strategy = str(opts.get("conflict_strategy") or "merge").strip().lower()
+    if conflict_strategy == "replace":
+        conflict_strategy = "overwrite"
+    if conflict_strategy not in ("overwrite", "skip", "rename", "merge"):
+        conflict_strategy = "merge"
+
+    merge_sections = opts.get("merge_sections") if isinstance(opts.get("merge_sections"), dict) else None
+    create_missing_races = bool(opts.get("create_missing_races", True))
+    target_race_opt = str(opts.get("target_race") or "").strip()
+    new_race_name = str(opts.get("new_race_name") or "").strip()
+    tree_stem_opt, tree_file_opt = _sanitize_tree_filename(str(opts.get("tree_filename") or opts.get("target_tree") or "customforms"))
+
+    new_cat = copy.deepcopy(catalog)
+    racas_map = new_cat.setdefault("racas", {})
+    univ_map = new_cat.setdefault("formas_universais_e_stack", {})
+    fallback_race = next(iter(racas_map.keys()), "saiyan")
+
+    summary = {
+        "allocated": 0,
+        "merged": 0,
+        "overwritten": 0,
+        "renamed": 0,
+        "skipped": 0,
+        "races_created": 0,
+    }
+
+    for raw_item in staging_dock:
+        item = copy.deepcopy(raw_item)
+        hint = item.get("origin_hint") or {}
+        if target_mode == "single_target":
+            t_race = "universal" if target_race_opt == "universal" else _sanitize_race_id(target_race_opt or fallback_race)
+            t_stem, t_file = tree_stem_opt, tree_file_opt
+        else:
+            raw_r = str(hint.get("race") or "").strip()
+            t_race = "universal" if raw_r == "universal" else (_sanitize_race_id(raw_r) if raw_r else _sanitize_race_id(target_race_opt or fallback_race))
+            t_stem, t_file = _sanitize_tree_filename(str(hint.get("tree") or ""), "customforms")
+
+        if t_race == "universal":
+            grp = univ_map.setdefault(t_stem, {"arquivo": t_file, "tipo": t_stem, "formas": []})
+            forms_list = grp["formas"]
+        else:
+            if t_race not in racas_map:
+                if create_missing_races or target_mode == "single_target":
+                    racas_map[t_race] = _make_race_shell(
+                        t_race,
+                        item.get("origin_race_meta"),
+                        custom_name=new_race_name if target_mode == "single_target" else "",
+                    )
+                    summary["races_created"] += 1
+                else:
+                    t_race = fallback_race
+                    racas_map.setdefault(t_race, _make_race_shell(t_race))
+            elif conflict_strategy == "merge" and (merge_sections is None or merge_sections.get("race_defaults", True)):
+                rmeta = item.get("origin_race_meta")
+                if isinstance(rmeta, dict) and rmeta.get("defaults"):
+                    cur_def = dict(racas_map[t_race].get("defaults") or {})
+                    for dk, dv in rmeta["defaults"].items():
+                        if dv not in (None, "") and not cur_def.get(dk):
+                            cur_def[dk] = dv
+                    racas_map[t_race]["defaults"] = cur_def
+            trees = racas_map[t_race].setdefault("arvores_de_transformacao", {})
+            t_obj = trees.setdefault(t_stem, {"arquivo": t_file, "tipo_habilidade": t_stem, "total_formas": 0, "formas": []})
+            forms_list = t_obj["formas"]
+
+        fid = str(item.get("id") or "")
+        ex_idx = next((i for i, ef in enumerate(forms_list) if ef.get("id") == fid), None)
+        if ex_idx is not None:
+            if conflict_strategy == "skip":
+                summary["skipped"] += 1
+            elif conflict_strategy == "overwrite":
+                forms_list[ex_idx] = item
+                summary["overwritten"] += 1
+            elif conflict_strategy == "merge":
+                forms_list[ex_idx] = _merge_form_by_sections(forms_list[ex_idx], item, merge_sections)
+                summary["merged"] += 1
+            elif conflict_strategy == "rename":
+                cand = f"{fid}_custom"
+                ctr = 1
+                e_ids = {ef.get("id") for ef in forms_list}
+                while cand in e_ids:
+                    cand = f"{fid}_custom_{ctr}"
+                    ctr += 1
+                item["id"] = cand
+                item["nome"] = f"{item.get('nome', fid)} (Custom)"
+                forms_list.append(item)
+                summary["renamed"] += 1
+        else:
+            forms_list.append(item)
+            summary["allocated"] += 1
+
+    _recalculate_catalog_totals(new_cat)
+    return new_cat, [], summary
+
+
+def clear_staging_dock() -> list[dict[str, Any]]:
+    """Return an empty staging dock list (immutably)."""
+    return []
 
 
 def remove_from_staging(
@@ -2785,6 +3538,24 @@ def validate_integrity(
     }
 
 
+def update_race_racial_skill(
+    catalog: dict[str, Any], race_id: str, racial_skill: str
+) -> dict[str, Any]:
+    """Return a NEW catalog with the race's character.json racialSkill updated."""
+    new_cat = copy.deepcopy(catalog)
+    r_key = str(race_id or "").strip().lower()
+    race_obj = new_cat.get("racas", {}).get(r_key)
+    if not race_obj:
+        raise KeyError(f"Raça não encontrada: {r_key}")
+    defaults = dict(race_obj.get("defaults") or {})
+    clean_skill = str(racial_skill or "").strip()
+    if defaults.get("racial_skill") != clean_skill:
+        defaults["racial_skill"] = clean_skill
+        defaults["_racial_skill_dirty"] = True
+        race_obj["defaults"] = defaults
+    return new_cat
+
+
 __all__ = [
     "CUSTOM_FORM_NAMES",
     "DEFAULT_DESKTOP_DIR",
@@ -2827,6 +3598,7 @@ __all__ = [
     "reorder_forms",
     "reorder_groups",
     "resolve_race_friendly_name",
+    "update_race_racial_skill",
     "validate_allowed_path",
     "validate_form_key",
     "validate_integrity",

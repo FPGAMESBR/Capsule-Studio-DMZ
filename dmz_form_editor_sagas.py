@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from typing import Any
 import zipfile
 
@@ -38,6 +39,25 @@ SAGA_FRIENDLY_NAMES: dict[str, str] = {
     "bloodline_taimujin_saga": "Linhagem: Taimujin (Hit)",
     "bleach_awakening": "Bleach: Despertar",
     "bleach_lost_agent": "Bleach: Agente Perdido",
+    "bl_arc_substitute": "Bleach: Substituto Shinigami",
+    "bl_arc_soul_society": "Bleach: Soul Society",
+    "bl_arc_arrancar": "Bleach: Arrancar",
+    "bl_arc_hueco_mundo": "Bleach: Hueco Mundo",
+    "bl_arc_fake_karakura": "Bleach: Falsa Karakura",
+    "bl_arc_pendulum": "Bleach: Pêndulo (Turn Back The Pendulum)",
+    "bl_arc_lost_agent": "Bleach: Agente Perdido (Fullbringer)",
+    "bl_arc_tybw_1": "Bleach: Guerra Sangrenta dos Mil Anos (Parte 1)",
+    "bl_arc_tybw_2": "Bleach: Guerra Sangrenta dos Mil Anos (Parte 2)",
+    "bl_arc_tybw_3": "Bleach: Guerra Sangrenta dos Mil Anos (Parte 3)",
+    "bl_arc_tybw_4": "Bleach: Guerra Sangrenta dos Mil Anos (Parte 4)",
+    "android21_saga": "Saga Androide 21",
+    "bardock_saga": "Saga Bardock",
+    "classic_films_saga": "Saga Filmes Clássicos",
+    "gt_black_star_saga": "Saga DBGT: Esferas Estrela Negra",
+    "heroes_saga": "Saga Super Dragon Ball Heroes",
+    "plan_saiyans_saga": "Saga Plano de Erradicação dos Saiyajins",
+    "super_hero_saga": "Saga DBS: Super Hero",
+    "time_patrol_saga": "Saga Patrulha do Tempo (Xenoverse)",
     "soul_reaper_trials": "Provas Shinigami (Soul Reaper Trials)",
     "fullbring_trials": "Provas Fullbringer (Fullbring Trials)",
     "visored_trials": "Provas Visored (Visored Trials)",
@@ -142,12 +162,15 @@ def _scan_jar_sagas(
     translations: dict[str, str],
     quests_by_saga: dict[str, dict[int, str]],
 ) -> None:
-    jar_names = (
-        "dragonminez-2.2.1.jar",
-        "dmzrevamp-2.2.4.jar",
-        "dmzsparking-1.5.0.9.1.jar",
-        "dmzultra-0.4.1.jar",
-    )
+    try:
+        jar_names = sorted(
+            fn
+            for fn in os.listdir(mods_dir)
+            if fn.lower().endswith(".jar")
+            and any(tok in fn.lower() for tok in ("dragonminez", "dmzultra", "dmzrevamp", "dmzsparking"))
+        )
+    except OSError:
+        jar_names = []
     folder_to_saga: dict[str, str] = {
         "saga_u6": "u7vsu6_saga",
         "saga_soul_reaper": "soul_reaper_trials",
@@ -162,9 +185,16 @@ def _scan_jar_sagas(
         try:
             with zipfile.ZipFile(jar_path, "r") as zf:
                 names = zf.namelist()
-                # Pass 1: map questFolder -> sagaId
+                # Pass 1: map questFolder -> sagaId + allies/talk sagas (dmzultra 0.6.2+)
                 for member in names:
                     if "/sagas/" in member and member.endswith(".json") and "/geo/" not in member:
+                        if "/talk/sagas/" in member:
+                            parts = member.split("/")
+                            if len(parts) >= 5:
+                                sid_talk = parts[4].strip()
+                                if sid_talk:
+                                    quests_by_saga.setdefault(sid_talk, {}).setdefault(1, "Início da Saga")
+                            continue
                         try:
                             sdoc = json.loads(zf.read(member))
                         except (OSError, json.JSONDecodeError):
@@ -173,6 +203,10 @@ def _scan_jar_sagas(
                         qfolder = str(sdoc.get("questFolder") or "").strip()
                         if sid and qfolder:
                             folder_to_saga[qfolder] = sid
+                    elif member.startswith("data/dmzultra/allies/") and member.endswith(".json"):
+                        sid_ally = os.path.splitext(os.path.basename(member))[0].strip()
+                        if sid_ally:
+                            quests_by_saga.setdefault(sid_ally, {}).setdefault(1, "Missão 1")
 
                 # Pass 2: read quest JSONs inside saga_* folders
                 for member in names:
@@ -218,6 +252,32 @@ def extract_modpack_sagas(
         _scan_jar_sagas(
             os.path.join(instance_dir, "mods"), translations, quests_by_saga
         )
+
+    # Também carrega sagas embutidas extraídas dos JARs (sagas_catalog.json)
+    base_res_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    bundled_sagas_path = os.path.join(
+        base_res_dir,
+        "assets",
+        "dmz_bundled_cache",
+        "sagas_catalog.json",
+    )
+    if os.path.isfile(bundled_sagas_path):
+        try:
+            with open(bundled_sagas_path, "r", encoding="utf-8") as fh:
+                bundled_list = json.load(fh)
+            if isinstance(bundled_list, list):
+                for item in bundled_list:
+                    sid_raw = str(item.get("id") or "").strip()
+                    if not sid_raw:
+                        continue
+                    if ":" in sid_raw:
+                        s_base, qpart = sid_raw.split(":", 1)
+                        if qpart.isdigit():
+                            quests_by_saga.setdefault(s_base, {}).setdefault(int(qpart), f"Missão {qpart}")
+                    else:
+                        quests_by_saga.setdefault(sid_raw, {}).setdefault(1, "Missão 1")
+        except (OSError, json.JSONDecodeError):
+            pass
 
     used_values = _collect_used_sagas(catalog)
     custom_bare_sagas: list[str] = []

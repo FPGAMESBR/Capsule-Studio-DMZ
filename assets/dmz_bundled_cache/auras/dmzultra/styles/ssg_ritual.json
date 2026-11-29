@@ -2,15 +2,35 @@
   "extends": "ssg",
   "name": "Super Saiyan God ritual",
   "kind": "canon",
+  "colors": {
+    "skin": "#FFA236",
+    "inner": "#FFC860",
+    "core": "#FFF4D6",
+    "edge": "#FF6A2A",
+    "edgeAmount": 0.3
+  },
   "shape": {
     "smooth": 0.85,
-    "calm": 0.12
+    "calm": 0.1,
+    "wild": 0.6,
+    "tongues": 0.7,
+    "lines": 0.5,
+    "width": 0.95,
+    "height": 1.0
   },
   "flicker": {
     "rate": 18,
     "depth": 0.12,
     "pulse": 0.2,
     "pulseRate": 0.8
+  },
+  "shell": {
+    "scale": 0.6,
+    "power": 0.8,
+    "skin": "#FFE08A",
+    "inner": "#FFFFFF",
+    "core": "#FFFFFF",
+    "smooth": 0.8
   },
   "particles": [
     {
@@ -24,6 +44,13 @@
       "kind": "orbit",
       "color": "#FFE0A0",
       "rate": 0.5
+    },
+    {
+      "kind": "rise",
+      "color": "#FFD27A",
+      "rate": 0.35,
+      "rise": 0.08,
+      "life": 34
     }
   ],
   "ornaments": [
@@ -34,5 +61,16 @@
       "speed": 0.6,
       "alpha": 0.6
     }
-  ]
+  ],
+  "ground": {
+    "color": "#FFB040",
+    "glow": 1.2,
+    "cracks": 0.0,
+    "ripples": 40
+  },
+  "power": {
+    "width": 0.28,
+    "height": 0.62,
+    "rest": 1.0
+  }
 }

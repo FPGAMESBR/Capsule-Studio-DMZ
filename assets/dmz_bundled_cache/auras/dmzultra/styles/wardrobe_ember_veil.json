@@ -1,0 +1,39 @@
+{
+  "name": "Ember Veil",
+  "kind": "invented",
+  "colors": {
+    "skin": "#E8562A",
+    "inner": "#FF9A3C",
+    "core": "#FFE6A8",
+    "edge": "#7A1E10",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "tongues": 1.45,
+    "rise": 0.7,
+    "peel": 0.35,
+    "wild": 0.25,
+    "smooth": 0.35
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FFB04A",
+      "rate": 0.4,
+      "life": 30
+    },
+    {
+      "kind": "smoke",
+      "color": "#3A2420",
+      "rate": 0.12,
+      "life": 40
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#FF7A30",
+      "alpha": 0.45
+    }
+  ]
+}

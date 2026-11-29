@@ -8,6 +8,10 @@
     "*/frostgodforms/golden": "golden_frieza",
     "*/godki/divineki": "divine_ki",
     "*/godki/godki": "god_ki",
+    "*/godki/rage": "divres_rage",
+    "*/godki/primalgod": "divres_primalgod",
+    "*/godki/awakenedheir": "divres_awakenedheir",
+    "*/godki/stolendivinity": "divres_stolendivinity",
     "*/kaioken/x10": "kaioken",
     "*/kaioken/x100": "kaioken_x100",
     "*/kaioken/x2": "kaioken",
@@ -84,6 +88,15 @@
     "bioandroid/genometaimujin/taimujinstrain1": "genome",
     "bioandroid/genometaimujin/taimujinstrain2": "genome",
     "bioandroid/genometaimujin/taimujinstrain3": "genome",
+    "bioandroid/genomeheeter/heeterstrain1": "genome",
+    "bioandroid/genomeheeter/heeterstrain2": "genome",
+    "bioandroid/genomeheeter/heeterstrain3": "genome",
+    "bioandroid/genomecerealian/cerealianstrain1": "genome",
+    "bioandroid/genomecerealian/cerealianstrain2": "genome",
+    "bioandroid/genomecerealian/cerealianstrain3": "genome",
+    "bioandroid/genometuffle/tufflestrain1": "genome",
+    "bioandroid/genometuffle/tufflestrain2": "genome",
+    "bioandroid/genometuffle/tufflestrain3": "genome",
     "bioandroid/legendaryforms/xeno": "cell_xeno",
     "bioandroid/legendaryforms/xenofp": "cell_xeno",
     "bioandroid/legendaryforms/xenomax": "cell_xeno",
@@ -298,7 +311,9 @@
     "taimujin/ravagerforms/chronoravager": "taimujin_ravager",
     "taimujin/taimujinforms/chronofocus": "taimujin_focus",
     "taimujin/taimujinforms/eternalassassin": "taimujin_focus",
-    "taimujin/taimujinforms/timebreaker": "taimujin_focus"
+    "taimujin/taimujinforms/timebreaker": "taimujin_focus",
+    "shinjin/godki/godki": "shinjin_divine",
+    "shinjin/godki/divineki": "shinjin_divine"
   },
   "groups": {
     "*/beast": "beast",
@@ -331,6 +346,9 @@
     "bioandroid/genomesaiyan": "genome",
     "bioandroid/genomesphinxian": "genome",
     "bioandroid/genometaimujin": "genome",
+    "bioandroid/genomeheeter": "genome",
+    "bioandroid/genomecerealian": "genome",
+    "bioandroid/genometuffle": "genome",
     "bioandroid/legendaryforms": "cell_xeno",
     "bioandroid/parasiteforms": "tuffle",
     "demon/makaioshinforms": "demon_makaioshin",
@@ -396,7 +414,8 @@
     "taimujin/godforms": "taimujin_god",
     "taimujin/legendaryforms": "taimujin_torn",
     "taimujin/ravagerforms": "taimujin_ravager",
-    "taimujin/taimujinforms": "taimujin_focus"
+    "taimujin/taimujinforms": "taimujin_focus",
+    "shinjin/shinjinforms": "shinjin_divine"
   },
   "races": {
     "angel": "angel_base",
@@ -413,6 +432,7 @@
     "saiyan": "saiyan_base",
     "seiunjin": "seiunjin_base",
     "sekhari": "sekhari_base",
+    "shinjin": "shinjin_base",
     "sphinxian": "sphinxian_base",
     "taimujin": "taimujin_base"
   },
@@ -425,7 +445,9 @@
     ],
     "groups": [
       "*/visoredmask",
-      "bioandroid/genomesoulreaper"
+      "bioandroid/genomesoulreaper",
+      "bioandroid/genomequincy",
+      "bioandroid/genomehollow"
     ]
   },
   "named": {
@@ -435,7 +457,13 @@
     "hit": "hit"
   },
   "accents": {
-    "evil_eye": "demon_evil_eye"
+    "evil_eye": "demon_evil_eye",
+    "villainous": "time_patrol_villainous",
+    "legend": "legend_resonance",
+    "legend_surge": "legend_surge",
+    "pride": "pride_destroyer",
+    "pride_high": "pride_destroyer_high",
+    "pride_full": "pride_destroyer_full"
   },
   "styles": {
     "android": {
@@ -1511,6 +1539,248 @@
           "alpha": 0.45
         }
       ]
+    },
+    "divres_awakenedheir": {
+      "extends": "god_ki",
+      "name": "Awakened Heir",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FF8FD0",
+        "inner": "#FFD8EE",
+        "core": "#FFFFFF",
+        "edge": "#FFF2C0",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "smooth": 0.85,
+        "calm": 0.25,
+        "wild": 0.45,
+        "tongues": 0.75
+      },
+      "flicker": {
+        "rate": 14,
+        "depth": 0.07
+      },
+      "particles": [
+        {
+          "kind": "petal",
+          "color": "#FFD8EE",
+          "rate": 0.25,
+          "life": 34
+        },
+        {
+          "kind": "mote",
+          "color": "#FFF2C0",
+          "rate": 0.2,
+          "life": 30
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "halo",
+          "color": "#FFF2C0",
+          "alpha": 0.6
+        },
+        {
+          "kind": "haze",
+          "color": "#FF8FD0",
+          "alpha": 0.4
+        }
+      ],
+      "ground": {
+        "color": "#FF8FD0",
+        "glow": 0.7,
+        "cracks": 0.0
+      },
+      "sound": {
+        "pitch": 1.15,
+        "volume": 0.6
+      }
+    },
+    "divres_primalgod": {
+      "extends": "god_ki",
+      "name": "Primal God",
+      "kind": "invented",
+      "colors": {
+        "skin": "#7CFFB0",
+        "inner": "#E8F7A0",
+        "core": "#FFFFFF",
+        "edge": "#5CFF7A",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "smooth": 0.8,
+        "calm": 0.3,
+        "wild": 0.4,
+        "tongues": 0.8,
+        "height": 1.12,
+        "width": 1.1
+      },
+      "flicker": {
+        "rate": 12,
+        "depth": 0.06
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#E8F7A0",
+          "rate": 0.3,
+          "life": 36
+        },
+        {
+          "kind": "rise",
+          "color": "#7CFFB0",
+          "rate": 0.2,
+          "life": 28
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#5CFF7A",
+          "alpha": 0.5
+        },
+        {
+          "kind": "rings",
+          "color": "#E8F7A0",
+          "alpha": 0.5
+        }
+      ],
+      "ground": {
+        "color": "#7CFFB0",
+        "glow": 0.9,
+        "cracks": 0.3
+      },
+      "sound": {
+        "pitch": 0.8,
+        "volume": 0.75
+      }
+    },
+    "divres_rage": {
+      "extends": "god_ki",
+      "name": "Super Saiyan Rage",
+      "kind": "canon",
+      "colors": {
+        "skin": "#FFD84A",
+        "inner": "#FFF3B0",
+        "core": "#FFFFFF",
+        "edge": "#5FD8FF",
+        "edgeAmount": 0.55
+      },
+      "shape": {
+        "smooth": 0.45,
+        "calm": 0.0,
+        "wild": 1.1,
+        "tongues": 1.3,
+        "height": 1.05,
+        "width": 1.0
+      },
+      "flicker": {
+        "rate": 26,
+        "depth": 0.12,
+        "pulse": 0.25,
+        "pulseRate": 2.4
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#7FE3FF",
+        "rate": 0.65
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#7FE3FF",
+          "rate": 0.4,
+          "life": 14
+        },
+        {
+          "kind": "ember",
+          "color": "#FFE36A",
+          "rate": 0.3,
+          "rise": 0.05
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#5FD8FF",
+          "alpha": 0.4
+        }
+      ],
+      "ground": {
+        "color": "#FFD84A",
+        "glow": 1.0,
+        "cracks": 0.8
+      },
+      "sound": {
+        "pitch": 0.95,
+        "volume": 0.8
+      }
+    },
+    "divres_stolendivinity": {
+      "extends": "god_ki",
+      "name": "Stolen Divinity",
+      "kind": "invented",
+      "colors": {
+        "skin": "#F06AB8",
+        "inner": "#3A0A2A",
+        "core": "#FFF2C0",
+        "edge": "#FFF2C0",
+        "edgeAmount": 0.6
+      },
+      "shape": {
+        "smooth": 0.5,
+        "calm": 0.05,
+        "wild": 0.9,
+        "tongues": 1.2,
+        "height": 1.0
+      },
+      "flicker": {
+        "rate": 22,
+        "depth": 0.12,
+        "pulse": 0.2,
+        "pulseRate": 2.0
+      },
+      "lightning": {
+        "mode": "charge",
+        "color": "#FFF2C0",
+        "rate": 0.4
+      },
+      "particles": [
+        {
+          "kind": "steam",
+          "color": "#D9A3C4",
+          "rate": 0.3,
+          "life": 26
+        },
+        {
+          "kind": "ember",
+          "color": "#F06AB8",
+          "rate": 0.3,
+          "rise": 0.05
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "crown",
+          "color": "#FFF2C0",
+          "alpha": 0.55
+        },
+        {
+          "kind": "haze",
+          "color": "#F06AB8",
+          "alpha": 0.45
+        }
+      ],
+      "ground": {
+        "color": "#F06AB8",
+        "glow": 0.9,
+        "cracks": 0.6
+      },
+      "sound": {
+        "pitch": 1.25,
+        "volume": 0.7
+      }
     },
     "dragon_clan": {
       "name": "Dragon Clan",
@@ -2941,6 +3211,67 @@
         "pitch": 1.2
       }
     },
+    "legend_resonance": {
+      "name": "Legendary Resonance",
+      "kind": "invented",
+      "colors": {
+        "skin": "#7ACB3A",
+        "inner": "#1E4A12",
+        "core": "#D8FFC0",
+        "edge": "#7ACB3A",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "tongues": 1.1
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#9CFF4A",
+          "rate": 0.3,
+          "rise": 0.06
+        },
+        {
+          "kind": "spark",
+          "color": "#C8FF8A",
+          "rate": 0.2
+        }
+      ]
+    },
+    "legend_surge": {
+      "name": "Legendary Surge",
+      "kind": "invented",
+      "colors": {
+        "skin": "#9CFF4A",
+        "inner": "#1E4A12",
+        "core": "#E6FFD0",
+        "edge": "#9CFF4A",
+        "edgeAmount": 0.7
+      },
+      "shape": {
+        "tongues": 1.4
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#C8FF8A",
+          "rate": 0.6
+        },
+        {
+          "kind": "ember",
+          "color": "#7CFF5A",
+          "rate": 0.45
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "orbit",
+          "color": "#9CFF4A",
+          "color2": "#E6FFD0",
+          "alpha": 0.8
+        }
+      ]
+    },
     "lssj": {
       "name": "Legendary Super Saiyan",
       "kind": "canon",
@@ -3999,6 +4330,89 @@
         }
       ]
     },
+    "pride_destroyer": {
+      "name": "Destroyer's Pride",
+      "kind": "invented",
+      "colors": {
+        "skin": "#B04CFF",
+        "inner": "#3A0E6A",
+        "core": "#F0D8FF",
+        "edge": "#B04CFF",
+        "edgeAmount": 0.6
+      },
+      "shape": {
+        "tongues": 1.15
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#C680FF",
+          "rate": 0.25,
+          "rise": 0.05
+        }
+      ]
+    },
+    "pride_destroyer_full": {
+      "name": "Destroyer's Pride (full)",
+      "kind": "invented",
+      "colors": {
+        "skin": "#C060FF",
+        "inner": "#2A0850",
+        "core": "#F6E6FF",
+        "edge": "#D070FF",
+        "edgeAmount": 0.92
+      },
+      "shape": {
+        "tongues": 1.5
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#E0B0FF",
+          "rate": 0.6
+        },
+        {
+          "kind": "ember",
+          "color": "#9A3CFF",
+          "rate": 0.45
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "orbit",
+          "color": "#B04CFF",
+          "color2": "#F6E6FF",
+          "alpha": 0.85
+        }
+      ]
+    },
+    "pride_destroyer_high": {
+      "name": "Destroyer's Pride (rising)",
+      "kind": "invented",
+      "colors": {
+        "skin": "#B04CFF",
+        "inner": "#3A0E6A",
+        "core": "#F0D8FF",
+        "edge": "#C060FF",
+        "edgeAmount": 0.78
+      },
+      "shape": {
+        "tongues": 1.3
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#D8A0FF",
+          "rate": 0.4
+        },
+        {
+          "kind": "mote",
+          "color": "#C680FF",
+          "rate": 0.3,
+          "rise": 0.06
+        }
+      ]
+    },
     "primal_majin": {
       "name": "Primal Majin",
       "kind": "invented",
@@ -4474,6 +4888,69 @@
         }
       ]
     },
+    "shinjin_base": {
+      "extends": "ki",
+      "name": "Sacred ki",
+      "kind": "game",
+      "colors": {
+        "skin": "#FFF1C9",
+        "inner": "#FFF8E6",
+        "core": "#FFFFFF",
+        "edge": "#F2D88A",
+        "edgeAmount": 0.25
+      },
+      "shape": {
+        "tongues": 1.0,
+        "smooth": 0.35
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFF4D6",
+          "rate": 0.18,
+          "rise": 0.06
+        }
+      ]
+    },
+    "shinjin_divine": {
+      "extends": "god_ki",
+      "name": "Sacred divine ki",
+      "kind": "game",
+      "colors": {
+        "skin": "#FFF1C9",
+        "inner": "#FFFBEE",
+        "core": "#FFFFFF",
+        "edge": "#E8C860",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "smooth": 0.6,
+        "hollow": 0.9,
+        "tongues": 1.0,
+        "wild": 0.4
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFF4D6",
+          "rate": 0.22,
+          "life": 34
+        },
+        {
+          "kind": "ember",
+          "color": "#F2D88A",
+          "rate": 0.12,
+          "life": 28
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#FFE9B0",
+          "alpha": 0.4
+        }
+      ]
+    },
     "shiyoken": {
       "name": "Shiyoken",
       "kind": "invented",
@@ -4798,37 +5275,67 @@
       "name": "Super Saiyan God",
       "kind": "canon",
       "colors": {
-        "skin": "#FF3A1E",
-        "inner": "#FF7A2E",
-        "core": "#FFC890",
-        "edge": "#FF1E5A",
-        "edgeAmount": 0.35
+        "skin": "#E8203A",
+        "inner": "#FF7A26",
+        "core": "#FFE9B0",
+        "edge": "#FF2A88",
+        "edgeAmount": 0.45
       },
       "shape": {
-        "smooth": 0.65,
-        "tongues": 0.8,
-        "lines": 0.6,
-        "speed": 0.85,
-        "hollow": 0.92,
-        "calm": 0.2,
-        "height": 1.05
+        "smooth": 0.3,
+        "tongues": 1.05,
+        "lines": 0.45,
+        "speed": 0.8,
+        "hollow": 0.9,
+        "calm": 0.05,
+        "wild": 1.1,
+        "width": 0.9,
+        "height": 0.86
       },
       "flicker": {
-        "rate": 34,
-        "depth": 0.24
+        "rate": 24,
+        "depth": 0.12
+      },
+      "shell": {
+        "scale": 0.55,
+        "power": 0.75,
+        "skin": "#FFB050",
+        "inner": "#FFF2CC",
+        "core": "#FFFFFF",
+        "smooth": 0.55
       },
       "particles": [
         {
           "kind": "ember",
           "color": "#FFB060",
-          "rate": 0.45,
-          "rise": 0.05
+          "rate": 0.28,
+          "charge": 4.0,
+          "rise": 0.07
+        },
+        {
+          "kind": "spark",
+          "color": "#FFD890",
+          "rate": 0.05,
+          "charge": 5.0,
+          "life": 10
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#FF8A5A",
+          "alpha": 0.4
         }
       ],
       "ground": {
-        "color": "#FF6A3A",
-        "glow": 0.8,
-        "cracks": 0.6
+        "color": "#FF7A40",
+        "glow": 1.0,
+        "cracks": 0.5
+      },
+      "power": {
+        "width": 0.45,
+        "height": 1.0,
+        "rest": 0.4
       },
       "sound": {
         "pitch": 1.08
@@ -4838,15 +5345,35 @@
       "extends": "ssg",
       "name": "Super Saiyan God ritual",
       "kind": "canon",
+      "colors": {
+        "skin": "#FFA236",
+        "inner": "#FFC860",
+        "core": "#FFF4D6",
+        "edge": "#FF6A2A",
+        "edgeAmount": 0.3
+      },
       "shape": {
         "smooth": 0.85,
-        "calm": 0.12
+        "calm": 0.1,
+        "wild": 0.6,
+        "tongues": 0.7,
+        "lines": 0.5,
+        "width": 0.95,
+        "height": 1.0
       },
       "flicker": {
         "rate": 18,
         "depth": 0.12,
         "pulse": 0.2,
         "pulseRate": 0.8
+      },
+      "shell": {
+        "scale": 0.6,
+        "power": 0.8,
+        "skin": "#FFE08A",
+        "inner": "#FFFFFF",
+        "core": "#FFFFFF",
+        "smooth": 0.8
       },
       "particles": [
         {
@@ -4860,6 +5387,13 @@
           "kind": "orbit",
           "color": "#FFE0A0",
           "rate": 0.5
+        },
+        {
+          "kind": "rise",
+          "color": "#FFD27A",
+          "rate": 0.35,
+          "rise": 0.08,
+          "life": 34
         }
       ],
       "ornaments": [
@@ -4870,7 +5404,18 @@
           "speed": 0.6,
           "alpha": 0.6
         }
-      ]
+      ],
+      "ground": {
+        "color": "#FFB040",
+        "glow": 1.2,
+        "cracks": 0.0,
+        "ripples": 40
+      },
+      "power": {
+        "width": 0.28,
+        "height": 0.62,
+        "rest": 1.0
+      }
     },
     "ssj": {
       "name": "Super Saiyan",
@@ -5570,6 +6115,33 @@
         }
       ]
     },
+    "time_patrol_villainous": {
+      "name": "Villainous Aura",
+      "kind": "game",
+      "colors": {
+        "skin": "#7A1238",
+        "inner": "#2A0610",
+        "core": "#E0284A",
+        "edge": "#7A1238",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "murk": 0.35,
+        "tongues": 1.2
+      },
+      "particles": [
+        {
+          "kind": "smoke",
+          "color": "#2A0610",
+          "rate": 0.3
+        },
+        {
+          "kind": "ember",
+          "color": "#E0284A",
+          "rate": 0.35
+        }
+      ]
+    },
     "toppo": {
       "name": "Toppo, God of Destruction mode",
       "kind": "canon",
@@ -6020,6 +6592,170 @@
           "kind": "spark",
           "color": "#DDD6FE",
           "rate": 0.3
+        }
+      ]
+    },
+    "wardrobe_ember_veil": {
+      "name": "Ember Veil",
+      "kind": "invented",
+      "colors": {
+        "skin": "#E8562A",
+        "inner": "#FF9A3C",
+        "core": "#FFE6A8",
+        "edge": "#7A1E10",
+        "edgeAmount": 0.45
+      },
+      "shape": {
+        "tongues": 1.45,
+        "rise": 0.7,
+        "peel": 0.35,
+        "wild": 0.25,
+        "smooth": 0.35
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FFB04A",
+          "rate": 0.4,
+          "life": 30
+        },
+        {
+          "kind": "smoke",
+          "color": "#3A2420",
+          "rate": 0.12,
+          "life": 40
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#FF7A30",
+          "alpha": 0.45
+        }
+      ]
+    },
+    "wardrobe_starlit_drift": {
+      "name": "Starlit Drift",
+      "kind": "invented",
+      "colors": {
+        "skin": "#3B2E7A",
+        "inner": "#7466D8",
+        "core": "#E8E4FF",
+        "edge": "#14102E",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "tongues": 0.95,
+        "smooth": 0.6,
+        "calm": 0.25,
+        "hollow": 0.92,
+        "rise": 0.5
+      },
+      "particles": [
+        {
+          "kind": "orbit",
+          "color": "#FFF2C0",
+          "rate": 0.14
+        },
+        {
+          "kind": "mote",
+          "color": "#C9C2FF",
+          "rate": 0.28,
+          "life": 36
+        },
+        {
+          "kind": "spark",
+          "color": "#FFFFFF",
+          "rate": 0.08,
+          "life": 12
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#5A4CB8",
+          "alpha": 0.5
+        }
+      ]
+    },
+    "wardrobe_tidal_glass": {
+      "name": "Tidal Glass",
+      "kind": "invented",
+      "colors": {
+        "skin": "#2E9FCF",
+        "inner": "#7FE3F0",
+        "core": "#F2FFFF",
+        "edge": "#1B4F8A",
+        "edgeAmount": 0.4
+      },
+      "shape": {
+        "tongues": 0.8,
+        "smooth": 0.75,
+        "calm": 0.35,
+        "hollow": 0.9,
+        "rise": 0.45
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#BFF6FF",
+          "rate": 0.3,
+          "life": 34
+        },
+        {
+          "kind": "rise",
+          "color": "#5CC8E8",
+          "rate": 0.15,
+          "life": 30
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "rings",
+          "color": "#9FE8FF",
+          "size": 0.9,
+          "alpha": 0.4,
+          "speed": 0.8
+        }
+      ]
+    },
+    "wardrobe_verdant_bloom": {
+      "name": "Verdant Bloom",
+      "kind": "invented",
+      "colors": {
+        "skin": "#3FAE5A",
+        "inner": "#9BE07A",
+        "core": "#F4FFD8",
+        "edge": "#1E5A34",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 1.1,
+        "smooth": 0.55,
+        "rise": 0.55,
+        "peel": 0.4
+      },
+      "particles": [
+        {
+          "kind": "petal",
+          "color": "#F7B7D2",
+          "rate": 0.22,
+          "life": 46
+        },
+        {
+          "kind": "mote",
+          "color": "#D8FFB0",
+          "rate": 0.2,
+          "life": 28
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "helix",
+          "color": "#7FD67A",
+          "color2": "#F7B7D2",
+          "alpha": 0.5,
+          "size": 0.9
         }
       ]
     }

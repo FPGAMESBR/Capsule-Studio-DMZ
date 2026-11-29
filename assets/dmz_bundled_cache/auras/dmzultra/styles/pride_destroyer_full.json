@@ -1,0 +1,34 @@
+{
+  "name": "Destroyer's Pride (full)",
+  "kind": "invented",
+  "colors": {
+    "skin": "#C060FF",
+    "inner": "#2A0850",
+    "core": "#F6E6FF",
+    "edge": "#D070FF",
+    "edgeAmount": 0.92
+  },
+  "shape": {
+    "tongues": 1.5
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#E0B0FF",
+      "rate": 0.6
+    },
+    {
+      "kind": "ember",
+      "color": "#9A3CFF",
+      "rate": 0.45
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "orbit",
+      "color": "#B04CFF",
+      "color2": "#F6E6FF",
+      "alpha": 0.85
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Starlit Drift",
+  "kind": "invented",
+  "colors": {
+    "skin": "#3B2E7A",
+    "inner": "#7466D8",
+    "core": "#E8E4FF",
+    "edge": "#14102E",
+    "edgeAmount": 0.5
+  },
+  "shape": {
+    "tongues": 0.95,
+    "smooth": 0.6,
+    "calm": 0.25,
+    "hollow": 0.92,
+    "rise": 0.5
+  },
+  "particles": [
+    {
+      "kind": "orbit",
+      "color": "#FFF2C0",
+      "rate": 0.14
+    },
+    {
+      "kind": "mote",
+      "color": "#C9C2FF",
+      "rate": 0.28,
+      "life": 36
+    },
+    {
+      "kind": "spark",
+      "color": "#FFFFFF",
+      "rate": 0.08,
+      "life": 12
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#5A4CB8",
+      "alpha": 0.5
+    }
+  ]
+}

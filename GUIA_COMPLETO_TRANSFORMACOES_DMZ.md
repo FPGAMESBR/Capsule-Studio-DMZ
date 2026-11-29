@@ -1,18 +1,14 @@
-# Guia Técnico Completo — Transformações, Validação, Tier (T1–T10), Modelos 3D e Auras (Dragon Mine Z + DMZ Ultra + DMZ Sparking + DMZ Revamp)
+# Guia Técnico Completo — Transformações, Passivas, Validação, Tier (T1–T10), Modelos 3D e Auras (Dragon Mine Z + DMZ Ultra 0.6.2 + DMZ Revamp + DMZPassives+ + DMZLayers)
 
-Este documento consolida toda a arquitetura real extraída diretamente dos `.jar` e dos arquivos JSON ativos do modpack **Dragon Mine Z - Definitive Edition** (`dragonminez-2.2.1.jar`, `dmzultra-0.5.6.jar`, `dmzsparking-1.5.0.9.1.jar`, `dmzrevamp-2.2.4.jar`) e integrada ao **KiForge DMZ Studio**.
+Este documento consolida toda a arquitetura real extraída diretamente dos `.jar` e dos arquivos JSON/TOML ativos do modpack **Dragon Mine Z - Definitive Edition** (`dragonminez-2.2.1.jar`, `dmzultra-0.6.2.jar`, `dmzrevamp-2.2.4.jar`, `dmz_passives_plus-1.5.1.jar`, `dmzlayers-2.2.1.jar`) e integrada ao **Capsule Studio**.
 
 ---
 
-## 1. Visão Geral do Modpack Atual
+## 1. Visão Geral do Modpack Atual (v2.2 / DMZUltra 0.6.2)
 
-- **20 raças configuradas** em `config/dragonminez/races/` (**304 formas raciais**) + **12 grupos universais / stack** em `config/dragonminez/forms/` (**28 formas universais**) = **332 transformações totais** no catálogo atualizado (`_referencia_dmz/Dragon_Mine_Z_Transformacoes.json`).
-- **Raças carregadas (com contagem de formas):**
-  - `angel` (11), `bioandroid` (59), `bleach_hollow` (6), `bleach_quincy` (2), `cerealian` (0), `demon` (9), `frostdemon` (19), `fullbringer` (3), `glind` (11), `heeter` (3), `human` (25), `majin` (21), `makaijin` (16), `namekian` (22), `saiyan` (35), `seiunjin` (11), `sekhari` (16), `soulreaper` (11), `sphinxian` (6), `taimujin` (18).
-- **Grupos Universais (`config/dragonminez/forms/`):**
-  - `beast`, `friezabiodata`, `frostgodforms`, `godki`, `kaioken`, `kaipath_hakaishin`, `kaipath_kai`, `piccolobiodata`, `ultimate`, `ultraego`, `ultrainstinct`, `visoredmask`.
-- **Cache embutido (`assets/dmz_bundled_cache/`):**
-  - 165 geometrias de cabelo/partes (`hairs/`), 196 corpos `.geo.json` (`bodies/`), 1.220 skins (`skins/`), 1.427 overlays (`overlays/`), 991 regras em 298 tabelas de `form_parts` (`form_parts_rules.json`), 185 estilos de aura em `auras/dmzultra/ultra_aura_bundle.json`, paletas `silhouette_palettes.json` e shaders de `dragonminez`, `dmzultra` e `dmzsparking`.
+- **23 raças configuradas** em `config/dragonminez/races/` (incluindo as 3 novas raças do `dmzultra-0.6.2`: **`shinjin`**, **`tuffle`** e **`yardrat`**) + **grupos universais / stack** em `config/dragonminez/forms/` (`kaioken`, `ultimate`, `ultrainstinct`, `ultraego`, `visoredmask`, `beast`, etc.).
+- **Cache embutido (`assets/dmz_bundled_cache/`, `schema_version: 2.2`):**
+  - **171** geometrias de cabelo/partes (`hairs/`), **216** corpos `.geo.json` (`bodies/`), **1.430** skins (`skins/`, incluindo `skins/forms/*` e camadas de `tuffle`/`yardrat`/`shinjin`), **1.562** overlays (`overlays/`), **1.915 regras** em 311 tabelas de `form_parts` (`form_parts_rules.json`), **101** entradas em `sagas_catalog.json`, **27** definições em `passives_catalog.json`, estilos de aura `ultra_aura_bundle.json`, shaders `VolumeAuras` (`au3d_shell.fsh`, `au3d_ribbon.fsh`) e compatibilidade preservada com o cache `dmzsparking` (caso o mod esteja ausente nos JARs atuais).
 
 ---
 
@@ -140,8 +136,34 @@ A investigação em `TransformationsHelper.getOrderedFormsForRace` + `character.
      - **Malha de Gota (`getDropletMesh(96)`):** perfil de revolução `phi = 2*t - 1`, `r = (0.8 + 0.5*(1 - t)^1.5) * sqrt(max(0, 1 - phi^2))`, renderizada com **`aura_smooth.vsh/.fsh`** (rede triangular de diamantes + `NoiseTex` 256×256 R/G + Fresnel + `INTERIOR_TINT = 0.25`) ou **`aura_god.vsh/.fsh`** (5 lobos móveis, borda `EDGE = 0.41` com transição ouro/carmesim/cor da forma).
      - **Malha Fervilhante (`getSparkingFlameMesh(72x128)` + `aura_sparking.vsh/.fsh`):** perfil `r = (0.84 + 0.42*(1 - t)^1.25) * sqrt(max(0, 1 - phi^2))` com 18×12 fileiras, `spikeDensity`, agulhas ascendentes de ki + segundo passe externo aditivo (`fringe`) e raios (`ki_spark_0..2.png`).
 
-2. **Aura Multi-Estilos (`dmzultra-0.5.6.jar`):**
-   - `auras/forms.json` mapeia `<raca>/<grupo>/<forma>`, grupos e presets de Bleach para **185 arquivos JSON em `auras/styles/*.json`**, cada um definindo `colors` (`skin`, `inner`, `core`, `edge`, `edgeAmount`), `shape` (`smooth`, `hollow`, `calm`, `width`, `height`, `tongues`, `speed`, `murk`), `particles` (`spark`, etc.), `ornaments` (`rings`, halo) e `ground` (`glow`, `cracks`).
+2. **Aura Multi-Estilos & VolumeAuras (`dmzultra-0.6.2.jar`):**
+   - `auras/forms.json` mapeia `<raca>/<grupo>/<forma>`, grupos e presets de Bleach para os arquivos em `auras/styles/*.json` (`colors`, `shape`, `particles`, `ornaments`, `ground`).
+   - **VolumeAuras 0.6.2 (`au3d_shell.fsh` + `au3d_ribbon.fsh`):** substitui envoltórios fechados por colunas abertas com coroa de chamas rasgadas (`gate`), 5 modos (`flame`, `smooth`, `wisp`, `smoke`, `storm`), limpeza central na frente do tronco/rosto (`frontClear`), línguas de fogo em gota (`v 0..1`) e arcos elétricos em zigue-zague (`v 2..3`). No KiForge 3D Engine, isso foi portado nativamente para WebGL + auto-enquadramento de câmera via `THREE.Box3` (enquadrando tanto personagens 1.0x quanto gigantes 3.8x como Oozaru, Golden Great Ape Baby, Xeno Max, Metal-Core e Giant Innocence Demon).
 
-3. **Aura Silhouette Sparking! ZERO (`dmzsparking-1.5.0.9.1.jar`):**
-   - Usa `aura/silhouette_palettes.json` + pipeline pós-máscara (`silhouette_mask`, `silhouette_down`, `silhouette_blur`, `silhouette_compose.fsh`) em 3 profundidades ao redor da silhueta: campo traseiro estriado (`deep` -> `hair`), véu e línguas ascendentes (`veil` -> `tongue`), fios brancos frontais (`thread`) + brilho na borda do corpo e do cabelo (`sheen`, `hairGlow`).
+3. **Auras 100% 3D Volumétricas (Sparking! descontinuado/absorvido pelo DMZ Ultra):**
+   - O antigo estilo `dmzsparking` foi removido da UI porque o **DMZ Ultra 0.6.2 (`VolumeAuras`)** absorveu suas funcionalidades. Projetos legados com `estilo_aura: "dmzsparking"` são redirecionados automaticamente para `dmzultra` 3D VolumeAuras.
+   - Tanto `dmzultra` (3 cascas 3D `au3d_shell.fsh` + solo procedural `vfx_ground.fsh` + raios 3D `au3d_ribbon.fsh`) quanto `dragonminez` (2 cascas 3D `aura_god.fsh`/`aura_sparking.fsh` + solo procedural + raios 3D) renderizam **zero PNGs 2D giratórios** ao redor do boneco.
+
+---
+
+## 7. Como Funcionam as Passivas, `mobEffects`, `outlineShader` e `DMZLayers`
+
+O ecossistema atual divide passivas e efeitos em **4 camadas independentes**, todas integradas ao **KiForge DMZ Studio** (aba **Passivas & Efeitos** + modal **Studio de Passivas**):
+
+1. **Passivas Raciais (`character.json -> "racialSkill"`):**
+   - **`DMZPassives+ 1.5.1`** (`dmz_passives_plus-1.5.1.jar`) ativa 8 passivas raciais quando definidas em `config/dragonminez/races/<raca>/character.json`:
+     - `rage_mode`, `self_destruction`, `ki_master`, `long_reach`, `cold_blood`, `parasitism`, `ki_absorption`, `tenacity`.
+   - Os parâmetros numéricos de cada passiva ficam em **`config/DMZPassives+/dmzpassivesplus-common.toml`** (seções `[rageMode]`, `[self_destruction]`, `[ki_master]`, `[long_reach]`, `[cold_blood]`, `[parasitism]`, `[ki_absorption]`, `[tenacity]`) e são editados no KiForge com patch cirúrgico preservando 100% dos comentários.
+   - **`DMZRevamp 2.2.4`** (`dmzrevamp-2.2.4.jar`) adiciona 7 `racialSkill` próprias (`saiyanrevamp`, `humanrevamp`, `namekianrevamp`, `frostdemonrevamp`, `majinrevamp`, `bioandroidrevamp`, `glind`) além de passivas customizadas de classe em JSON com 4 tipos (`PassiveType 1=Simple`, `2=Combo`, `3=Resource`, `4=Special`).
+
+2. **Passivas por Linha de Transformação (`DMZUltra 0.6.2` — `[linepassives]`):**
+   - Configuradas em **`config/dmzultra-common.toml`** na seção `[linepassives]` (chave mestre `enabled` + 19 passivas por linhagem: `corrupted_fury`, `rose_thorns`, `borrowed_strength`, `dread_mantle`, `frost_dominion`, `bio_siphon`, `majin_resilience`, etc.).
+
+3. **Efeitos Passivos e Contorno Por Forma (`FormConfig$FormData`):**
+   - **`mobEffects`**: lista de objetos `{ effectId, amplifier, durationTicks, ambient, visible, showIcon }` aplicados continuamente enquanto a transformação estiver ativa.
+   - **`outlineShader`**: `{ enabled, primaryColor, secondaryColor, outlineThickness, fireIntensity, colorMode, bodyGlow }` — contorno luminoso 3D em jogo e pré-visualizado no viewport do KiForge.
+   - **`triggerItemCosts` / `durationItemCosts`**: itens exigidos para ativação ou manutenção de formas especiais.
+   - **`shareMasteryWith` / `shareMasteryMultiplier`**: compartilhamento de ganho de maestria entre estágios.
+
+4. **Camadas Visuais Extras (`DMZLayers 2.2.1`):**
+   - Configuradas em `config/dmz_layers/*.json` para sobreposições cosméticas adicionais no jogador.

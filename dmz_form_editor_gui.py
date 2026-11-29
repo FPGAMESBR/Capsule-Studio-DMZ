@@ -12,6 +12,7 @@ import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from pathlib import Path
 import secrets
 import subprocess
 import sys
@@ -36,11 +37,14 @@ from dmz_form_editor_core import (  # noqa: E402
     MASTER_FRIENDLY_NAMES,
     SecurityPathError,
     add_form,
+    allocate_all_from_staging,
     allocate_from_staging,
+    analyze_import_payload,
     apply_batch_balance,
     apply_batch_scale,
     apply_form_update,
     auto_scale_tree,
+    clear_staging_dock,
     compute_drain_rates_and_autonomy,
     compute_state_diff,
     compute_stats_and_bars,
@@ -48,12 +52,14 @@ from dmz_form_editor_core import (  # noqa: E402
     delete_form,
     detect_environment_paths,
     duplicate_form,
+    execute_smart_import,
     export_selective_package,
     import_to_staging,
     move_form,
     remove_from_staging,
     reorder_forms,
     reorder_groups,
+    update_race_racial_skill,
     validate_allowed_path,
     validate_integrity,
 )
@@ -65,9 +71,11 @@ from dmz_form_editor_io import (  # noqa: E402
     list_backups,
     load_catalog_from_json,
     load_catalog_from_modpack,
+    load_passives_config,
     read_mod_asset,
     restore_original_modpack,
     save_catalog_to_json,
+    save_passives_config,
     scan_dmz_addons,
     scan_mod_assets,
     toggle_addon_mod,
@@ -89,13 +97,16 @@ _APP_DIR = (
 )
 ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
 DEFAULT_SETTINGS_PATH = os.path.join(
+    _APP_DIR, "capsule_studio_settings.json"
+)
+KIFORGE_LEGACY_SETTINGS_PATH = os.path.join(
     _APP_DIR, "kiforge_settings.json"
 )
 LEGACY_SETTINGS_PATH = os.path.join(
     _APP_DIR, "dmz_editor_settings.json"
 )
 MAX_HISTORY = 30
-MAX_BODY_BYTES = 2 * 1024 * 1024
+MAX_BODY_BYTES = 16 * 1024 * 1024
 
 
 def _empty_catalog() -> dict[str, Any]:
@@ -211,6 +222,8 @@ class EditorController:
 
         if self._settings_path:
             saved = load_editor_settings(self._settings_path)
+            if not saved and os.path.isfile(KIFORGE_LEGACY_SETTINGS_PATH):
+                saved = load_editor_settings(KIFORGE_LEGACY_SETTINGS_PATH)
             if not saved and os.path.isfile(LEGACY_SETTINGS_PATH):
                 saved = load_editor_settings(LEGACY_SETTINGS_PATH)
             saved_dmz = saved.get("dmz_config_dir", "").strip()
@@ -233,10 +246,10 @@ class EditorController:
         self._redo_stack: list[dict[str, Any]] = []
         self._dirty = False
         self._source = "unconfigured"
-        self._language = "pt"
+        self._language = "en"
         if self._settings_path:
             try:
-                saved_lang = load_editor_settings(self._settings_path).get("language", "pt")
+                saved_lang = load_editor_settings(self._settings_path).get("language", "en")
                 if saved_lang in ("pt", "en"):
                     self._language = saved_lang
             except Exception:
@@ -318,6 +331,48 @@ class EditorController:
             self._catalog = next_catalog
             self._dirty = True
             return self._build_state_unlocked()
+
+    def get_passives_state(self) -> dict[str, Any]:
+        with self._lock:
+            cfg_dir = self._dmz_config_dir
+            state = load_passives_config(cfg_dir)
+            # Sincroniza racial_skills também a partir do catálogo em memória (caso o usuário tenha alterado antes de aplicar)
+            r_skills = dict(state.get("race_skills") or {})
+            for r_id, r_obj in (self._catalog.get("racas") or {}).items():
+                defs = r_obj.get("defaults") or {}
+                if "racial_skill" in defs:
+                    r_skills[r_id] = str(defs.get("racial_skill") or "")
+            state["race_skills"] = r_skills
+            return state
+
+    def set_race_racial_skill(self, payload: dict[str, Any]) -> dict[str, Any]:
+        race_id = str(payload.get("race_id") or payload.get("raca") or "").strip().lower()
+        racial_skill = str(payload.get("racial_skill") or "").strip()
+        if not race_id:
+            raise ValueError("Informe a raça alvo.")
+        with self._lock:
+            next_catalog = update_race_racial_skill(self._catalog, race_id, racial_skill)
+            self._push_undo_unlocked()
+            self._catalog = next_catalog
+            self._dirty = True
+            return self._build_state_unlocked()
+
+    def save_passives_state(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            race_skills = payload.get("race_skills")
+            if isinstance(race_skills, dict):
+                next_cat = self._catalog
+                for r_id, r_sk in race_skills.items():
+                    if r_id in (next_cat.get("racas") or {}):
+                        next_cat = update_race_racial_skill(next_cat, r_id, str(r_sk or ""))
+                if next_cat is not self._catalog:
+                    self._push_undo_unlocked()
+                    self._catalog = next_cat
+                    self._dirty = True
+            res = {"ok": True, "updated_files": [], "updated_count": 0}
+            if self._dmz_config_dir and os.path.isdir(self._dmz_config_dir):
+                res = save_passives_config(self._dmz_config_dir, payload)
+            return {**res, "passives": self.get_passives_state()}
 
     def batch_balance(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
@@ -651,7 +706,11 @@ class EditorController:
             appdata / "PrismLauncher" / "instances" if appdata else None,
             user_home / ".local" / "share" / "PrismLauncher" / "instances",
             appdata / "ModrinthApp" / "profiles" if appdata else None,
+            appdata / "com.modrinth.theseus" / "profiles" if appdata else None,
+            appdata / "gdlauncher_next" / "instances" if appdata else None,
+            user_home / "MultiMC" / "instances",
             user_home / "ATLauncher" / "instances",
+            Path(_PROJECT_ROOT) / "_referencia_dmz" / "config_exemplo",
             desktop_dir,
         ]
 
@@ -813,17 +872,67 @@ class EditorController:
         with self._lock:
             return list(self._staging_dock)
 
+    def _extract_raw_import_data(self, payload: dict[str, Any]) -> Any:
+        data = payload.get("data")
+        if data is None and "raw_text" in payload:
+            try:
+                raw_txt = str(payload["raw_text"]).lstrip("\ufeff").strip()
+                data = json.loads(raw_txt)
+            except Exception as exc:
+                raise ValueError(f"Invalid JSON format: {exc}")
+        if data is None:
+            data = payload
+        return data
+
+    def analyze_import(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            data = self._extract_raw_import_data(payload)
+            return analyze_import_payload(self._catalog, data)
+
+    def execute_smart_import(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            data = self._extract_raw_import_data(payload)
+            options = payload.get("options") if isinstance(payload.get("options"), dict) else payload
+            new_catalog, new_dock, summary = execute_smart_import(
+                self._catalog,
+                self._staging_dock,
+                data,
+                options=options,
+            )
+            changed_catalog = (
+                summary.get("races_created", 0)
+                + summary.get("races_merged", 0)
+                + summary.get("forms_added", 0)
+                + summary.get("forms_merged", 0)
+                + summary.get("forms_overwritten", 0)
+                + summary.get("forms_renamed", 0)
+            ) > 0
+            if changed_catalog:
+                self._push_undo_unlocked()
+                self._catalog = new_catalog
+                self._dirty = True
+            self._staging_dock = new_dock
+            return self._build_state_unlocked(
+                {
+                    "import_summary": summary,
+                    "imported_count": summary.get("forms_staged", 0)
+                    + summary.get("forms_added", 0)
+                    + summary.get("forms_merged", 0)
+                    + summary.get("forms_overwritten", 0)
+                    + summary.get("forms_renamed", 0)
+                    + summary.get("races_created", 0),
+                    "staging_dock": list(self._staging_dock),
+                }
+            )
+
     def import_to_staging(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
-            data = payload.get("data")
-            if data is None and "raw_text" in payload:
-                try:
-                    data = json.loads(payload["raw_text"])
-                except Exception as exc:
-                    raise ValueError(f"Formato JSON inválido: {exc}")
-            if data is None:
-                data = payload
+            data = self._extract_raw_import_data(payload)
             new_dock, count = import_to_staging(self._staging_dock, data)
+            if count <= 0:
+                raise ValueError(
+                    "No forms found in JSON. Supported: Capsule Studio packages (racas/formas), DragonMineZ form files (forms:{...}), single forms, or JSON arrays."
+                )
             self._staging_dock = new_dock
             return {
                 "ok": True,
@@ -836,6 +945,9 @@ class EditorController:
             staged_id = str(payload.get("staging_id") or payload.get("id") or payload.get("item_index", ""))
             race = str(payload.get("race") or payload.get("target_race", "")).strip()
             tree = str(payload.get("tree") or payload.get("target_tree", "")).strip()
+            tree_filename = str(payload.get("tree_filename") or "").strip()
+            new_race_name = str(payload.get("new_race_name") or "").strip()
+            merge_sections = payload.get("merge_sections") if isinstance(payload.get("merge_sections"), dict) else None
             target_index = payload.get("target_index")
             if target_index is not None:
                 try:
@@ -851,12 +963,38 @@ class EditorController:
                 target_tree=tree,
                 target_index=target_index,
                 conflict_strategy=conflict_strategy,
+                merge_sections=merge_sections,
+                new_race_name=new_race_name,
+                tree_filename=tree_filename,
             )
             self._push_undo_unlocked()
             self._catalog = new_catalog
             self._staging_dock = new_dock
             self._dirty = True
             return self._build_state_unlocked({"staging_dock": list(self._staging_dock), "allocated_form": allocated})
+
+    def allocate_all_from_staging(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            if not self._staging_dock:
+                return self._build_state_unlocked({"staging_dock": [], "allocate_all_summary": {"allocated": 0}})
+            new_catalog, new_dock, summary = allocate_all_from_staging(
+                self._catalog,
+                self._staging_dock,
+                options=payload,
+            )
+            self._push_undo_unlocked()
+            self._catalog = new_catalog
+            self._staging_dock = new_dock
+            self._dirty = True
+            return self._build_state_unlocked(
+                {"staging_dock": list(self._staging_dock), "allocate_all_summary": summary}
+            )
+
+    def clear_staging_dock(self) -> dict[str, Any]:
+        with self._lock:
+            cleared = len(self._staging_dock)
+            self._staging_dock = clear_staging_dock()
+            return {"ok": True, "cleared_count": cleared, "staging_dock": []}
 
     def remove_from_staging(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -1151,6 +1289,10 @@ STATIC_ASSETS: dict[str, tuple[str, str]] = {
         "OrbitControls.js",
         "application/javascript; charset=utf-8",
     ),
+    "/assets/capsule_logo.png": (
+        "capsule_logo.png",
+        "image/png",
+    ),
     "/assets/kiforge_logo.png": (
         "kiforge_logo.png",
         "image/png",
@@ -1268,6 +1410,10 @@ def create_http_server(
                 self._send_json(200, controller.check_integrity())
                 return
 
+            if path == "/api/passives":
+                self._send_json(200, controller.get_passives_state())
+                return
+
             if path == "/api/mod-assets/list":
                 force = "force=1" in self.path or "reload=1" in self.path
                 self._send_json(200, controller.get_mod_assets_list(force=force))
@@ -1327,14 +1473,26 @@ def create_http_server(
                     self._send_json(200, controller.reorder_group(body))
                 elif path == "/api/organize-tiers":
                     self._send_json(200, controller.organize_by_tier(body))
+                elif path == "/api/passives/save":
+                    self._send_json(200, controller.save_passives_state(body))
+                elif path == "/api/race/racial-skill":
+                    self._send_json(200, controller.set_race_racial_skill(body))
                 elif path == "/api/form/duplicate":
                     self._send_json(200, controller.duplicate_form(body))
                 elif path == "/api/form/auto-scale":
                     self._send_json(200, controller.auto_scale_tree(body))
+                elif path == "/api/import/analyze":
+                    self._send_json(200, controller.analyze_import(body))
+                elif path == "/api/import/execute":
+                    self._send_json(200, controller.execute_smart_import(body))
                 elif path == "/api/staging/import":
                     self._send_json(200, controller.import_to_staging(body))
                 elif path == "/api/staging/allocate":
                     self._send_json(200, controller.allocate_from_staging(body))
+                elif path == "/api/staging/allocate-all":
+                    self._send_json(200, controller.allocate_all_from_staging(body))
+                elif path == "/api/staging/clear":
+                    self._send_json(200, controller.clear_staging_dock())
                 elif path == "/api/staging/remove":
                     self._send_json(200, controller.remove_from_staging(body))
                 elif path == "/api/export/selective":
@@ -1411,7 +1569,7 @@ def launch_gui(headless_check: bool = False) -> int:
             import webview
 
             win = webview.create_window(
-                title="Dragon Mine Z — Editor Visual de Transformações",
+                title="Capsule Studio",
                 url=url,
                 width=1480,
                 height=920,
@@ -1432,7 +1590,7 @@ def launch_gui(headless_check: bool = False) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Editor Visual de Transformações do Dragon Mine Z"
+        description="Capsule Studio — Dragon Mine Z Transformation Studio"
     )
     parser.add_argument(
         "--headless-check",

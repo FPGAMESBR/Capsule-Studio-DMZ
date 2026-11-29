@@ -1,0 +1,24 @@
+{
+  "extends": "ki",
+  "name": "Sacred ki",
+  "kind": "game",
+  "colors": {
+    "skin": "#FFF1C9",
+    "inner": "#FFF8E6",
+    "core": "#FFFFFF",
+    "edge": "#F2D88A",
+    "edgeAmount": 0.25
+  },
+  "shape": {
+    "tongues": 1.0,
+    "smooth": 0.35
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#FFF4D6",
+      "rate": 0.18,
+      "rise": 0.06
+    }
+  ]
+}

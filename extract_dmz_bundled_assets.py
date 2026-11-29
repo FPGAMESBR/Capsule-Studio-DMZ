@@ -35,17 +35,22 @@ LIVE_MODPACK_MODS_DIR = Path(r"C:\Users\Franklin\curseforge\minecraft\Instances\
 
 
 def _resolve_mod_jar(prefix: str, fallback_name: str) -> Path:
-    """Localiza o .jar do mod em `_referencia_dmz/mods/principais/` ou na pasta live do CurseForge."""
-    ref_mods = REF_DIR / "mods" / "principais"
-    exact_ref = ref_mods / fallback_name
-    if exact_ref.exists():
-        return exact_ref
-    for folder in (ref_mods, LIVE_MODPACK_MODS_DIR):
+    """Localiza o .jar do mod em `_referencia_dmz/mods/`, `_referencia_dmz/mods/principais/` ou na pasta live do CurseForge."""
+    search_dirs = (
+        REF_DIR / "mods",
+        REF_DIR / "mods" / "principais",
+        LIVE_MODPACK_MODS_DIR,
+    )
+    for folder in search_dirs:
+        exact_ref = folder / fallback_name
+        if exact_ref.exists():
+            return exact_ref
+    for folder in search_dirs:
         if folder.exists():
             matches = sorted(folder.glob(f"{prefix}*.jar"))
             if matches:
                 return matches[-1]
-    return exact_ref
+    return (REF_DIR / "mods") / fallback_name
 
 BASE62_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
@@ -891,7 +896,7 @@ def build_bundled_hairs(dmz_jar_path: Path, ultra_jar_path: Path, hairs_dir: Pat
                         "label": f"Partes de Forma ({fp_id})",
                         "file": f"hairs/{rel_after_entity}",
                         "category": "form_parts",
-                        "source": "dmzultra-0.5.6.jar",
+                        "source": ultra_jar_path.name,
                     }
                 )
 
@@ -987,10 +992,12 @@ def extract_bodies_and_skins(dmz_jar_path: Path, ultra_jar_path: Path) -> Tuple[
                             }
                         )
 
-                # Texturas de form_parts (raiz, form_parts_*.png e form_parts/*.png) e evil veins do DMZ Ultra
+                # Texturas de form_parts (raiz, form_parts_*.png e form_parts/*.png), evil veins e marcas raciais (tuffle/yardrat) do DMZ Ultra
                 elif source_mod == "dmzultra" and low.endswith(".png") and (
                     low.startswith("assets/dmzultra/textures/entity/form_parts")
                     or "/textures/entity/evil/" in low
+                    or "/textures/entity/tuffle/" in low
+                    or "/textures/entity/yardrat/" in low
                 ):
                     rel_ultra = entry.split("/textures/entity/", 1)[1]
                     dest = overlays_dir / "dmzultra" / rel_ultra
@@ -1001,6 +1008,23 @@ def extract_bodies_and_skins(dmz_jar_path: Path, ultra_jar_path: Path) -> Tuple[
                             "id": ("dmzultra_" + rel_ultra).replace("/", "_").replace(".png", ""),
                             "race": "dmzultra",
                             "file": f"overlays/dmzultra/{rel_ultra}",
+                            "source": source_mod,
+                        }
+                    )
+
+                # Texturas dedicadas de formas especiais do DMZ Ultra 0.6.2 (assets/dmzultra/textures/entity/forms/<race>/<form>.png)
+                elif source_mod == "dmzultra" and low.startswith("assets/dmzultra/textures/entity/forms/") and low.endswith(".png"):
+                    rel_form = entry.split("assets/dmzultra/textures/entity/forms/", 1)[1]
+                    parts_rf = rel_form.split("/")
+                    race_k = parts_rf[0].lower() if len(parts_rf) > 1 else "dmzultra"
+                    dest = skins_dir / "dmzultra_forms" / rel_form
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(zf.read(entry))
+                    skins_manifest.append(
+                        {
+                            "id": ("dmzultra_form_" + rel_form).replace("/", "_").replace(".png", "").lower(),
+                            "race": race_k,
+                            "file": f"skins/dmzultra_forms/{rel_form}",
                             "source": source_mod,
                         }
                     )
@@ -1219,9 +1243,9 @@ def _build_spark_lightning_geo() -> Dict[str, Any]:
 def extract_three_auras(
     dmz_jar_path: Path,
     ultra_jar_path: Path,
-    sparking_jar_path: Path,
+    sparking_jar_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Extrai os 3 sistemas de aura reais (`dragonminez`, `dmzultra`, `dmzsparking`)."""
+    """Extrai os sistemas de aura reais (`dragonminez`, `dmzultra` + shaders `au3d_*`, e `dmzsparking` se presente)."""
     auras_root = CACHE_DIR / "auras"
     auras_manifest: Dict[str, Any] = {
         "dragonminez": {
@@ -1234,14 +1258,15 @@ def extract_three_auras(
         },
         "dmzultra": {
             "id": "dmzultra",
-            "label": "Aura Ultra (DMZ Ultra)",
-            "description": "Sistema multi-camadas de chamas (flame_sheet, flame_tongue, pressure_ring, lightning_arc, ember_spark) com presets JSON (mui, ssb, ego, hakaishin, ssj).",
+            "label": "Aura Ultra 3D (DMZ Ultra 0.6.2)",
+            "description": "VolumeAuras (au3d_shell + au3d_ribbon) com chamas multi-camadas, faíscas/raios procedurais e 185+ estilos JSON em ultra_aura_bundle.json.",
             "definitions": [],
             "textures": [],
+            "shaders": [],
         },
         "dmzsparking": {
             "id": "dmzsparking",
-            "label": "Aura Sparking! ZERO (DMZ Sparking)",
+            "label": "Aura Sparking! (Silhouette / Clássica Sparking)",
             "description": "Shaders GLSL de fluxo energético, fresnel rim light e modelos dedicados aura_base.geo.json, aura_outer.geo.json e aura_ring.geo.json.",
             "models": [],
             "textures": [],
@@ -1327,6 +1352,14 @@ def extract_three_auras(
                 rel_tex = f"auras/dmzultra/{fname}"
                 if rel_tex not in auras_manifest["dmzultra"]["textures"]:
                     auras_manifest["dmzultra"]["textures"].append(rel_tex)
+            elif entry.startswith("assets/dmzultra/shaders/core/") and any(
+                k in low for k in ("au3d_", "cinema_aura", "vfx_ground", "aura_")
+            ) and not entry.endswith("/"):
+                fname = Path(entry).name
+                (ultra_aura_dir / fname).write_bytes(zf.read(entry))
+                rel_sh = f"auras/dmzultra/{fname}"
+                if rel_sh not in auras_manifest["dmzultra"]["shaders"]:
+                    auras_manifest["dmzultra"]["shaders"].append(rel_sh)
 
     # Cria os nomes canônicos de camadas do DMZ Ultra a partir das texturas reais extraídas do JAR
     dmz_god_aura_bytes = (dmz_aura_dir / "god_aura.png").read_bytes() if (dmz_aura_dir / "god_aura.png").exists() else None
@@ -1387,34 +1420,47 @@ def extract_three_auras(
         ]
     )
 
-    with zipfile.ZipFile(sparking_jar_path, "r") as zf:
-        for entry in zf.namelist():
-            low = entry.lower()
-            if (
-                entry.startswith("assets/dmzsparking/textures/entity/aura")
-                or entry.startswith("assets/dmzsparking/textures/entity/form/")
-                or (
-                    entry.startswith("assets/dmzsparking/textures/particle/")
-                    and any(k in low for k in ("aura_", "spark", "ki_flash_", "kamehameha_spark_"))
-                )
-            ) and low.endswith(".png"):
-                fname = Path(entry).name
-                raw_bytes = zf.read(entry)
-                (sparking_aura_dir / fname).write_bytes(raw_bytes)
-                rel_tex = f"auras/dmzsparking/{fname}"
-                if rel_tex not in auras_manifest["dmzsparking"]["textures"]:
-                    auras_manifest["dmzsparking"]["textures"].append(rel_tex)
-                if fname == "orange_ring.png":
-                    (sparking_aura_dir / "aura_ring.png").write_bytes(raw_bytes)
-                    if "auras/dmzsparking/aura_ring.png" not in auras_manifest["dmzsparking"]["textures"]:
-                        auras_manifest["dmzsparking"]["textures"].append("auras/dmzsparking/aura_ring.png")
-            elif entry.startswith("assets/dmzsparking/shaders/") and not entry.endswith("/"):
-                fname = Path(entry).name
-                (sparking_aura_dir / fname).write_bytes(zf.read(entry))
-                auras_manifest["dmzsparking"]["shaders"].append(f"auras/dmzsparking/{fname}")
-            elif entry == "assets/dmzsparking/aura/silhouette_palettes.json":
-                (sparking_aura_dir / "silhouette_palettes.json").write_bytes(zf.read(entry))
-                auras_manifest["dmzsparking"]["definitions"] = ["auras/dmzsparking/silhouette_palettes.json"]
+    if sparking_jar_path and sparking_jar_path.exists():
+        with zipfile.ZipFile(sparking_jar_path, "r") as zf:
+            for entry in zf.namelist():
+                low = entry.lower()
+                if (
+                    entry.startswith("assets/dmzsparking/textures/entity/aura")
+                    or entry.startswith("assets/dmzsparking/textures/entity/form/")
+                    or (
+                        entry.startswith("assets/dmzsparking/textures/particle/")
+                        and any(k in low for k in ("aura_", "spark", "ki_flash_", "kamehameha_spark_"))
+                    )
+                ) and low.endswith(".png"):
+                    fname = Path(entry).name
+                    raw_bytes = zf.read(entry)
+                    (sparking_aura_dir / fname).write_bytes(raw_bytes)
+                    rel_tex = f"auras/dmzsparking/{fname}"
+                    if rel_tex not in auras_manifest["dmzsparking"]["textures"]:
+                        auras_manifest["dmzsparking"]["textures"].append(rel_tex)
+                    if fname == "orange_ring.png":
+                        (sparking_aura_dir / "aura_ring.png").write_bytes(raw_bytes)
+                        if "auras/dmzsparking/aura_ring.png" not in auras_manifest["dmzsparking"]["textures"]:
+                            auras_manifest["dmzsparking"]["textures"].append("auras/dmzsparking/aura_ring.png")
+                elif entry.startswith("assets/dmzsparking/shaders/") and not entry.endswith("/"):
+                    fname = Path(entry).name
+                    (sparking_aura_dir / fname).write_bytes(zf.read(entry))
+                    auras_manifest["dmzsparking"]["shaders"].append(f"auras/dmzsparking/{fname}")
+                elif entry == "assets/dmzsparking/aura/silhouette_palettes.json":
+                    (sparking_aura_dir / "silhouette_palettes.json").write_bytes(zf.read(entry))
+                    auras_manifest["dmzsparking"]["definitions"] = ["auras/dmzsparking/silhouette_palettes.json"]
+    else:
+        # dmzsparking removido do modpack: preservar arquivos em cache se existirem e registrar no manifesto
+        for existing_png in sorted(sparking_aura_dir.glob("*.png")):
+            rel_tex = f"auras/dmzsparking/{existing_png.name}"
+            if rel_tex not in auras_manifest["dmzsparking"]["textures"]:
+                auras_manifest["dmzsparking"]["textures"].append(rel_tex)
+        for existing_sh in sorted(sparking_aura_dir.glob("*.fsh")) + sorted(sparking_aura_dir.glob("*.vsh")):
+            rel_sh = f"auras/dmzsparking/{existing_sh.name}"
+            if rel_sh not in auras_manifest["dmzsparking"]["shaders"]:
+                auras_manifest["dmzsparking"]["shaders"].append(rel_sh)
+        if (sparking_aura_dir / "silhouette_palettes.json").exists():
+            auras_manifest["dmzsparking"]["definitions"] = ["auras/dmzsparking/silhouette_palettes.json"]
 
     # Copia também god_aura.png, sparking_effects.png e aura_0.png para dmzsparking para renderização autônoma
     for shared_tex in ("sparking_effects.png", "god_aura.png", "aura_0.png"):
@@ -1530,14 +1576,190 @@ def _compile_form_parts_rules(zf_ultra: zipfile.ZipFile, cache_dir: Path) -> Dic
     return payload
 
 
+def _extract_sagas_and_passives_catalog(
+    dmz_jar: Path,
+    ultra_jar: Path,
+    revamp_jar: Optional[Path],
+    passives_jar: Optional[Path],
+    layers_jar: Optional[Path],
+    cache_dir: Path,
+) -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
+    """Extrai catálogo unificado de sagas (dragonminez + dmzultra) e passivas (DMZPassives+, DMZRevamp, DMZUltra, MobEffects)."""
+    sagas_map: Dict[str, str] = {}
+
+    def _pretty_saga_label(sid: str) -> str:
+        clean = str(sid or "").strip()
+        if not clean:
+            return ""
+        base = clean.split(":")[0]
+        step = f" (Quest #{clean.split(':', 1)[1]})" if ":" in clean else ""
+        words = base.replace("bl_arc_", "Bleach: ").replace("_", " ").title()
+        return f"{words}{step}"
+
+    with zipfile.ZipFile(dmz_jar, "r") as zf:
+        for entry in zf.namelist():
+            if entry.startswith("data/dragonminez/previousQuests/sagas/") and entry.endswith(".json"):
+                try:
+                    doc = json.loads(zf.read(entry).decode("utf-8", "replace"))
+                    sid = str(doc.get("id") or Path(entry).stem).strip()
+                    if sid:
+                        sagas_map[sid] = _pretty_saga_label(sid)
+                except Exception:
+                    pass
+
+    with zipfile.ZipFile(ultra_jar, "r") as zf:
+        for entry in zf.namelist():
+            if entry.startswith("data/dmzultra/allies/") and entry.endswith(".json"):
+                sid = Path(entry).stem.strip()
+                if sid and sid not in sagas_map:
+                    sagas_map[sid] = _pretty_saga_label(sid)
+            elif entry.startswith("data/dmzultra/talk/sagas/") and entry.endswith(".json"):
+                parts = entry.split("/")
+                if len(parts) >= 5:
+                    sid = parts[4].strip()
+                    if sid and sid not in sagas_map:
+                        sagas_map[sid] = _pretty_saga_label(sid)
+
+    # Também inclui todos os sagaRequisite presentes nos exemplos de config_exemplo/dragonminez
+    cfg_dmz = REF_DIR / "config_exemplo" / "dragonminez"
+    if cfg_dmz.exists():
+        for fj in list((cfg_dmz / "races").glob("*/forms/*.json")) + list((cfg_dmz / "forms").glob("*.json")):
+            try:
+                gd = json.loads(fj.read_text("utf-8-sig"))
+                for fd in (gd.get("forms") or {}).values():
+                    if isinstance(fd, dict):
+                        sr = str(fd.get("sagaRequisite") or "").strip()
+                        if sr and sr not in sagas_map:
+                            sagas_map[sr] = _pretty_saga_label(sr)
+            except Exception:
+                pass
+
+    sagas_list = [{"id": k, "label": v} for k, v in sorted(sagas_map.items())]
+    (cache_dir / "sagas_catalog.json").write_text(
+        json.dumps(sagas_list, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    # Catálogo de Passivas (DMZPassives+ + DMZRevamp + DMZUltra LinePassives + FormData MobEffects)
+    passives_plus_entries: List[Dict[str, Any]] = [
+        {"id": "rage_mode", "name": "Rage Mode", "desc": "Abaixo de X% HP por 5s, multiplica STR/SKP/PWR por 30s (cooldown 300s).", "config_section": "rageMode"},
+        {"id": "self_destruction", "name": "Self Destruction", "desc": "Permite autodestruição explosiva abaixo de X% HP escalada por Ki/ENE.", "config_section": "self_destruction"},
+        {"id": "ki_master", "name": "Ki Master", "desc": "Aumenta dano de armas de Ki e regenera % da ENE máxima por segundo.", "config_section": "ki_master"},
+        {"id": "long_reach", "name": "Long Reach", "desc": "Aumenta alcance dos ataques básicos consumindo mais Stamina (alternável).", "config_section": "long_reach"},
+        {"id": "cold_blood", "name": "Cold Blood", "desc": "Bônus multiplicativo de STR/SKP/PWR sob calor/sol.", "config_section": "cold_blood"},
+        {"id": "parasitism", "name": "Parasitism", "desc": "Infecta alvos ao golpear, rouba vida e absorve stacks de atributos ao abater.", "config_section": "parasitism"},
+        {"id": "ki_absorption", "name": "Ki Absorption", "desc": "Absorve energia de golpes até o limite seguro, convertendo em atributos/regen.", "config_section": "ki_absorption"},
+        {"id": "tenacity", "name": "Tenacity", "desc": "Abaixo de 50% HP, eleva progressivamente o multiplicador de resistência.", "config_section": "tenacity"},
+    ]
+    if passives_jar and passives_jar.exists():
+        with zipfile.ZipFile(passives_jar, "r") as zf:
+            if "assets/dmz_passives_plus/lang/en_us.json" in zf.namelist():
+                try:
+                    lang_pp = json.loads(zf.read("assets/dmz_passives_plus/lang/en_us.json").decode("utf-8", "replace"))
+                    for item in passives_plus_entries:
+                        pid = item["id"]
+                        lbl = lang_pp.get(f"skill.dmz_passives_plus.{pid}") or lang_pp.get(f"skill.dragonminez.{pid}")
+                        dsc = lang_pp.get(f"skill.dmz_passives_plus.{pid}.desc") or lang_pp.get(f"skill.dragonminez.{pid}.desc")
+                        if lbl:
+                            item["name"] = lbl
+                        if dsc:
+                            item["desc_en"] = re.sub(r"§.", "", dsc)
+                except Exception:
+                    pass
+
+    line_passives: List[Dict[str, Any]] = []
+    ultra_toml = REF_DIR / "config_exemplo" / "dmzultra-common.toml"
+    if ultra_toml.exists():
+        txt = ultra_toml.read_text("utf-8", errors="replace")
+        m_lp = re.search(r"\[linepassives\]\s*(.*?)(?=\n\[|\Z)", txt, re.S)
+        if m_lp:
+            pending_comment = ""
+            for ln in m_lp.group(1).splitlines():
+                s = ln.strip()
+                if s.startswith("#"):
+                    pending_comment = s.lstrip("#").strip()
+                elif "=" in s:
+                    k, v = [p.strip() for p in s.split("=", 1)]
+                    if k != "enabled":
+                        line_passives.append({
+                            "id": k,
+                            "enabled_default": v.lower() == "true",
+                            "description": pending_comment,
+                        })
+                    pending_comment = ""
+
+    passives_catalog = {
+        "schema_version": "2.2",
+        "sources": {
+            "dmz_passives_plus": passives_jar.name if (passives_jar and passives_jar.exists()) else None,
+            "dmz_revamp": revamp_jar.name if (revamp_jar and revamp_jar.exists()) else None,
+            "dmz_layers": layers_jar.name if (layers_jar and layers_jar.exists()) else None,
+            "dmz_ultra": ultra_jar.name,
+        },
+        "dmz_passives_plus": passives_plus_entries,
+        "dmz_revamp_racials": [
+            {"id": "saiyanrevamp", "label": "Saiyan Revamp (Zenkai / Oozaru)"},
+            {"id": "humanrevamp", "label": "Human Revamp (Android Absorption / Potential)"},
+            {"id": "namekianrevamp", "label": "Namekian Revamp (Regeneration / Fusion)"},
+            {"id": "frostdemonrevamp", "label": "Frost Demon Revamp (Cold Survival / Evolution)"},
+            {"id": "majinrevamp", "label": "Majin Revamp (Sleep Recovery / Absorption)"},
+            {"id": "bioandroidrevamp", "label": "Bio-Android Revamp (Bio Absorption / Regen)"},
+            {"id": "glind", "label": "Glind / Shinjin Racial"},
+        ],
+        "dmz_revamp_class_passive_types": {
+            "1": {"name": "Simple (Sempre ativa)", "effects": [
+                "Melee/Strike Defense Penetration", "Ki Defense Penetration", "Incoming Damage Ignored",
+                "Strike Attack Cost Reduction", "Ki Attack Cost Reduction", "Strike Cooldown Reduction",
+                "Ki Cooldown Reduction", "HP Regen Increase", "Ki Regen Increase", "Stamina Regen Increase"
+            ]},
+            "2": {"name": "Combo (Stacks por ação)", "triggers": [
+                "Melee/Strike Hits", "Ki Attack Hits", "Blocked Hits", "Parried Hits", "Perfect Dodge/Counter"
+            ]},
+            "3": {"name": "Resource (Baseado em HP/Ki/STM)", "resources": ["HP", "Ki", "Stamina"]},
+            "4": {"name": "Special (Mecânica única)", "specials": [
+                "Speed -> Melee/Strike Bonus", "Speed -> Ki Damage Bonus",
+                "Empower Next Strike", "Empower Next Ki Attack",
+                "Parry Damage Reflect", "Low-HP Potential Release Burst"
+            ]},
+        },
+        "dmz_ultra_line_passives": line_passives,
+        "mob_effect_presets": [
+            {"id": "minecraft:speed", "label": "Velocidade (Speed)"},
+            {"id": "minecraft:strength", "label": "Força (Strength)"},
+            {"id": "minecraft:resistance", "label": "Resistência (Resistance)"},
+            {"id": "minecraft:regeneration", "label": "Regeneração (Regeneration)"},
+            {"id": "minecraft:fire_resistance", "label": "Resistência ao Fogo (Fire Resistance)"},
+            {"id": "minecraft:jump_boost", "label": "Super Pulo (Jump Boost)"},
+            {"id": "minecraft:haste", "label": "Pressa (Haste)"},
+            {"id": "minecraft:night_vision", "label": "Visão Noturna (Night Vision)"},
+            {"id": "minecraft:absorption", "label": "Absorção (Absorption)"},
+            {"id": "minecraft:slow_falling", "label": "Queda Lenta (Slow Falling)"},
+            {"id": "minecraft:water_breathing", "label": "Respiração Aquática (Water Breathing)"},
+            {"id": "minecraft:glowing", "label": "Brilho (Glowing)"},
+            {"id": "minecraft:invisibility", "label": "Invisibilidade (Invisibility)"},
+            {"id": "minecraft:weakness", "label": "Fraqueza (Weakness)"},
+            {"id": "minecraft:slowness", "label": "Lentidão (Slowness)"},
+            {"id": "minecraft:wither", "label": "Decomposição (Wither)"},
+        ],
+    }
+    (cache_dir / "passives_catalog.json").write_text(
+        json.dumps(passives_catalog, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return sagas_list, passives_catalog
+
+
 def ensure_bundled_cache_populated() -> Dict[str, Any]:
-    """Garante que `assets/dmz_bundled_cache/` e `asset_manifest.json` existam e estejam completos."""
+    """Garante que `assets/dmz_bundled_cache/` e `asset_manifest.json` existam e estejam atualizados com todos os mods."""
     manifest_path = CACHE_DIR / "asset_manifest.json"
     dmz_jar = _resolve_mod_jar("dragonminez-", "dragonminez-2.2.1.jar")
-    ultra_jar = _resolve_mod_jar("dmzultra-", "dmzultra-0.5.6.jar")
+    ultra_jar = _resolve_mod_jar("dmzultra-", "dmzultra-0.6.2.jar")
     sparking_jar = _resolve_mod_jar("dmzsparking-", "dmzsparking-1.5.0.9.1.jar")
+    revamp_jar = _resolve_mod_jar("dmzrevamp-", "dmzrevamp-2.2.4.jar")
+    passives_jar = _resolve_mod_jar("dmz_passives_plus-", "dmz_passives_plus-1.5.1.jar")
+    layers_jar = _resolve_mod_jar("dmzlayers-", "dmzlayers-2.2.1.jar")
 
-    if not (dmz_jar.exists() and ultra_jar.exists() and sparking_jar.exists()):
+    if not (dmz_jar.exists() and ultra_jar.exists()):
         if manifest_path.exists():
             return json.loads(manifest_path.read_text(encoding="utf-8"))
         return {"hairs": [], "bodies": [], "skins": [], "overlays": [], "auras": {}}
@@ -1545,20 +1767,30 @@ def ensure_bundled_cache_populated() -> Dict[str, Any]:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     hairs = build_bundled_hairs(dmz_jar, ultra_jar, CACHE_DIR / "hairs")
     bodies, skins, overlays = extract_bodies_and_skins(dmz_jar, ultra_jar)
-    auras = extract_three_auras(dmz_jar, ultra_jar, sparking_jar)
+    auras = extract_three_auras(dmz_jar, ultra_jar, sparking_jar if sparking_jar.exists() else None)
 
     with zipfile.ZipFile(ultra_jar, "r") as zf_ultra:
         if "assets/dmzultra/glow_skin/rules.json" in zf_ultra.namelist():
             (CACHE_DIR / "glow_skin_rules.json").write_bytes(zf_ultra.read("assets/dmzultra/glow_skin/rules.json"))
         fp_compiled = _compile_form_parts_rules(zf_ultra, CACHE_DIR)
 
+    sagas_list, passives_catalog = _extract_sagas_and_passives_catalog(
+        dmz_jar,
+        ultra_jar,
+        revamp_jar if revamp_jar.exists() else None,
+        passives_jar if passives_jar.exists() else None,
+        layers_jar if layers_jar.exists() else None,
+        CACHE_DIR,
+    )
+
+    generated_from = [dmz_jar.name, ultra_jar.name]
+    for opt_jar in (revamp_jar, passives_jar, layers_jar, sparking_jar):
+        if opt_jar.exists():
+            generated_from.append(opt_jar.name)
+
     manifest = {
-        "schema_version": "2.1",
-        "generated_from": [
-            dmz_jar.name,
-            ultra_jar.name,
-            sparking_jar.name,
-        ],
+        "schema_version": "2.2",
+        "generated_from": generated_from,
         "verified_formulas": {
             "ticks_per_second": 20,
             "baseline_form_drain": 80.0,
@@ -1570,6 +1802,8 @@ def ensure_bundled_cache_populated() -> Dict[str, Any]:
             "dmzultra_hash_algorithm": "sha256_hex_lowercase",
         },
         "form_parts_count": len(fp_compiled.get("forms", {})),
+        "sagas_count": len(sagas_list),
+        "passives_count": len(passives_catalog.get("dmz_passives_plus", [])) + len(passives_catalog.get("dmz_ultra_line_passives", [])),
         "hairs": hairs,
         "bodies": bodies,
         "skins": skins,

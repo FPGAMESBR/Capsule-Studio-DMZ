@@ -853,6 +853,10 @@
       "set": "majin_dark",
       "pitch": 0.92
     },
+    "time_patrol_villainous": {
+      "set": "demon",
+      "pitch": 0.9
+    },
     "toppo": {
       "set": "ultra_ego",
       "pitch": 1.05
@@ -902,6 +906,22 @@
     "ultra_violet_4": {
       "set": "ui",
       "pitch": 0.99
+    },
+    "wardrobe_ember_veil": {
+      "set": "ki",
+      "pitch": 0.94
+    },
+    "wardrobe_tidal_glass": {
+      "set": "ki",
+      "pitch": 1.06
+    },
+    "wardrobe_verdant_bloom": {
+      "set": "ki",
+      "pitch": 1.02
+    },
+    "wardrobe_starlit_drift": {
+      "set": "ki",
+      "pitch": 0.9
     }
   },
   "bleach": {

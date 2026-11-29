@@ -1,0 +1,65 @@
+{
+  "extends": "god_ki",
+  "name": "Stolen Divinity",
+  "kind": "invented",
+  "colors": {
+    "skin": "#F06AB8",
+    "inner": "#3A0A2A",
+    "core": "#FFF2C0",
+    "edge": "#FFF2C0",
+    "edgeAmount": 0.6
+  },
+  "shape": {
+    "smooth": 0.5,
+    "calm": 0.05,
+    "wild": 0.9,
+    "tongues": 1.2,
+    "height": 1.0
+  },
+  "flicker": {
+    "rate": 22,
+    "depth": 0.12,
+    "pulse": 0.2,
+    "pulseRate": 2.0
+  },
+  "lightning": {
+    "mode": "charge",
+    "color": "#FFF2C0",
+    "rate": 0.4
+  },
+  "particles": [
+    {
+      "kind": "steam",
+      "color": "#D9A3C4",
+      "rate": 0.3,
+      "life": 26
+    },
+    {
+      "kind": "ember",
+      "color": "#F06AB8",
+      "rate": 0.3,
+      "rise": 0.05
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "crown",
+      "color": "#FFF2C0",
+      "alpha": 0.55
+    },
+    {
+      "kind": "haze",
+      "color": "#F06AB8",
+      "alpha": 0.45
+    }
+  ],
+  "ground": {
+    "color": "#F06AB8",
+    "glow": 0.9,
+    "cracks": 0.6
+  },
+  "sound": {
+    "pitch": 1.25,
+    "volume": 0.7
+  }
+}

@@ -107,10 +107,9 @@
       body: "bodies/majin.geo.json",
       skin: "skins/majin/bodytype_male_0_layer1.png",
       shadow: "skins/majin/bodytype_male_0_layer1_shadow.png",
-      eye0: "overlays/humansaiyan/faces/humansaiyan_eye_0_0.png",
-      eye1: "overlays/humansaiyan/faces/humansaiyan_eye_0_1.png",
-      eye2: "overlays/humansaiyan/faces/humansaiyan_eye_0_2.png",
-      eye3: "overlays/humansaiyan/faces/humansaiyan_eye_0_3.png",
+      eye0: "overlays/majin/faces/majin_eye_0_0.png",
+      eye1: "overlays/majin/faces/majin_eye_0_1.png",
+      eye2: "overlays/majin/faces/majin_eye_0_2.png",
       defaultBodyType: 0,
       defaultHairType: "0",
       defaultHairColor: "#FFA4FF",
@@ -141,16 +140,18 @@
       customModel: "demon",
       body: "bodies/demon_male.geo.json",
       fallbackBody: "bodies/makaijin_male.geo.json",
-      skin: "skins/demon/demon_male_0_layer1.png",
-      layer2: "skins/demon/demon_male_0_layer2.png",
-      layer3: "skins/demon/demon_male_0_layer3.png",
+      skin: "skins/demon/bodytype_male_1_layer1.png",
+      layer2: "skins/demon/bodytype_male_1_layer2.png",
+      layer3: "skins/demon/bodytype_male_1_layer3.png",
+      layer4: "skins/demon/bodytype_male_1_layer4.png",
       eye0: "overlays/demon/faces/demon_eye_0_0.png",
       eye1: "overlays/demon/faces/demon_eye_0_1.png",
       eye2: "overlays/demon/faces/demon_eye_0_2.png",
+      eye3: "overlays/demon/faces/demon_eye_0_3.png",
       defaultBodyType: 1,
       defaultHairType: "7",
       defaultHairColor: "#FFFFFF",
-      defaultColors: { body1: "#9DC7EB", body2: "#9DC7EB", body3: "#9DC7EB", eye: "#D0C64F" },
+      defaultColors: { body1: "#9DC7EB", body2: "#4A6FA5", body3: "#1E293B", body4: "#F8FAFC", eye: "#D0C64F" },
       tail: false,
       hasHair: true,
     },
@@ -394,6 +395,57 @@
       tail: false,
       hasHair: false,
     },
+    shinjin: {
+      customModel: "shinjin",
+      body: "bodies/shinjin_male.geo.json",
+      skin: "skins/shinjin/shinjin_male_0_layer1.png",
+      layer2: "skins/shinjin/shinjin_male_0_layer2.png",
+      layer3: "skins/shinjin/shinjin_male_0_layer3.png",
+      eye0: "overlays/shinjin/faces/shinjin_eye_0_0.png",
+      eye1: "overlays/shinjin/faces/shinjin_eye_0_1.png",
+      eye2: "overlays/shinjin/faces/shinjin_eye_0_2.png",
+      eye3: "overlays/shinjin/faces/shinjin_eye_0_3.png",
+      defaultBodyType: 0,
+      defaultHairType: "0",
+      defaultHairColor: "#F6F6F6",
+      defaultColors: { body1: "#EAB6FC", body2: "#6B57E1", body3: "#FFFFFF", eye: "#1C1A24" },
+      tail: false,
+      hasHair: true,
+    },
+    tuffle: {
+      customModel: "tuffle",
+      body: "bodies/tuffle_male.geo.json",
+      skin: "skins/tuffle/tuffle_male_0_layer1.png",
+      layer2: "skins/tuffle/tuffle_male_0_layer2.png",
+      layer3: "skins/tuffle/tuffle_male_0_layer3.png",
+      eye0: "overlays/tuffle/faces/tuffle_baby_eye_0_0.png",
+      eye1: "overlays/tuffle/faces/tuffle_baby_eye_0_1.png",
+      eye2: "overlays/tuffle/faces/tuffle_baby_eye_0_2.png",
+      eye3: "overlays/tuffle/faces/tuffle_baby_eye_0_3.png",
+      defaultBodyType: 0,
+      defaultHairType: "1",
+      defaultHairColor: "#3B3F4A",
+      defaultColors: { body1: "#E9D3BE", body2: "#D9DCE0", body3: "#FFFFFF", eye: "#2A2D34" },
+      tail: false,
+      hasHair: true,
+    },
+    yardrat: {
+      customModel: "yardrat",
+      body: "bodies/yardrat_male.geo.json",
+      skin: "skins/yardrat/yardrat_male_0_layer1.png",
+      layer2: "skins/yardrat/yardrat_male_0_layer2.png",
+      layer3: "skins/yardrat/yardrat_male_0_layer3.png",
+      eye0: "overlays/yardrat/faces/yardrat_eye_0_0.png",
+      eye1: "overlays/yardrat/faces/yardrat_eye_0_1.png",
+      eye2: "overlays/yardrat/faces/yardrat_eye_0_2.png",
+      eye3: "overlays/yardrat/faces/yardrat_eye_0_3.png",
+      defaultBodyType: 0,
+      defaultHairType: "0",
+      defaultHairColor: "#B39DD6",
+      defaultColors: { body1: "#C8B6E2", body2: "#B39DD6", body3: "#FFFFFF", eye: "#1C1826" },
+      tail: false,
+      hasHair: false,
+    },
     oozaru: {
       customModel: "oozaru",
       body: "bodies/oozaru.geo.json",
@@ -402,8 +454,8 @@
       layer3: "skins/humansaiyan/oozaru_layer3.png",
       defaultBodyType: 0,
       defaultHairType: "0",
-      defaultHairColor: "#5C3A21",
-      defaultColors: { body1: "#5C3A21", body2: "#D2A679", body3: "#3A2210", eye: "#EF4444" },
+      defaultHairColor: "#572117",
+      defaultColors: { body1: "#FFD3C9", body2: "#572117", body3: "#FFFFFF", eye: "#EF4444" },
       tail: true,
       hasHair: false,
     },
@@ -604,19 +656,23 @@
       setFaceUV(5, u + d, v + d, u + d + w, v + d + h, mirror);
     } else if (typeof uvConfig === "object") {
       // Mapeamento Per-Face UV do Blockbench / GeckoLib
+      // Em Three.js BoxGeometry, os 4 lados verticais (east/west/south/north) percorrem o eixo horizontal
+      // no sentido espelhado do sistema left-handed do Bedrock; inverter flipH corrige asas planas (@r/@l)
+      // para que a base da asa fixe nos ombros e as penas abram para fora.
       const faceOrder = ["east", "west", "up", "down", "south", "north"];
       const posAttr = geometry.attributes.position;
       faceOrder.forEach((fName, idx) => {
         const fData = uvConfig[fName];
         if (fData && Array.isArray(fData.uv)) {
           const usz = Array.isArray(fData.uv_size) ? fData.uv_size : [w, h];
+          const isVerticalFace = fName === "north" || fName === "south" || fName === "east" || fName === "west";
           setFaceUV(
             idx,
             fData.uv[0],
             fData.uv[1],
             fData.uv[0] + usz[0],
             fData.uv[1] + usz[1],
-            Boolean(mirror)
+            isVerticalFace ? !Boolean(mirror) : Boolean(mirror)
           );
         } else {
           // Face omitida em UV por face não existe no GeckoLib/Blockbench (evita desenhar o atlas 1024px inteiro)
@@ -711,15 +767,17 @@
             THREE.MathUtils.degToRad(b.rotation[2])
           );
         } else {
+          // Bedrock/GeckoLib conjuga Rz(+rz)*Ry(-ry)*Rx(-rx) por S=diag(-1,1,1) => ZYX(-rx, +ry, -rz) em Three.js
           grp.rotation.order = "ZYX";
           grp.rotation.set(
             THREE.MathUtils.degToRad(-b.rotation[0]),
-            THREE.MathUtils.degToRad(-b.rotation[1]),
-            THREE.MathUtils.degToRad(b.rotation[2])
+            THREE.MathUtils.degToRad(b.rotation[1]),
+            THREE.MathUtils.degToRad(-b.rotation[2])
           );
         }
       }
 
+      const isTailBone = rawName.toLowerCase().startsWith("tail") && Boolean(opts.tailMaterial);
       if (Array.isArray(b.cubes)) {
         b.cubes.forEach((c) => {
           const sz = c.size || [1, 1, 1];
@@ -730,7 +788,24 @@
           const cd = Math.max(0.05, (sz[2] + inf * 2) * unitScale);
 
           const boxGeo = new THREE.BoxGeometry(cw, ch, cd);
-          if (c.uv !== undefined) {
+          if (isTailBone) {
+            // Mapeamento completo de pelagem (tail_fur.png 16x16) em cada segmento da cauda Saiyan
+            const uvAttr = boxGeo.attributes.uv;
+            if (uvAttr) {
+              const lenRep = Math.max(1.0, Math.round(sz[2] / Math.max(1.0, sz[0])));
+              for (let vi = 0; vi < uvAttr.count; vi++) {
+                const faceIdx = Math.floor(vi / 4);
+                const u = uvAttr.getX(vi);
+                const v = uvAttr.getY(vi);
+                if (faceIdx === 0 || faceIdx === 1) {
+                  uvAttr.setXY(vi, u * lenRep, v);
+                } else if (faceIdx === 2 || faceIdx === 3) {
+                  uvAttr.setXY(vi, u, v * lenRep);
+                }
+              }
+              uvAttr.needsUpdate = true;
+            }
+          } else if (c.uv !== undefined) {
             applyBoxUVs(boxGeo, c.uv, sz, texW, texH, Boolean(c.mirror || b.mirror));
           }
           if (isCustomHair && boxGeo.attributes.position) {
@@ -758,9 +833,9 @@
           const cy = (orig[1] + sz[1] / 2.0 - pivot[1]) * unitScale;
           const cz = (orig[2] + sz[2] / 2.0 - pivot[2]) * unitScale;
 
-          const meshMat = typeof opts.materialResolver === "function"
-            ? opts.materialResolver(rawName, b)
-            : material;
+          const meshMat = isTailBone
+            ? opts.tailMaterial
+            : (typeof opts.materialResolver === "function" ? opts.materialResolver(rawName, b) : material);
           const mesh = new THREE.Mesh(boxGeo, meshMat);
           mesh.castShadow = !opts.noShadow;
           mesh.receiveShadow = !opts.noShadow && !isCustomHair;
@@ -784,8 +859,8 @@
               cGrp.rotation.order = "ZYX";
               cGrp.rotation.set(
                 THREE.MathUtils.degToRad(-c.rotation[0]),
-                THREE.MathUtils.degToRad(-c.rotation[1]),
-                THREE.MathUtils.degToRad(c.rotation[2])
+                THREE.MathUtils.degToRad(c.rotation[1]),
+                THREE.MathUtils.degToRad(-c.rotation[2])
               );
             }
             mesh.position.set(
@@ -886,13 +961,22 @@
     }
 
     if (r === "frostdemon") {
-      if (cm === "frostdemon_mecha" || f.includes("mecha")) return "bodies/frostdemon_metalcore.geo.json";
+      if (cm === "frostdemon_mecha" || f === "mecha") return "bodies/frostdemon.geo.json";
       if (cm === "frostdemon_metalcore" || f.includes("metalcore")) return "bodies/frostdemon_metalcore.geo.json";
       if (cm === "frostdemon_fifth" || f.includes("fifth") || f.includes("cooler")) return "bodies/frostdemon_fifth.geo.json";
       if (cm === "frostdemon_third" || f.includes("third")) return "bodies/frostdemon_third.geo.json";
       if (cm === "frostdemon_second" || f.includes("second")) return "bodies/frostdemon_second.geo.json";
       if (cm === "frostdemon_fp" || f.includes("full") || f.includes("fp") || f.includes("100")) return "bodies/frostdemon_fp.geo.json";
       return "bodies/frostdemon.geo.json";
+    }
+    if (r === "tuffle") {
+      if (cm === "tuffle_baby_grown" || f.includes("grown")) {
+        return isSlimFlag ? "bodies/tuffle_baby_grown_slim_male.geo.json" : "bodies/tuffle_baby_grown_male.geo.json";
+      }
+      if (cm === "tuffle_baby" || f.includes("mutant")) {
+        return isSlimFlag ? "bodies/tuffle_baby_slim_male.geo.json" : "bodies/tuffle_baby_male.geo.json";
+      }
+      return isSlimFlag ? "bodies/tuffle_slim_male.geo.json" : "bodies/tuffle_male.geo.json";
     }
     if (r === "bioandroid") {
       if (cm === "bioandroid_xenofp" || f.includes("xenofp")) return "bodies/bioandroid_xenofp.geo.json";
@@ -1202,10 +1286,45 @@
       };
     }
     if (slug.startsWith("janemba")) {
+      const janembaFace = {
+        eye0: "overlays/majin/faces/janemba_eye_0.png",
+        eye1: "overlays/majin/faces/janemba_eye_1.png",
+        mouth: "overlays/majin/faces/janemba_mouth.png",
+      };
+      if (slug.includes("fat")) {
+        return {
+          raceKey: "majin",
+          skin: "skins/majin/janembafat_0_male_layer1.png",
+          shadow: "skins/majin/janembafat_0_male_layer1_shadow.png",
+          layer2: "skins/majin/janembafat_0_male_layer2.png",
+          layer2Shadow: "skins/majin/janembafat_0_male_layer2_shadow.png",
+          defaultColors: { body1: "#FFFC82", body2: "#FFB8FD", body3: "#FFFFFF", eye: "#111622" },
+          faceCfg: janembaFace,
+          suppressHair: true,
+          tail: true,
+        };
+      }
+      if (slug.includes("super")) {
+        return {
+          raceKey: "majin",
+          skin: "skins/majin/janembasuper_0_male_layer1.png",
+          shadow: "skins/majin/janembasuper_0_male_layer1_shadow.png",
+          layer2: "skins/majin/janembasuper_0_male_layer2.png",
+          layer2Shadow: "skins/majin/janembasuper_0_male_layer2_shadow.png",
+          layer3: "skins/majin/janembasuper_0_male_layer3.png",
+          layer3Shadow: "skins/majin/janembasuper_0_male_layer3_shadow.png",
+          defaultColors: { body1: "#FF6161", body2: "#E1A8FF", body3: "#4C1D95", eye: "#FACC15" },
+          faceCfg: janembaFace,
+          suppressHair: true,
+          tail: true,
+        };
+      }
       return {
-        skin: slug.includes("fat") ? "skins/sagas/saga_janemba_fat.png" : "skins/sagas/saga_super_janemba.png",
-        skipFaceOverlays: true,
-        preColored: true,
+        raceKey: "majin",
+        skin: "skins/majin/janemba_0_male_layer1.png",
+        shadow: "skins/majin/janemba_0_male_layer1_shadow.png",
+        defaultColors: { body1: "#FFFC82", body2: "#FFB8FD", body3: "#FFFFFF", eye: "#111622" },
+        faceCfg: janembaFace,
         suppressHair: true,
         tail: true,
       };
@@ -1222,23 +1341,65 @@
       };
     }
     if (slug === "oozaru") {
+      // No DragonMineZ: oozaru_layer1 = PELO (6148px -> bodyColor2), oozaru_layer2 = PELE (1103px -> bodyColor1), oozaru_layer3 = olhos/boca vermelhos pré-coloridos
+      const isGolden = f.includes("golden");
       return {
-        raceKey: "saiyan",
+        raceKey: "oozaru",
         skin: "skins/humansaiyan/oozaru_layer1.png",
         layer2: "skins/humansaiyan/oozaru_layer2.png",
         layer3: "skins/humansaiyan/oozaru_layer3.png",
         shadow: "",
-        defaultColors: { body1: "#6B3E26", body2: "#9A6244", body3: "#D9A982", eye: "#DC2626" },
+        swapLayer1And2: true,
+        layer3PreColored: true,
+        skipFaceOverlays: true,
+        defaultColors: {
+          body1: "#FFD3C9",
+          body2: isGolden ? "#FFD700" : "#572117",
+          body3: "#FFFFFF",
+          eye: "#DC2626",
+        },
         suppressHair: true,
         tail: true,
       };
     }
-    if (slug.includes("ssj4")) {
+    const cmLow = String(extra.customModel || "").toLowerCase();
+    const isSsj4ModelOrForm =
+      slug.includes("ssj4") ||
+      cmLow === "ssj4gt" ||
+      cmLow === "ssj4d" ||
+      cmLow === "ssj4final" ||
+      ((r === "saiyan" || r === "human" || r === "tuffle") &&
+        (f.includes("ssj4") || f.includes("supersaiyan4") || f.includes("ssj5") || f.includes("supersaiyan5")));
+    if (isSsj4ModelOrForm) {
+      const isSlimBody = slug.includes("slim");
+      const furBase =
+        cmLow === "ssj4d"
+          ? (isSlimBody ? "ssj4dslim" : "ssj4d")
+          : cmLow === "ssj4final"
+            ? (isSlimBody ? "ssj4finalslim" : "ssj4final")
+            : (isSlimBody ? "ssj4gtslim" : "ssj4gt");
+      const furLayer = pickExisting([
+        "skins/humansaiyan/" + furBase + "_layer1.png",
+        "skins/humansaiyan/ssj4gt_layer1.png",
+      ]);
+      const furShadow = pickExisting([
+        "skins/humansaiyan/" + furBase + "_layer1_shadow.png",
+        "skins/humansaiyan/ssj4gt_layer1_shadow.png",
+      ]);
+      const isSsj5 = f.includes("ssj5") || f.includes("supersaiyan5");
       return {
+        raceKey: r,
         skin: "skins/humansaiyan/bodytype_male_1_layer1.png",
         shadow: "skins/humansaiyan/bodytype_male_1_layer1_shadow.png",
-        layer2: "skins/humansaiyan/ssj4gt_layer1.png",
-        layer2Shadow: "skins/humansaiyan/ssj4gt_layer1_shadow.png",
+        layer2: furLayer,
+        layer2Shadow: furShadow,
+        defaultColors: {
+          body1: "#FFD3C9",
+          body2: isSsj5 ? "#A9ADB8" : "#9D1E31",
+          body3: "#FFD3C9",
+          eye: isSsj5 ? "#FFD34D" : "#FFD700",
+        },
+        isSsj4Fur: true,
         tail: true,
       };
     }
@@ -1299,44 +1460,85 @@
     }
     if (slug.startsWith("frostdemon")) {
       const fBt = bt || "0";
+      const cmLow = String(extra.customModel || "").toLowerCase();
+      if (cmLow === "frostdemon_mecha" || f === "mecha") {
+        return {
+          raceKey: "frostdemon",
+          skin: "skins/frostdemon/finalform_bodytype_1_layer1.png",
+          shadow: "skins/frostdemon/finalform_bodytype_1_layer1_shadow.png",
+          layer2: "skins/frostdemon/finalform_bodytype_1_layer2.png",
+          layer2Shadow: "skins/frostdemon/finalform_bodytype_1_layer2_shadow.png",
+          layer3: "skins/frostdemon/finalform_bodytype_1_layer3.png",
+          layer4: "skins/frostdemon/finalform_bodytype_1_layer4.png",
+          layer5: "",
+          extraOverlays: ["skins/frostdemon/mechaform_layer1.png"],
+          defaultColors: { body1: "#F8FAFC", body2: "#7C3AED", body3: "#3B0764", body4: "#E2E8F0", body5: "#F8FAFC", eye: "#FF001D" },
+          faceCfg: RACE_MODEL_MAP.frostdemon,
+          suppressHair: true,
+          tail: true,
+        };
+      }
       let skin = pickExisting([
         "skins/frostdemon/bodytype_" + fBt + "_layer1.png",
         "skins/frostdemon/bodytype_0_layer1.png",
       ]) || "skins/frostdemon/bodytype_0_layer1.png";
       let shadow = skin.replace(/_layer1\.png$/, "_layer1_shadow.png");
       let layer2 = skin.replace(/_layer1\.png$/, "_layer2.png");
-      let layer3 = "";
-      let layer4 = "";
-      let layer5 = "";
-      if (slug.includes("metalcore")) {
+      let layer2Shadow = skin.replace(/_layer1\.png$/, "_layer2_shadow.png");
+      let layer3 = skin.replace(/_layer1\.png$/, "_layer3.png");
+      let layer3Shadow = skin.replace(/_layer1\.png$/, "_layer3_shadow.png");
+      let layer4 = skin.replace(/_layer1\.png$/, "_layer4.png");
+      let layer5 = skin.replace(/_layer1\.png$/, "_layer5.png");
+      let frostDefCols = RACE_MODEL_MAP.frostdemon.defaultColors;
+      if (slug.includes("metalcore") || f.includes("metalcore")) {
         skin = "skins/frostdemon/metalcore_layer1.png";
         layer2 = "skins/frostdemon/metalcore_layer2.png";
         shadow = "";
+        layer2Shadow = "";
+        layer3 = "";
+        layer3Shadow = "";
+        layer4 = "";
+        layer5 = "";
+        frostDefCols = { body1: "#94A3B8", body2: "#38BDF8", body3: "#E2E8F0", body4: "#334155", body5: "#F8FAFC", eye: "#38BDF8" };
       } else if (slug.includes("fifth") || f.includes("fifth") || f.includes("cooler")) {
-        skin = "skins/frostdemon/fifth_bodytype_0_layer1.png";
-        shadow = "skins/frostdemon/fifth_bodytype_0_layer1_shadow.png";
-        layer2 = "skins/frostdemon/fifth_bodytype_0_layer2.png";
+        skin = "skins/frostdemon/fifth_bodytype_1_layer1.png";
+        shadow = "skins/frostdemon/fifth_bodytype_1_layer1_shadow.png";
+        layer2 = "skins/frostdemon/fifth_bodytype_1_layer2.png";
+        layer2Shadow = "skins/frostdemon/fifth_bodytype_1_layer2_shadow.png";
+        layer3 = "skins/frostdemon/fifth_bodytype_1_layer3.png";
+        layer3Shadow = "skins/frostdemon/fifth_bodytype_1_layer3_shadow.png";
+        layer4 = "skins/frostdemon/fifth_bodytype_1_layer4.png";
+        layer5 = "";
       } else if (slug.includes("third") || f.includes("third")) {
         skin = "skins/frostdemon/thirdform_bodytype_0_layer1.png";
         shadow = "skins/frostdemon/thirdform_bodytype_0_layer1_shadow.png";
         layer2 = "skins/frostdemon/thirdform_bodytype_0_layer2.png";
+        layer2Shadow = "skins/frostdemon/thirdform_bodytype_0_layer2_shadow.png";
         layer3 = "skins/frostdemon/thirdform_bodytype_0_layer3.png";
+        layer3Shadow = "skins/frostdemon/thirdform_bodytype_0_layer3_shadow.png";
         layer4 = "skins/frostdemon/thirdform_bodytype_0_layer4.png";
         layer5 = "skins/frostdemon/thirdform_bodytype_0_layer5.png";
-      } else if (slug.includes("fp") || f.includes("final") || f.includes("full") || f.includes("golden") || f.includes("black")) {
-        skin = "skins/frostdemon/finalform_bodytype_0_layer1.png";
-        shadow = "skins/frostdemon/finalform_bodytype_0_layer1_shadow.png";
-        layer2 = "skins/frostdemon/finalform_bodytype_0_layer2.png";
+      } else if (slug.includes("fp") || f.includes("final") || f.includes("full") || f.includes("golden") || f.includes("black") || f === "metal") {
+        skin = "skins/frostdemon/finalform_bodytype_1_layer1.png";
+        shadow = "skins/frostdemon/finalform_bodytype_1_layer1_shadow.png";
+        layer2 = "skins/frostdemon/finalform_bodytype_1_layer2.png";
+        layer2Shadow = "skins/frostdemon/finalform_bodytype_1_layer2_shadow.png";
+        layer3 = "skins/frostdemon/finalform_bodytype_1_layer3.png";
+        layer3Shadow = "skins/frostdemon/finalform_bodytype_1_layer3_shadow.png";
+        layer4 = "skins/frostdemon/finalform_bodytype_1_layer4.png";
+        layer5 = "";
       }
       return {
         raceKey: "frostdemon",
         skin: skin,
         shadow: shadow,
         layer2: layer2,
+        layer2Shadow: layer2Shadow,
         layer3: layer3,
+        layer3Shadow: layer3Shadow,
         layer4: layer4,
         layer5: layer5,
-        defaultColors: RACE_MODEL_MAP.frostdemon.defaultColors,
+        defaultColors: frostDefCols,
         faceCfg: RACE_MODEL_MAP.frostdemon,
         suppressHair: true,
         tail: true,
@@ -1411,23 +1613,24 @@
       const prefix = (pickExisting([
         "skins/demon/" + slug + "_" + dBt + "_layer1.png",
         "skins/demon/" + slug + "_0_layer1.png",
-        "skins/demon/demon_male_" + dBt + "_layer1.png",
-        "skins/demon/demon_male_1_layer1.png",
+        "skins/demon/bodytype_male_" + dBt + "_layer1.png",
+        "skins/demon/bodytype_male_1_layer1.png",
+        "skins/demon/bodytype_male_0_layer1.png",
         "skins/demon/demon_male_0_layer1.png",
-      ]) || "skins/demon/demon_male_0_layer1.png").replace(/_layer1\.png$/, "");
+      ]) || "skins/demon/bodytype_male_1_layer1.png").replace(/_layer1\.png$/, "");
       return {
         raceKey: "demon",
         skin: prefix + "_layer1.png",
         shadow: pickExisting([prefix + "_layer1_shadow.png"]),
-        layer2: pickExisting([prefix + "_layer2.png", "skins/demon/demon_male_0_layer2.png"]),
-        layer3: pickExisting([prefix + "_layer3.png", "skins/demon/demon_male_0_layer3.png"]),
-        layer4: "",
+        layer2: pickExisting([prefix + "_layer2.png", "skins/demon/bodytype_male_1_layer2.png"]),
+        layer3: pickExisting([prefix + "_layer3.png", "skins/demon/bodytype_male_1_layer3.png"]),
+        layer4: pickExisting([prefix + "_layer4.png", "skins/demon/bodytype_male_1_layer4.png"]),
         defaultColors: RACE_MODEL_MAP.demon.defaultColors,
         faceCfg: RACE_MODEL_MAP.demon,
       };
     }
 
-    // Genérico para modelos customizados das raças modulares do DMZ Ultra
+    // Genérico para modelos customizados das raças modulares do DMZ Ultra (incluindo tuffle, shinjin, yardrat da 0.6.2)
     const ultraRacePrefixes = [
       "sekhari",
       "taimujin",
@@ -1441,6 +1644,9 @@
       "bleach_quincy",
       "cerealian",
       "shadowdragon",
+      "shinjin",
+      "tuffle",
+      "yardrat",
     ];
     const matchedFolder = ultraRacePrefixes.find((p) => slug.startsWith(p));
     if (matchedFolder) {
@@ -1595,16 +1801,34 @@
       : "";
     const validEvilVeinsPath = evilVeinsPath && (overlaySet.size === 0 || overlaySet.has(evilVeinsPath)) ? evilVeinsPath : "";
 
-    const isSsj4 = (r === "saiyan" || r === "human") && (formId.includes("ssj4") || formId.includes("supersaiyan4"));
+    const isSsj4 = Boolean(
+      (entOverride && entOverride.isSsj4Fur) ||
+      ((r === "saiyan" || r === "human" || r === "tuffle") &&
+        (formId.includes("ssj4") || formId.includes("supersaiyan4") || formId.includes("ssj5") || formId.includes("supersaiyan5")))
+    );
     const preferOverrideBody1 = switchEntityColors && (!opts.bodyColor1 || opts.bodyColor1.toUpperCase() === String(baseDefCols.body1 || "").toUpperCase());
     const preferOverrideBody2 = switchEntityColors && (!opts.bodyColor2 || opts.bodyColor2.toUpperCase() === String(baseDefCols.body2 || "").toUpperCase());
     const preferOverrideBody3 = switchEntityColors && (!opts.bodyColor3 || opts.bodyColor3.toUpperCase() === String(baseDefCols.body3 || "").toUpperCase());
 
     const body1Color = preferOverrideBody1 ? defCols.body1 : (opts.bodyColor1 || defCols.body1);
-    const body2Color = isSsj4 ? (opts.bodyColor2 || "#D92638") : (preferOverrideBody2 ? defCols.body2 : (opts.bodyColor2 || defCols.body2));
+    const ssj4DefaultFur = (formId.includes("ssj5") || formId.includes("supersaiyan5")) ? "#A9ADB8" : (defCols.body2 || "#9D1E31");
+    const body2Color = isSsj4 ? (opts.bodyColor2 || ssj4DefaultFur) : (preferOverrideBody2 ? defCols.body2 : (opts.bodyColor2 || defCols.body2));
     const body3Color = preferOverrideBody3 ? defCols.body3 : (opts.bodyColor3 || defCols.body3);
     const body4Color = defCols.body4 || "#1E293B";
     const body5Color = defCols.body5 || "#F8FAFC";
+    // Contraste automático quando Hollow/Demon receberem b1=b2=b3=#FFFFFF puro do JSON
+    const effectiveLayer1Color = (entOverride && entOverride.swapLayer1And2)
+      ? body2Color
+      : body1Color;
+    const effectiveLayer2Color = (entOverride && entOverride.swapLayer1And2)
+      ? body1Color
+      : (r === "bleach_hollow" && String(body1Color).toUpperCase() === "#FFFFFF" && String(body2Color).toUpperCase() === "#FFFFFF"
+          ? "#CFC9BC"
+          : body2Color);
+    const effectiveLayer3Color =
+      r === "bleach_hollow" && String(body1Color).toUpperCase() === "#FFFFFF" && String(body3Color).toUpperCase() === "#FFFFFF"
+        ? "#2D2A33"
+        : body3Color;
     const eye1Color = switchEntityColors ? defCols.eye : (opts.eye1Color || defCols.eye);
     const eye2Color = switchEntityColors ? defCols.eye : (opts.eye2Color || defCols.eye2 || opts.eye1Color || defCols.eye);
     const hairColor = opts.hairColor || RACE_MODEL_MAP[r]?.defaultHairColor || "#0E1016";
@@ -1675,24 +1899,25 @@
       lowPath.includes("/dmzultra_entities/") ||
       lowPath.includes("/sagas/");
     const layer1Source = isPreColored ? img1 : sanitizeLayer1Canvas(img1, w, h);
-    drawTintedImage(ctx, layer1Source, isPreColored ? null : colorUtilsSkinBaseTone(body1Color), w, h);
+    drawTintedImage(ctx, layer1Source, isPreColored ? null : colorUtilsSkinBaseTone(effectiveLayer1Color), w, h);
 
     // 2. Sombra muscular real (.png) usando ColorUtils.skinShadowTone
     if (imgShadow) {
-      drawShadowMask(ctx, imgShadow, body1Color, w, h);
+      drawShadowMask(ctx, imgShadow, effectiveLayer1Color, w, h);
     }
     // 3. Camadas de anatomia / pelagem / bio-armadura (layer2..layer5) e suas sombras companheiras
     if (img2) {
-      drawTintedImage(ctx, img2, body2Color, w, h);
+      drawTintedImage(ctx, img2, effectiveLayer2Color, w, h);
     }
     if (img2Shadow) {
-      drawShadowMask(ctx, img2Shadow, body2Color, w, h);
+      drawShadowMask(ctx, img2Shadow, effectiveLayer2Color, w, h);
     }
     if (img3) {
-      drawTintedImage(ctx, img3, body3Color, w, h);
+      const layer3Tint = (entOverride && entOverride.layer3PreColored) ? null : effectiveLayer3Color;
+      drawTintedImage(ctx, img3, layer3Tint, w, h);
     }
     if (img3Shadow) {
-      drawShadowMask(ctx, img3Shadow, body3Color, w, h);
+      drawShadowMask(ctx, img3Shadow, effectiveLayer3Color, w, h);
     }
     if (img4) {
       const layer4Tint = (entOverride && entOverride.layer4UseHairColor) ? hairColor : body4Color;
@@ -2235,32 +2460,31 @@
   }
 
   /**
-   * Constrói malha paramétrica em gota/chama (`phi = 2*t - 1`, `r = (0.8 + 0.5*(1-t)^1.5) * sqrt(1-phi^2)`)
-   * fiel ao Envelope da aura volumétrica in-game do DragonMineZ e DMZ Ultra.
+   * Constrói coluna flamejante aberta (base larga assentada no chão, topo rasgado em labaredas sem
+   * fechar em cápsula/ovo elipsoidal), fiel ao `VolumeAuras` (`au3d_shell.fsh`) do DMZ Ultra 0.6.2 e DragonMineZ.
    */
-  function buildAuraDropletGeometry(mode, scaleX, scaleY) {
-    const segU = 40;
-    const segV = 28;
+  function buildOpenFlameColumnGeometry(mode, scaleX, scaleY) {
+    const segU = 48;
+    const segV = 32;
     const positions = [];
     const normals = [];
     const uvs = [];
     const lifts = [];
     const indices = [];
     const isSpark = mode === "sparking";
-    const rx = (scaleX || 1.0) * 9.5;
-    const hy = (scaleY || 1.0) * (isSpark ? 36.8 : 35.4);
-    const baseY = -1.2;
+    const rx = (scaleX || 1.0) * 8.4;
+    const hy = (scaleY || 1.0) * (isSpark ? 38.5 : 37.5);
+    const baseY = 0.0;
 
     for (let iv = 0; iv <= segV; iv++) {
       const t = iv / segV;
-      const phi = 2.0 * t - 1.0;
-      const sinCap = Math.sqrt(Math.max(0.0025, 1.0 - phi * phi));
-      const profile = isSpark
-        ? 0.84 + 0.42 * Math.pow(Math.max(0.0, 1.0 - t), 1.25)
-        : 0.80 + 0.50 * Math.pow(Math.max(0.0, 1.0 - t), 1.50);
-      const rRing = rx * profile * sinCap;
+      // Perfil 3D volumétrico próximo ao corpo: base firme junto aos pés, cintura justa abraçando o torso e coroa em labaredas
+      const flareBase = 1.0 + 0.24 * Math.pow(Math.max(0.0, 1.0 - t), 2.0);
+      const midBulge = 1.0 + 0.05 * Math.sin(t * Math.PI);
+      const topTaper = 1.0 - 0.22 * Math.pow(t, 1.5);
+      const rRing = rx * flareBase * midBulge * topTaper;
       const y = baseY + t * hy;
-      const lift = isSpark ? t : (1.0 - t) * 0.25 + t * 0.75;
+      const lift = t;
 
       for (let iu = 0; iu <= segU; iu++) {
         const u = iu / segU;
@@ -2268,9 +2492,9 @@
         const cosA = Math.cos(ang);
         const sinA = Math.sin(ang);
         const px = rRing * cosA;
-        const pz = rRing * 0.88 * sinA;
+        const pz = rRing * 0.92 * sinA;
         positions.push(px, y, pz);
-        normals.push(cosA * sinCap, phi * 0.42, sinA * sinCap);
+        normals.push(cosA, 0.14 * (1.0 - t), sinA);
         uvs.push(u, t);
         lifts.push(lift);
       }
@@ -2296,6 +2520,426 @@
     geo.setIndex(indices);
     geo.computeVertexNormals();
     return geo;
+  }
+
+  // Alias mantido por compatibilidade retroativa
+  function buildAuraDropletGeometry(mode, scaleX, scaleY) {
+    return buildOpenFlameColumnGeometry(mode, scaleX, scaleY);
+  }
+
+  /**
+   * Port WebGL1/2 fiel ao `assets/dmzultra/shaders/core/au3d_shell.fsh` (DMZ Ultra 0.6.2 VolumeAuras):
+   * - Coluna aberta com coroa rasgada em labaredas irregulares (`gate` crescente com `u`), SEM contorno oval de ovo;
+   * - Suporta modos `flame` (0), `smooth` (1), `wisp` (2), `smoke` (3) e `storm` (4);
+   * - Clareia o centro frontal (`frontClear`) para o personagem permanecer 100% nítido.
+   */
+  function createAu3dShellMaterial(options) {
+    const opts = options || {};
+    const noiseTex = getAuraNoiseTexture();
+    const colorChunk = getOutputColorShaderChunk();
+    const skinCol = (opts.skinColor || new THREE.Color("#FFD700")).clone();
+    const innerCol = (opts.innerColor || skinCol.clone().lerp(new THREE.Color("#FFFFFF"), 0.35)).clone();
+    const coreCol = (opts.coreColor || skinCol.clone().lerp(new THREE.Color("#FFFFFF"), 0.72)).clone();
+    const edgeCol = (opts.edgeColor || skinCol).clone();
+    const kindMap = { flame: 0.0, smooth: 1.0, wisp: 2.0, smoke: 3.0, storm: 4.0 };
+    const kindNum = typeof opts.kind === "number" ? opts.kind : (kindMap[String(opts.kind || "flame").toLowerCase()] || 0.0);
+    const speed = Number(opts.speed || 1.15);
+    const strength = Number(opts.strength !== undefined ? opts.strength : 0.72);
+    const edgeShare = Number(opts.edgeShare !== undefined ? opts.edgeShare : 0.45);
+    const phase = Number(opts.phase || 0.0);
+    const seed = Number(opts.seed || 0.0);
+    const flamePeaks = Math.max(4.0, Math.min(24.0, Number(opts.flamePeaks || 8.0)));
+    const waveAmp = Math.max(0.2, Math.min(2.2, Number(opts.waveAmplitude || 0.85)));
+
+    const vert = [
+      "varying vec2 vUv;",
+      "varying vec3 vNormal;",
+      "varying vec3 vViewPos;",
+      "uniform float uTime;",
+      "uniform float uSpeed;",
+      "uniform float uPhase;",
+      "uniform float uPeaks;",
+      "uniform float uWaveAmp;",
+      "void main() {",
+      "  vUv = uv;",
+      "  vec3 pos = position;",
+      "  float a = uv.x * 6.283185307 + uPhase;",
+      "  float u = uv.y;",
+      "  float t = uTime * uSpeed;",
+      "  float env = smoothstep(0.02, 0.25, u);",
+      "  float tongue = sin(a * uPeaks - t * 4.2 + u * 6.0) * 0.55",
+      "               + sin(a * (uPeaks * 1.6) + t * 5.6 - u * 8.5) * 0.35",
+      "               + cos(a * 3.0 - t * 2.4 + u * 3.0) * 0.25;",
+      "  vec2 rad = normalize(vec2(pos.x, pos.z) + vec2(1.0e-5, 0.0));",
+      "  float disp = uWaveAmp * 1.15 * tongue * env;",
+      "  pos.x += rad.x * disp;",
+      "  pos.z += rad.y * disp;",
+      "  pos.y += max(0.0, tongue) * 2.4 * pow(u, 1.3);",
+      "  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);",
+      "  vNormal = normalize(normalMatrix * normal);",
+      "  vViewPos = -mvPos.xyz;",
+      "  gl_Position = projectionMatrix * mvPos;",
+      "}",
+    ].join("\n");
+
+    const fragLines = [
+      "varying vec2 vUv;",
+      "varying vec3 vNormal;",
+      "varying vec3 vViewPos;",
+      "uniform sampler2D uNoiseTex;",
+      "uniform float uTime;",
+      "uniform float uSpeed;",
+      "uniform float uKind;",
+      "uniform float uPhase;",
+      "uniform float uSeed;",
+      "uniform float uStrength;",
+      "uniform float uEdgeShare;",
+      "uniform vec3 uSkin;",
+      "uniform vec3 uInner;",
+      "uniform vec3 uCore;",
+      "uniform vec3 uEdgeColor;",
+      "float au3dN3(vec3 x) {",
+      "  vec3 p = floor(x);",
+      "  vec3 f = fract(x);",
+      "  f = f * f * (3.0 - 2.0 * f);",
+      "  vec2 at = (p.xy + vec2(37.0, 17.0) * p.z) + f.xy;",
+      "  vec2 rg = texture2D(uNoiseTex, (at + 0.5) / 256.0).rg;",
+      "  return mix(rg.x, rg.y, f.z);",
+      "}",
+      "void main() {",
+      "  vec3 eye = normalize(vViewPos);",
+      "  vec3 nn = normalize(vNormal);",
+      "  float facing = dot(eye, nn);",
+      "  float frontness = abs(facing);",
+      "  float rim = 1.0 - frontness;",
+      "  float smoothness = (uKind > 0.5 && uKind < 1.5) ? 1.0 : 0.0;",
+      "  float wisp = (uKind > 1.5 && uKind < 2.5) ? 1.0 : 0.0;",
+      "  float smoke = (uKind > 2.5 && uKind < 3.5) ? 1.0 : 0.0;",
+      "  float storm = (uKind > 3.5) ? 1.0 : 0.0;",
+      "  float a = vUv.x * 6.283185307 + uPhase;",
+      "  float ca = cos(a);",
+      "  float sa = sin(a);",
+      "  float u = vUv.y;",
+      "  float t = uTime * uSpeed;",
+      "  float band = au3dN3(vec3(ca * 2.2 + uSeed, u * 3.0 - t * 1.9, sa * 2.2 - uSeed));",
+      "  float fine = au3dN3(vec3(ca * 6.0 - uSeed, u * 7.0 - t * 4.1, sa * 6.0 + uSeed));",
+      "  float streaks = pow(au3dN3(vec3(ca * 9.0 + uSeed * 1.3, u * 1.6 - t * 3.6, sa * 9.0)), 2.1) * mix(2.2, 2.9, smoothness);",
+      "  float gate = 0.08 + mix(0.66, 0.34, smoothness) * pow(clamp(u, 0.0, 1.0), 1.15);",
+      "  float alive = smoothstep(gate - 0.14, gate + 0.08, band * 0.54 + fine * 0.46);",
+      "  if (wisp > 0.5) {",
+      "    float peel = au3dN3(vec3(ca * 2.3 + uSeed, u * 4.0 - t * 3.4, sa * 2.3));",
+      "    alive *= mix(1.0, smoothstep(0.36, 0.62, peel), smoothstep(0.38, 0.85, u));",
+      "  }",
+      "  float fade = smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.76, 1.0, u));",
+      "  float edgeSoft = smoothstep(0.06, 0.48, frontness);",
+      "  float frontClear = facing >= 0.0 ? mix(0.04, 1.0, smoothstep(0.24, 0.74, rim)) : 0.82;",
+      "  float skinFactor = (0.14 + 0.86 * pow(rim, mix(1.4, 2.1, smoothness))) * edgeSoft * frontClear;",
+      "  float alpha = uStrength * skinFactor * (0.45 + streaks * 0.75) * alive * fade;",
+      "  if (storm > 0.5) {",
+      "    alpha *= 0.84 + 0.28 * step(0.5, fract(sin(floor(uTime * 18.0) + uSeed) * 43758.5453));",
+      "  }",
+      "  float hot = clamp(streaks * 0.42 + exp(-u * 6.5) * 0.52, 0.0, 1.0);",
+      "  vec3 col = mix(uInner, uSkin, smoothstep(0.15, 0.80, rim));",
+      "  col = mix(col, uCore, hot * mix(0.52, 0.36, smoke));",
+      "  col = mix(col, uEdgeColor, clamp(uEdgeShare, 0.0, 1.0) * rim * rim);",
+      "  if (smoke > 0.5) col = mix(uSkin * 0.45, uCore, pow(rim, 2.4) * 0.85);",
+      "  alpha = clamp(alpha, 0.0, 0.68);",
+      "  if (alpha < 0.006) discard;",
+      "  gl_FragColor = vec4(col, alpha);",
+      "  #include <tonemapping_fragment>",
+    ];
+    if (colorChunk) fragLines.push("  " + colorChunk);
+    fragLines.push("}");
+
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0.0 },
+        uSpeed: { value: speed },
+        uNoiseTex: { value: noiseTex },
+        uKind: { value: kindNum },
+        uPhase: { value: phase },
+        uSeed: { value: seed },
+        uStrength: { value: strength },
+        uEdgeShare: { value: edgeShare },
+        uPeaks: { value: flamePeaks },
+        uWaveAmp: { value: waveAmp },
+        uSkin: { value: skinCol },
+        uInner: { value: innerCol },
+        uCore: { value: coreCol },
+        uEdgeColor: { value: edgeCol },
+      },
+      vertexShader: vert,
+      fragmentShader: fragLines.join("\n"),
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+  }
+
+  /**
+   * Port fiel da primeira metade (`v 0..1`) de `au3d_ribbon.fsh` (DMZ Ultra 0.6.2):
+   * línguas de fogo em gota individuais subindo e tremulando em volta da silhueta do lutador.
+   */
+  function buildAu3dFlameTongues(auraRoot, mainColorObj, coreColorObj, count, radius, height, speed) {
+    const colorChunk = getOutputColorShaderChunk();
+    const n = count || 16;
+    const rad = radius || 11.2;
+    const hMax = height || 32.0;
+    const spd = speed || 1.15;
+
+    const vert = [
+      "varying vec2 vUv;",
+      "uniform float uTime;",
+      "uniform float uSeed;",
+      "uniform float uSpeed;",
+      "void main() {",
+      "  vUv = uv;",
+      "  vec3 p = position;",
+      "  float y = uv.y;",
+      "  float sway = sin(uTime * 6.5 * uSpeed + uSeed * 9.7 + y * 5.2) * (1.2 + 2.2 * y);",
+      "  p.x += sway;",
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);",
+      "}",
+    ].join("\n");
+
+    const fragLines = [
+      "varying vec2 vUv;",
+      "uniform float uTime;",
+      "uniform float uSeed;",
+      "uniform float uAlpha;",
+      "uniform vec3 uColor;",
+      "uniform vec3 uCore;",
+      "void main() {",
+      "  float y = clamp(vUv.y, 0.0, 1.0);",
+      "  float across = abs(vUv.x - 0.5) * 2.0;",
+      "  float wide = pow(sin(3.14159265 * clamp(y * 0.85 + 0.08, 0.0, 1.0)), 0.7) * (1.0 - 0.55 * y);",
+      "  float shape = 1.0 - smoothstep(wide * 0.42, max(0.01, wide), across);",
+      "  float hot = 1.0 - smoothstep(0.0, max(0.01, wide * 0.52), across);",
+      "  float flick = 0.78 + 0.22 * sin(uTime * 26.0 + uSeed * 40.0 + y * 9.0);",
+      "  vec3 c = mix(uColor, uCore, hot * 0.62 * (1.0 - y));",
+      "  float alpha = shape * uAlpha * flick * smoothstep(0.0, 0.14, y) * (1.0 - smoothstep(0.84, 1.0, y));",
+      "  if (alpha < 0.008) discard;",
+      "  gl_FragColor = vec4(c, alpha);",
+      "  #include <tonemapping_fragment>",
+    ];
+    if (colorChunk) fragLines.push("  " + colorChunk);
+    fragLines.push("}");
+
+    const tongueGeo = new THREE.PlaneGeometry(5.6, 15.0, 1, 8);
+    tongueGeo.translate(0, 7.5, 0);
+
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2.0 + (i % 3) * 0.19;
+      const rVar = rad * (0.86 + (i % 4) * 0.09);
+      const seed = (i * 0.6180339) % 1.0;
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0.0 },
+          uSeed: { value: seed },
+          uSpeed: { value: spd },
+          uAlpha: { value: 0.50 },
+          uColor: { value: mainColorObj.clone() },
+          uCore: { value: coreColorObj.clone() },
+        },
+        vertexShader: vert,
+        fragmentShader: fragLines.join("\n"),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      auraRoot.userData.animatedMaterials.push(mat);
+
+      const mesh = new THREE.Mesh(tongueGeo, mat);
+      const yStart = (seed * hMax * 0.75);
+      mesh.position.set(Math.cos(ang) * rVar, yStart, Math.sin(ang) * rVar * 0.9);
+      mesh.rotation.y = -ang + Math.PI / 2;
+      mesh.rotation.z = ((i % 2 === 0 ? 1 : -1) * 0.14);
+      const sc = 0.72 + (i % 3) * 0.24;
+      mesh.scale.set(sc, sc * (0.85 + (i % 4) * 0.15), 1.0);
+      auraRoot.add(mesh);
+      auraRoot.userData.animatedMotes.push({
+        sprite: mesh,
+        baseAngle: ang,
+        radius: rVar,
+        phase: seed,
+        speed: 14.0 * spd + (i % 5) * 3.0,
+        maxY: hMax,
+        baseScale: sc,
+        isTongue: true,
+      });
+    }
+  }
+
+  /**
+   * Port fiel da segunda metade (`v 2..3`) de `au3d_ribbon.fsh` (DMZ Ultra 0.6.2):
+   * arcos bio-elétricos 3D curtos, finos e ramificados abraçando a silhueta do personagem
+   * (sem fitas longas cruzando a tela), com núcleo branco nítido + halo colorido e flash assíncrono.
+   */
+  function buildAu3dLightningArcs(auraRoot, boltColorObj, densityOrCount, radius, height) {
+    const colorChunk = getOutputColorShaderChunk();
+    let poolCount = 10;
+    let dutyThreshold = 0.56;
+    if (typeof densityOrCount === "string") {
+      const dLow = densityOrCount.toLowerCase();
+      if (dLow === "low") {
+        poolCount = 6;
+        dutyThreshold = 0.65;
+      } else if (dLow === "high") {
+        poolCount = 15;
+        dutyThreshold = 0.44;
+      } else {
+        poolCount = 10;
+        dutyThreshold = 0.56;
+      }
+    } else if (typeof densityOrCount === "number" && densityOrCount > 0) {
+      poolCount = Math.min(18, Math.max(4, Math.round(densityOrCount)));
+    }
+    const baseRad = Math.max(6.2, Math.min(10.2, radius || 7.8));
+    const hMax = height || 32.0;
+
+    const vert = [
+      "varying vec2 vUv;",
+      "void main() {",
+      "  vUv = uv;",
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
+      "}",
+    ].join("\n");
+
+    const fragLines = [
+      "varying vec2 vUv;",
+      "uniform float uTime;",
+      "uniform float uSeed;",
+      "uniform float uIntensity;",
+      "uniform vec3 uColor;",
+      "void main() {",
+      "  float across = abs(vUv.x - 0.5) * 2.0;",
+      "  float core = exp(-across * across * 95.0);",
+      "  float glow = exp(-across * across * 10.5) * 0.72;",
+      "  float endFade = smoothstep(0.0, 0.14, vUv.y) * (1.0 - smoothstep(0.86, 1.0, vUv.y));",
+      "  float flicker = 0.78 + 0.22 * sin(uTime * 34.0 + uSeed * 41.0);",
+      "  vec3 c = mix(uColor, vec3(1.0), clamp(core * 0.95, 0.0, 1.0));",
+      "  float alpha = (core * 1.15 + glow) * 0.88 * uIntensity * flicker * endFade;",
+      "  if (alpha < 0.012) discard;",
+      "  gl_FragColor = vec4(c, alpha);",
+      "  #include <tonemapping_fragment>",
+    ];
+    if (colorChunk) fragLines.push("  " + colorChunk);
+    fragLines.push("}");
+
+    const sparkGroup = new THREE.Group();
+    sparkGroup.name = "Au3dLightningArcs";
+
+    function appendRibbonPolyline(pts, halfWBase, positions, uvs, indices) {
+      const segs = pts.length - 1;
+      if (segs < 1) return;
+      const startVert = positions.length / 3;
+      for (let s = 0; s <= segs; s++) {
+        const f = s / segs;
+        const p = pts[s];
+        const next = pts[Math.min(segs, s + 1)];
+        const prev = pts[Math.max(0, s - 1)];
+        const tang = new THREE.Vector3().subVectors(next, prev).normalize();
+        const radial = new THREE.Vector3(p.x, 0, p.z).normalize();
+        if (radial.lengthSq() < 0.01) radial.set(0, 0, 1);
+        const side = new THREE.Vector3().crossVectors(tang, radial).normalize();
+        if (side.lengthSq() < 0.01) side.set(1, 0, 0);
+        // Afila suavemente nas pontas para formato real de descarga elétrica
+        const taper = 0.28 + 0.72 * Math.sin(Math.PI * Math.min(1.0, Math.max(0.0, f)));
+        const hw = halfWBase * taper;
+        const pL = p.clone().addScaledVector(side, -hw);
+        const pR = p.clone().addScaledVector(side, hw);
+        positions.push(pL.x, pL.y, pL.z, pR.x, pR.y, pR.z);
+        uvs.push(0, f, 1, f);
+        if (s < segs) {
+          const bIdx = startVert + s * 2;
+          indices.push(bIdx, bIdx + 1, bIdx + 2, bIdx + 1, bIdx + 3, bIdx + 2);
+        }
+      }
+    }
+
+    const boltItems = [];
+    for (let i = 0; i < poolCount; i++) {
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+      const seed = (i + 1) * 0.6180339;
+      const baseAng = (i / poolCount) * Math.PI * 2.0 + (i % 3) * 0.21;
+      const yBase = 3.5 + ((i * 7.3) % Math.max(10.0, hMax - 11.0));
+      const arcLen = 5.2 + (i % 4) * 1.45;
+      const angSpan = 0.36 + (i % 3) * 0.12;
+      const dir = i % 2 === 0 ? 1 : -1;
+      const segs = 7;
+      const pts = [];
+
+      for (let s = 0; s <= segs; s++) {
+        const f = s / segs;
+        const jag = (s === 0 || s === segs) ? 0.0 : Math.sin(s * 6.7 + i * 4.9) * 0.14;
+        const ang = baseAng + f * angSpan * dir + jag;
+        const rr = baseRad * (0.86 + ((i + s) % 3) * 0.10 + Math.cos(s * 5.3 + i * 3.1) * 0.08);
+        const yy = Math.max(1.5, Math.min(hMax - 1.0, yBase + f * arcLen + Math.sin(s * 5.1 + i * 2.7) * 0.55));
+        pts.push(new THREE.Vector3(Math.cos(ang) * rr, yy, Math.sin(ang) * rr * 0.88));
+      }
+
+      const mainHalfW = 0.28 + (i % 3) * 0.04;
+      appendRibbonPolyline(pts, mainHalfW, positions, uvs, indices);
+
+      // 1 a 2 micro-ramificações laterais saindo de nós intermediários do arco
+      const forkCount = (i % 3 === 0) ? 2 : 1;
+      for (let fk = 0; fk < forkCount; fk++) {
+        const nodeIdx = fk === 0 ? 3 : 5;
+        const originPt = pts[Math.min(segs - 1, nodeIdx)];
+        const forkPts = [originPt.clone()];
+        const forkDir = (fk % 2 === 0 ? 1 : -1) * dir;
+        for (let fs = 1; fs <= 3; fs++) {
+          const ff = fs / 3;
+          const prevP = forkPts[fs - 1];
+          const curAng = Math.atan2(prevP.z, prevP.x) + forkDir * (0.14 + fs * 0.03);
+          const curR = Math.max(baseRad * 0.78, Math.hypot(prevP.x, prevP.z) + (fs % 2 === 0 ? 0.45 : -0.30));
+          const curY = Math.max(1.2, Math.min(hMax - 0.5, prevP.y + (fk === 0 ? 1.15 : -0.95) * (0.7 + ff * 0.3)));
+          forkPts.push(new THREE.Vector3(Math.cos(curAng) * curR, curY, Math.sin(curAng) * curR * 0.90));
+        }
+        appendRibbonPolyline(forkPts, mainHalfW * 0.58, positions, uvs, indices);
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0.0 },
+          uSeed: { value: seed },
+          uIntensity: { value: 1.0 },
+          uColor: { value: boltColorObj.clone() },
+        },
+        vertexShader: vert,
+        fragmentShader: fragLines.join("\n"),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      auraRoot.userData.animatedMaterials.push(mat);
+
+      const mesh = new THREE.Mesh(geo, mat);
+      // Garante 2 a 4 faíscas visíveis já no primeiro frame estático
+      mesh.visible = i % 3 === 0;
+      sparkGroup.add(mesh);
+      boltItems.push({
+        mesh: mesh,
+        mat: mat,
+        seed: seed,
+        duty: dutyThreshold,
+        lastSlot: -1,
+      });
+    }
+
+    auraRoot.add(sparkGroup);
+    auraRoot.userData.sparkGroup = sparkGroup;
+    auraRoot.userData.lightningBolts = boltItems;
   }
 
   const DMZ_GLSL_COLOR_HELPERS = [
@@ -2413,18 +3057,18 @@
       "  float needle = pow(max(0.0, 1.0 - abs(needleRow * 2.0 - 1.0)), 2.2) * (0.45 + 0.55 * fine);",
       "  float fire = mix(big * 0.68 + fine * 0.32, big * 0.64 + needle * 0.24 + fine * 0.22, uSpark);",
       "  float base = 1.0 - smoothstep(0.0, 0.30, t);",
-      "  float density = fire + (0.22 * wall - 0.28 * smoothstep(0.70, 1.0, rim)) * uLayer + 0.14 * base + 0.04 * inner - 0.08 * t * t - 0.12 * vLift;",
-      "  float edge = mix(0.43, 0.42, uSpark);",
-      "  float flame = smoothstep(edge - 0.06, edge + 0.06, density);",
-      "  float heat = 0.20 + 0.95 * (fire - 0.48) + 0.48 * (1.0 - outer) - 0.28 * t - 0.30 * vLift + 0.22 * base;",
+      "  float density = fire + (0.22 * wall - 0.24 * smoothstep(0.72, 1.0, rim)) * uLayer + 0.16 * base + 0.05 * inner - 0.07 * t * t - 0.10 * vLift;",
+      "  float edge = mix(0.41, 0.40, uSpark);",
+      "  float flame = smoothstep(edge - 0.12, edge + 0.14, density);",
+      "  float heat = 0.26 + 0.90 * (fire - 0.46) + 0.48 * (1.0 - outer) - 0.24 * t - 0.26 * vLift + 0.22 * base;",
       "  heat += 0.14 * smoothstep(edge + 0.02, edge + 0.30, density - 0.20 * wall * uLayer) + 0.08 * inner;",
-      "  heat = clamp(mix(heat, max(heat, 0.50), uHollow), 0.0, 1.0);",
+      "  heat = clamp(mix(heat, max(heat, 0.54), uHollow), 0.0, 1.0);",
       "  vec3 bright = auraBrightest(uRimColor);",
       "  float warm = warmth(bright);",
-      "  vec3 hot = mix(bright, vec3(1.0, 0.87, 0.40), 0.80 * warm);",
-      "  hot = mix(hot, vec3(1.0), mix(0.20, 0.08, warm));",
-      "  vec3 deep = mix(mix(bright, vec3(0.80, 0.02, 0.20), 0.35 * warm) * 0.88, uSecondaryColor, uSpark * 0.35);",
-      "  vec3 color = mix(deep, uRimColor, smoothstep(0.10, 0.45, heat));",
+      "  vec3 hot = mix(bright, vec3(1.0, 0.90, 0.48), 0.78 * warm);",
+      "  hot = mix(hot, vec3(1.0), mix(0.24, 0.10, warm));",
+      "  vec3 deep = mix(mix(uRimColor * 0.76, bright * 0.86, 0.35), uSecondaryColor, uSpark * 0.28);",
+      "  vec3 color = mix(deep, uRimColor, smoothstep(0.08, 0.45, heat));",
       "  color = mix(color, hot, smoothstep(0.45, 0.95, heat));",
       "  color = auraKeepSaturation(color, uRimColor);",
       "  float edgeFeather = smoothstep(0.08, 0.52, frontness);",
@@ -2753,43 +3397,61 @@
   }
 
   /**
-   * Constrói o sistema de Aura Real para qualquer um dos 3 estilos em escala 1:1 (personagem = 32 unidades):
-   * - "dragonminez": Envólucro paramétrico `aura_god.fsh` / `aura_sparking.fsh` + `NoiseTex` + `ki_aura.geo.json` (`aura.fsh`)
-   * - "dmzultra": `ultra_aura_bundle.json` (com herança `extends`), flame sheets, `vfx_ground.fsh` e motes
-   * - "dmzsparking": `silhouette_palettes.json` + shader `silhouette_compose.fsh` + `aura_base`/`aura_outer`/`aura_ring`
+   * Constrói o sistema de Aura 3D Volumétrica pura (ZERO PNGs 2D girando ao redor do modelo):
+   * - "dmzultra": DMZ Ultra 0.6.2 VolumeAuras — 3 cascas 3D volumétricas (`au3d_shell.fsh`) + chão procedural (`vfx_ground.fsh`)
+   * - "dragonminez": DragonMineZ 2.2.1 Aura3DRenderer — 2 cascas 3D volumétricas (`aura_god.fsh` / `aura_sparking.fsh`) + chão procedural
+   * (Nota: `dmzsparking` foi descontinuado/absorvido pelo DMZ Ultra e redireciona automaticamente para `dmzultra`.)
    */
   async function buildRealAuraSystem(styleOrOpts, auraColorHex, lightningActive, lightningColorHex) {
     if (!window.THREE) return null;
 
-    let cleanStyle = "dragonminez";
+    let cleanStyle = "dmzultra";
     let mainColorHex = auraColorHex || "#FFD700";
     let secColorHex = "";
     let hasLightning = Boolean(lightningActive);
     let boltColorHex = lightningColorHex || "#00FFFF";
+    let lightningDensity = "medium";
     let auraSizeScale = 1.0;
     let formId = "";
     let formGroup = "";
     let raceSlug = "saiyan";
     let dmzSubType = "";
+    let aura3DStyle = null;
 
     if (typeof styleOrOpts === "object" && styleOrOpts !== null) {
-      cleanStyle = String(styleOrOpts.style || styleOrOpts.auraStyle || "dragonminez").toLowerCase();
+      cleanStyle = String(styleOrOpts.style || styleOrOpts.auraStyle || "dmzultra").toLowerCase();
       mainColorHex = styleOrOpts.auraColor || styleOrOpts.color || mainColorHex;
       secColorHex = styleOrOpts.secondaryAuraColor || "";
       hasLightning = Boolean(styleOrOpts.hasLightnings !== undefined ? styleOrOpts.hasLightnings : styleOrOpts.lightningActive);
       boltColorHex = styleOrOpts.lightningColor || boltColorHex;
+      lightningDensity = String(styleOrOpts.lightningDensity || "medium").toLowerCase();
       auraSizeScale = Math.max(0.4, Math.min(3.0, Number(styleOrOpts.size || styleOrOpts.auraSize || 1.0)));
       formId = String(styleOrOpts.formId || "");
       formGroup = String(styleOrOpts.formGroup || "");
       raceSlug = String(styleOrOpts.race || "saiyan");
       dmzSubType = String(styleOrOpts.auraType || styleOrOpts.aura3DType || "").toLowerCase();
+      if (styleOrOpts.aura3DStyle && typeof styleOrOpts.aura3DStyle === "object") {
+        aura3DStyle = styleOrOpts.aura3DStyle;
+      }
     } else {
-      cleanStyle = String(styleOrOpts || "dragonminez").toLowerCase();
+      cleanStyle = String(styleOrOpts || "dmzultra").toLowerCase();
     }
 
-    const colorObj = new THREE.Color(mainColorHex || "#FFD700");
-    const secColorObj = secColorHex ? new THREE.Color(secColorHex) : colorObj.clone().lerp(new THREE.Color("#FFFFFF"), 0.25);
+    // DMZ Ultra absorveu o antigo Sparking: redireciona silenciosamente para 3D VolumeAuras
+    if (cleanStyle !== "dragonminez") {
+      cleanStyle = "dmzultra";
+    }
+
+    const styleRimCol = aura3DStyle && aura3DStyle.rimColor ? new THREE.Color(aura3DStyle.rimColor) : null;
+    const styleCoreCol = aura3DStyle && aura3DStyle.coreColor ? new THREE.Color(aura3DStyle.coreColor) : null;
+    const styleEdgeCol = aura3DStyle && aura3DStyle.secondBorderColor ? new THREE.Color(aura3DStyle.secondBorderColor) : null;
+    const colorObj = styleRimCol || new THREE.Color(mainColorHex || "#FFD700");
+    const secColorObj = styleEdgeCol || (secColorHex ? new THREE.Color(secColorHex) : colorObj.clone().lerp(new THREE.Color("#FFFFFF"), 0.28));
+    const coreDefaultObj = styleCoreCol || colorObj.clone().lerp(new THREE.Color("#FFFFFF"), 0.65);
     const lightColorObj = new THREE.Color(boltColorHex || "#00FFFF");
+    const stylePeaks = aura3DStyle && aura3DStyle.flamePeaks ? Number(aura3DStyle.flamePeaks) : 9;
+    const styleWaveAmp = aura3DStyle && aura3DStyle.waveAmplitude ? Number(aura3DStyle.waveAmplitude) : 0.9;
+    const styleSpeed = aura3DStyle && aura3DStyle.waveSpeed ? Math.max(0.6, Math.min(2.4, Number(aura3DStyle.waveSpeed) / 4.2)) : 1.15;
 
     const auraRoot = new THREE.Group();
     auraRoot.name = "RealAura_" + cleanStyle;
@@ -2800,183 +3462,80 @@
     auraRoot.userData.frameTextures = [];
     auraRoot.userData.animatedMotes = [];
 
-    if (cleanStyle === "dmzsparking") {
-      // Estilo 3: DMZ Sparking! ZERO — silhouette_palettes.json + 3-depth Silhouette Compose + Needles + Rings
-      const palBundle = await fetchJsonCached("auras/dmzsparking/silhouette_palettes.json").catch(() => null);
-      const allPals = (palBundle && palBundle.palettes) || {};
-      const cleanGrp = formGroup.split("/").slice(-1)[0].toLowerCase();
-      const lowForm = formId.toLowerCase();
-      let pal = null;
-      if (allPals[`${cleanGrp}.${lowForm}`]) pal = allPals[`${cleanGrp}.${lowForm}`];
-      else if (lowForm.includes("mui") || lowForm.includes("mastered")) pal = allPals["ultrainstinct.mastered"];
-      else if (lowForm.includes("ui") || lowForm.includes("sign") || lowForm.includes("instinct")) pal = allPals["ultrainstinct.sign"];
-
-      if (!pal) {
-        const deepHex = "#" + colorObj.clone().multiplyScalar(0.82).getHexString();
-        const veilHex = "#" + colorObj.clone().lerp(secColorObj, 0.35).getHexString();
-        const tongueHex = "#" + colorObj.clone().lerp(new THREE.Color("#FFFFFF"), 0.42).getHexString();
-        const sheenHex = "#" + secColorObj.clone().lerp(new THREE.Color("#FFFFFF"), 0.55).getHexString();
-        const hairHex = "#" + colorObj.clone().lerp(secColorObj, 0.65).getHexString();
-        pal = {
-          deep: deepHex,
-          veil: veilHex,
-          tongue: tongueHex,
-          thread: "#F0F6FF",
-          sheen: sheenHex,
-          hair: hairHex,
-          intensity: 0.96,
-          speed: 0.68,
-          turbulence: 0.55,
-          reach: 0.34,
-        };
-      }
-
-      const outerSparkMat = createDragonMineZAuraShaderMaterial("sparking", colorObj, {
-        secondaryColor: new THREE.Color(pal.deep || colorObj),
-        layer: 1.0,
-        rimAlpha: 0.56,
-        hollow: 0.35,
-        speed: Math.max(0.85, (pal.speed || 0.65) * 1.6),
-      });
-      const silhouetteMat = createSparkingSilhouetteMaterial(pal);
-      auraRoot.userData.animatedMaterials.push(outerSparkMat, silhouetteMat);
-
-      const outerDrop = new THREE.Mesh(buildAuraDropletGeometry("sparking", 1.12, 1.04), outerSparkMat);
-      const midDrop = new THREE.Mesh(buildAuraDropletGeometry("god", 0.98, 0.98), silhouetteMat);
-      auraRoot.add(outerDrop, midDrop);
-      auraRoot.userData.animatedMeshes.push(
-        { mesh: outerDrop, rotSpeed: 0.55, pulseSpeed: 4.0, baseScale: 1.0 },
-        { mesh: midDrop, rotSpeed: -0.45, pulseSpeed: 3.4, baseScale: 1.0 }
-      );
-
-      const sparkEffectTex = loadTextureCached("auras/dmzsparking/sparking_effects.png", true);
-      const ringTex = loadTextureCached("auras/dmzsparking/orange_ring.png", true) || loadTextureCached("auras/dmzsparking/aura_ring.png", true);
-      try {
-        const [baseGeoJson, ringGeoJson] = await Promise.all([
-          fetchJsonCached("auras/dmzsparking/aura_base.geo.json"),
-          fetchJsonCached("auras/dmzsparking/aura_ring.geo.json"),
-        ]);
-        const innerSpikeMat = createAuraFlameShaderMaterial(
-          sparkEffectTex || loadTextureCached("auras/dmzsparking/god_aura.png", true),
-          new THREE.Color(pal.tongue || mainColorHex),
-          new THREE.Color(pal.thread || "#FFFFFF"),
-          { opacity: 0.24, frameOffset: 1, rimPower: 1.65, centerFloor: 0.02 }
-        );
-        const plumeRingMat = createAuraFlameShaderMaterial(
-          sparkEffectTex || loadTextureCached("auras/dmzultra/flame_tongue.png", true),
-          new THREE.Color(pal.tongue || mainColorHex),
-          new THREE.Color(pal.deep || mainColorHex),
-          { opacity: 0.24, frameOffset: 0, rimPower: 1.4, centerFloor: 0.0 }
-        );
-        auraRoot.userData.animatedMaterials.push(innerSpikeMat, plumeRingMat);
-        const baseGrp = buildBedrockGeoGroup(baseGeoJson, innerSpikeMat, { noShadow: true });
-        if (baseGrp) {
-          auraRoot.add(baseGrp);
-          auraRoot.userData.animatedMeshes.push({ mesh: baseGrp, rotSpeed: 0.9, pulseSpeed: 4.5, baseScale: 0.96 });
-        }
-        const ringGrp = buildBedrockGeoGroup(ringGeoJson, plumeRingMat, { noShadow: true });
-        if (ringGrp) {
-          ringGrp.position.y = 0.25;
-          auraRoot.add(ringGrp);
-          auraRoot.userData.animatedMeshes.push({ mesh: ringGrp, rotSpeed: -1.4, pulseSpeed: 4.2, baseScale: 0.94 });
-        }
-      } catch (_) {}
-
-      // Anel de choque plano no chão para Sparking (orange_ring.png plano em Y=0.2, sem moedas inclinadas)
-      if (ringTex) {
-        const flatRingMat = new THREE.MeshBasicMaterial({
-          map: ringTex,
-          color: new THREE.Color(pal.tongue || mainColorHex),
-          transparent: true,
-          opacity: 0.45,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-        });
-        auraRoot.userData.animatedMaterials.push(flatRingMat);
-        const flatRingMesh = new THREE.Mesh(new THREE.PlaneGeometry(34.0, 34.0), flatRingMat);
-        flatRingMesh.rotation.x = -Math.PI / 2;
-        flatRingMesh.position.y = 0.22;
-        auraRoot.add(flatRingMesh);
-        auraRoot.userData.animatedMeshes.push({ mesh: flatRingMesh, rotSpeedZ: 1.6, pulseSpeed: 4.5, baseScale: 1.0 });
-      }
-
-      const sparkMoteTex = loadTextureCached("auras/dmzultra/ember_spark.png", true) || loadTextureCached("auras/dragonminez/spark1.png", true);
-      if (sparkMoteTex) addRisingAuraMotes(auraRoot, [sparkMoteTex], new THREE.Color(pal.thread || "#FFFFFF"), 14, 24.0);
-    } else if (cleanStyle === "dmzultra") {
-      // Estilo 2: DMZ Ultra — ultra_aura_bundle.json + Volumetric Droplet Shell + vfx_ground + Flame Motes
+    if (cleanStyle === "dmzultra") {
+      // Estilo Principal: DMZ Ultra 0.6.2 VolumeAuras — 3 cascas 3D volumétricas (`au3d_shell.fsh`) + chão procedural (`vfx_ground.fsh`)
       const ultraBundle = await fetchJsonCached("auras/dmzultra/ultra_aura_bundle.json").catch(() => null);
       const ultraDef = resolveUltraStyleFromBundle(ultraBundle, raceSlug, formGroup, formId);
 
       const speedFactor = ultraDef && ultraDef.shape && ultraDef.shape.speed ? Number(ultraDef.shape.speed) : 1.15;
       const widthScale = ultraDef && ultraDef.shape && ultraDef.shape.width ? Number(ultraDef.shape.width) : 1.0;
       const heightScale = ultraDef && ultraDef.shape && ultraDef.shape.height ? Number(ultraDef.shape.height) : 1.0;
-      const hollowVal = ultraDef && ultraDef.shape && typeof ultraDef.shape.hollow === "number" ? ultraDef.shape.hollow : 0.45;
+      const shapeDef = (ultraDef && ultraDef.shape) || {};
+      let shellKind = "flame";
+      if (shapeDef.murk && Number(shapeDef.murk) > 0.35) shellKind = "smoke";
+      else if (shapeDef.smooth && Number(shapeDef.smooth) > 0.6) shellKind = "smooth";
+      else if (shapeDef.calm && Number(shapeDef.calm) > 0.6) shellKind = "wisp";
+      else if (shapeDef.tongues && Number(shapeDef.tongues) > 1.2) shellKind = "storm";
 
       const skinColorObj = resolveUltraColorExpr(ultraDef && ultraDef.colors ? ultraDef.colors.skin : "$form", colorObj, lightColorObj);
       const coreColorObj = resolveUltraColorExpr(ultraDef && ultraDef.colors ? ultraDef.colors.core : "light($form,0.8)", colorObj, lightColorObj);
       const innerColorObj = resolveUltraColorExpr(ultraDef && ultraDef.colors ? ultraDef.colors.inner : "light($form,0.4)", colorObj, lightColorObj);
       const edgeColorObj = resolveUltraColorExpr(ultraDef && ultraDef.colors ? ultraDef.colors.edge : "$extra", colorObj, secColorObj);
 
-      // Envelope volumétrico em gota estilo DMZ Ultra
-      const ultraOuterMat = createDragonMineZAuraShaderMaterial("god", skinColorObj, {
-        secondaryColor: edgeColorObj,
-        layer: 1.0,
-        rimAlpha: 0.56,
-        hollow: Math.min(0.65, Math.max(0.25, hollowVal * 0.65)),
+      const shellOuter = createAu3dShellMaterial({
+        kind: shellKind,
+        skinColor: skinColorObj,
+        innerColor: innerColorObj,
+        coreColor: coreColorObj,
+        edgeColor: edgeColorObj,
+        strength: 0.72,
+        edgeShare: 0.54,
         speed: speedFactor,
+        flamePeaks: Math.max(8, stylePeaks),
+        waveAmplitude: 1.05,
+        phase: 0.0,
+        seed: 0.8,
       });
-      const ultraInnerMat = createDragonMineZAuraShaderMaterial("god", innerColorObj, {
-        secondaryColor: coreColorObj,
-        layer: 0.15,
-        rimAlpha: 0.34,
-        hollow: 0.0,
+      const shellMid = createAu3dShellMaterial({
+        kind: shellKind === "smoke" ? "flame" : shellKind,
+        skinColor: innerColorObj,
+        innerColor: skinColorObj,
+        coreColor: coreColorObj,
+        edgeColor: edgeColorObj,
+        strength: 0.50,
+        edgeShare: 0.34,
         speed: speedFactor * 1.25,
+        flamePeaks: Math.max(10, stylePeaks + 2),
+        waveAmplitude: 0.88,
+        phase: 2.1,
+        seed: 3.4,
       });
-      auraRoot.userData.animatedMaterials.push(ultraOuterMat, ultraInnerMat);
+      const shellInner = createAu3dShellMaterial({
+        kind: shellKind === "smooth" ? "wisp" : "flame",
+        skinColor: coreColorObj,
+        innerColor: innerColorObj,
+        coreColor: coreColorObj,
+        edgeColor: skinColorObj,
+        strength: 0.32,
+        edgeShare: 0.18,
+        speed: speedFactor * 1.48,
+        flamePeaks: Math.max(6, stylePeaks - 2),
+        waveAmplitude: 0.65,
+        phase: 4.3,
+        seed: 6.1,
+      });
+      auraRoot.userData.animatedMaterials.push(shellOuter, shellMid, shellInner);
 
-      const outerDrop = new THREE.Mesh(buildAuraDropletGeometry("god", 1.05 * widthScale, 1.02 * heightScale), ultraOuterMat);
-      const innerDrop = new THREE.Mesh(buildAuraDropletGeometry("god", 0.86 * widthScale, 0.94 * heightScale), ultraInnerMat);
-      auraRoot.add(outerDrop, innerDrop);
+      // Fluxo 3D puramente vertical pelo shader, ajustado rente ao corpo do lutador (rotSpeed=0)
+      const outerCol = new THREE.Mesh(buildOpenFlameColumnGeometry("god", 1.02 * widthScale, 1.02 * heightScale), shellOuter);
+      const midCol = new THREE.Mesh(buildOpenFlameColumnGeometry("god", 0.88 * widthScale, 0.94 * heightScale), shellMid);
+      const innerCol = new THREE.Mesh(buildOpenFlameColumnGeometry("god", 0.74 * widthScale, 0.85 * heightScale), shellInner);
+      auraRoot.add(outerCol, midCol, innerCol);
       auraRoot.userData.animatedMeshes.push(
-        { mesh: outerDrop, rotSpeed: 0.5 * speedFactor, pulseSpeed: 3.8, baseScale: 1.0 },
-        { mesh: innerDrop, rotSpeed: -0.65 * speedFactor, pulseSpeed: 4.5, baseScale: 1.0 }
+        { mesh: outerCol, rotSpeed: 0.0, pulseSpeed: 3.4, baseScale: 1.0 },
+        { mesh: midCol, rotSpeed: 0.0, pulseSpeed: 4.2, baseScale: 1.0 },
+        { mesh: innerCol, rotSpeed: 0.0, pulseSpeed: 5.0, baseScale: 1.0 }
       );
-
-      // Camadas flame_sheet + flame_tongue em ki_aura.geo.json
-      const flameSheetTex = loadTextureCached("auras/dmzultra/flame_sheet.png", true);
-      const flameTongueTex = loadTextureCached("auras/dmzultra/flame_tongue.png", true);
-      const flameParticleFrames = [
-        loadTextureCached("auras/dmzultra/flame_0.png", true),
-        loadTextureCached("auras/dmzultra/flame_1.png", true),
-        loadTextureCached("auras/dmzultra/flame_2.png", true),
-        loadTextureCached("auras/dmzultra/flame_3.png", true),
-        loadTextureCached("auras/dmzultra/flame_4.png", true),
-        loadTextureCached("auras/dmzultra/flame_5.png", true),
-      ].filter(Boolean);
-
-      const sheetMat = createAuraFlameShaderMaterial(
-        flameSheetTex || flameParticleFrames[0],
-        skinColorObj,
-        coreColorObj,
-        { opacity: 0.28, frameOffset: 0, rimPower: 1.55, centerFloor: 0.0 }
-      );
-      auraRoot.userData.animatedMaterials.push(sheetMat);
-
-      try {
-        const kiAuraJson = await fetchJsonCached("auras/dragonminez/ki_aura.geo.json");
-        const innerShell = buildBedrockGeoGroup(kiAuraJson, sheetMat, { noShadow: true });
-        if (innerShell) {
-          innerShell.scale.set(0.92 * widthScale, 0.98 * heightScale, 0.92 * widthScale);
-          auraRoot.add(innerShell);
-          auraRoot.userData.animatedMeshes.push({ mesh: innerShell, rotSpeed: 0.75 * speedFactor, pulseSpeed: 4.6, baseScale: 0.92 * widthScale });
-        }
-      } catch (_) {}
-
-      const emberTex = loadTextureCached("auras/dmzultra/ember_spark.png", true) || flameTongueTex;
-      if (emberTex || flameParticleFrames.length) {
-        addRisingAuraMotes(auraRoot, emberTex ? [emberTex, ...flameParticleFrames.slice(0, 2)] : flameParticleFrames, coreColorObj, 14, 19.0 * speedFactor);
-      }
 
       const groundColor = ultraDef && ultraDef.ground && ultraDef.ground.color
         ? resolveUltraColorExpr(ultraDef.ground.color, colorObj, edgeColorObj)
@@ -2991,114 +3550,63 @@
         cover: 0.78,
       });
       auraRoot.userData.animatedMaterials.push(groundMat);
-      const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(40.0, 40.0), groundMat);
+      const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(30.0, 30.0), groundMat);
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.position.y = 0.18;
       auraRoot.add(groundMesh);
     } else {
-      // Estilo 1 (Padrão): DragonMineZ — Dual Parametric Flame Envelope (`aura_god.fsh` / `aura_sparking.fsh`) + Stepped `aura.fsh` + `kakarot_cross.png`
+      // Estilo DragonMineZ 2.2.1 Aura3DRenderer — 2 cascas 3D volumétricas (`aura_god.fsh` / `aura_sparking.fsh` + NoiseTex) + chão procedural
       const isSparkingVariant =
         dmzSubType.includes("sparking") ||
         formId.toLowerCase().includes("ssj2") ||
         formId.toLowerCase().includes("beast") ||
         formId.toLowerCase().includes("ego");
-      const modeName = isSparkingVariant ? "sparking" : "god";
+      const dmzMode = isSparkingVariant ? "sparking" : "god";
 
-      const dmzOuterMat = createDragonMineZAuraShaderMaterial(modeName, colorObj, {
+      const dmzOuterMat = createDragonMineZAuraShaderMaterial(dmzMode, colorObj, {
         secondaryColor: secColorObj,
         layer: 1.0,
-        rimAlpha: 0.62,
-        hollow: dmzSubType.includes("smooth") ? 0.55 : 0.25,
-        speed: 1.05,
+        rimAlpha: 0.88,
+        hollow: dmzSubType.includes("smooth") ? 0.35 : 0.0,
+        speed: styleSpeed,
       });
-      const dmzInnerMat = createDragonMineZAuraShaderMaterial(modeName, colorObj.clone().lerp(new THREE.Color("#FFFFFF"), 0.12), {
+      const dmzInnerMat = createDragonMineZAuraShaderMaterial(dmzMode, coreDefaultObj, {
         secondaryColor: colorObj,
-        layer: 0.20,
-        rimAlpha: 0.34,
-        hollow: 0.0,
-        speed: 1.28,
+        layer: 0.0,
+        rimAlpha: 0.68,
+        hollow: 0.15,
+        speed: styleSpeed * 1.25,
       });
       auraRoot.userData.animatedMaterials.push(dmzOuterMat, dmzInnerMat);
 
-      const outerDrop = new THREE.Mesh(buildAuraDropletGeometry(modeName, 1.04, 1.0), dmzOuterMat);
-      const innerDrop = new THREE.Mesh(buildAuraDropletGeometry("god", 0.86, 0.92), dmzInnerMat);
-      auraRoot.add(outerDrop, innerDrop);
+      const outerCol = new THREE.Mesh(buildOpenFlameColumnGeometry(dmzMode, 1.02, 1.00), dmzOuterMat);
+      const innerCol = new THREE.Mesh(buildOpenFlameColumnGeometry("god", 0.84, 0.90), dmzInnerMat);
+      auraRoot.add(outerCol, innerCol);
       auraRoot.userData.animatedMeshes.push(
-        { mesh: outerDrop, rotSpeed: 0.48, pulseSpeed: 3.8, baseScale: 1.0 },
-        { mesh: innerDrop, rotSpeed: -0.62, pulseSpeed: 4.5, baseScale: 1.0 }
+        { mesh: outerCol, rotSpeed: 0.0, pulseSpeed: 3.6, baseScale: 1.0 },
+        { mesh: innerCol, rotSpeed: 0.0, pulseSpeed: 4.4, baseScale: 1.0 }
       );
 
-      // Camada sutil interna `ki_aura.geo.json` usando `aura.fsh` stepped ramp (DBZ Kakarot streaks sem bordas quadradas)
-      const godAuraTex = loadTextureCached("auras/dragonminez/god_aura.png", true);
-      const kakarotAuraTex = loadTextureCached("auras/dragonminez/kakarot_aura.png", true);
-      const kakarotCrossTex = loadTextureCached("auras/dragonminez/kakarot_cross.png", true);
-      const sparkMoteTex = loadTextureCached("auras/dragonminez/spark1.png", true);
-
-      const steppedTex = dmzSubType.includes("god") && godAuraTex ? godAuraTex : (kakarotAuraTex || godAuraTex);
-      if (steppedTex) {
-        const steppedMat = createSteppedKakarotAuraMaterial(steppedTex, colorObj, { opacity: 0.30, frameOffset: 0 });
-        auraRoot.userData.animatedMaterials.push(steppedMat);
-        try {
-          const kiAuraJson = await fetchJsonCached("auras/dragonminez/ki_aura.geo.json");
-          const coreCrossGrp = buildBedrockGeoGroup(kiAuraJson, steppedMat, { noShadow: true });
-          if (coreCrossGrp) {
-            coreCrossGrp.scale.set(0.88, 0.92, 0.88);
-            auraRoot.add(coreCrossGrp);
-            auraRoot.userData.animatedMeshes.push({ mesh: coreCrossGrp, rotSpeed: 0.72, pulseSpeed: 4.0, baseScale: 0.88 });
-          }
-        } catch (_) {}
-      }
-
-      if (sparkMoteTex) {
-        addRisingAuraMotes(auraRoot, [sparkMoteTex], colorObj.clone().lerp(new THREE.Color("#FFFFFF"), 0.4), 10, 17.5);
-      }
-
-      if (kakarotCrossTex) {
-        const groundMat = new THREE.MeshBasicMaterial({
-          map: kakarotCrossTex,
-          color: colorObj,
-          transparent: true,
-          opacity: 0.44,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-        });
-        auraRoot.userData.animatedMaterials.push(groundMat);
-        const groundRing = new THREE.Mesh(new THREE.RingGeometry(4.5, 17.5, 24), groundMat);
-        groundRing.rotation.x = -Math.PI / 2;
-        groundRing.position.y = 0.28;
-        auraRoot.add(groundRing);
-        auraRoot.userData.animatedMeshes.push({ mesh: groundRing, rotSpeedZ: 1.35, pulseSpeed: 4.0, baseScale: 1.0 });
-      }
+      // Brilho de solo 100% procedural (vfx_ground.fsh — zero PNG 2D girando)
+      const dmzGroundMat = createUltraGroundShaderMaterial(colorObj, coreDefaultObj, {
+        glow: 0.72,
+        ringRadius: 0.42,
+        ringStrength: 0.65,
+        pulse: 0.85,
+        crack: 0.0,
+        swirl: 0.45,
+        cover: 0.62,
+      });
+      auraRoot.userData.animatedMaterials.push(dmzGroundMat);
+      const dmzGroundMesh = new THREE.Mesh(new THREE.PlaneGeometry(28.0, 28.0), dmzGroundMat);
+      dmzGroundMesh.rotation.x = -Math.PI / 2;
+      dmzGroundMesh.position.y = 0.18;
+      auraRoot.add(dmzGroundMesh);
     }
 
-    // Camada de Raios / Faíscas (spark.geo.json + rayo_0..2.png / lightning_arc.png)
+    // Raios Elétricos 3D reais (`au3d_ribbon.fsh` — faíscas curtas, finas e ramificadas rente à silhueta)
     if (hasLightning) {
-      const rayoFrames = [
-        loadTextureCached("auras/dragonminez/rayo_0.png", true),
-        loadTextureCached("auras/dragonminez/rayo_1.png", true),
-        loadTextureCached("auras/dragonminez/rayo_2.png", true),
-        loadTextureCached("auras/dmzultra/lightning_arc.png", true),
-      ].filter(Boolean);
-      const sparkMat = new THREE.MeshBasicMaterial({
-        map: rayoFrames[0] || null,
-        color: lightColorObj,
-        transparent: true,
-        opacity: 0.92,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      });
-      sparkMat.userData.rayoFrames = rayoFrames;
-      auraRoot.userData.animatedMaterials.push(sparkMat);
-      try {
-        const sparkJson = await fetchJsonCached("auras/dragonminez/spark.geo.json");
-        const sparkGrp = buildBedrockGeoGroup(sparkJson, sparkMat, { noShadow: true });
-        if (sparkGrp) {
-          auraRoot.add(sparkGrp);
-          auraRoot.userData.sparkGroup = sparkGrp;
-        }
-      } catch (_) {}
+      buildAu3dLightningArcs(auraRoot, lightColorObj, lightningDensity, 7.8, 32.0);
     }
 
     auraRoot.scale.set(auraSizeScale, auraSizeScale, auraSizeScale);
@@ -3106,7 +3614,8 @@
   }
 
   /**
-   * Aplica animações modulares (`sway`, `bob`, `spin`, `flicker`) de `form_parts_rules.json` em ossos do personagem.
+   * Aplica animações modulares (`sway`, `flap`, `bob`, `spin`, `flicker`, `spring`) de `form_parts_rules.json`
+   * de forma ADITIVA sobre a rotação/posição base do .geo.json (nunca sobrescreve o ângulo das asas).
    */
   function tickCharacterMotions(bodyGroup, elapsedSeconds) {
     if (!bodyGroup || !bodyGroup.userData || !Array.isArray(bodyGroup.userData.motionBindings)) return;
@@ -3117,29 +3626,48 @@
       const entry = bindings[i];
       const bone = entry.bone;
       if (!bone) continue;
+      const baseRot = entry.baseRot || { x: 0, y: 0, z: 0 };
       const cmds = entry.cmds || [];
       for (let j = 0; j < cmds.length; j++) {
         const cmd = cmds[j];
         if (!Array.isArray(cmd) || cmd.length === 0) continue;
         const kind = String(cmd[0] || "");
-        if (kind === "sway" && cmd.length >= 6) {
+        if (kind === "sway" && cmd.length >= 5) {
+          // Formato form_parts_rules.json: ["sway", axis, restOffset, amp, speed, flightBias, phase]
           const axis = String(cmd[1] || "x");
-          const speed = Number(cmd[3]) || 0.05;
-          const amp = Number(cmd[4]) || 0.05;
-          const base = Number(cmd[5]) || 0.0;
+          const rest = Number(cmd[2]) || 0.0;
+          const amp = Number(cmd[3]) || 0.05;
+          const speed = Number(cmd[4]) || 0.05;
           const phase = Number(cmd[6]) || 0.0;
-          const val = base + Math.sin(tick * speed + phase) * amp;
-          if (axis === "x") bone.rotation.x = val;
-          else if (axis === "y") bone.rotation.y = val;
-          else if (axis === "z") bone.rotation.z = val;
+          const delta = rest + Math.sin(tick * speed + phase) * amp;
+          if (axis === "x") bone.rotation.x = baseRot.x + delta;
+          else if (axis === "y") bone.rotation.y = baseRot.y + delta;
+          else if (axis === "z") bone.rotation.z = baseRot.z + delta;
+        } else if (kind === "flap" && cmd.length >= 3) {
+          const amp = Number(cmd[1]) || 0.12;
+          const speed = Number(cmd[2]) || 0.09;
+          const sign = entry.isLeft ? -1.0 : 1.0;
+          bone.rotation.y = baseRot.y + sign * Math.sin(tick * speed) * amp;
         } else if (kind === "spin" && cmd.length >= 3) {
           const axis = String(cmd[1] || "z");
           const rate = Number(cmd[2]) || 0.02;
-          bone.rotation[axis] = (tick * rate) % (Math.PI * 2.0);
+          bone.rotation[axis] = (baseRot[axis] || 0) + ((tick * rate) % (Math.PI * 2.0));
         } else if (kind === "bob" && cmd.length >= 3) {
           const amp = Number(cmd[1]) || 0.3;
           const speed = Number(cmd[2]) || 0.06;
           bone.position.y = (entry.baseY || 0) + Math.sin(tick * speed) * amp;
+        } else if (kind === "spring" && cmd.length >= 3) {
+          const axis = typeof cmd[1] === "string" ? cmd[1] : "x";
+          const phase = Number(cmd[cmd.length - 1]) || 0.0;
+          const delta = Math.sin(tick * 0.055 + phase) * 0.04;
+          if (axis === "x") bone.rotation.x = baseRot.x + delta;
+          else if (axis === "y") bone.rotation.y = baseRot.y + delta;
+          else if (axis === "z") bone.rotation.z = baseRot.z + delta;
+        } else if (kind === "flicker" && cmd.length >= 3) {
+          const amp = Math.min(0.12, Number(cmd[1]) || 0.04);
+          const speed = Number(cmd[2]) || 0.3;
+          const sc = 1.0 + Math.sin(tick * speed) * amp;
+          bone.scale.set(sc, sc, sc);
         }
       }
     }
@@ -3157,7 +3685,7 @@
     mats.forEach((m) => {
       if (m.uniforms) {
         if (m.uniforms.uTime) m.uniforms.uTime.value = t;
-        if (m.uniforms.uSpeed && !m.uniforms.uDeep && !m.uniforms.uNoiseTex) {
+        if (m.uniforms.uSpeed && m.uniforms.uTex && !m.uniforms.uDeep && !m.uniforms.uNoiseTex && !m.uniforms.uSeed) {
           // `uSpeed` contínuo para `createSteppedKakarotAuraMaterial` (0..4)
           m.uniforms.uSpeed.value = (t * 8.0) % 4.0;
         }
@@ -3199,15 +3727,49 @@
 
     const motes = auraRoot.userData.animatedMotes || [];
     motes.forEach((mt) => {
+      if (mt.isTongue) {
+        const span = mt.maxY || 32.0;
+        const y = (mt.phase * span + t * mt.speed) % span;
+        const life = y / span;
+        const ang = (mt.baseAngle || 0) + Math.sin(t * 1.4 + mt.phase * 6.28) * 0.12;
+        const r = (mt.radius || 10.5) * (1.06 - life * 0.22);
+        mt.sprite.position.set(Math.cos(ang) * r, y - 1.5, Math.sin(ang) * r * 0.9);
+        mt.sprite.rotation.y = -ang + Math.PI / 2;
+        if (mt.sprite.material && mt.sprite.material.uniforms && mt.sprite.material.uniforms.uAlpha) {
+          mt.sprite.material.uniforms.uAlpha.value = Math.sin(life * Math.PI) * 0.52;
+        }
+        return;
+      }
       const y = (mt.phase + t * mt.speed) % 36.0;
       const life = y / 36.0;
       const spiral = mt.angle + t * 0.7;
       const r = mt.radius * (1.0 - life * 0.25);
       mt.sprite.position.set(Math.cos(spiral) * r, y - 0.5, Math.sin(spiral) * r);
-      mt.mat.opacity = Math.sin(life * Math.PI) * 0.72;
+      if (mt.mat) mt.mat.opacity = Math.sin(life * Math.PI) * 0.72;
     });
 
-    if (auraRoot.userData.sparkGroup) {
+    if (Array.isArray(auraRoot.userData.lightningBolts) && auraRoot.userData.lightningBolts.length > 0) {
+      const bolts = auraRoot.userData.lightningBolts;
+      for (let bi = 0; bi < bolts.length; bi++) {
+        const b = bolts[bi];
+        const slot = Math.floor(t * 7.5 + b.seed * 19.0);
+        if (slot !== b.lastSlot) {
+          b.lastSlot = slot;
+          const h1 = Math.abs(Math.sin(slot * 12.9898 + b.seed * 78.233) * 43758.5453) % 1.0;
+          const isOn = h1 > b.duty;
+          b.mesh.visible = isOn;
+          if (isOn) {
+            const h2 = Math.abs(Math.sin(slot * 39.346 + b.seed * 11.135) * 19341.123) % 1.0;
+            const h3 = Math.abs(Math.sin(slot * 73.156 + b.seed * 52.235) * 28411.771) % 1.0;
+            b.mesh.rotation.y = (h2 - 0.5) * 1.45;
+            b.mesh.position.y = (h3 - 0.5) * 3.8;
+            if (b.mat && b.mat.uniforms && b.mat.uniforms.uIntensity) {
+              b.mat.uniforms.uIntensity.value = 0.72 + 0.36 * h1;
+            }
+          }
+        }
+      }
+    } else if (auraRoot.userData.sparkGroup) {
       const spk = auraRoot.userData.sparkGroup;
       if (Math.random() < 0.35) {
         spk.rotation.y = Math.random() * Math.PI * 2;
@@ -3267,10 +3829,22 @@
       return null;
     };
 
-    const def =
+    let def =
       tryKeys(raceSlug + "/" + cleanGroup + "/" + formId) ||
       tryKeys(raceSlug + "/" + formGroup + "/" + formId) ||
       tryKeys(raceSlug + "/base/base");
+
+    // Máscaras Visored universais (visoredmask/l1..l4 -> bleach_visored_kit em form_parts_rules.json)
+    if (!def && cleanGroup === "visoredmask") {
+      const visMap = {
+        l1: "soulreaper/maskkit/skull_l1",
+        l2: "soulreaper/maskkit/hooded_l2_round",
+        l3: "soulreaper/maskkit/skull_l3",
+        l4: "soulreaper/maskkit/skull_l4_full",
+      };
+      const vk = visMap[formId] || "soulreaper/maskkit/skull_l1";
+      def = tryKeys(vk) || fpForms[vk] || null;
+    }
     if (!def) return null;
 
     const tableMeta = (def._set && fpTables[def._set]) || {};
@@ -3445,14 +4019,57 @@
             raceCfg.tail ||
             (entityOverride && entityOverride.tail) ||
             formId.includes("ssj4") ||
+            formId.includes("ssj5") ||
+            formId.includes("supersaiyan5") ||
             formId.includes("oozaru") ||
             opts.hasTail === true
           );
     const hideAngelRing = raceSlug === "angel" && formGroup.includes("severedforms");
+
+    // Cauda Saiyan/Tuffle/SSJ4/SSJ5 usa overlays/tail_fur.png (16x16) em vez do pixel cinza (12,18) do bodytype
+    const isHumanSaiyanGeo =
+      bodyPath.endsWith("human.geo.json") ||
+      bodyPath.endsWith("human_slim.geo.json") ||
+      bodyPath.includes("hbuffed");
+    const isSsj4Or5Tail = Boolean(
+      (entityOverride && entityOverride.isSsj4Fur) ||
+      formId.includes("ssj4") ||
+      formId.includes("supersaiyan4") ||
+      formId.includes("ssj5") ||
+      formId.includes("supersaiyan5") ||
+      formId.includes("oozaru")
+    );
+    let tailMat = null;
+    if (showTail && isHumanSaiyanGeo && (raceSlug === "saiyan" || raceSlug === "tuffle" || isSsj4Or5Tail)) {
+      const tailFurTex = loadTextureCached("overlays/tail_fur.png", false);
+      if (tailFurTex) {
+        tailFurTex.wrapS = THREE.RepeatWrapping;
+        tailFurTex.wrapT = THREE.RepeatWrapping;
+        tailFurTex.needsUpdate = true;
+      }
+      const b1Low = String(opts.bodyColor1 || opts.skinColor || "#FFD3C9").toLowerCase();
+      const b2Low = String(opts.bodyColor2 || "").toLowerCase();
+      const hasCustomNonSkinTailColor = Boolean(b2Low && b2Low !== b1Low && b2Low !== "#ffd3c9" && b2Low !== "#572117" && b2Low !== "#ffffff");
+      const tailHex = opts.furUsesHairColor
+        ? hairColor
+        : isSsj4Or5Tail
+          ? (opts.bodyColor2 || (formId.includes("ssj5") || formId.includes("supersaiyan5") ? "#A9ADB8" : formId.includes("golden") ? "#FFD700" : "#9D1E31"))
+          : (hasCustomNonSkinTailColor ? opts.bodyColor2 : "#7A3B20");
+      tailMat = new THREE.MeshStandardMaterial({
+        map: tailFurTex || null,
+        color: new THREE.Color(tailHex),
+        emissive: new THREE.Color(tailHex),
+        emissiveIntensity: 0.18,
+        roughness: 0.76,
+        metalness: 0.02,
+      });
+    }
+
     const bodyGroup = bodyGeoJson
       ? buildBedrockGeoGroup(bodyGeoJson, bodyMat, {
           hideTail: !showTail,
           hideAngelRing: hideAngelRing,
+          tailMaterial: tailMat,
         })
       : null;
 
@@ -3612,6 +4229,8 @@
                       bone: bGrp,
                       cmds: cmds,
                       baseY: bGrp.position.y,
+                      baseRot: { x: bGrp.rotation.x, y: bGrp.rotation.y, z: bGrp.rotation.z },
+                      isLeft: String(bName || "").toLowerCase().includes("@l"),
                     });
                   }
                 }
@@ -3660,6 +4279,35 @@
         }
       } catch (_) {
         hairGroup = null;
+      }
+    }
+
+    // 4. Outline Shader (FormData.outlineShader — contorno luminoso limpo apenas nos ossos sólidos do corpo, sem caixas *_layer ou cauda estática)
+    const olCfg = opts.outlineShader && typeof opts.outlineShader === "object" ? opts.outlineShader : null;
+    if (bodyGroup && olCfg && olCfg.enabled) {
+      const olColor = new THREE.Color(olCfg.primaryColor || opts.auraColor || "#FFFFFF");
+      const olThick = Math.max(0.4, Math.min(2.2, Number(olCfg.outlineThickness || 1.0)));
+      const olScale = 1.0 + 0.014 * olThick;
+      const olMat = new THREE.MeshBasicMaterial({
+        color: olColor,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const olGroup = bodyGeoJson
+        ? buildBedrockGeoGroup(bodyGeoJson, olMat, {
+            hideTail: true,
+            hideAngelRing: hideAngelRing,
+            noShadow: true,
+            boneFilter: (name) => !String(name || "").toLowerCase().endsWith("_layer"),
+          })
+        : null;
+      if (olGroup) {
+        applyBodyProportionOverride(olGroup, modelType, bodyPath);
+        olGroup.scale.set(olScale, 1.0 + 0.01 * olThick, olScale);
+        bodyGroup.add(olGroup);
       }
     }
 

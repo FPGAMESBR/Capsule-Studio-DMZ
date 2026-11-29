@@ -1,0 +1,303 @@
+{
+  "schema_version": "2.2",
+  "sources": {
+    "dmz_passives_plus": "dmz_passives_plus-1.5.1.jar",
+    "dmz_revamp": "dmzrevamp-2.2.4.jar",
+    "dmz_layers": "dmzlayers-2.2.1.jar",
+    "dmz_ultra": "dmzultra-0.6.2.jar"
+  },
+  "dmz_passives_plus": [
+    {
+      "id": "rage_mode",
+      "name": "Rage Mode",
+      "desc": "Abaixo de X% HP por 5s, multiplica STR/SKP/PWR por 30s (cooldown 300s).",
+      "config_section": "rageMode",
+      "desc_en": "Passive: Upon staying 5 seconds below %1$s%% health, you will enter Rage Mode, which increases STR, SKP and PWR by x%2$s for 30s. This has a 300s cooldown."
+    },
+    {
+      "id": "self_destruction",
+      "name": "Self Destruction",
+      "desc": "Permite autodestruição explosiva abaixo de X% HP escalada por Ki/ENE.",
+      "config_section": "self_destruction",
+      "desc_en": "Allows you to explode when you are below %1$s%% of your health."
+    },
+    {
+      "id": "ki_master",
+      "name": "Ki Master",
+      "desc": "Aumenta dano de armas de Ki e regenera % da ENE máxima por segundo.",
+      "config_section": "ki_master",
+      "desc_en": "Passive: Increases damage of Ki Weapons by %1$s%% and passively restores %2$s%% of max ENE per second."
+    },
+    {
+      "id": "long_reach",
+      "name": "Long Reach",
+      "desc": "Aumenta alcance dos ataques básicos consumindo mais Stamina (alternável).",
+      "config_section": "long_reach",
+      "desc_en": "Passive: Activating this increases your basic attack reach, but consumes resistance per basic attack."
+    },
+    {
+      "id": "cold_blood",
+      "name": "Cold Blood",
+      "desc": "Bônus multiplicativo de STR/SKP/PWR sob calor/sol.",
+      "config_section": "cold_blood"
+    },
+    {
+      "id": "parasitism",
+      "name": "Parasitism",
+      "desc": "Infecta alvos ao golpear, rouba vida e absorve stacks de atributos ao abater.",
+      "config_section": "parasitism"
+    },
+    {
+      "id": "ki_absorption",
+      "name": "Ki Absorption",
+      "desc": "Absorve energia de golpes até o limite seguro, convertendo em atributos/regen.",
+      "config_section": "ki_absorption"
+    },
+    {
+      "id": "tenacity",
+      "name": "Tenacity",
+      "desc": "Abaixo de 50% HP, eleva progressivamente o multiplicador de resistência.",
+      "config_section": "tenacity",
+      "desc_en": "Passive: As your health drops below 50%, your resistance multiplier increases significantly."
+    }
+  ],
+  "dmz_revamp_racials": [
+    {
+      "id": "saiyanrevamp",
+      "label": "Saiyan Revamp (Zenkai / Oozaru)"
+    },
+    {
+      "id": "humanrevamp",
+      "label": "Human Revamp (Android Absorption / Potential)"
+    },
+    {
+      "id": "namekianrevamp",
+      "label": "Namekian Revamp (Regeneration / Fusion)"
+    },
+    {
+      "id": "frostdemonrevamp",
+      "label": "Frost Demon Revamp (Cold Survival / Evolution)"
+    },
+    {
+      "id": "majinrevamp",
+      "label": "Majin Revamp (Sleep Recovery / Absorption)"
+    },
+    {
+      "id": "bioandroidrevamp",
+      "label": "Bio-Android Revamp (Bio Absorption / Regen)"
+    },
+    {
+      "id": "glind",
+      "label": "Glind / Shinjin Racial"
+    }
+  ],
+  "dmz_revamp_class_passive_types": {
+    "1": {
+      "name": "Simple (Sempre ativa)",
+      "effects": [
+        "Melee/Strike Defense Penetration",
+        "Ki Defense Penetration",
+        "Incoming Damage Ignored",
+        "Strike Attack Cost Reduction",
+        "Ki Attack Cost Reduction",
+        "Strike Cooldown Reduction",
+        "Ki Cooldown Reduction",
+        "HP Regen Increase",
+        "Ki Regen Increase",
+        "Stamina Regen Increase"
+      ]
+    },
+    "2": {
+      "name": "Combo (Stacks por ação)",
+      "triggers": [
+        "Melee/Strike Hits",
+        "Ki Attack Hits",
+        "Blocked Hits",
+        "Parried Hits",
+        "Perfect Dodge/Counter"
+      ]
+    },
+    "3": {
+      "name": "Resource (Baseado em HP/Ki/STM)",
+      "resources": [
+        "HP",
+        "Ki",
+        "Stamina"
+      ]
+    },
+    "4": {
+      "name": "Special (Mecânica única)",
+      "specials": [
+        "Speed -> Melee/Strike Bonus",
+        "Speed -> Ki Damage Bonus",
+        "Empower Next Strike",
+        "Empower Next Ki Attack",
+        "Parry Damage Reflect",
+        "Low-HP Potential Release Burst"
+      ]
+    }
+  },
+  "dmz_ultra_line_passives": [
+    {
+      "id": "corrupted_fury",
+      "enabled_default": true,
+      "description": "Corrupted Saiyan lines: each landed hit within 4 s adds +4% damage (x form strength), up to 5 stacks."
+    },
+    {
+      "id": "rose_thorns",
+      "enabled_default": true,
+      "description": "Super Saiyan Rose: 12% of every blow taken (x form strength) is thrown back at the attacker as thorn damage."
+    },
+    {
+      "id": "borrowed_strength",
+      "enabled_default": true,
+      "description": "Human thrall lines: +8% damage (x form strength); every landed hit gives back 0.6% of your ki."
+    },
+    {
+      "id": "dread_mantle",
+      "enabled_default": true,
+      "description": "Namekian demon king lines: 5% less damage taken (x form strength); mobs within 5 blocks of you are weakened."
+    },
+    {
+      "id": "cold_tyranny",
+      "enabled_default": true,
+      "description": "Frost Demon tyrant lines: your hits slow mobs; you deal +10% (x form strength) to anything slowed."
+    },
+    {
+      "id": "malice_steam",
+      "enabled_default": true,
+      "description": "Majin malice lines: heals 0.6% of your health a second (x form strength), twice that under 40% health."
+    },
+    {
+      "id": "parasitic_drain",
+      "enabled_default": true,
+      "description": "Bio-Android parasite lines: 7% of the damage you deal (x form strength) comes back as health, and 0.5% of your ki."
+    },
+    {
+      "id": "demon_gods_dominion",
+      "enabled_default": true,
+      "description": "Glind demon god lines: +12% damage (x form strength) at night, in the Demon Realm and the deep Otherworld, +4% elsewhere."
+    },
+    {
+      "id": "crack_in_the_hour",
+      "enabled_default": true,
+      "description": "Taimu-jin ravager lines: every 5th hit of a streak strikes again for +50% (x form strength)."
+    },
+    {
+      "id": "severed_resolve",
+      "enabled_default": true,
+      "description": "Angel severed lines: under half health you take 15% less damage (x form strength)."
+    },
+    {
+      "id": "heart_eater",
+      "enabled_default": true,
+      "description": "Sekhari devourer lines: a mob you kill heals 12% of your health (x form strength), at most every 3 s."
+    },
+    {
+      "id": "accretion",
+      "enabled_default": true,
+      "description": "Seiun-jin black hole lines: a share of every blow taken (up to half of 10% of your ki, x form strength) is drawn in as ki."
+    },
+    {
+      "id": "crown_of_embers",
+      "enabled_default": true,
+      "description": "Makaijin demon king lines: your hits set mobs alight; you deal +10% (x form strength) to anything burning."
+    },
+    {
+      "id": "chrysalis_shell",
+      "enabled_default": true,
+      "description": "Soul Reaper traitor lines: 8% less damage taken and 4% more dealt (x form strength)."
+    },
+    {
+      "id": "shard_orbit",
+      "enabled_default": true,
+      "description": "Taimu-jin mutant line: the first blow taken in each 8 s is cut by half (x form strength) by the orbiting shards."
+    },
+    {
+      "id": "lawless_light",
+      "enabled_default": true,
+      "description": "Angel mutant line: ki regenerates 30% faster (x form strength); with 90% ki or more you deal +8% (x form strength)."
+    },
+    {
+      "id": "pride_charge",
+      "enabled_default": true,
+      "description": "Sekhari mutant line: while sprinting you deal +12% and take 6% less (x form strength)."
+    },
+    {
+      "id": "nova_heart",
+      "enabled_default": true,
+      "description": "Seiun-jin mutant line: ki regenerates 25% faster (x form strength); under 30% health you deal +15% (x form strength)."
+    },
+    {
+      "id": "pit_blood",
+      "enabled_default": true,
+      "description": "Makaijin mutant line: 5% of the damage you deal (x form strength) comes back as health, twice that in the Demon Realm."
+    }
+  ],
+  "mob_effect_presets": [
+    {
+      "id": "minecraft:speed",
+      "label": "Velocidade (Speed)"
+    },
+    {
+      "id": "minecraft:strength",
+      "label": "Força (Strength)"
+    },
+    {
+      "id": "minecraft:resistance",
+      "label": "Resistência (Resistance)"
+    },
+    {
+      "id": "minecraft:regeneration",
+      "label": "Regeneração (Regeneration)"
+    },
+    {
+      "id": "minecraft:fire_resistance",
+      "label": "Resistência ao Fogo (Fire Resistance)"
+    },
+    {
+      "id": "minecraft:jump_boost",
+      "label": "Super Pulo (Jump Boost)"
+    },
+    {
+      "id": "minecraft:haste",
+      "label": "Pressa (Haste)"
+    },
+    {
+      "id": "minecraft:night_vision",
+      "label": "Visão Noturna (Night Vision)"
+    },
+    {
+      "id": "minecraft:absorption",
+      "label": "Absorção (Absorption)"
+    },
+    {
+      "id": "minecraft:slow_falling",
+      "label": "Queda Lenta (Slow Falling)"
+    },
+    {
+      "id": "minecraft:water_breathing",
+      "label": "Respiração Aquática (Water Breathing)"
+    },
+    {
+      "id": "minecraft:glowing",
+      "label": "Brilho (Glowing)"
+    },
+    {
+      "id": "minecraft:invisibility",
+      "label": "Invisibilidade (Invisibility)"
+    },
+    {
+      "id": "minecraft:weakness",
+      "label": "Fraqueza (Weakness)"
+    },
+    {
+      "id": "minecraft:slowness",
+      "label": "Lentidão (Slowness)"
+    },
+    {
+      "id": "minecraft:wither",
+      "label": "Decomposição (Wither)"
+    }
+  ]
+}

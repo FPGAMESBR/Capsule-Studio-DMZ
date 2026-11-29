@@ -35,6 +35,10 @@
     "demon_makaioshin",
     "demon_soul_harvester",
     "divine_ki",
+    "divres_awakenedheir",
+    "divres_primalgod",
+    "divres_rage",
+    "divres_stolendivinity",
     "dragon_clan",
     "evil_buu",
     "evil_namek",
@@ -86,6 +90,8 @@
     "ki",
     "ki_unknown_race",
     "kid_buu",
+    "legend_resonance",
+    "legend_surge",
     "lssj",
     "lssj3",
     "lssj4",
@@ -123,6 +129,9 @@
     "orange_piccolo_giant",
     "piccolo_pu",
     "porunga_ascendant",
+    "pride_destroyer",
+    "pride_destroyer_full",
+    "pride_destroyer_high",
     "primal_majin",
     "rose",
     "rose_3",
@@ -140,6 +149,8 @@
     "sekhari_feral",
     "sekhari_mane",
     "sekhari_predator",
+    "shinjin_base",
+    "shinjin_divine",
     "shiyoken",
     "solaris",
     "sphinxian_base",
@@ -174,6 +185,7 @@
     "taimujin_ravager",
     "taimujin_torn",
     "thrall",
+    "time_patrol_villainous",
     "toppo",
     "tuffle",
     "ui_mastered",
@@ -186,7 +198,11 @@
     "ultra_violet",
     "ultra_violet_2",
     "ultra_violet_3",
-    "ultra_violet_4"
+    "ultra_violet_4",
+    "wardrobe_ember_veil",
+    "wardrobe_starlit_drift",
+    "wardrobe_tidal_glass",
+    "wardrobe_verdant_bloom"
   ],
   "forms": {
     "*/beast/beast": "beast",
@@ -196,6 +212,10 @@
     "*/frostgodforms/golden": "golden_frieza",
     "*/godki/divineki": "divine_ki",
     "*/godki/godki": "god_ki",
+    "*/godki/rage": "divres_rage",
+    "*/godki/primalgod": "divres_primalgod",
+    "*/godki/awakenedheir": "divres_awakenedheir",
+    "*/godki/stolendivinity": "divres_stolendivinity",
     "*/kaioken/x10": "kaioken",
     "*/kaioken/x100": "kaioken_x100",
     "*/kaioken/x2": "kaioken",
@@ -272,6 +292,15 @@
     "bioandroid/genometaimujin/taimujinstrain1": "genome",
     "bioandroid/genometaimujin/taimujinstrain2": "genome",
     "bioandroid/genometaimujin/taimujinstrain3": "genome",
+    "bioandroid/genomeheeter/heeterstrain1": "genome",
+    "bioandroid/genomeheeter/heeterstrain2": "genome",
+    "bioandroid/genomeheeter/heeterstrain3": "genome",
+    "bioandroid/genomecerealian/cerealianstrain1": "genome",
+    "bioandroid/genomecerealian/cerealianstrain2": "genome",
+    "bioandroid/genomecerealian/cerealianstrain3": "genome",
+    "bioandroid/genometuffle/tufflestrain1": "genome",
+    "bioandroid/genometuffle/tufflestrain2": "genome",
+    "bioandroid/genometuffle/tufflestrain3": "genome",
     "bioandroid/legendaryforms/xeno": "cell_xeno",
     "bioandroid/legendaryforms/xenofp": "cell_xeno",
     "bioandroid/legendaryforms/xenomax": "cell_xeno",
@@ -486,7 +515,9 @@
     "taimujin/ravagerforms/chronoravager": "taimujin_ravager",
     "taimujin/taimujinforms/chronofocus": "taimujin_focus",
     "taimujin/taimujinforms/eternalassassin": "taimujin_focus",
-    "taimujin/taimujinforms/timebreaker": "taimujin_focus"
+    "taimujin/taimujinforms/timebreaker": "taimujin_focus",
+    "shinjin/godki/godki": "shinjin_divine",
+    "shinjin/godki/divineki": "shinjin_divine"
   },
   "groups": {
     "*/beast": "beast",
@@ -519,6 +550,9 @@
     "bioandroid/genomesaiyan": "genome",
     "bioandroid/genomesphinxian": "genome",
     "bioandroid/genometaimujin": "genome",
+    "bioandroid/genomeheeter": "genome",
+    "bioandroid/genomecerealian": "genome",
+    "bioandroid/genometuffle": "genome",
     "bioandroid/legendaryforms": "cell_xeno",
     "bioandroid/parasiteforms": "tuffle",
     "demon/makaioshinforms": "demon_makaioshin",
@@ -584,7 +618,8 @@
     "taimujin/godforms": "taimujin_god",
     "taimujin/legendaryforms": "taimujin_torn",
     "taimujin/ravagerforms": "taimujin_ravager",
-    "taimujin/taimujinforms": "taimujin_focus"
+    "taimujin/taimujinforms": "taimujin_focus",
+    "shinjin/shinjinforms": "shinjin_divine"
   },
   "races": {
     "angel": "angel_base",
@@ -601,6 +636,7 @@
     "saiyan": "saiyan_base",
     "seiunjin": "seiunjin_base",
     "sekhari": "sekhari_base",
+    "shinjin": "shinjin_base",
     "sphinxian": "sphinxian_base",
     "taimujin": "taimujin_base"
   },
@@ -613,11 +649,19 @@
     ],
     "groups": [
       "*/visoredmask",
-      "bioandroid/genomesoulreaper"
+      "bioandroid/genomesoulreaper",
+      "bioandroid/genomequincy",
+      "bioandroid/genomehollow"
     ]
   },
   "accents": {
-    "evil_eye": "demon_evil_eye"
+    "evil_eye": "demon_evil_eye",
+    "villainous": "time_patrol_villainous",
+    "legend": "legend_resonance",
+    "legend_surge": "legend_surge",
+    "pride": "pride_destroyer",
+    "pride_high": "pride_destroyer_high",
+    "pride_full": "pride_destroyer_full"
   },
   "named": {
     "jiren": "jiren",

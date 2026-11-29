@@ -1,0 +1,22 @@
+{
+  "name": "Destroyer's Pride",
+  "kind": "invented",
+  "colors": {
+    "skin": "#B04CFF",
+    "inner": "#3A0E6A",
+    "core": "#F0D8FF",
+    "edge": "#B04CFF",
+    "edgeAmount": 0.6
+  },
+  "shape": {
+    "tongues": 1.15
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#C680FF",
+      "rate": 0.25,
+      "rise": 0.05
+    }
+  ]
+}

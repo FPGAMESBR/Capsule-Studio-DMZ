@@ -1,0 +1,27 @@
+{
+  "blend": {
+    "func": "add",
+    "srcrgb": "srcalpha",
+    "dstrgb": "1-srcalpha"
+  },
+  "vertex": "dmzultra:cinema_singularity",
+  "fragment": "dmzultra:cinema_aura",
+  "attributes": [
+    "Position",
+    "UV0"
+  ],
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] },
+    { "name": "Time", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Color", "type": "float", "count": 3, "values": [1.0, 0.85, 0.3] },
+    { "name": "Core", "type": "float", "count": 3, "values": [1.0, 1.0, 0.9] },
+    { "name": "Power", "type": "float", "count": 1, "values": [1.0] },
+    { "name": "Wild", "type": "float", "count": 1, "values": [0.5] },
+    { "name": "Spark", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Rise", "type": "float", "count": 1, "values": [1.0] },
+    { "name": "Cover", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Seed", "type": "float", "count": 1, "values": [0.0] }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "extends": "god_ki",
+  "name": "Awakened Heir",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FF8FD0",
+    "inner": "#FFD8EE",
+    "core": "#FFFFFF",
+    "edge": "#FFF2C0",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "smooth": 0.85,
+    "calm": 0.25,
+    "wild": 0.45,
+    "tongues": 0.75
+  },
+  "flicker": {
+    "rate": 14,
+    "depth": 0.07
+  },
+  "particles": [
+    {
+      "kind": "petal",
+      "color": "#FFD8EE",
+      "rate": 0.25,
+      "life": 34
+    },
+    {
+      "kind": "mote",
+      "color": "#FFF2C0",
+      "rate": 0.2,
+      "life": 30
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "halo",
+      "color": "#FFF2C0",
+      "alpha": 0.6
+    },
+    {
+      "kind": "haze",
+      "color": "#FF8FD0",
+      "alpha": 0.4
+    }
+  ],
+  "ground": {
+    "color": "#FF8FD0",
+    "glow": 0.7,
+    "cracks": 0.0
+  },
+  "sound": {
+    "pitch": 1.15,
+    "volume": 0.6
+  }
+}

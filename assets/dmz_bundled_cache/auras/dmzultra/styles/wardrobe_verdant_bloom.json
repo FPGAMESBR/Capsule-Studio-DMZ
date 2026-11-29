@@ -1,0 +1,40 @@
+{
+  "name": "Verdant Bloom",
+  "kind": "invented",
+  "colors": {
+    "skin": "#3FAE5A",
+    "inner": "#9BE07A",
+    "core": "#F4FFD8",
+    "edge": "#1E5A34",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 1.1,
+    "smooth": 0.55,
+    "rise": 0.55,
+    "peel": 0.4
+  },
+  "particles": [
+    {
+      "kind": "petal",
+      "color": "#F7B7D2",
+      "rate": 0.22,
+      "life": 46
+    },
+    {
+      "kind": "mote",
+      "color": "#D8FFB0",
+      "rate": 0.2,
+      "life": 28
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "helix",
+      "color": "#7FD67A",
+      "color2": "#F7B7D2",
+      "alpha": 0.5,
+      "size": 0.9
+    }
+  ]
+}

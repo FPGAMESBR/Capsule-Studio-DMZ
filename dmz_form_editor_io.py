@@ -467,6 +467,9 @@ def _normalize_race_defaults(cdoc: dict[str, Any]) -> dict[str, Any]:
         "has_tail": bool(cdoc.get("hasSaiyanTail", False)),
         "is_layered": bool(cdoc.get("isLayered", True)),
         "use_vanilla_skin": bool(cdoc.get("useVanillaSkin", False)),
+        "racial_skill": str(cdoc.get("racialSkill") or ""),
+        "aura_type": str(cdoc.get("auraType") or "kakarot"),
+        "aura_type_3d": str(cdoc.get("auraType3D") or "userPreference"),
     }
 
 
@@ -617,7 +620,9 @@ def _read_race_entry(
 
     race_payload = {
         "id_raca": race,
-        "nome_exibicao": resolve_race_friendly_name(race),
+        "nome_exibicao": resolve_race_friendly_name(race, "pt"),
+        "nome_exibicao_pt": resolve_race_friendly_name(race, "pt"),
+        "nome_exibicao_en": resolve_race_friendly_name(race, "en"),
         "total_formas": race_count,
         "total_arvores": len(trees),
         "arvores_de_transformacao": trees,
@@ -755,7 +760,9 @@ def load_catalog_from_json(
 
     result = copy.deepcopy(raw)
     result["caminho_modpack"] = ""
-    for race_obj in result.get("racas", {}).values():
+    for race_id, race_obj in result.get("racas", {}).items():
+        race_obj.setdefault("nome_exibicao_pt", race_obj.get("nome_exibicao") or resolve_race_friendly_name(race_id, "pt"))
+        race_obj.setdefault("nome_exibicao_en", resolve_race_friendly_name(race_id, "en"))
         for tree_obj in race_obj.get("arvores_de_transformacao", {}).values():
             tree_obj["formas"] = [
                 _normalize_loaded_entry(f, is_universal=False)
@@ -983,9 +990,60 @@ def _apply_entry_to_raw_form(
         if new_fp != base["formRequisite"] or "requisitos.forma_previa" in dirty:
             out["formRequisite"] = new_fp
     if "incompativel_com" in reqs:
-        new_inc = list(reqs["incompativel_com"] or [])
+        new_inc = [str(x).strip() for x in (reqs["incompativel_com"] or []) if str(x).strip()]
         if new_inc != base["incompatibleWith"] or "requisitos.incompativel_com" in dirty:
             out["incompatibleWith"] = new_inc
+    if "tipo_requisito_forma" in reqs:
+        new_frt = str(reqs["tipo_requisito_forma"] or "all").strip().lower()
+        if new_frt != str(base_raw.get("formRequisiteType") or "all").lower() or "requisitos.tipo_requisito_forma" in dirty:
+            out["formRequisiteType"] = new_frt
+    for r_entry_k, r_raw_k, r_def in (
+        ("maestria_desbloqueio", "unlockOnMastery", 0.0),
+        ("maestria_stack", "stackOnMastery", 0.0),
+        ("maestria_transf_gratis", "allowFreeTransformOnMastery", 0.0),
+        ("dreno_outro_mundo_maestria", "otherworldTimeDrainMastered", 1.0),
+    ):
+        if r_entry_k in reqs and reqs[r_entry_k] is not None:
+            new_rv = round(float(reqs[r_entry_k]), 3)
+            old_rv = float(base_raw.get(r_raw_k, r_def) if base_raw.get(r_raw_k) is not None else r_def)
+            if abs(new_rv - old_rv) > 1e-6 or f"requisitos.{r_entry_k}" in dirty:
+                out[r_raw_k] = new_rv
+
+    if "compartilhar_com" in maestria:
+        new_sw = list(maestria["compartilhar_com"] or [])
+        if new_sw != list(base_raw.get("shareMasteryWith") or []) or "maestria.compartilhar_com" in dirty:
+            out["shareMasteryWith"] = new_sw
+    if "mult_compartilhamento" in maestria:
+        new_sm = round(float(maestria["mult_compartilhamento"]), 4)
+        if abs(new_sm - float(base_raw.get("shareMasteryMultiplier", 1.0))) > 1e-6 or "maestria.mult_compartilhamento" in dirty:
+            out["shareMasteryMultiplier"] = float(_clamp_raw_num("shareMasteryMultiplier", new_sm))
+
+    # 5b. Efeitos Passivos (mobEffects) e Custos de Itens (triggerItemCosts / durationItemCosts)
+    if "efeitos_passivos" in entry and isinstance(entry["efeitos_passivos"], list):
+        new_effs = [
+            {
+                "effectId": str(e.get("effectId") or "").strip(),
+                "amplifier": int(e.get("amplifier", 0) or 0),
+                "durationTicks": int(e.get("durationTicks", 40) or 40),
+                "ambient": bool(e.get("ambient", True)),
+                "visible": bool(e.get("visible", False)),
+                "showIcon": bool(e.get("showIcon", True)),
+            }
+            for e in entry["efeitos_passivos"]
+            if isinstance(e, dict) and str(e.get("effectId") or "").strip()
+        ]
+        old_effs = list(base_raw.get("mobEffects") or [])
+        if new_effs != old_effs or "efeitos_passivos" in dirty:
+            out["mobEffects"] = new_effs
+
+    if "custos_itens" in entry and isinstance(entry["custos_itens"], dict):
+        ci = entry["custos_itens"]
+        new_trig = list(ci.get("ativacao") or [])
+        new_dur = list(ci.get("duracao") or [])
+        if new_trig != list(base_raw.get("triggerItemCosts") or []) or "custos_itens" in dirty:
+            out["triggerItemCosts"] = new_trig
+        if new_dur != list(base_raw.get("durationItemCosts") or []) or "custos_itens" in dirty:
+            out["durationItemCosts"] = new_dur
 
     # 6. Visual (somente chaves realmente modificadas; escreve em campos oficiais FormData)
     vis = entry.get("visual", {})
@@ -1072,6 +1130,30 @@ def _apply_entry_to_raw_form(
                 out["hasLightnings"] = new_r_on
             if (new_r_on and new_r_col != base["lightningColor"]) or "visual.raios.cor" in dirty:
                 out["lightningColor"] = new_r_col
+
+        outline = vis.get("outline_shader")
+        if isinstance(outline, dict) and (
+            "visual.outline_shader" in dirty
+            or any(d.startswith("visual.outline_shader.") for d in dirty)
+        ):
+            cur_ol = dict(out.get("outlineShader") or {})
+            cur_ol["enabled"] = bool(outline.get("enabled", False))
+            cur_ol["primaryColor"] = _normalize_hex_str(outline.get("primaryColor")) or "#FFFFFF"
+            cur_ol["secondaryColor"] = _normalize_hex_str(outline.get("secondaryColor")) or "#FFFFFF"
+            cur_ol["outlineThickness"] = round(float(outline.get("outlineThickness", 1.0) or 1.0), 3)
+            if "fireIntensity" in outline:
+                cur_ol["fireIntensity"] = round(float(outline.get("fireIntensity", 0.0) or 0.0), 3)
+            if "colorMode" in outline:
+                cur_ol["colorMode"] = str(outline.get("colorMode") or "pulse")
+            if "bodyGlow" in outline:
+                cur_ol["bodyGlow"] = round(float(outline.get("bodyGlow", 0.0) or 0.0), 3)
+            out["outlineShader"] = cur_ol
+
+        if isinstance(vis.get("aura_3d_style"), dict) and (
+            "visual.aura_3d_style" in dirty
+            or any(d.startswith("visual.aura_3d_style.") for d in dirty)
+        ):
+            out["aura3DStyle"] = copy.deepcopy(vis["aura_3d_style"])
 
     # Auto-preenche apenas se houve edição real (diff cirúrgico) e algum campo mínimo estava inválido
     has_changes = (out != raw_form) or bool(dirty)
@@ -1166,9 +1248,21 @@ def _create_raw_form_scaffold(entry: dict[str, Any]) -> dict[str, Any]:
         "levelRequisite": int(_clamp_raw_num("levelRequisite", int(reqs.get("nivel_requisito", 0)))),
         "sagaRequisite": str(reqs.get("saga") or ""),
         "formRequisite": str(reqs.get("forma_previa") or ""),
-        "formRequisiteType": "all",
+        "formRequisiteType": str(reqs.get("tipo_requisito_forma") or "all"),
         "incompatibleWith": list(reqs.get("incompativel_com", [])),
+        "shareMasteryWith": list(maestria.get("compartilhar_com") or []),
+        "shareMasteryMultiplier": float(_clamp_raw_num("shareMasteryMultiplier", float(maestria.get("mult_compartilhamento", 1.0)))),
+        "mobEffects": list(entry.get("efeitos_passivos") or []),
+        "triggerItemCosts": list((entry.get("custos_itens") or {}).get("ativacao") or []),
+        "durationItemCosts": list((entry.get("custos_itens") or {}).get("duracao") or []),
     }
+    if isinstance(vis.get("outline_shader"), dict) and vis["outline_shader"].get("enabled"):
+        out["outlineShader"] = {
+            "enabled": True,
+            "primaryColor": _normalize_hex_str(vis["outline_shader"].get("primaryColor")) or "#FFFFFF",
+            "secondaryColor": _normalize_hex_str(vis["outline_shader"].get("secondaryColor")) or "#FFFFFF",
+            "outlineThickness": round(float(vis["outline_shader"].get("outlineThickness", 1.0) or 1.0), 3),
+        }
     return out
 
 
@@ -1285,6 +1379,12 @@ def _sync_race_files(
             char_modified = True
         if char_doc.get("formLines") != tree_keys:
             char_doc["formLines"] = tree_keys
+            char_modified = True
+
+    if char_doc is not None and isinstance(r_obj.get("defaults"), dict) and r_obj["defaults"].get("_racial_skill_dirty"):
+        new_rs = str(r_obj["defaults"].get("racial_skill") or "")
+        if char_doc.get("racialSkill") != new_rs:
+            char_doc["racialSkill"] = new_rs
             char_modified = True
 
     if char_doc is not None and char_modified:
@@ -1573,22 +1673,17 @@ def scan_dmz_addons(instance_dir: str | None, force: bool = False) -> list[dict[
             return copy.deepcopy(cached_list)
 
     addons: list[dict[str, Any]] = []
-    dmz_keywords = (
-        "dragon",
-        "dmz",
-        "kai",
-        "ragnarok",
-        "unofficial",
-        "ultra",
-        "sparking",
-        "super",
-        "customforms",
-        "bleed",
-        "apothic",
-        "spellbook",
-        "revamp",
-        "layers",
-        "passives",
+    # Estritamente os 5 mods oficiais de referência do Capsule Studio (_referencia_dmz/)
+    reference_mod_ids = {
+        "dragonminez",
+        "dmzultra",
+        "dmzrevamp",
+        "dmz_passives_plus",
+        "dmzpassivesplus",
+        "dmzlayers",
+    }
+    reference_file_re = re.compile(
+        r"^(dragonminez|dmzultra|dmzrevamp|dmz_passives_plus|dmzpassivesplus|dmzlayers)(?:[-_]\d|\.)"
     )
 
     for fname, fpath in _iter_mods_jar_files(mods_dir):
@@ -1601,19 +1696,22 @@ def scan_dmz_addons(instance_dir: str | None, force: bool = False) -> list[dict[
 
         enabled = is_jar
         mod_id = fname.split("-")[0].replace(".jar", "").replace(".disabled", "")
+        parsed_from_toml = False
         display_name = mod_id.replace("_", " ").title()
         version = ""
         authors = ""
         description = ""
-        is_dmz_addon = any(k in low for k in dmz_keywords)
         contributed_forms: list[str] = []
+
+        # Pré-filtro rápido pelo nome do arquivo ou inspeção de mods.toml apenas para potenciais mods de referência
+        is_ref_file = bool(reference_file_re.match(low))
+        if not is_ref_file and not any(tok in low for tok in ("dragonminez", "dmz", "passive", "revamp", "layer")):
+            continue
 
         try:
             with zipfile.ZipFile(fpath, "r") as zf:
                 namelist = zf.namelist()
                 for n in namelist:
-                    if "dragonminez" in n.lower() or "dmz" in n.lower():
-                        is_dmz_addon = True
                     if n.endswith("mods.toml"):
                         toml_content = zf.read(n).decode(
                             "utf-8", errors="ignore"
@@ -1623,6 +1721,7 @@ def scan_dmz_addons(instance_dir: str | None, force: bool = False) -> list[dict[
                         )
                         if m_id:
                             mod_id = m_id.group(1)
+                            parsed_from_toml = True
                         m_name = re.search(
                             r'displayName\s*=\s*["\']([^"\']+)["\']',
                             toml_content,
@@ -1653,11 +1752,15 @@ def scan_dmz_addons(instance_dir: str | None, force: bool = False) -> list[dict[
         except (OSError, zipfile.BadZipFile):
             pass
 
-        eco_info = ECOSYSTEM_MODS_INFO.get(mod_id.lower())
-        if eco_info:
-            is_dmz_addon = True
+        mod_id_low = mod_id.lower().strip()
+        is_supported_ref = (
+            (mod_id_low in reference_mod_ids)
+            if parsed_from_toml
+            else ((mod_id_low in reference_mod_ids) and is_ref_file)
+        )
+        eco_info = ECOSYSTEM_MODS_INFO.get(mod_id_low)
 
-        if is_dmz_addon:
+        if is_supported_ref:
             addons.append(
                 {
                     "mod_id": mod_id,
@@ -1920,3 +2023,186 @@ def get_bundled_assets_manifest() -> dict[str, Any]:
         return ensure_bundled_cache_populated()
     except Exception:
         return {"hairs": [], "bodies": [], "skins": [], "overlays": [], "auras": {}}
+
+
+def _parse_simple_toml_sections(text: str) -> dict[str, dict[str, Any]]:
+    """Lightweight comment-safe TOML section reader for Forge common.toml configs."""
+    sections: dict[str, dict[str, Any]] = {}
+    cur_sec = ""
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            cur_sec = line[1:-1].strip()
+            sections.setdefault(cur_sec, {})
+            continue
+        if "=" in line and cur_sec:
+            key, val_str = [p.strip() for p in line.split("=", 1)]
+            if val_str.lower() in ("true", "false"):
+                parsed: Any = val_str.lower() == "true"
+            elif val_str.startswith('"') and val_str.endswith('"'):
+                parsed = val_str[1:-1]
+            elif val_str.startswith("[") and val_str.endswith("]"):
+                try:
+                    parsed = json.loads(val_str)
+                except Exception:
+                    parsed = val_str
+            else:
+                try:
+                    parsed = float(val_str) if ("." in val_str or "e" in val_str.lower()) else int(val_str)
+                except ValueError:
+                    parsed = val_str
+            sections[cur_sec][key] = parsed
+    return sections
+
+
+def _patch_toml_section_values(text: str, section_updates: dict[str, dict[str, Any]]) -> tuple[str, int]:
+    """Surgically update only modified keys inside target TOML sections while preserving all comments/layout."""
+    lines = text.splitlines(keepends=True)
+    cur_sec = ""
+    changed = 0
+    out_lines: list[str] = []
+    for raw_line in lines:
+        stripped = raw_line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            cur_sec = stripped[1:-1].strip()
+            out_lines.append(raw_line)
+            continue
+        if cur_sec in section_updates and stripped and not stripped.startswith("#") and "=" in stripped:
+            m_kv = re.match(r"^(\s*)([A-Za-z0-9_.-]+)(\s*=\s*)(.*?)(\r?\n?)$", raw_line)
+            if m_kv:
+                indent, key, eq, old_val, nl = m_kv.groups()
+                if key in section_updates[cur_sec]:
+                    new_v = section_updates[cur_sec][key]
+                    if isinstance(new_v, bool):
+                        fmt_v = "true" if new_v else "false"
+                    elif isinstance(new_v, (int, float)):
+                        fmt_v = str(new_v)
+                    elif isinstance(new_v, list):
+                        fmt_v = json.dumps(new_v, ensure_ascii=False)
+                    else:
+                        fmt_v = json.dumps(str(new_v), ensure_ascii=False)
+                    if fmt_v != old_val.strip():
+                        out_lines.append(f"{indent}{key}{eq}{fmt_v}{nl or os.linesep}")
+                        changed += 1
+                        continue
+        out_lines.append(raw_line)
+    return "".join(out_lines), changed
+
+
+def load_passives_config(dmz_config_dir: str | None = None) -> dict[str, Any]:
+    """Load bundled passives catalog + live values from DMZPassives+ TOML, DMZUltra [linepassives], and race character.json."""
+    base_dir = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    cat_path = base_dir / "assets" / "dmz_bundled_cache" / "passives_catalog.json"
+    catalog_data: dict[str, Any] = {}
+    if cat_path.is_file():
+        try:
+            catalog_data = json.loads(cat_path.read_text(encoding="utf-8"))
+        except Exception:
+            catalog_data = {}
+
+    passives_plus_values: dict[str, dict[str, Any]] = {}
+    line_passives_values: dict[str, Any] = {}
+    race_skills: dict[str, str] = {}
+    files_detected: dict[str, str] = {}
+
+    if dmz_config_dir and os.path.isdir(dmz_config_dir):
+        cfg_root = os.path.dirname(os.path.realpath(dmz_config_dir))
+        pp_toml = os.path.join(cfg_root, "DMZPassives+", "dmzpassivesplus-common.toml")
+        if os.path.isfile(pp_toml):
+            files_detected["dmz_passives_plus"] = pp_toml
+            try:
+                passives_plus_values = _parse_simple_toml_sections(
+                    Path(pp_toml).read_text(encoding="utf-8", errors="replace")
+                )
+            except OSError:
+                pass
+
+        ultra_toml = os.path.join(cfg_root, "dmzultra-common.toml")
+        if os.path.isfile(ultra_toml):
+            files_detected["dmz_ultra_toml"] = ultra_toml
+            try:
+                sec_all = _parse_simple_toml_sections(
+                    Path(ultra_toml).read_text(encoding="utf-8", errors="replace")
+                )
+                line_passives_values = dict(sec_all.get("linepassives") or {})
+            except OSError:
+                pass
+
+        races_dir = os.path.join(dmz_config_dir, "races")
+        if os.path.isdir(races_dir):
+            for rname in sorted(os.listdir(races_dir)):
+                cpath = os.path.join(races_dir, rname, "character.json")
+                if os.path.isfile(cpath):
+                    try:
+                        cdoc = json.loads(Path(cpath).read_text(encoding="utf-8-sig"))
+                        race_skills[rname] = str(cdoc.get("racialSkill") or "")
+                    except Exception:
+                        pass
+
+    return {
+        "ok": True,
+        "catalog": catalog_data,
+        "passives_plus_values": passives_plus_values,
+        "line_passives_values": line_passives_values,
+        "race_skills": race_skills,
+        "files_detected": files_detected,
+    }
+
+
+def save_passives_config(
+    dmz_config_dir: str,
+    payload: dict[str, Any],
+    allowed_roots: list[str] | None = None,
+) -> dict[str, Any]:
+    """Surgically persist DMZPassives+ TOML, DMZUltra [linepassives] TOML, and race character.json racialSkill."""
+    if not dmz_config_dir or not os.path.isdir(dmz_config_dir):
+        raise ValueError("Pasta do modpack não configurada para salvar passivas.")
+    roots = allowed_roots if allowed_roots is not None else [dmz_config_dir, os.path.dirname(os.path.realpath(dmz_config_dir)), *default_allowed_roots()]
+    safe_dmz = validate_allowed_path(dmz_config_dir, allowed_roots=roots)
+    cfg_root = validate_allowed_path(os.path.dirname(safe_dmz), allowed_roots=roots)
+
+    updated_files: list[str] = []
+
+    pp_updates = payload.get("passives_plus_values")
+    if isinstance(pp_updates, dict) and pp_updates:
+        pp_toml = os.path.join(cfg_root, "DMZPassives+", "dmzpassivesplus-common.toml")
+        if os.path.isfile(pp_toml):
+            old_txt = Path(pp_toml).read_text(encoding="utf-8", errors="replace")
+            new_txt, count = _patch_toml_section_values(old_txt, pp_updates)
+            if count > 0:
+                Path(pp_toml).write_text(new_txt, encoding="utf-8")
+                updated_files.append(pp_toml)
+
+    lp_updates = payload.get("line_passives_values")
+    if isinstance(lp_updates, dict) and lp_updates:
+        ultra_toml = os.path.join(cfg_root, "dmzultra-common.toml")
+        if os.path.isfile(ultra_toml):
+            old_txt = Path(ultra_toml).read_text(encoding="utf-8", errors="replace")
+            new_txt, count = _patch_toml_section_values(old_txt, {"linepassives": lp_updates})
+            if count > 0:
+                Path(ultra_toml).write_text(new_txt, encoding="utf-8")
+                updated_files.append(ultra_toml)
+
+    race_skills = payload.get("race_skills")
+    if isinstance(race_skills, dict):
+        races_dir = os.path.join(safe_dmz, "races")
+        for rname, rskill in race_skills.items():
+            cpath = os.path.join(races_dir, str(rname), "character.json")
+            if os.path.isfile(cpath):
+                try:
+                    cdoc = json.loads(Path(cpath).read_text(encoding="utf-8-sig"))
+                    clean_s = str(rskill or "").strip()
+                    if cdoc.get("racialSkill") != clean_s:
+                        cdoc["racialSkill"] = clean_s
+                        atomic_save_json(cpath, cdoc)
+                        updated_files.append(cpath)
+                except Exception:
+                    continue
+
+    return {
+        "ok": True,
+        "updated_files": updated_files,
+        "updated_count": len(updated_files),
+    }

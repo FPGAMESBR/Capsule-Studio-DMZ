@@ -7,7 +7,7 @@
   const state = {
     catalog: null,
     source: "modpack",
-    language: localStorage.getItem("kiforge_lang") || "pt",
+    language: localStorage.getItem("capsule_lang") || localStorage.getItem("kiforge_lang") || "en",
     dirty: false,
     canUndo: false,
     canRedo: false,
@@ -58,26 +58,31 @@
   window.state = state;
 
   // ==================== INTERNATIONALIZATION (I18N) ====================
+  function tr(enText, ptText) {
+    return state.language === "pt" ? ptText : enText;
+  }
+
   const I18N = {
     pt: {
-      app_title: "DMZ Form Editor Studio",
-      btn_undo: "Desfazer (Ctrl+Z)",
-      btn_redo: "Refazer (Ctrl+Y)",
+      app_title: "Capsule Studio",
+      btn_undo: "Desfazer",
+      btn_redo: "Refazer",
       btn_save_json: "Salvar JSON",
-      btn_save_connect: "Salvar no Modpack",
-      btn_config_folder: "Pasta Config",
+      btn_save_connect: "Salvar e Conectar",
+      btn_config_folder: "Pastas",
       btn_reload: "Recarregar",
       btn_addons: "Addons",
       btn_backups: "Backups",
       btn_batch: "Lote",
-      btn_share: "Compartilhar",
+      btn_share: "Exportar",
       btn_import: "Importar",
+      btn_passives: "Passivas",
       folder_strip_label: "Modpack:",
       race_scope_label: "Raça:",
-      btn_reorder: "Reorganizar",
-      btn_organize_tiers: "Ordenar T1-T10",
-      btn_add_form: "Nova Forma",
-      stats_calc_title: "Simulador de Combate & Status Base (Guerreiro)",
+      btn_reorder: "Ordem",
+      btn_organize_tiers: "T1-T10",
+      btn_add_form: "+ Forma",
+      stats_calc_title: "STATUS",
       lbl_str: "Força (STR)",
       lbl_spd: "Golpe / SPD no Jogo (SKP)",
       lbl_def: "Resistência (RES / DEF)",
@@ -87,96 +92,317 @@
       lbl_skp: "Vel. Movimento (speedMultiplier)",
       lbl_stm: "Estamina (STM)",
       lbl_atk_spd: "Velocidade de Ataque",
-      hp_label: "Vida (HP)",
-      ki_label: "Energia (KI)",
-      stm_label: "Estamina (STM)",
+      hp_label: "HP",
+      ki_label: "KI",
+      stm_label: "STM",
       tab_stats: "Status & BP",
       tab_visual: "Aparência & 3D",
-      tab_reqs: "Requisitos & Custos",
+      tab_passives: "Passivas & Efeitos",
+      tab_reqs: "Requisitos & Sagas",
       sec_tp_title: "1. PROGRESSÃO & CUSTO EM PONTOS DE TREINO (TP)",
       sec_mult_title: "2. MULTIPLICADORES DE STATUS (BP)",
+      sec_internal_combat: "PARÂMETROS INTERNOS DE COMBATE (AVANÇADO)",
+      sec_drains_title: "3. DRENOS (/S) & EMPILHAMENTO (STACK)",
+      sec_mastery_title: "4. MAESTRIA DA FORMA",
       sec_modeling_title: "1. MODELAGEM 3D & CABELOS (BLOCKBENCH / GECKOLIB)",
-      sec_colors_title: "2. PALETA DE CORES & TEXTURAS PROCEDURAIS",
+      sec_colors_title: "2. PALETA DE CORES & TEXTURAS",
       sec_fx_title: "3. EFEITOS ESPECIAIS & PARTÍCULAS EM TEMPO REAL",
+      sec_racial_passive: "1. PASSIVA RACIAL (DMZPassives+ / DMZRevamp)",
+      sec_mob_effects: "2. EFEITOS PASSIVOS DA FORMA (mobEffects — DMZ 2.2.1)",
+      sec_shared_mastery: "3. MAESTRIA COMPARTILHADA & CUSTOS DE ITENS (DMZ 2.2.1)",
       sec_reqs_title: "REQUISITOS DE DESBLOQUEIO & ASCENSÃO",
       move_form_label: "Mover ou Clonar esta Forma:",
+      lbl_stage_quick: "Estágio:",
       btn_move: "Mover Forma",
       btn_clone: "Duplicar / Clonar",
       btn_delete: "Excluir Forma",
-      staging_dock_title: "Gaveta de Importados (Staging Dock)",
-      staging_hint: "Arraste formas ou importe JSONs para esta gaveta para alocá-las em qualquer raça sem sobrescrever dados!",
+      staging_dock_title: "Gaveta de Importados",
+      staging_hint: "Selecione Raça / .json (vazio = customforms.json) e clique em Alocar",
       staging_awaiting: "Formas aguardando alocação:",
+      btn_allocate_all: "Alocar Tudo",
+      btn_clear_dock: "Limpar Gaveta",
       reorder_modal_title: "Reorganizar Ordem & Níveis de Habilidade",
+      reorder_modal_desc: "Arraste ou use as setas para reposicionar itens e ajustar a progressão.",
       export_modal_title: "Exportar & Compartilhar Formas (JSON)",
-      import_modal_title: "Importador Universal de Formas",
-      settings_title: "Configurações de Pastas & Instâncias",
-      settings_desc: "Defina os caminhos da pasta config do modpack e do arquivo JSON de catálogo.",
-      lbl_modpack_path: "Caminho da Pasta Config do Modpack:",
-      lbl_json_path: "Caminho do Arquivo JSON de Catálogo:",
-      btn_browse_folder: "Procurar Pasta",
-      btn_browse_json: "Procurar JSON",
+      export_modal_desc: "Selecione exatamente quais raças, árvores ou estágios deseja empacotar em JSON.",
+      import_modal_title: "Importador Universal de Formas & Raças",
+      import_modal_desc: "Carregue um arquivo .json (pacote Capsule Studio ou forma nativa DragonMineZ) ou cole o JSON para verificar IDs e importar ou dar Merge.",
+      settings_title: "Selecionar Pasta do Modpack ou Arquivo JSON",
+      settings_desc: "Defina a pasta config/dragonminez do seu Modpack ou o arquivo JSON de catálogo.",
+      lbl_modpack_path: "Pasta do Modpack / Config DragonMineZ",
+      lbl_json_path: "Arquivo .JSON de Transformações",
+      ph_modpack_path: "Em branco — clique em Procurar Pasta...",
+      ph_json_path: "Em branco — clique em Procurar JSON...",
+      btn_browse_folder: "Procurar Pasta...",
+      btn_browse_json: "Procurar JSON...",
       btn_clean_paths: "Limpar Caminhos",
-      settings_detected_title: "Instâncias e Pastas Detectadas Automaticamente:",
-      settings_searching: "Procurando instâncias e arquivos no sistema...",
+      settings_detected_title: "Pastas & Arquivos Detectados no PC (1 Clique para Selecionar)",
+      settings_searching: "Procurando instâncias e arquivos...",
       btn_choose_folder: "Escolher Pasta",
-      btn_open_mods: "Abrir Mods",
-      btn_reload_mods: "Recarregar Assets dos Mods",
-      btn_open_backups_dir: "Abrir Pasta de Backups",
+      btn_open_mods: "Abrir Pasta Mods",
+      btn_reload_mods: "Recarregar Mods",
+      btn_open_backups_dir: "Abrir Pasta de Backups (.zip)",
       btn_apply: "Aplicar",
       btn_front: "Frente",
       btn_back: "Costas",
       btn_rotate: "Girar",
-      btn_aura_toggle: "Aura: ON/OFF",
-      btn_reset_cam: "Resetar Câmera",
-      btn_scale: "Escala:",
+      btn_aura_toggle: "Aura: ON",
+      btn_reset_cam: "Reset",
+      btn_scale: "Escalar",
       inspector_empty_title: "Nenhuma Forma Selecionada",
       inspector_empty_desc: "Selecione uma transformação na árvore à esquerda para editar seus multiplicadores, drenos e visual 3D.",
-      add_sec1_title: "Addons & Mods de Terceiros Detectados:",
-      modal_addons_title: "Gerenciador de Addons do Dragon Mine Z",
-      modal_addons_desc: "O editor escaneia dinamicamente novos arquivos e pastas criados por mods adicionais.",
-      btn_canonical: "Aplicar Nomes Canônicos",
+      modal_addons_title: "Gerenciador de Addons & Mods DMZ",
+      modal_addons_desc: "Ative ou desative mods na pasta mods renomeando para .jar.disabled sem corromper arquivos.",
+      btn_canonical: "Auto-Bal.",
       btn_apply_batch: "Aplicar Operação em Lote",
-      batch_studio_title: "Studio de Edição em Lote",
-      batch_studio_desc: "Aplique modificadores de multiplicadores, custos de TP e tags em massa.",
-      batch_sec1_title: "1. Escopo & Filtros da Aplicação:",
-      batch_sec1_hint: "Defina em quais raças e grupos as alterações serão aplicadas:",
-      lbl_batch_race: "Raça Alvo:",
-      lbl_batch_search: "Filtro de Nome/ID:",
-      opt_batch_scope_all: "Todas as Raças",
-      opt_batch_scope_universal: "Apenas Formas Universais",
-      opt_batch_scope_current: "Apenas Raça Selecionada",
-      batch_sec2_title: "2. Regra de Modificação:",
-      batch_sec2_rule: "Operação:",
-      diff_modal_title: "Revisão de Alterações (Diff do Modpack)",
-      btn_confirm_diff: "Confirmar e Salvar no Modpack",
-      integrity_modal_title: "Relatório de Integridade dos Arquivos",
-      unsaved_changes: "Alterações não salvas!",
-      lbl_mastery_sim: "Maestria na Forma:",
-      lbl_stack_sim: "Stack Ativo",
-      btn_play: "Iniciar",
-      btn_reset: "Resetar",
-      sec_aura_style_title: "ESTILO DE AURA (3 MODS REAIS)",
-      btn_restore_original: "Restaurar Modpack Original",
+      batch_studio_title: "Balanceamento em Lote Avançado",
+      batch_studio_desc: "Balanceie atributos, aplique regras dinâmicas e filtre transformações por raça e seleção.",
+      batch_sec1_title: "1. Filtro de Raça & Seleção de Transformações",
+      batch_sec1_hint: "Desmarque as formas que não deseja alterar",
+      lbl_batch_race: "Raça / Escopo",
+      lbl_batch_search: "Filtrar na Lista de Formas",
+      lbl_batch_rule: "Tipo de Regra",
+      ph_batch_search: "Buscar por nome ou ID...",
+      opt_batch_scope_all: "Todas as Raças + Universais",
+      opt_batch_scope_universal: "Apenas Formas Universais & Stack",
+      opt_batch_scope_current: "Escopo Atual Selecionado na Lateral",
+      opt_tier_all: "Todos os Tiers",
+      opt_tier_early: "Tiers 1-3 (Iniciais)",
+      opt_tier_mid: "Tiers 4-6 (Místicos/God)",
+      opt_tier_high: "Tiers 7-8 (Divinos Avançados)",
+      opt_tier_endgame: "Tiers 9-10 (Endgame)",
+      opt_rule_hier: "1. Teto Hierárquico por Tiers (Preservar Progressão Lore) [Recomendado]",
+      opt_rule_simple: "2. Escala Multiplicativa Direta (Simple Scale)",
+      opt_rule_risk: "3. Risco & Recompensa (+Bônus de Status, +Dreno de Ki/Stamina)",
+      opt_rule_cap: "4. Teto Rígido Individual ou de Soma (Impossible Cap)",
+      opt_rule_tp: "5. Recalcular Custo de TP por Poder (Progression Economy)",
+      opt_rule_drain: "6. Normalização de Drenos de Ki (Sustainable Combat)",
+      opt_rule_spec: "7. Especialização de Classe (Berserker, Ki Master, Tanque, Speedster)",
+      batch_sec2_title: "2. Escolha da Regra de Balanceamento",
+      diff_modal_title: "Revisar Alterações (Diff Visual)",
+      diff_modal_desc: "Compare as edições da sessão com o estado original do Modpack antes de gravar no disco.",
+      diff_atomic_note: "Gravação atômica via .tmp com backup ZIP em backups/ e atualização do .dmzultra_hash.",
+      btn_confirm_diff: "Confirmar e Gravar no Modpack",
+      btn_back_no_save: "Voltar sem Salvar",
+      integrity_modal_title: "Diagnóstico de Integridade do Modpack",
+      integrity_modal_desc: "Verificação automática de referências órfãs, sagas ausentes e colisões de ID.",
+      unsaved_changes: "Não salvo",
+      lbl_sim_mastery: "Maestria:",
+      lbl_sim_stack: "Stack",
+      btn_sim_reset: "R",
+      btn_restore_original: "Restaurar Original",
+      search_placeholder: "Filtrar grupos e estágios...",
+      lbl_tp_cost: "Custo de TP (-1 = Shenron/Priceless, 0 = Inato)",
+      lbl_skill_lvl: "Nível na Habilidade (Slot)",
+      btn_free_0: "Grátis (0)",
+      lbl_buy_master: "Exigir Compra em Mestre (buyFromMaster)",
+      lbl_master_teaches: "Mestre que Ensina:",
+      opt_no_master: "— Nenhum mestre vinculado —",
+      lbl_dr_ki: "Dreno Ki (/s)",
+      lbl_dr_stm: "Dreno Estamina (/s)",
+      lbl_dr_hp: "Dreno Vida (/s)",
+      lbl_dr_stm_hit: "Mult. Estamina por Golpe",
+      lbl_dr_stack_mult: "Mult. Dreno ao Empilhar",
+      lbl_stackable: "Permitir Empilhar com Kaioken/Buffs (formStackable)",
+      lbl_mst_max: "Maestria Máxima",
+      lbl_mst_instant: "Maestria p/ Transf. Instantânea",
+      lbl_mst_dealt: "Ganho por Golpe Dado",
+      lbl_mst_rcv: "Ganho por Dano Recebido",
+      lbl_mst_passive: "Ganho Passivo (a cada 5s)",
+      lbl_mst_cost_mult: "Mult. Custo na Maestria Máx.",
+      lbl_mst_stat_mult: "Mult. Status na Maestria Máx.",
+      lbl_hair_type: "Modelo de Cabelo (hairType / HairPresets)",
+      lbl_model_type: "Modelo de Corpo (modelType)",
+      opt_model_player: "Padrão Steve / Player (64x64)",
+      opt_model_slim: "Esbelto / Alex (Braços 3px)",
+      opt_model_giant: "Gigante (Escala 1.8x - 2.5x)",
+      opt_model_buff: "Musculoso / Buff (Grau 3)",
+      lbl_aura_style: "Estilo de Aura 3D (Shaders Volumétricos Reais)",
+      opt_aura_ultra: "3D VolumeAuras (DMZ Ultra 0.6.2)",
+      opt_aura_dmz: "3D Aura (DragonMineZ 2.2.1)",
+      btn_aura_ultra: "Ultra 3D",
+      btn_aura_dmz: "DMZ 3D",
+      lbl_model_scale: "Escala do Modelo",
+      lbl_emissive: "Brilho Emissivo (emissive)",
+      lbl_mod_geo: "Modelo 3D Real dos Mods (.geo.json GeckoLib)",
+      opt_auto_geo: "(Automático da Raça / Modelo .geo.json Real)",
+      lbl_skin_variant: "Skin / Textura da Raça (.png Real)",
+      opt_auto_skin: "(Skin Oficial da Raça + Olhos .png)",
+      lbl_quick_palette: "Paleta Rápida DB:",
+      chip_legendary: "Lendário",
+      lbl_aura_color: "Cor da Aura",
+      lbl_hair_primary: "Cabelo Primário",
+      lbl_hair_secondary: "Cabelo Secundário (Mechas)",
+      lbl_skin_color: "Cor da Pele",
+      lbl_eye_left: "Olho Esquerdo",
+      lbl_eye_right: "Olho Direito",
+      lbl_sparks_fx: "Ativar Raios Elétricos (Sparks FX)",
+      lbl_sparks_color: "Cor dos Raios",
+      lbl_sparks_density: "Densidade de Raios",
+      opt_spark_low: "Baixa (SSJ2 Sutil)",
+      opt_spark_med: "Média (Padrão SSJ2/SSJ3)",
+      opt_spark_high: "Alta (Tempestade / Beast)",
+      lbl_cloak_fx: "Ativar Manto de Ki (Ki Cloak / Ultra Instinct)",
+      lbl_cloak_color: "Cor do Manto",
+      lbl_cloak_opacity: "Opacidade do Manto",
+      lbl_outline_fx: "Ativar Contorno Shader 3D (OutlineShader — DMZUltra 0.6.2)",
+      lbl_outline_mode: "Modo de Cor do Outline",
+      lbl_outline_thick: "Espessura (thickness)",
+      lbl_outline_primary: "Cor Primária Outline",
+      lbl_outline_secondary: "Cor Secundária Outline",
+      lbl_outline_fire: "Fogo Animado no Contorno (fireEffect)",
+      btn_passives_studio: "Abrir Studio de Passivas (TOML)",
+      lbl_racial_skill: "racialSkill da Raça Atual (character.json)",
+      hint_select_race_passive: "Selecione uma raça para editar sua passiva racial.",
+      lbl_add_effect: "Adicionar Efeito de Poção / Passiva",
+      ph_custom_effect: "ou ID custom (ex: dmzrevamp:...)",
+      lbl_amplifier: "Amplifier (0=Nv1)",
+      btn_add_effect: "+ Adicionar Efeito",
+      lbl_share_with: "Compartilha Maestria Com (sharedMasteryWith)",
+      lbl_share_mult: "Multiplicador (sharedMasteryMultiplier)",
+      hint_no_item_costs: "Nenhum custo de item configurado nesta forma.",
+      lbl_req_dmz_lvl: "Nível Mínimo DMZ",
+      lbl_req_tree_lvl: "Nível na Árvore (Tree Level)",
+      lbl_req_saga: "Saga Obrigatória",
+      ph_req_saga: "ex: frieza_saga",
+      lbl_req_prev: "Forma Prévia Obrigatória",
+      ph_req_prev: "ex: supersaiyan",
+      lbl_req_incompat: "Formas Incompatíveis (Não podem coexistir)",
+      opt_add_incompat: "+ Adicionar forma incompatível...",
+      add_sec1_title: "Assistente de Nova Transformação",
+      wizard_title: "Assistente de Nova Transformação",
+      wizard_desc: "Crie uma nova transformação passo a passo: identidade, balanceamento, visual e requisitos.",
+      wz_step1: "1. Identidade",
+      wz_step2: "2. Status & Drenos",
+      wz_step3: "3. Visual & FX",
+      wz_step4: "4. Requisitos",
+      lbl_wz_race: "Raça Alvo",
+      lbl_wz_tree: "Árvore / Grupo",
+      lbl_wz_form_id: "ID Técnico da Forma (slug minúsculo único)",
+      ph_wz_form_id: "ex: super_kaioken_grade2",
+      lbl_wz_form_name: "Nome Visível no Jogo",
+      ph_wz_form_name: "ex: Super Kaioken Grau 2",
+      lbl_wz_tp: "Custo de TP",
+      lbl_wz_hair_type: "Tipo de Cabelo",
+      lbl_wz_aura_hex: "Cor da Aura (Hex)",
+      lbl_wz_hair_hex: "Cor do Cabelo (Hex)",
+      opt_no_saga: "— Nenhuma saga exigida —",
+      opt_no_prev: "— Nenhuma forma prévia exigida —",
+      btn_back_step: "Voltar",
+      btn_cancel: "Cancelar",
+      btn_next: "Próximo",
+      btn_wz_finish: "Criar e Abrir no Editor",
+      btn_close: "Fechar",
+      th_status: "Status",
+      th_form: "Transformação",
+      th_race_tree: "Raça / Árvore",
+      th_changes: "Alterações Detectadas (Antes -> Depois)",
+      th_mod_name: "Nome do Mod",
+      th_version: "Versão",
+      th_author: "Autor",
+      th_file: "Arquivo",
+      th_size: "Tamanho",
+      import_file_badge: "ARQUIVO JSON",
+      import_click_select: "Clique para selecionar um arquivo .json",
+      import_drag_drop: "ou arraste e solte o arquivo .json aqui",
+      import_or_paste: "OU COLE O TEXTO JSON",
+      lbl_json_code: "Código JSON:",
+      ph_import_json: "Cole aqui o JSON de transformações, forma nativa do DMZ ou pacote exportado...",
+      btn_parse_import: "Analisar e Pré-visualizar Formas",
+      lbl_import_dest: "Destino das formas importadas:",
+      opt_import_staging: "Gaveta de Importados (Staging Dock) — recomendado (permite inspecionar e alocar uma a uma)",
+      btn_confirm_import: "Confirmar Importação",
+      btn_select_all: "Selecionar Tudo",
+      btn_deselect_all: "Desmarcar Tudo",
+      btn_expand_all: "Expandir Tudo",
+      btn_collapse_all: "Recolher Tudo",
+      btn_invert: "Inverter",
+      btn_copy_clip: "Copiar Código (Clipboard)",
+      btn_export_file: "Exportar Arquivo (.json)",
+      tab_reorg_stages: "Estágios do Grupo",
+      tab_reorg_groups: "Grupos Principais (Linhas de Forma)",
+      btn_auto_tier: "Auto-Ordenar T1-T10",
+      lbl_reorg_seq: "Atualizar unlockOnSkillLevel sequencialmente (1, 2, 3...)",
+      lbl_reorg_chain: "Encadear forma anterior sequencialmente (formRequisite)",
+      btn_save_order: "Salvar Nova Ordem",
+      passives_modal_title: "Studio de Passivas do Modpack (DMZPassives+ · DMZUltra · DMZRevamp)",
+      passives_modal_desc: "Edite racialSkill por raça (character.json), parâmetros de dmzpassivesplus-common.toml e [linepassives] em dmzultra-common.toml.",
+      ptab_races: "1. Passivas Raciais (character.json)",
+      ptab_plus: "2. DMZPassives+ (TOML)",
+      ptab_ultra: "3. DMZUltra [linepassives] & Revamp",
+      revamp_ref_title: "DMZRevamp 2.2.4 — Referência de Passivas de Classe Customizadas",
+      btn_save_passives: "Salvar Config de Passivas",
+      btn_rescan: "Reescanear",
+      lbl_item_cost_type: "Tipo de Custo",
+      opt_cost_trigger: "Ativação (triggerItemCosts)",
+      opt_cost_duration: "Manutenção (durationItemCosts)",
+      lbl_item_cost_id: "ID / Tag do Item",
+      ph_item_cost_id: "ex: dragonminez:senzu_bean",
+      lbl_item_consume: "Consumir",
+      btn_add_item_cost: "+ Adicionar Item",
+      opt_req_type_all: "Exigir Todas (all)",
+      opt_req_type_any: "Qualquer Uma (any)",
+      sec_reqs_mastery_title: "Desbloqueios por Maestria & Outro Mundo (DMZ 2.2.1)",
+      lbl_req_unlock_mastery: "Desbloquear na Maestria (unlockOnMastery)",
+      lbl_req_stack_mastery: "Empilhar na Maestria (stackOnMastery)",
+      lbl_req_otherworld_drain: "Dreno Outro Mundo c/ Maestria",
+      lbl_req_free_mastery: "Transf. Grátis na Maestria",
+      lbl_import_scope: "O que Importar",
+      opt_scope_all: "Tudo (Raças + Transformações)",
+      opt_scope_forms: "Apenas Transformações",
+      opt_scope_races: "Apenas Raças (Criar / Atualizar Raças)",
+      opt_import_direct: "Aplicar / Dar Merge Diretamente no Catálogo",
+      lbl_conflict_policy: "Quando Já Existir o Mesmo ID / .json",
+      opt_conflict_merge: "Dar Merge Apenas nas Categorias Marcadas",
+      opt_conflict_overwrite: "Sobrescrever Existente",
+      opt_conflict_skip: "Ignorar / Manter Existente",
+      opt_conflict_rename: "Manter Ambos (Renomear Importado)",
+      lbl_target_json_name: "Nome do Arquivo .json Alvo",
+      ph_customforms_json: "customforms.json",
+      lbl_import_race_override: "Raça de Destino (Opcional)",
+      opt_keep_origin_race: "— Manter IDs Originais das Raças do Arquivo —",
+      lbl_new_race_name: "ID / Nome da Nova Raça",
+      ph_new_race_name: "ex: demon_clan",
+      lbl_create_missing_races: "Criar abas de novas raças automaticamente se não existirem",
+      lbl_merge_sections: "Merge Granular — Escolha o que Importar/Mesclar:",
+      btn_preset_all: "Tudo",
+      btn_preset_stats_only: "Só Atributos (Manter Visual)",
+      btn_preset_visual_only: "Só Visual",
+      msec_stats: "Atributos & Multiplicadores (BP)",
+      msec_progression: "Custo TP & Nível de Skill",
+      msec_drains: "Drenos & Maestria",
+      msec_visual: "Visual & 3D (Cabelo/Aura/Cores)",
+      msec_passives: "Passivas & Custos de Itens",
+      msec_reqs: "Requisitos & Sagas",
+      msec_race_defs: "Defaults & Passiva da Raça",
+      alloc_all_title: "Alocar Todas as Formas da Gaveta",
+      alloc_all_desc: "Escolha entre alocar nos IDs originais de Raça/.json ou agrupar tudo em uma Raça alvo / customforms.json, com controle de conflitos e Merge.",
+      lbl_alloc_mode: "1. Destino da Alocação em Massa",
+      opt_alloc_preserve: "Preservar IDs Originais de Raça & .json (cada forma vai para sua Raça/árvore original)",
+      opt_alloc_single: "Alocar Tudo em uma Raça & .json Único (padrão: customforms.json)",
+      lbl_target_race: "Raça de Destino",
+      btn_confirm_alloc_all: "Alocar Tudo Agora",
     },
     en: {
-      app_title: "DMZ Form Editor Studio",
-      btn_undo: "Undo (Ctrl+Z)",
-      btn_redo: "Redo (Ctrl+Y)",
+      app_title: "Capsule Studio",
+      btn_undo: "Undo",
+      btn_redo: "Redo",
       btn_save_json: "Save JSON",
-      btn_save_connect: "Save to Modpack",
-      btn_config_folder: "Config Folder",
+      btn_save_connect: "Save & Connect",
+      btn_config_folder: "Folders",
       btn_reload: "Reload",
       btn_addons: "Addons",
       btn_backups: "Backups",
       btn_batch: "Batch",
-      btn_share: "Share",
+      btn_share: "Export",
       btn_import: "Import",
+      btn_passives: "Passives",
       folder_strip_label: "Modpack:",
       race_scope_label: "Race:",
-      btn_reorder: "Reorder",
-      btn_organize_tiers: "Sort T1-T10",
-      btn_add_form: "New Form",
-      stats_calc_title: "Combat Simulator & Base Stats (Warrior)",
+      btn_reorder: "Order",
+      btn_organize_tiers: "T1-T10",
+      btn_add_form: "+ Form",
+      stats_calc_title: "STATUS",
       lbl_str: "Strength (STR)",
       lbl_spd: "Strike Power / SPD (SKP)",
       lbl_def: "Defense (RES / DEF)",
@@ -186,92 +412,443 @@
       lbl_skp: "Movement Speed (speedMultiplier)",
       lbl_stm: "Stamina (STM)",
       lbl_atk_spd: "Attack Speed",
-      hp_label: "Health (HP)",
-      ki_label: "Energy (KI)",
-      stm_label: "Stamina (STM)",
+      hp_label: "HP",
+      ki_label: "KI",
+      stm_label: "STM",
       tab_stats: "Stats & BP",
       tab_visual: "Visual & 3D",
-      tab_reqs: "Requirements & Costs",
+      tab_passives: "Passives & FX",
+      tab_reqs: "Reqs & Sagas",
       sec_tp_title: "1. PROGRESSION & TRAINING POINTS (TP)",
       sec_mult_title: "2. STATUS MULTIPLIERS (BP)",
+      sec_internal_combat: "INTERNAL COMBAT PARAMETERS (ADVANCED)",
+      sec_drains_title: "3. DRAINS (/S) & STACKING",
+      sec_mastery_title: "4. FORM MASTERY",
       sec_modeling_title: "1. 3D MODELING & HAIR (BLOCKBENCH / GECKOLIB)",
-      sec_colors_title: "2. COLOR PALETTE & PROCEDURAL TEXTURES",
+      sec_colors_title: "2. COLOR PALETTE & TEXTURES",
       sec_fx_title: "3. SPECIAL EFFECTS & REAL-TIME PARTICLES",
+      sec_racial_passive: "1. RACIAL PASSIVE (DMZPassives+ / DMZRevamp)",
+      sec_mob_effects: "2. FORM PASSIVE EFFECTS (mobEffects — DMZ 2.2.1)",
+      sec_shared_mastery: "3. SHARED MASTERY & ITEM COSTS (DMZ 2.2.1)",
       sec_reqs_title: "UNLOCK & ASCENSION REQUIREMENTS",
       move_form_label: "Move or Clone this Form:",
+      lbl_stage_quick: "Stage:",
       btn_move: "Move Form",
       btn_clone: "Duplicate / Clone",
       btn_delete: "Delete Form",
-      staging_dock_title: "Staging Dock (Imported Forms)",
-      staging_hint: "Drag forms or import JSONs to this dock to allocate them without overwriting data!",
+      staging_dock_title: "Staging Dock",
+      staging_hint: "Select Race / .json (blank = customforms.json) and click Allocate",
       staging_awaiting: "Forms awaiting allocation:",
+      btn_allocate_all: "Allocate All",
+      btn_clear_dock: "Clear Dock",
       reorder_modal_title: "Reorder Stages & Form Lines",
+      reorder_modal_desc: "Drag or use arrows to reposition items and adjust progression.",
       export_modal_title: "Export & Share Forms (JSON)",
-      import_modal_title: "Universal Form Importer",
-      settings_title: "Folder & Instance Settings",
-      settings_desc: "Set the paths to the modpack config folder and catalog JSON file.",
-      lbl_modpack_path: "Modpack Config Folder Path:",
-      lbl_json_path: "Catalog JSON File Path:",
-      btn_browse_folder: "Browse Folder",
-      btn_browse_json: "Browse JSON",
+      export_modal_desc: "Select exactly which races, trees, or stages to package into self-contained JSON.",
+      import_modal_title: "Universal Form & Race Importer",
+      import_modal_desc: "Load a .json file (Capsule Studio package or raw DragonMineZ form file) or paste JSON below to inspect, verify IDs, and import or merge.",
+      settings_title: "Select Modpack Folder or JSON File",
+      settings_desc: "Select your modpack config/dragonminez folder or transformation catalog .json file.",
+      lbl_modpack_path: "Modpack / DragonMineZ Config Folder",
+      lbl_json_path: "Transformations .JSON File",
+      ph_modpack_path: "Blank — click Browse Folder...",
+      ph_json_path: "Blank — click Browse JSON...",
+      btn_browse_folder: "Browse Folder...",
+      btn_browse_json: "Browse JSON...",
       btn_clean_paths: "Clear Paths",
-      settings_detected_title: "Automatically Detected Instances & Paths:",
+      settings_detected_title: "Automatically Detected Folders & Files (1-Click Select)",
       settings_searching: "Scanning for instances and files...",
       btn_choose_folder: "Choose Folder",
-      btn_open_mods: "Open Mods",
-      btn_reload_mods: "Reload Mod Assets",
-      btn_open_backups_dir: "Open Backups Folder",
+      btn_open_mods: "Open Mods Folder",
+      btn_reload_mods: "Reload Mods",
+      btn_open_backups_dir: "Open Backups Folder (.zip)",
       btn_apply: "Apply",
       btn_front: "Front",
       btn_back: "Back",
       btn_rotate: "Rotate",
-      btn_aura_toggle: "Aura: ON/OFF",
-      btn_reset_cam: "Reset Camera",
-      btn_scale: "Scale:",
+      btn_aura_toggle: "Aura: ON",
+      btn_reset_cam: "Reset",
+      btn_scale: "Scale",
       inspector_empty_title: "No Form Selected",
       inspector_empty_desc: "Select a transformation from the tree on the left to edit its multipliers, drains, and 3D visual.",
-      add_sec1_title: "Detected Third-Party Addons & Mods:",
-      modal_addons_title: "Dragon Mine Z Addons Manager",
-      modal_addons_desc: "The editor dynamically scans new files and folders created by additional mods.",
-      btn_canonical: "Apply Canonical Names",
+      modal_addons_title: "DMZ Addons & Mods Manager",
+      modal_addons_desc: "Safely enable or disable mods in the mods folder by renaming to .jar.disabled without corrupting files.",
+      btn_canonical: "Auto-Bal.",
       btn_apply_batch: "Apply Batch Operation",
-      batch_studio_title: "Batch Editing Studio",
-      batch_studio_desc: "Apply multiplier modifiers, TP costs, and tags in bulk.",
-      batch_sec1_title: "1. Application Scope & Filters:",
-      batch_sec1_hint: "Choose which races and groups will receive the changes:",
-      lbl_batch_race: "Target Race:",
-      lbl_batch_search: "Name/ID Filter:",
-      opt_batch_scope_all: "All Races",
-      opt_batch_scope_universal: "Universal Forms Only",
-      opt_batch_scope_current: "Current Selected Race Only",
-      batch_sec2_title: "2. Modification Rule:",
-      batch_sec2_rule: "Operation:",
-      diff_modal_title: "Review Changes (Modpack Diff)",
-      btn_confirm_diff: "Confirm and Save to Modpack",
-      integrity_modal_title: "File Integrity Report",
-      unsaved_changes: "Unsaved changes!",
-      lbl_mastery_sim: "Form Mastery:",
-      lbl_stack_sim: "Stack Active",
-      btn_play: "Start",
-      btn_reset: "Reset",
-      sec_aura_style_title: "AURA STYLE (3 REAL MODS)",
-      btn_restore_original: "Restore Original Modpack",
+      batch_studio_title: "Advanced Batch Balancing",
+      batch_studio_desc: "Balance attributes, apply dynamic rules, and filter transformations by race and individual selection.",
+      batch_sec1_title: "1. Race Filter & Form Selection",
+      batch_sec1_hint: "Uncheck forms you do not want to modify",
+      lbl_batch_race: "Race / Scope",
+      lbl_batch_search: "Filter Forms List",
+      lbl_batch_rule: "Rule Type",
+      ph_batch_search: "Search by name or ID...",
+      opt_batch_scope_all: "All Races + Universal",
+      opt_batch_scope_universal: "Universal & Stack Forms Only",
+      opt_batch_scope_current: "Current Selected Scope",
+      opt_tier_all: "All Tiers",
+      opt_tier_early: "Tiers 1-3 (Early)",
+      opt_tier_mid: "Tiers 4-6 (Mystic/God)",
+      opt_tier_high: "Tiers 7-8 (High Divine)",
+      opt_tier_endgame: "Tiers 9-10 (Endgame)",
+      opt_rule_hier: "1. Hierarchical Tier Cap (Preserve Lore Progression) [Recommended]",
+      opt_rule_simple: "2. Direct Multiplicative Scale (Simple Scale)",
+      opt_rule_risk: "3. Risk & Reward (+Stat Bonus, +Ki/Stamina Drain)",
+      opt_rule_cap: "4. Hard Individual or Sum Cap (Impossible Cap)",
+      opt_rule_tp: "5. Recalculate TP Cost by Power (Progression Economy)",
+      opt_rule_drain: "6. Normalize Ki Drains (Sustainable Combat)",
+      opt_rule_spec: "7. Class Specialization (Berserker, Ki Master, Tank, Speedster)",
+      batch_sec2_title: "2. Balancing Rule",
+      diff_modal_title: "Review Changes (Visual Diff)",
+      diff_modal_desc: "Compare session edits against the original Modpack state before writing to disk.",
+      diff_atomic_note: "Atomic write via .tmp with ZIP backup in backups/ and .dmzultra_hash update.",
+      btn_confirm_diff: "Confirm & Write to Modpack",
+      btn_back_no_save: "Back without Saving",
+      integrity_modal_title: "Modpack Integrity Diagnostics",
+      integrity_modal_desc: "Automatic check for orphan references, missing sagas, and ID collisions.",
+      unsaved_changes: "Unsaved",
+      lbl_sim_mastery: "Mastery:",
+      lbl_sim_stack: "Stack",
+      btn_sim_reset: "R",
+      btn_restore_original: "Restore Original",
+      search_placeholder: "Filter groups and stages...",
+      lbl_tp_cost: "TP Cost (-1 = Shenron/Priceless, 0 = Innate)",
+      lbl_skill_lvl: "Skill Level (Slot)",
+      btn_free_0: "Free (0)",
+      lbl_buy_master: "Require Master Purchase (buyFromMaster)",
+      lbl_master_teaches: "Teaching Master:",
+      opt_no_master: "— No master linked —",
+      lbl_dr_ki: "Ki Drain (/s)",
+      lbl_dr_stm: "Stamina Drain (/s)",
+      lbl_dr_hp: "Health Drain (/s)",
+      lbl_dr_stm_hit: "Stamina Mult. per Hit",
+      lbl_dr_stack_mult: "Stack Drain Multiplier",
+      lbl_stackable: "Allow Stacking with Kaioken/Buffs (formStackable)",
+      lbl_mst_max: "Max Mastery",
+      lbl_mst_instant: "Instant Transform Mastery",
+      lbl_mst_dealt: "Gain per Hit Dealt",
+      lbl_mst_rcv: "Gain per Damage Taken",
+      lbl_mst_passive: "Passive Gain (every 5s)",
+      lbl_mst_cost_mult: "Cost Mult. at Max Mastery",
+      lbl_mst_stat_mult: "Stat Mult. at Max Mastery",
+      lbl_hair_type: "Hair Model (hairType / HairPresets)",
+      lbl_model_type: "Body Model (modelType)",
+      opt_model_player: "Default Steve / Player (64x64)",
+      opt_model_slim: "Slim / Alex (3px Arms)",
+      opt_model_giant: "Giant (Scale 1.8x - 2.5x)",
+      opt_model_buff: "Buff / Muscular (Grade 3)",
+      lbl_aura_style: "3D Aura Style (Real Volumetric Shaders)",
+      opt_aura_ultra: "3D VolumeAuras (DMZ Ultra 0.6.2)",
+      opt_aura_dmz: "3D Aura (DragonMineZ 2.2.1)",
+      btn_aura_ultra: "Ultra 3D",
+      btn_aura_dmz: "DMZ 3D",
+      lbl_model_scale: "Model Scale",
+      lbl_emissive: "Emissive Glow (emissive)",
+      lbl_mod_geo: "Real Mod 3D Model (.geo.json GeckoLib)",
+      opt_auto_geo: "(Auto by Race / Real .geo.json Model)",
+      lbl_skin_variant: "Race Skin / Texture (.png)",
+      opt_auto_skin: "(Official Race Skin + Eyes .png)",
+      lbl_quick_palette: "Quick DB Palette:",
+      chip_legendary: "Legendary",
+      lbl_aura_color: "Aura Color",
+      lbl_hair_primary: "Primary Hair",
+      lbl_hair_secondary: "Secondary Hair (Highlights)",
+      lbl_skin_color: "Skin Color",
+      lbl_eye_left: "Left Eye",
+      lbl_eye_right: "Right Eye",
+      lbl_sparks_fx: "Enable Electric Sparks FX",
+      lbl_sparks_color: "Sparks Color",
+      lbl_sparks_density: "Sparks Density",
+      opt_spark_low: "Low (Subtle SSJ2)",
+      opt_spark_med: "Medium (Standard SSJ2/SSJ3)",
+      opt_spark_high: "High (Storm / Beast)",
+      lbl_cloak_fx: "Enable Ki Cloak (Ultra Instinct / Aura Mantle)",
+      lbl_cloak_color: "Cloak Color",
+      lbl_cloak_opacity: "Cloak Opacity",
+      lbl_outline_fx: "Enable 3D Outline Shader (OutlineShader — DMZUltra 0.6.2)",
+      lbl_outline_mode: "Outline Color Mode",
+      lbl_outline_thick: "Thickness",
+      lbl_outline_primary: "Primary Outline Color",
+      lbl_outline_secondary: "Secondary Outline Color",
+      lbl_outline_fire: "Animated Fire Outline (fireEffect)",
+      btn_passives_studio: "Open Passives Studio (TOML)",
+      lbl_racial_skill: "Current Race racialSkill (character.json)",
+      hint_select_race_passive: "Select a race to edit its racial passive.",
+      lbl_add_effect: "Add Potion / Passive Effect",
+      ph_custom_effect: "or custom ID (e.g. dmzrevamp:...)",
+      lbl_amplifier: "Amplifier (0=Lv1)",
+      btn_add_effect: "+ Add Effect",
+      lbl_share_with: "Shares Mastery With (sharedMasteryWith)",
+      lbl_share_mult: "Multiplier (sharedMasteryMultiplier)",
+      hint_no_item_costs: "No item costs configured for this form.",
+      lbl_req_dmz_lvl: "Min DMZ Level",
+      lbl_req_tree_lvl: "Tree Level",
+      lbl_req_saga: "Required Saga",
+      ph_req_saga: "e.g. frieza_saga",
+      lbl_req_prev: "Required Previous Form",
+      ph_req_prev: "e.g. supersaiyan",
+      lbl_req_incompat: "Incompatible Forms (Cannot coexist)",
+      opt_add_incompat: "+ Add incompatible form...",
+      add_sec1_title: "New Transformation Wizard",
+      wizard_title: "New Transformation Wizard",
+      wizard_desc: "Create a new transformation step by step: identity, balance, visuals, and requirements.",
+      wz_step1: "1. Identity",
+      wz_step2: "2. Stats & Drains",
+      wz_step3: "3. Visual & FX",
+      wz_step4: "4. Requirements",
+      lbl_wz_race: "Target Race",
+      lbl_wz_tree: "Tree / Group",
+      lbl_wz_form_id: "Technical Form ID (unique lowercase slug)",
+      ph_wz_form_id: "e.g. super_kaioken_grade2",
+      lbl_wz_form_name: "Display Name In-Game",
+      ph_wz_form_name: "e.g. Super Kaioken Grade 2",
+      lbl_wz_tp: "TP Cost",
+      lbl_wz_hair_type: "Hair Type",
+      lbl_wz_aura_hex: "Aura Color (Hex)",
+      lbl_wz_hair_hex: "Hair Color (Hex)",
+      opt_no_saga: "— No saga required —",
+      opt_no_prev: "— No previous form required —",
+      btn_back_step: "Back",
+      btn_cancel: "Cancel",
+      btn_next: "Next",
+      btn_wz_finish: "Create & Open in Editor",
+      btn_close: "Close",
+      th_status: "Status",
+      th_form: "Transformation",
+      th_race_tree: "Race / Tree",
+      th_changes: "Detected Changes (Before -> After)",
+      th_mod_name: "Mod Name",
+      th_version: "Version",
+      th_author: "Author",
+      th_file: "File",
+      th_size: "Size",
+      import_file_badge: "JSON FILE",
+      import_click_select: "Click to select a .json file",
+      import_drag_drop: "or drag and drop the .json file here",
+      import_or_paste: "OR PASTE JSON TEXT",
+      lbl_json_code: "JSON Code:",
+      ph_import_json: "Paste transformation JSON, raw DMZ forms file, or exported package here...",
+      btn_parse_import: "Analyze & Preview Forms",
+      lbl_import_dest: "Destination for imported forms:",
+      opt_import_staging: "Staging Dock — recommended (inspect and allocate forms one by one)",
+      btn_confirm_import: "Confirm Import",
+      btn_select_all: "Select All",
+      btn_deselect_all: "Deselect All",
+      btn_expand_all: "Expand All",
+      btn_collapse_all: "Collapse All",
+      btn_invert: "Invert",
+      btn_copy_clip: "Copy Code (Clipboard)",
+      btn_export_file: "Export File (.json)",
+      tab_reorg_stages: "Group Stages",
+      tab_reorg_groups: "Main Groups (Form Lines)",
+      btn_auto_tier: "Auto-Sort T1-T10",
+      lbl_reorg_seq: "Update unlockOnSkillLevel sequentially (1, 2, 3...)",
+      lbl_reorg_chain: "Chain prior form sequentially (formRequisite)",
+      btn_save_order: "Save New Order",
+      passives_modal_title: "Modpack Passives Studio (DMZPassives+ · DMZUltra · DMZRevamp)",
+      passives_modal_desc: "Edit racialSkill per race (character.json), dmzpassivesplus-common.toml parameters, and [linepassives] in dmzultra-common.toml.",
+      ptab_races: "1. Racial Passives (character.json)",
+      ptab_plus: "2. DMZPassives+ (TOML)",
+      ptab_ultra: "3. DMZUltra [linepassives] & Revamp",
+      revamp_ref_title: "DMZRevamp 2.2.4 — Custom Class Passives Reference",
+      btn_save_passives: "Save Passives Config",
+      btn_rescan: "Rescan",
+      lbl_item_cost_type: "Cost Type",
+      opt_cost_trigger: "Trigger (activation)",
+      opt_cost_duration: "Duration (upkeep)",
+      lbl_item_cost_id: "Item ID / Tag",
+      ph_item_cost_id: "e.g. dragonminez:senzu_bean",
+      lbl_item_consume: "Consume",
+      btn_add_item_cost: "+ Add Item",
+      opt_req_type_all: "Match All (all)",
+      opt_req_type_any: "Match Any (any)",
+      sec_reqs_mastery_title: "Mastery Unlocks & Otherworld (DMZ 2.2.1)",
+      lbl_req_unlock_mastery: "Unlock on Mastery (unlockOnMastery)",
+      lbl_req_stack_mastery: "Stack on Mastery (stackOnMastery)",
+      lbl_req_otherworld_drain: "Otherworld Drain Mastered",
+      lbl_req_free_mastery: "Free Transform on Mastery",
+      lbl_import_scope: "What to Import",
+      opt_scope_all: "Everything (Races + Forms)",
+      opt_scope_forms: "Forms Only",
+      opt_scope_races: "Races Only (Create / Update Race Entries)",
+      opt_import_direct: "Apply / Merge Directly into Catalog",
+      lbl_conflict_policy: "When Same Race / Form ID Exists",
+      opt_conflict_merge: "Merge Selected Fields Only",
+      opt_conflict_overwrite: "Overwrite Existing",
+      opt_conflict_skip: "Ignore / Keep Existing",
+      opt_conflict_rename: "Keep Both (Rename Imported)",
+      lbl_target_json_name: "Target .json File Name",
+      ph_customforms_json: "customforms.json",
+      lbl_import_race_override: "Target Race (Optional Override)",
+      opt_keep_origin_race: "— Keep Original Race IDs from File —",
+      lbl_new_race_name: "New Race ID / Name",
+      ph_new_race_name: "e.g. demon_clan",
+      lbl_create_missing_races: "Automatically create new race tabs if missing",
+      lbl_merge_sections: "Granular Merge — Choose What to Import/Merge:",
+      btn_preset_all: "All",
+      btn_preset_stats_only: "Stats Only (Keep Visuals)",
+      btn_preset_visual_only: "Visuals Only",
+      msec_stats: "Attributes & Multipliers (BP)",
+      msec_progression: "TP Cost & Skill Level",
+      msec_drains: "Drains & Mastery",
+      msec_visual: "Visual & 3D (Hair/Aura/Colors)",
+      msec_passives: "Passives & Item Costs",
+      msec_reqs: "Requirements & Sagas",
+      msec_race_defs: "Race Defaults & Racial Passive",
+      alloc_all_title: "Allocate All Staged Forms",
+      alloc_all_desc: "Choose whether to allocate into each item's original Race & .json IDs or group everything into a target Race / customforms.json, plus conflict and merge rules.",
+      lbl_alloc_mode: "1. Allocation Destination Mode",
+      opt_alloc_preserve: "Preserve Original Race & .json IDs (each form goes to its original Race/tree)",
+      opt_alloc_single: "Allocate All into One Target Race & .json File (default: customforms.json)",
+      lbl_target_race: "Target Race",
+      btn_confirm_alloc_all: "Allocate All Now",
     },
   };
 
+  const RACE_NAMES_BILINGUAL_CLIENT = {
+    saiyan: { pt: "Saiyajin (Saiyan)", en: "Saiyan" },
+    human: { pt: "Humano (Human)", en: "Human" },
+    namekian: { pt: "Namekuseijin (Namekian)", en: "Namekian" },
+    frostdemon: { pt: "Demônio do Gelo (Frost Demon)", en: "Frost Demon" },
+    bioandroid: { pt: "Bio-Androide (Bio-Android)", en: "Bio-Android" },
+    majin: { pt: "Majin (Buu)", en: "Majin" },
+    glind: { pt: "Glind", en: "Glind" },
+    angel: { pt: "Anjo (Angel)", en: "Angel" },
+    android: { pt: "Androide (Android)", en: "Android" },
+    bleach_hollow: { pt: "Hollow (Bleach)", en: "Hollow (Bleach)" },
+    bleach_quincy: { pt: "Quincy (Bleach)", en: "Quincy (Bleach)" },
+    cerealian: { pt: "Cerealiano (Cerealian)", en: "Cerealian" },
+    demon: { pt: "Demônio (Demon)", en: "Demon" },
+    fullbringer: { pt: "Fullbringer (Bleach)", en: "Fullbringer (Bleach)" },
+    half_saiyan: { pt: "Meio-Saiyajin (Half-Saiyan)", en: "Half-Saiyan" },
+    heeter: { pt: "Heeter", en: "Heeter" },
+    kai: { pt: "Shin-jin / Kaioh (Kai)", en: "Core Person / Kai" },
+    konatsian: { pt: "Konatsiano (Konatsian)", en: "Konatsian" },
+    makaijin: { pt: "Makaijin (Reino dos Demônios)", en: "Makaijin (Demon Realm)" },
+    seiunjin: { pt: "Seiunjin (Povo Nebulosa)", en: "Seiunjin (Nebula People)" },
+    sekhari: { pt: "Sekhari", en: "Sekhari" },
+    shadow_dragon: { pt: "Dragão Maligno (Shadow Dragon)", en: "Shadow Dragon" },
+    shinjin: { pt: "Shinjin (Supremo Kaioh)", en: "Shinjin (Core Person)" },
+    soulreaper: { pt: "Shinigami (Soul Reaper / Bleach)", en: "Soul Reaper (Bleach)" },
+    sphinxian: { pt: "Sphinxian (Destruidor)", en: "Sphinxian" },
+    taimujin: { pt: "Taimujin (Viajante do Tempo)", en: "Taimujin (Time Traveler)" },
+    tapion: { pt: "Guerreiro Espadachim Konatsiano (Tapion)", en: "Konatsian Swordsman (Tapion)" },
+    tuffle: { pt: "Tsufurujin (Tuffle)", en: "Tuffle" },
+    yardrat: { pt: "Yardratiano (Yardrat)", en: "Yardrat" },
+    wizard: { pt: "Mago / Feiticeiro (Wizard)", en: "Wizard" },
+    alien: { pt: "Alienígena (Alien)", en: "Alien" },
+  };
+
+  function getRaceDisplayName(raceObj, fallbackKey = "") {
+    const key = String(raceObj?.id_raca || fallbackKey || "").trim().toLowerCase();
+    if (key === "universal") return tr("Universal & Stack Forms", "Formas Universais & Stack");
+    const mapped = RACE_NAMES_BILINGUAL_CLIENT[key];
+    if (state.language === "pt") {
+      return raceObj?.nome_exibicao_pt || raceObj?.nome_exibicao || mapped?.pt || key || fallbackKey;
+    }
+    return raceObj?.nome_exibicao_en || mapped?.en || raceObj?.nome_exibicao || key || fallbackKey;
+  }
+
+  function updateTopbarStatusI18n() {
+    const sourcePill = el("statusSourcePill");
+    if (sourcePill && state.catalog) {
+      if (state.source === "modpack") {
+        sourcePill.className = "status-pill modpack";
+        sourcePill.textContent = tr("Modpack Connected", "Modpack Conectado");
+      } else {
+        sourcePill.className = "status-pill json";
+        sourcePill.textContent = tr("JSON File", "Arquivo JSON");
+      }
+    }
+    const countsEl = el("statusCounts");
+    if (countsEl && state.catalog) {
+      countsEl.textContent = `${state.catalog.total_racas || 0} ${tr("races", "raças")} · ${state.catalog.total_transformacoes || 0} ${tr("forms", "formas")}`;
+    }
+  }
+
   function applyLanguage(lang) {
-    state.language = lang === "en" ? "en" : "pt";
+    state.language = lang === "pt" ? "pt" : "en";
+    localStorage.setItem("capsule_lang", state.language);
     localStorage.setItem("kiforge_lang", state.language);
-    const dict = I18N[state.language] || I18N.pt;
+    document.documentElement.lang = state.language === "pt" ? "pt-BR" : "en";
+    document.title = state.language === "pt" ? "Capsule Studio — Dragon Mine Z" : "Capsule Studio — Dragon Mine Z";
+    const dict = I18N[state.language] || I18N.en;
     document.querySelectorAll("[data-i18n]").forEach((elem) => {
       const key = elem.getAttribute("data-i18n");
-      if (dict[key]) {
+      if (dict[key] !== undefined) {
         elem.textContent = dict[key];
+      }
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach((elem) => {
+      const key = elem.getAttribute("data-i18n-ph");
+      if (dict[key] !== undefined) {
+        elem.setAttribute("placeholder", dict[key]);
+      }
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((elem) => {
+      const key = elem.getAttribute("data-i18n-title");
+      if (dict[key] !== undefined) {
+        elem.setAttribute("title", dict[key]);
       }
     });
     const langBtn = el("btnLangToggle");
     if (langBtn) {
       langBtn.textContent = state.language === "pt" ? "EN / PT (PT)" : "EN / PT (EN)";
+    }
+    const auraBtn = el("btnThreeAuraToggle");
+    if (auraBtn) {
+      auraBtn.textContent = state.three.auraVisible ? "Aura: ON" : "Aura: OFF";
+    }
+    // Re-render dynamic runtime UI strings so toggling translates 100% immediately
+    if (state.catalog) {
+      updateTopbarStatusI18n();
+      renderRaceDropdown();
+      renderTreeAccordion();
+      renderStagingDock();
+      recalculateStatsAndBars();
+      if (state.activeForm) {
+        const stageSel = el("stageQuickSelect");
+        if (stageSel) {
+          Array.from(stageSel.options).forEach((opt) => {
+            opt.textContent = opt.textContent
+              .replace(/^Nível (\d+):/, `${tr("Stage", "Nível")} $1:`)
+              .replace(/^Stage (\d+):/, `${tr("Stage", "Nível")} $1:`);
+          });
+        }
+        const mSel = el("inpMasterSelect");
+        if (mSel && mSel.options[0] && mSel.options[0].value === "") {
+          mSel.options[0].textContent = tr("— No master linked —", "— Nenhum mestre vinculado —");
+        }
+        const geoSel = el("visModModelSelect");
+        if (geoSel && geoSel.options[0] && geoSel.options[0].value === "") {
+          geoSel.options[0].textContent = tr("(Auto by Race / Real .geo.json Model)", "(Automático da Raça / Modelo .geo.json Real)");
+        }
+        const skinSel = el("visSkinVariantSelect");
+        if (skinSel && skinSel.options[0] && skinSel.options[0].value === "") {
+          skinSel.options[0].textContent = tr("(Official Race Skin + Eyes .png)", "(Skin Oficial da Raça + Olhos .png)");
+        }
+        const moveRaceSel = el("inspMoveRaceSelect");
+        if (moveRaceSel) {
+          Array.from(moveRaceSel.options).forEach((o) => {
+            o.textContent = getRaceDisplayName(state.catalog.racas?.[o.value], o.value);
+          });
+        }
+        const sagaSel = el("req_saga_select");
+        if (sagaSel && sagaSel.options[0] && sagaSel.options[0].value === "") {
+          sagaSel.options[0].textContent = tr("— No saga required —", "— Nenhuma saga exigida —");
+        }
+        const prevSel = el("req_prev_form_select");
+        if (prevSel && prevSel.options[0] && prevSel.options[0].value === "") {
+          prevSel.options[0].textContent = tr("— No prior form required —", "— Nenhuma forma prévia exigida —");
+        }
+        const incSel = el("req_incompatible_select");
+        if (incSel && incSel.options[0] && incSel.options[0].value === "") {
+          incSel.options[0].textContent = tr("+ Add incompatible form...", "+ Adicionar forma incompatível...");
+        }
+        renderMobEffectsList(state.activeForm.efeitos_passivos || []);
+        renderItemCostsSummary(state.activeForm.custos_itens || {});
+        populateInspectorRacialSkill(state.selectedRace);
+      }
     }
   }
 
@@ -401,19 +978,34 @@
     visEye1ColorPicker: "visual.cor_olho_1",
     visEye2Hex: "visual.cor_olho_2",
     visEye2ColorPicker: "visual.cor_olho_2",
-    visLightningToggle: "visual.raios.ativado",
+    visLightningToggle: "visual.raios.ativo",
     visLightningHex: "visual.raios.cor",
     visLightningColorPicker: "visual.raios.cor",
     visCloakToggle: "visual.manto.ativado",
     visCloakHex: "visual.manto.cor",
     visCloakColorPicker: "visual.manto.cor",
     visCloakOpacity: "visual.manto.opacidade",
+    visOutlineEnabled: "visual.outline_shader",
+    visOutlinePrimaryHex: "visual.outline_shader",
+    visOutlinePrimaryPicker: "visual.outline_shader",
+    visOutlineSecondaryHex: "visual.outline_shader",
+    visOutlineSecondaryPicker: "visual.outline_shader",
+    visOutlineThickness: "visual.outline_shader",
+    visOutlineFireIntensity: "visual.outline_shader",
+    visOutlineColorMode: "visual.outline_shader",
+    mst_share_with: "maestria.compartilhar_com",
+    mst_share_mult: "maestria.mult_compartilhamento",
     req_dmz_lvl: "requisitos.nivel_dmz_minimo",
     req_lvl_req: "requisitos.nivel_requisito",
     req_saga: "requisitos.saga",
     req_saga_select: "requisitos.saga",
     req_prev_form: "requisitos.forma_previa",
     req_prev_form_select: "requisitos.forma_previa",
+    req_form_req_type: "requisitos.tipo_requisito_forma",
+    req_unlock_mastery: "requisitos.maestria_desbloqueio",
+    req_stack_mastery: "requisitos.maestria_stack",
+    req_free_mastery: "requisitos.maestria_transf_gratis",
+    req_otherworld_drain: "requisitos.dreno_outro_mundo_maestria",
   };
 
   function markDirtyByInputId(id) {
@@ -543,7 +1135,7 @@
 
     try {
       const skins = await window.DMZ3DEngine.getSkinsForRace(cleanRace);
-      sel.innerHTML = `<option value="">(Skin Oficial da Raça + Olhos .png)</option>`;
+      sel.innerHTML = `<option value="">${tr("(Official Race Skin + Eyes .png)", "(Skin Oficial da Raça + Olhos .png)")}</option>`;
       skins.forEach((s) => {
         const opt = document.createElement("option");
         opt.value = s.file;
@@ -652,7 +1244,116 @@
       auraSeq: 0,
       lastCharacterKey: "",
       lastAuraKey: "",
+      needsCameraFit: true,
+      lastWorldH: 0,
+      lastWorldW: 0,
+      fittedView: { dist: 56, targetY: 17 },
+      fitCameraAndAura: null,
     };
+
+    function fitCameraAndAuraToCharacter(forceCamera = false) {
+      if (!bodyContainerGroup || !state.three.activeBodyGroup) return;
+
+      const prevRotY = characterGroup.rotation.y;
+      const prevScale = characterGroup.scale.clone();
+
+      // 1. Mede o bounding box local (em unidades GeckoLib / Minecraft px) sem rotação nem escala global
+      characterGroup.rotation.set(0, 0, 0);
+      characterGroup.scale.set(1, 1, 1);
+      bodyContainerGroup.position.set(0, 0, 0);
+      characterGroup.updateMatrixWorld(true);
+
+      const localBox = new THREE.Box3().setFromObject(bodyContainerGroup);
+      if (localBox.isEmpty()) {
+        characterGroup.scale.copy(prevScale);
+        characterGroup.rotation.y = prevRotY;
+        characterGroup.updateMatrixWorld(true);
+        return;
+      }
+
+      const localSize = localBox.getSize(new THREE.Vector3());
+      const localH = Math.max(16, localSize.y);
+      const localW = Math.max(10, Math.max(localSize.x, localSize.z));
+
+      // 2. Assenta os pés exatamente em y = 0 no espaço local
+      if (Number.isFinite(localBox.min.y)) {
+        bodyContainerGroup.position.y = -localBox.min.y;
+      }
+
+      // 3. Ajusta a aura no espaço local usando apenas o tronco/membros principais (ignora asas e cauda para a aura abraçar o corpo!)
+      if (auraGroup) {
+        const coreBox = new THREE.Box3();
+        bodyContainerGroup.traverse((obj) => {
+          if (!obj.isMesh) return;
+          let p = obj;
+          let isAccessory = false;
+          while (p && p !== bodyContainerGroup) {
+            const nm = String(p.name || "").toLowerCase();
+            if (
+              nm.startsWith("tail") ||
+              nm.startsWith("part.") ||
+              nm.startsWith("seg.") ||
+              nm === "angel_ring" ||
+              nm.startsWith("geometry.dmz.hair.")
+            ) {
+              isAccessory = true;
+              break;
+            }
+            p = p.parent;
+          }
+          if (!isAccessory) coreBox.expandByObject(obj);
+        });
+        const coreSize = !coreBox.isEmpty() ? coreBox.getSize(new THREE.Vector3()) : localSize;
+        const coreW = Math.max(10, Math.min(localW, Math.max(coreSize.x, coreSize.z)));
+        const coreH = Math.max(18, Math.min(localH, coreSize.y));
+        const auraScaleY = Math.max(0.76, Math.min(3.2, coreH / 32.0));
+        const auraScaleXZ = Math.max(0.74, Math.min(3.0, coreW / 16.0));
+        auraGroup.scale.set(auraScaleXZ, auraScaleY, auraScaleXZ);
+        auraGroup.position.set(0, 0, 0);
+      }
+
+      // 4. Restaura escala global do personagem (modelScaling [x, y, z] + giantBoost)
+      characterGroup.scale.copy(prevScale);
+      characterGroup.rotation.y = prevRotY;
+      characterGroup.updateMatrixWorld(true);
+
+      // 5. Enquadra câmera automaticamente para qualquer porte (normais 1.0x até gigantes 3.8x+)
+      const worldH = Math.max(24, localH * Math.abs(prevScale.y || 1));
+      const worldW = Math.max(14, localW * Math.max(Math.abs(prevScale.x || 1), Math.abs(prevScale.z || 1)));
+      const targetY = worldH * 0.52;
+      const vFovRad = THREE.MathUtils.degToRad(camera.fov || 40);
+      const aspect = Math.max(0.5, camera.aspect || 1.25);
+      const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
+      const fitH = (worldH * 1.32) / (2 * Math.tan(vFovRad / 2));
+      const fitW = (worldW * 1.85) / (2 * Math.tan(hFovRad / 2));
+      const dist = Math.max(46, Math.min(540, Math.max(fitH, fitW)));
+
+      state.three.fittedView = { dist, targetY };
+      controls.maxDistance = Math.max(140, dist * 2.5);
+      controls.minDistance = Math.max(12, dist * 0.22);
+      const neededFar = Math.max(1000, dist * 8);
+      if (camera.far < neededFar) {
+        camera.far = neededFar;
+        camera.updateProjectionMatrix();
+      }
+
+      const prevH = state.three.lastWorldH || 0;
+      const prevW = state.three.lastWorldW || 0;
+      const sizeDelta = prevH > 0
+        ? Math.max(Math.abs(worldH - prevH) / prevH, Math.abs(worldW - prevW) / Math.max(1, prevW))
+        : 1.0;
+
+      if (forceCamera || state.three.needsCameraFit || sizeDelta > 0.12) {
+        // Ângulo 3/4 de estúdio proporcional à distância calculada
+        camera.position.set(dist * 0.34, targetY + dist * 0.08, dist * 0.935);
+        controls.target.set(0, targetY, 0);
+        controls.update();
+        state.three.needsCameraFit = false;
+        state.three.lastWorldH = worldH;
+        state.three.lastWorldW = worldW;
+      }
+    }
+    state.three.fitCameraAndAura = fitCameraAndAuraToCharacter;
 
     // Load default Saiyan .geo.json + .png skin immediately
     updateThreeColorsAndTexture();
@@ -693,8 +1394,8 @@
         applyBoneIdleDelta(rArm, -0.04, 0, -swayZ);
         applyBoneIdleDelta(lArm, -0.04, 0, swayZ);
 
-        // Caudas DragonMineZ (Arcosian/FrostDemon/Bio-Android/Janemba: tail1..9; Saiyan/Oozaru: tail1m..6m)
-        const pitchCurve1 = [0.16, -0.14, -0.18, -0.15, -0.12, -0.06, -0.03, 0.02, 0.04];
+        // Caudas DragonMineZ (Saiyan tail1..5: curva em S clássica erguida e arqueada; Arcosian/Bio-Android tail1..9; Oozaru tail1m..6m)
+        const pitchCurve1 = [-0.26, -0.28, 0.14, 0.34, 0.28, -0.06, -0.03, 0.02, 0.04];
         for (let ti = 1; ti <= 9; ti++) {
           const tBone = boneMap.get("tail" + ti) || boneMap.get("Tail" + ti);
           if (tBone) {
@@ -713,6 +1414,9 @@
             const py = Math.cos(phase) * 0.18;
             applyBoneIdleDelta(tmBone, px, py, 0);
           }
+        }
+        if (window.DMZ3DEngine && typeof window.DMZ3DEngine.tickCharacterMotions === "function") {
+          window.DMZ3DEngine.tickCharacterMotions(activeBody, time);
         }
       }
 
@@ -894,23 +1598,23 @@
         ? String(raceDefs.hairType)
         : effectiveHairType;
 
-    // Scale character group respecting DMZ modelScaling [x, y, z] and giant/oozaru overrides
+    // Scale character group respecting DMZ modelScaling [x, y, z] and giant overrides
     const rawVec = Array.isArray(visObj.model_scaling) && visObj.model_scaling.length >= 3
-      ? visObj.model_scaling.map((n) => Math.max(0.4, Math.min(3.5, parseFloat(n) || 1.0)))
+      ? visObj.model_scaling.map((n) => Math.max(0.4, Math.min(4.5, parseFloat(n) || 1.0)))
       : [modelScale, modelScale, modelScale];
-    const giantBoost = modelType === "giant" && modelScale < 1.8 ? 1.85 / Math.max(0.5, modelScale) : 1.0;
-    const isOozaru = formId.includes("oozaru") || explicitBodyGeo.includes("oozaru") || customModel.toLowerCase().includes("oozaru") || effectiveHairType === "oozaru";
-    const oozaruMult = isOozaru ? 0.52 : 1.0;
+    const giantBoost = modelType === "giant" && Math.max(rawVec[0], rawVec[1], rawVec[2]) < 1.8 ? 1.85 / Math.max(0.5, modelScale) : 1.0;
     state.three.characterGroup.scale.set(
-      rawVec[0] * giantBoost * oozaruMult,
-      rawVec[1] * giantBoost * oozaruMult,
-      rawVec[2] * giantBoost * oozaruMult
+      rawVec[0] * giantBoost,
+      rawVec[1] * giantBoost,
+      rawVec[2] * giantBoost
     );
 
     // 1. Load Real .geo.json Race Body + UV-Mapped .png Skin + RaceParts/FormParts + .geo.json Hair
     const hasTailFlag = visObj.has_tail;
+    const furUsesHairColor = Boolean(visObj.fur_uses_hair_color);
     const emissiveOn = Boolean(el("visEmissiveToggle")?.checked);
-    const auraStyle = el("visAuraStyle")?.value || visObj.estilo_aura || "dragonminez";
+    const auraStyle = el("visAuraStyle")?.value || visObj.estilo_aura || "dmzultra";
+    const outlineShaderCfg = visObj.outline_shader || null;
     const charKey = [
       raceSlug,
       formGroup,
@@ -932,7 +1636,9 @@
       JSON.stringify(rawVec),
       String(emissiveOn),
       String(hasTailFlag),
+      String(furUsesHairColor),
       skinVariant,
+      JSON.stringify(outlineShaderCfg),
     ].join("::");
 
     if (state.three.lastCharacterKey !== charKey) {
@@ -960,7 +1666,9 @@
         eye2Color: eye2Hex,
         auraColor: auraHex,
         hasTail: hasTailFlag,
+        furUsesHairColor: furUsesHairColor,
         emissive: emissiveOn,
+        outlineShader: outlineShaderCfg,
       })
         .then((res) => {
           if (!res || !res.bodyGroup || state.three.loadSeq !== reqId) return;
@@ -977,15 +1685,21 @@
             const shortGeo = String(res.bodyPath).split("/").pop();
             badgeEl.textContent = `GeckoLib · ${shortGeo}`;
           }
+          if (typeof state.three.fitCameraAndAura === "function") {
+            state.three.fitCameraAndAura(false);
+          }
         })
         .catch((err) => {
           console.error("Erro ao carregar modelo .geo.json da raça:", err);
         });
+    } else if (typeof state.three.fitCameraAndAura === "function") {
+      state.three.fitCameraAndAura(false);
     }
 
     // 2. Load Real 3-Mod Aura System (.geo.json + .png / GLSL shaders)
     const lightningOn = Boolean(el("visLightningToggle")?.checked);
     const lightningHexVal = el("visLightningHex")?.value || "#38BDF8";
+    const lightningDensity = el("visLightningDensity")?.value || "medium";
     const aura3DType = String(visObj.aura_3d_type || "userPreference");
     const aura3DStyle = visObj.aura_3d_style || null;
 
@@ -997,6 +1711,7 @@
         secHairHex,
         lightningOn,
         lightningHexVal,
+        lightningDensity,
         formId,
         formGroup,
         raceSlug,
@@ -1013,6 +1728,7 @@
           secondaryAuraColor: secHairHex,
           hasLightnings: lightningOn,
           lightningColor: lightningHexVal,
+          lightningDensity: lightningDensity,
           formId: formId,
           formGroup: formGroup,
           race: raceSlug,
@@ -1026,6 +1742,9 @@
             }
             auraGroup.add(auraRoot);
             state.three.activeAuraRoot = auraRoot;
+            if (typeof state.three.fitCameraAndAura === "function") {
+              state.three.fitCameraAndAura(false);
+            }
           })
           .catch((err) => {
             console.error("Erro ao construir aura 3D real:", err);
@@ -1071,6 +1790,7 @@
     // Mastery & Stack simulation controls
     const masteryPct = Math.max(0, Math.min(100, parseFloat(el("simMasterySlider")?.value || "0")));
     if (el("simMasteryVal")) el("simMasteryVal").textContent = `${Math.round(masteryPct)}%`;
+    if (el("simMasteryPctVal")) el("simMasteryPctVal").textContent = `${Math.round(masteryPct)}%`;
 
     const costMultMax = parseFloat(el("mst_cost_mult")?.value || "0.75");
     const statMultMax = parseFloat(el("mst_stat_mult")?.value || "1.0");
@@ -1127,10 +1847,10 @@
     state.hpTick = effHpSec / 20.0;
 
     const kiPart = effKiSec < 0
-      ? `REGENERA +${Math.abs(effKiSec).toFixed(1)} Ki/s (+${Math.abs(state.kiTick).toFixed(2)}/tick)`
+      ? `${tr("REGEN", "REGENERA")} +${Math.abs(effKiSec).toFixed(1)} Ki/s (+${Math.abs(state.kiTick).toFixed(2)}/tick)`
       : `-${effKiSec.toFixed(1)} Ki/s (-${state.kiTick.toFixed(2)}/tick)`;
     const stmPart = effStmSec < 0
-      ? `REGENERA +${Math.abs(effStmSec).toFixed(1)} STM/s`
+      ? `${tr("REGEN", "REGENERA")} +${Math.abs(effStmSec).toFixed(1)} STM/s`
       : `-${effStmSec.toFixed(1)} STM/s`;
 
     const drainEl = el("drainRateInfo");
@@ -1148,11 +1868,13 @@
     if (autoBadge) {
       if (autonomySec === Infinity) {
         const isRegen = effKiSec < 0 || effStmSec < 0 || effHpSec < 0;
-        autoBadge.textContent = isRegen ? "Autonomia: Infinita (Regen)" : "Autonomia: Infinita";
+        autoBadge.textContent = isRegen
+          ? tr("Autonomy: Infinite (Regen)", "Autonomia: Infinita (Regen)")
+          : tr("Autonomy: Infinite", "Autonomia: Infinita");
       } else {
         const mins = Math.floor(autonomySec / 60);
         const secs = Math.floor(autonomySec % 60);
-        autoBadge.textContent = `Autonomia: ${mins}m ${secs}s`;
+        autoBadge.textContent = `${tr("Autonomy", "Autonomia")}: ${mins}m ${secs}s`;
       }
     }
   }
@@ -1178,13 +1900,13 @@
       // Pause
       clearInterval(state.drainSimTimer);
       state.drainSimRunning = false;
-      btn.textContent = state.language === "en" ? "Start" : "Iniciar";
+      btn.innerHTML = "&#9654;";
       btn.classList.remove("active");
     } else {
       // Start (20 TPS = 50ms tick simulation)
       recalculateStatsAndBars();
       state.drainSimRunning = true;
-      btn.textContent = state.language === "en" ? "Pause" : "Pausar";
+      btn.innerHTML = "&#10074;&#10074;";
       btn.classList.add("active");
 
       state.drainSimTimer = setInterval(() => {
@@ -1226,24 +1948,24 @@
 
     const optAll = document.createElement("option");
     optAll.value = "all";
-    optAll.textContent = "Todas as Raças";
+    optAll.textContent = tr("All Races", "Todas as Raças");
     sel.appendChild(optAll);
 
-    // 100% dynamic from catalog.racas
+    // 100% dynamic from catalog.racas (bilingual display name)
     const races = Object.values(state.catalog.racas || {}).sort((a, b) =>
-      String(a.nome_exibicao).localeCompare(String(b.nome_exibicao))
+      String(getRaceDisplayName(a, a.id_raca)).localeCompare(String(getRaceDisplayName(b, b.id_raca)))
     );
 
     races.forEach((r) => {
       const opt = document.createElement("option");
       opt.value = r.id_raca;
-      opt.textContent = `${r.nome_exibicao} (${r.total_formas || 0})`;
+      opt.textContent = `${getRaceDisplayName(r, r.id_raca)} (${r.total_formas || 0})`;
       sel.appendChild(opt);
     });
 
     const optUniv = document.createElement("option");
     optUniv.value = "universal";
-    optUniv.textContent = "Formas Universais & Stack";
+    optUniv.textContent = tr("Universal & Stack Forms", "Formas Universais & Stack");
     sel.appendChild(optUniv);
 
     if (Array.from(sel.options).some((o) => o.value === currentVal)) {
@@ -1352,7 +2074,7 @@ function renderTreeAccordion() {
           groupsToRender.push({
             type: "race",
             raceKey: rKey,
-            raceName: rObj.nome_exibicao,
+            raceName: getRaceDisplayName(rObj, rKey),
             treeKey: tKey,
             treeObj: tObj,
           });
@@ -1398,8 +2120,8 @@ function renderTreeAccordion() {
           <span class="tree-group-name">${escapeHtml(grp.treeObj.arquivo || `${grp.treeKey}.json`)}</span>
           <span class="badge" style="background:#1E293B; font-size:9.5px;">${forms.length}</span>
         </div>
-        <div class="tree-group-actions" style="display:flex; align-items:center; gap:4px;">
-          <span class="text-xs text-muted" style="margin-right:2px;">${escapeHtml(grp.raceName)}</span>
+        <div class="tree-group-actions" style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+          ${selectedRaceKey === "all" ? `<span class="text-xs text-muted" style="margin-right:2px; white-space:nowrap;">${escapeHtml(grp.raceName)}</span>` : ""}
           ${grp.type === "race" ? `
             <button type="button" class="btn-icon-xs btn-group-up" title="Mover Form Line para cima">^</button>
             <button type="button" class="btn-icon-xs btn-group-down" title="Mover Form Line para baixo">v</button>
@@ -1477,11 +2199,13 @@ function renderTreeAccordion() {
 
         stageRow.innerHTML = `
           <div class="stage-item-left">
-            <span class="stage-item-drag" title="Arraste para reorganizar">::</span>
             <span class="badge badge-tp" style="font-size:9px; padding:1px 4px;">#${f.nivel_habilidade || idx + 1}</span>
             <span class="stage-item-name">${escapeHtml(f.nome || f.id)}</span>
           </div>
-          <span class="tier-badge ${tierClass}">T${tier}</span>
+          <div class="stage-item-right">
+            <span class="tier-badge ${tierClass}">T${tier}</span>
+            <span class="stage-item-drag" title="Arraste para reorganizar">:::</span>
+          </div>
         `;
 
         stageRow.addEventListener("click", (e) => {
@@ -1618,6 +2342,7 @@ function renderTreeAccordion() {
     state.selectedFormKey = `${raceKey}::${treeKey}::${formId}`;
     state.activeForm = targetForm;
     if (state.dirtyFields) state.dirtyFields.clear();
+    if (state.three) state.three.needsCameraFit = true;
 
     // Highlight row in accordion
     document.querySelectorAll(".tree-stage-item").forEach((el) => {
@@ -1655,7 +2380,7 @@ function renderTreeAccordion() {
     (treeObj.formas || []).forEach((sf) => {
       const opt = document.createElement("option");
       opt.value = sf.id;
-      opt.textContent = `Nível ${sf.nivel_habilidade || 1}: ${sf.nome || sf.id}`;
+      opt.textContent = `${tr("Stage", "Nível")} ${sf.nivel_habilidade || 1}: ${sf.nome || sf.id}`;
       if (sf.id === form.id) opt.selected = true;
       stageSel.appendChild(opt);
     });
@@ -1668,13 +2393,30 @@ function renderTreeAccordion() {
       Object.entries(state.catalog.racas || {}).forEach(([rId, rObj]) => {
         const opt = document.createElement("option");
         opt.value = rId;
-        opt.textContent = rObj.nome_exibicao || rId;
+        opt.textContent = getRaceDisplayName(rObj, rId);
         if (rId === raceKey) opt.selected = true;
         moveRaceSel.appendChild(opt);
       });
+      if (state.catalog.formas_universais_e_stack && Object.keys(state.catalog.formas_universais_e_stack).length > 0) {
+        const uniOpt = document.createElement("option");
+        uniOpt.value = "universal";
+        uniOpt.textContent = tr("Universal & Stack Forms", "Formas Universais & Stack");
+        if (raceKey === "universal") uniOpt.selected = true;
+        moveRaceSel.appendChild(uniOpt);
+      }
 
       function updateMoveTrees(selectedRId) {
         moveTreeSel.innerHTML = "";
+        if (selectedRId === "universal") {
+          Object.entries(state.catalog.formas_universais_e_stack || {}).forEach(([gId, gData]) => {
+            const opt = document.createElement("option");
+            opt.value = gId;
+            opt.textContent = gData.arquivo || `${gId}.json`;
+            if (raceKey === "universal" && gId === treeKey) opt.selected = true;
+            moveTreeSel.appendChild(opt);
+          });
+          return;
+        }
         const rData = state.catalog.racas?.[selectedRId];
         if (rData) {
           Object.entries(rData.arvores_de_transformacao || {}).forEach(([tId, tData]) => {
@@ -1698,7 +2440,7 @@ function renderTreeAccordion() {
 
     // Master dropdown
     const mSel = el("inpMasterSelect");
-    mSel.innerHTML = `<option value="">— Nenhum mestre vinculado —</option>`;
+    mSel.innerHTML = `<option value="">${tr("— No master linked —", "— Nenhum mestre vinculado —")}</option>`;
     (state.catalog.opcoes_mestres || []).forEach((m) => {
       const opt = document.createElement("option");
       opt.value = m.id;
@@ -1740,7 +2482,10 @@ function renderTreeAccordion() {
     // Tab 2: Visual & FX Studio
     const vis = form.visual || {};
     const raceDefs = getMergedRaceDefaults(raceKey);
-    if (el("visAuraStyle")) el("visAuraStyle").value = vis.estilo_aura || "dragonminez";
+    if (el("visAuraStyle")) {
+      const rawStyle = String(vis.estilo_aura || "dmzultra").toLowerCase();
+      el("visAuraStyle").value = rawStyle === "dragonminez" ? "dragonminez" : "dmzultra";
+    }
     el("visHairType").value = normalizeHairTypeSelectValue(vis.tipo_cabelo, form.id, raceKey);
     const rawModelVal = String(vis.tipo_modelo || "").trim();
     const lowModelVal = rawModelVal.toLowerCase();
@@ -1795,7 +2540,7 @@ function renderTreeAccordion() {
     el("visEye2ColorPicker").value = eye2Hex.startsWith("#") && eye2Hex.length === 7 ? eye2Hex : "#00FFCC";
 
     const raios = vis.raios || {};
-    el("visLightningToggle").checked = Boolean(raios.ativado);
+    el("visLightningToggle").checked = Boolean(raios.ativo ?? raios.ativado);
     el("visLightningHex").value = raios.cor || "#38BDF8";
     el("visLightningColorPicker").value = (raios.cor && raios.cor.startsWith("#") && raios.cor.length === 7) ? raios.cor : "#38BDF8";
 
@@ -1805,47 +2550,188 @@ function renderTreeAccordion() {
     el("visCloakColorPicker").value = (manto.cor && manto.cor.startsWith("#") && manto.cor.length === 7) ? manto.cor : "#A78BFA";
     el("visCloakOpacity").value = manto.opacidade ?? 0.45;
 
-    // Tab 3: Sagas & Requisitos
+    // Outline Shader (DMZ 2.2+)
+    const ol = vis.outline_shader && typeof vis.outline_shader === "object" ? vis.outline_shader : {};
+    if (el("visOutlineEnabled")) el("visOutlineEnabled").checked = Boolean(ol.enabled);
+    const olP = ol.primaryColor || "#FFFFFF";
+    const olS = ol.secondaryColor || "#38BDF8";
+    if (el("visOutlinePrimaryHex")) el("visOutlinePrimaryHex").value = olP;
+    if (el("visOutlinePrimaryPicker")) el("visOutlinePrimaryPicker").value = /^#[0-9A-Fa-f]{6}$/.test(olP) ? olP : "#FFFFFF";
+    if (el("visOutlineSecondaryHex")) el("visOutlineSecondaryHex").value = olS;
+    if (el("visOutlineSecondaryPicker")) el("visOutlineSecondaryPicker").value = /^#[0-9A-Fa-f]{6}$/.test(olS) ? olS : "#38BDF8";
+    if (el("visOutlineThickness")) el("visOutlineThickness").value = ol.outlineThickness ?? 1.0;
+    if (el("visOutlineFireIntensity")) el("visOutlineFireIntensity").value = ol.fireIntensity ?? 0.5;
+    if (el("visOutlineColorMode")) el("visOutlineColorMode").value = ol.colorMode || "pulse";
+
+    // Tab 3: Passivas & Efeitos (mobEffects + Passiva Racial + Custos de Itens)
+    if (el("mst_share_with")) {
+      el("mst_share_with").value = Array.isArray(mst.compartilhar_com)
+        ? mst.compartilhar_com.join(", ")
+        : String(mst.compartilhar_com || "");
+    }
+    if (el("mst_share_mult")) {
+      el("mst_share_mult").value = mst.mult_compartilhamento ?? 0;
+    }
+    renderMobEffectsList(Array.isArray(form.efeitos_passivos) ? form.efeitos_passivos : []);
+    renderItemCostsSummary(form.custos_itens || {});
+    populateInspectorRacialSkill(raceKey);
+
+    // Tab 4: Sagas & Requisitos (DMZ 2.2.1 full coverage)
     const reqs = form.requisitos || {};
     el("req_dmz_lvl").value = reqs.nivel_dmz_minimo ?? 1;
     el("req_lvl_req").value = reqs.nivel_requisito ?? 0;
+    if (el("req_form_req_type")) el("req_form_req_type").value = reqs.tipo_requisito_forma || "all";
+    if (el("req_unlock_mastery")) el("req_unlock_mastery").value = reqs.maestria_desbloqueio ?? 0;
+    if (el("req_stack_mastery")) el("req_stack_mastery").value = reqs.maestria_stack ?? 0;
+    if (el("req_otherworld_drain")) el("req_otherworld_drain").value = reqs.dreno_outro_mundo_maestria ?? 1.0;
+    if (el("req_free_mastery")) el("req_free_mastery").value = reqs.maestria_transf_gratis ?? 0;
 
-    // Saga select
-    const sagaSel = el("req_saga_select");
-    sagaSel.innerHTML = `<option value="">— Nenhuma saga exigida —</option>`;
-    (state.catalog.opcoes_sagas || []).forEach((s) => {
-      const opt = document.createElement("option");
-      opt.value = s.id;
-      opt.textContent = `${s.categoria}: ${s.nome}`;
-      if (reqs.saga && reqs.saga.toLowerCase() === s.id.toLowerCase()) {
-        opt.selected = true;
-      }
-      sagaSel.appendChild(opt);
-    });
+    // Saga select grouped by saga with every quest (`saga_id:quest_num`)
+    populateSagaSelectWithQuests(el("req_saga_select"), reqs.saga || "");
     el("req_saga").value = reqs.saga || "";
 
-    // Prior form select
-    const prevSel = el("req_prev_form_select");
-    prevSel.innerHTML = `<option value="">— Nenhuma forma prévia exigida —</option>`;
-    (treeObj.formas || []).forEach((pf) => {
-      if (pf.id !== form.id) {
-        const opt = document.createElement("option");
-        opt.value = pf.id;
-        opt.textContent = pf.nome || pf.id;
-        if (reqs.forma_previa === pf.id) opt.selected = true;
-        prevSel.appendChild(opt);
-      }
-    });
+    // Prior form select & Incompatible form select across ALL trees of current race + Universal (`treeKey.formId`)
+    populateRaceFormsGroupedSelect(el("req_prev_form_select"), raceKey, form.id, reqs.forma_previa || "", tr("— No prior form required —", "— Nenhuma forma prévia exigida —"));
     el("req_prev_form").value = reqs.forma_previa || "";
 
-    // Incompatible tags
-    renderIncompatibleTags(reqs.incompativel_com || []);
+    populateRaceFormsGroupedSelect(el("req_incompatible_select"), raceKey, form.id, "", tr("+ Add incompatible form...", "+ Adicionar forma incompatível..."));
+
+    // Incompatible tags (filter blank entries!)
+    const cleanedIncomp = (Array.isArray(reqs.incompativel_com) ? reqs.incompativel_com : [])
+      .map((x) => String(x || "").trim())
+      .filter(Boolean);
+    renderIncompatibleTags(cleanedIncomp);
+  }
+
+  function populateSagaSelectWithQuests(selectEl, currentVal = "") {
+    if (!selectEl) return;
+    const cur = String(currentVal || "").trim();
+    const curLow = cur.toLowerCase();
+    selectEl.innerHTML = `<option value="">${tr("— No saga required —", "— Nenhuma saga exigida —")}</option>`;
+    let matched = false;
+
+    (state.catalog?.opcoes_sagas || []).forEach((s) => {
+      const quests = Array.isArray(s.quests) ? s.quests : [];
+      if (quests.length > 0) {
+        const og = document.createElement("optgroup");
+        og.label = `${s.nome || s.id} (${s.id})`;
+        quests.forEach((q) => {
+          const val = String(q.valor || `${s.id}:${q.numero}`).trim();
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = `#${q.numero} — ${q.titulo || val} (${val})`;
+          if (cur && val.toLowerCase() === curLow) {
+            opt.selected = true;
+            matched = true;
+          }
+          og.appendChild(opt);
+        });
+        selectEl.appendChild(og);
+      } else if (s.id) {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.nome || s.id} (${s.id})`;
+        if (cur && String(s.id).toLowerCase() === curLow) {
+          opt.selected = true;
+          matched = true;
+        }
+        selectEl.appendChild(opt);
+      }
+    });
+
+    if (cur && !matched) {
+      const customOg = document.createElement("optgroup");
+      customOg.label = tr("Custom / Current Value", "Valor Atual / Custom");
+      const opt = document.createElement("option");
+      opt.value = cur;
+      opt.textContent = cur;
+      opt.selected = true;
+      customOg.appendChild(opt);
+      selectEl.appendChild(customOg);
+    }
+  }
+
+  function populateRaceFormsGroupedSelect(selectEl, raceKey, currentFormId, selectedVal, placeholderLabel) {
+    if (!selectEl) return;
+    const sel = String(selectedVal || "").trim();
+    const selLow = sel.toLowerCase();
+    selectEl.innerHTML = `<option value="">${escapeHtml(placeholderLabel)}</option>`;
+    let matched = false;
+
+    const addGroupOpts = (groupLabel, groupKey, formsList) => {
+      const validForms = (formsList || []).filter((pf) => pf && pf.id && pf.id !== currentFormId);
+      if (validForms.length === 0) return;
+      const og = document.createElement("optgroup");
+      og.label = groupLabel;
+      validForms.forEach((pf) => {
+        const canonical = `${groupKey}.${pf.id}`;
+        const opt = document.createElement("option");
+        opt.value = canonical;
+        opt.textContent = `${pf.nome || pf.id} (${canonical})`;
+        if (sel && (selLow === canonical.toLowerCase() || selLow === String(pf.id).toLowerCase())) {
+          opt.selected = true;
+          matched = true;
+        }
+        og.appendChild(opt);
+      });
+      selectEl.appendChild(og);
+    };
+
+    if (raceKey && raceKey !== "universal" && state.catalog?.racas?.[raceKey]) {
+      const trees = state.catalog.racas[raceKey].arvores_de_transformacao || {};
+      Object.entries(trees).forEach(([tKey, tObj]) => {
+        addGroupOpts(`${tObj.arquivo || `${tKey}.json`}`, tKey, tObj.formas || []);
+      });
+    }
+
+    const univ = state.catalog?.formas_universais_e_stack || {};
+    Object.entries(univ).forEach(([gKey, gObj]) => {
+      addGroupOpts(`${tr("Universal", "Universal")} · ${gObj.arquivo || `${gKey}.json`}`, gKey, gObj.formas || []);
+    });
+
+    if (sel && !matched) {
+      const customOg = document.createElement("optgroup");
+      customOg.label = tr("Current / Custom", "Atual / Custom");
+      const opt = document.createElement("option");
+      opt.value = sel;
+      opt.textContent = sel;
+      opt.selected = true;
+      customOg.appendChild(opt);
+      selectEl.appendChild(customOg);
+    }
+  }
+
+  function saveFieldChange(sectionKey, fieldKey, newValue) {
+    if (!state.activeForm) return;
+    if (sectionKey) {
+      state.activeForm[sectionKey] = {
+        ...(state.activeForm[sectionKey] || {}),
+        [fieldKey]: newValue,
+      };
+      if (state.dirtyFields) state.dirtyFields.add(`${sectionKey}.${fieldKey}`);
+    } else {
+      state.activeForm[fieldKey] = newValue;
+      if (state.dirtyFields) state.dirtyFields.add(fieldKey);
+    }
+    state.dirty = true;
+    if (el("statusDirtyPill")) el("statusDirtyPill").style.display = "inline-block";
+    persistFormUpdateToServer();
   }
 
   function renderIncompatibleTags(incompList) {
     const container = el("incompatibleTagsContainer");
+    if (!container) return;
     container.innerHTML = "";
-    incompList.forEach((id) => {
+    const cleanList = (Array.isArray(incompList) ? incompList : [])
+      .map((x) => String(x || "").trim())
+      .filter(Boolean);
+
+    if (cleanList.length === 0) {
+      container.innerHTML = `<span class="text-xs text-muted">${tr("No incompatible forms configured.", "Nenhuma forma incompatível configurada.")}</span>`;
+      return;
+    }
+
+    cleanList.forEach((id) => {
       const tag = document.createElement("span");
       tag.className = "badge";
       tag.style.background = "rgba(244,63,94,0.2)";
@@ -1857,7 +2743,7 @@ function renderTreeAccordion() {
       tag.innerHTML = `<span>${escapeHtml(id)}</span><button type="button" style="background:transparent; border:none; color:#FDA4AF; cursor:pointer; font-size:10px;">x</button>`;
 
       tag.querySelector("button").addEventListener("click", () => {
-        const nextList = incompList.filter((x) => x !== id);
+        const nextList = cleanList.filter((x) => x !== id);
         saveFieldChange("requisitos", "incompativel_com", nextList);
         renderIncompatibleTags(nextList);
       });
@@ -1884,17 +2770,19 @@ function renderTreeAccordion() {
         state.activeTab = tab;
         if (tab === "stats") el("tabPanelStats")?.classList.add("active");
         if (tab === "visual") el("tabPanelVisual")?.classList.add("active");
+        if (tab === "passives") el("tabPanelPassives")?.classList.add("active");
         if (tab === "reqs") el("tabPanelReqs")?.classList.add("active");
       });
     });
 
-    // Inputs change listeners for Tab 1 (Stats & Drains)
+    // Inputs change listeners for Tab 1 (Stats & Drains) + Shared Mastery
     const statsInputs = [
       "inpTp", "inpSkillLvl", "chkBuyMaster", "inpMasterSelect",
       "mult_str", "mult_pwr", "mult_def", "mult_skp", "mult_spd", "mult_atk_spd",
       "mult_stm", "mult_vit", "mult_ene", "dr_ki", "dr_stm", "dr_hp", "dr_stm_hit",
       "dr_stack_mult", "chkStackable", "mst_max", "mst_instant", "mst_hit_dealt",
       "mst_hit_rcv", "mst_passive", "mst_cost_mult", "mst_stat_mult",
+      "mst_share_with", "mst_share_mult",
     ];
 
     statsInputs.forEach((id) => {
@@ -1928,6 +2816,8 @@ function renderTreeAccordion() {
       ["visEye2ColorPicker", "visEye2Hex"],
       ["visLightningColorPicker", "visLightningHex"],
       ["visCloakColorPicker", "visCloakHex"],
+      ["visOutlinePrimaryPicker", "visOutlinePrimaryHex"],
+      ["visOutlineSecondaryPicker", "visOutlineSecondaryHex"],
     ];
 
     colorPairs.forEach(([pickerId, hexId]) => {
@@ -1990,7 +2880,12 @@ function renderTreeAccordion() {
     };
 
     // Visual model selects & checkboxes
-    ["visAuraStyle", "visHairType", "visModelType", "visCustomModel", "visSkinVariantSelect", "visModModelSelect", "visModelScale", "visEmissiveToggle", "visLightningToggle", "visCloakToggle", "visCloakOpacity"].forEach((id) => {
+    [
+      "visAuraStyle", "visHairType", "visModelType", "visCustomModel",
+      "visSkinVariantSelect", "visModModelSelect", "visModelScale",
+      "visEmissiveToggle", "visLightningToggle", "visLightningDensity", "visCloakToggle", "visCloakOpacity",
+      "visOutlineEnabled", "visOutlineThickness", "visOutlineFireIntensity", "visOutlineColorMode",
+    ].forEach((id) => {
       const elem = el(id);
       if (!elem) return;
       elem.addEventListener("input", () => {
@@ -2028,16 +2923,93 @@ function renderTreeAccordion() {
       });
     });
 
-    // Sagas & Requisitos inputs
+    // Sagas & Requisitos inputs (full 2-way binding)
     el("req_saga_select")?.addEventListener("change", (e) => {
       el("req_saga").value = e.target.value;
+      markDirtyByInputId("req_saga");
       syncActiveFormFromDOM();
       persistFormUpdateToServer();
     });
 
     el("req_prev_form_select")?.addEventListener("change", (e) => {
       el("req_prev_form").value = e.target.value;
+      markDirtyByInputId("req_prev_form");
       syncActiveFormFromDOM();
+      persistFormUpdateToServer();
+    });
+
+    [
+      "req_dmz_lvl",
+      "req_lvl_req",
+      "req_saga",
+      "req_prev_form",
+      "req_form_req_type",
+      "req_unlock_mastery",
+      "req_stack_mastery",
+      "req_otherworld_drain",
+      "req_free_mastery",
+    ].forEach((id) => {
+      const inp = el(id);
+      if (!inp) return;
+      inp.addEventListener("change", () => {
+        markDirtyByInputId(id);
+        syncActiveFormFromDOM();
+        persistFormUpdateToServer();
+      });
+    });
+
+    const addIncompatibleFormId = (rawVal) => {
+      const val = String(rawVal || "").trim();
+      if (!val || !state.activeForm) return;
+      const curList = (Array.isArray(state.activeForm.requisitos?.incompativel_com) ? state.activeForm.requisitos.incompativel_com : [])
+        .map((x) => String(x || "").trim())
+        .filter(Boolean);
+      if (!curList.includes(val)) {
+        const nextList = [...curList, val];
+        saveFieldChange("requisitos", "incompativel_com", nextList);
+        renderIncompatibleTags(nextList);
+      }
+    };
+
+    el("req_incompatible_select")?.addEventListener("change", (e) => {
+      if (e.target.value) {
+        addIncompatibleFormId(e.target.value);
+        e.target.value = "";
+      }
+    });
+
+    document.querySelectorAll(".btn-incompat-quick").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        addIncompatibleFormId(btn.dataset.incompatQuick || "ultimate.ultimate");
+      });
+    });
+
+    // Item Costs add button (Tab 3)
+    el("btnAddItemCost")?.addEventListener("click", () => {
+      if (!state.activeForm) return;
+      const costType = el("newItemCostType")?.value === "duracao" ? "duracao" : "ativacao";
+      const itemId = String(el("newItemCostId")?.value || "").trim();
+      if (!itemId) {
+        showToast(tr("Enter an Item ID or tag first.", "Informe o ID ou tag do item primeiro."), true);
+        return;
+      }
+      const numVal = Math.max(1, parseInt(el("newItemCostCount")?.value || "1", 10) || 1);
+      const consumeFlag = Boolean(el("newItemCostConsume")?.checked);
+      const curCustos = {
+        ativacao: Array.isArray(state.activeForm.custos_itens?.ativacao) ? [...state.activeForm.custos_itens.ativacao] : [],
+        duracao: Array.isArray(state.activeForm.custos_itens?.duracao) ? [...state.activeForm.custos_itens.duracao] : [],
+      };
+      if (costType === "duracao") {
+        curCustos.duracao.push({ itemId, durationSeconds: numVal, consume: consumeFlag });
+      } else {
+        curCustos.ativacao.push({ itemId, count: numVal, consume: consumeFlag });
+      }
+      state.activeForm.custos_itens = curCustos;
+      if (state.dirtyFields) state.dirtyFields.add("custos_itens");
+      if (el("newItemCostId")) el("newItemCostId").value = "";
+      renderItemCostsSummary(curCustos);
+      state.dirty = true;
+      if (el("statusDirtyPill")) el("statusDirtyPill").style.display = "inline-block";
       persistFormUpdateToServer();
     });
 
@@ -2052,27 +3024,41 @@ function renderTreeAccordion() {
     });
 
     el("btnThreeFront")?.addEventListener("click", () => {
-      state.three.camera.position.set(0, 19, 58);
-      state.three.controls.target.set(0, 17, 0);
+      const fv = state.three.fittedView || { dist: 56, targetY: 17 };
+      state.three.camera.position.set(0, fv.targetY + fv.dist * 0.04, fv.dist);
+      state.three.controls.target.set(0, fv.targetY, 0);
+      state.three.controls.update();
     });
 
     el("btnThreeBack")?.addEventListener("click", () => {
-      state.three.camera.position.set(0, 19, -58);
-      state.three.controls.target.set(0, 17, 0);
+      const fv = state.three.fittedView || { dist: 56, targetY: 17 };
+      state.three.camera.position.set(0, fv.targetY + fv.dist * 0.04, -fv.dist);
+      state.three.controls.target.set(0, fv.targetY, 0);
+      state.three.controls.update();
     });
 
     el("btnThreeZoomIn")?.addEventListener("click", () => {
-      state.three.camera.position.multiplyScalar(0.85);
+      const target = state.three.controls.target;
+      const offset = state.three.camera.position.clone().sub(target).multiplyScalar(0.84);
+      state.three.camera.position.copy(target).add(offset);
+      state.three.controls.update();
     });
 
     el("btnThreeZoomOut")?.addEventListener("click", () => {
-      state.three.camera.position.multiplyScalar(1.15);
+      const target = state.three.controls.target;
+      const offset = state.three.camera.position.clone().sub(target).multiplyScalar(1.18);
+      state.three.camera.position.copy(target).add(offset);
+      state.three.controls.update();
     });
 
     el("btnThreeReset")?.addEventListener("click", () => {
-      state.three.camera.position.set(20, 21, 52);
-      state.three.controls.target.set(0, 17, 0);
       state.three.characterGroup.rotation.set(0, 0, 0);
+      if (typeof state.three.fitCameraAndAura === "function") {
+        state.three.fitCameraAndAura(true);
+      } else {
+        state.three.camera.position.set(20, 21, 52);
+        state.three.controls.target.set(0, 17, 0);
+      }
     });
 
     const toggleAura = () => {
@@ -2099,10 +3085,11 @@ function renderTreeAccordion() {
     const toggleStaging = () => {
       state.stagingOpen = !state.stagingOpen;
       el("stagingDockDrawer").style.display = state.stagingOpen ? "flex" : "none";
-      el("stagingToggleIcon").textContent = state.stagingOpen ? "Fechar" : "Abrir";
+      if (el("stagingToggleIcon")) {
+        el("stagingToggleIcon").textContent = state.stagingOpen ? "^" : "v";
+      }
     };
     el("btnToggleStagingDock")?.addEventListener("click", toggleStaging);
-    el("dockHeaderToggle")?.addEventListener("click", toggleStaging);
 
     // Stage Cloning / Auto-Scaling / Deletion
     el("btnDuplicateStage")?.addEventListener("click", handleCloneStage);
@@ -2195,6 +3182,7 @@ function renderTreeAccordion() {
     };
 
     state.activeForm.maestria = {
+      ...(state.activeForm.maestria || {}),
       maestria_maxima: parseFloat(el("mst_max")?.value || "100"),
       maestria_transf_instantanea: parseFloat(el("mst_instant")?.value || "40"),
       ganho_golpe_dado: parseFloat(el("mst_hit_dealt")?.value || "0.025"),
@@ -2202,6 +3190,10 @@ function renderTreeAccordion() {
       ganho_passivo_5s: parseFloat(el("mst_passive")?.value || "0.01"),
       mult_custo_maestria_max: parseFloat(el("mst_cost_mult")?.value || "0.75"),
       mult_status_maestria_max: parseFloat(el("mst_stat_mult")?.value || "1.0"),
+      compartilhar_com: el("mst_share_with")
+        ? String(el("mst_share_with").value || "").split(",").map((s) => s.trim()).filter(Boolean)
+        : (state.activeForm.maestria?.compartilhar_com || []),
+      mult_compartilhamento: parseFloat(el("mst_share_mult")?.value || "0"),
     };
 
     const prevVis = state.activeForm.visual || {};
@@ -2222,7 +3214,7 @@ function renderTreeAccordion() {
 
     state.activeForm.visual = {
       ...prevVis,
-      estilo_aura: el("visAuraStyle")?.value || "dragonminez",
+      estilo_aura: el("visAuraStyle")?.value || "dmzultra",
       cor_aura: el("visAuraHex")?.value || "#FFE600",
       cor_cabelo: (el("visHairHex")?.dataset?.userEdited === "1" || prevVis.cor_cabelo) ? (el("visHairHex")?.value || "") : "",
       cor_cabelo_secundaria: el("visSecondaryHairHex")?.value || "",
@@ -2238,6 +3230,7 @@ function renderTreeAccordion() {
       cor_olho_1: (el("visEye1Hex")?.dataset?.userEdited === "1" || prevVis.cor_olho_1) ? (el("visEye1Hex")?.value || "") : "",
       cor_olho_2: (el("visEye2Hex")?.dataset?.userEdited === "1" || prevVis.cor_olho_2) ? (el("visEye2Hex")?.value || "") : "",
       raios: {
+        ativo: Boolean(el("visLightningToggle")?.checked),
         ativado: Boolean(el("visLightningToggle")?.checked),
         cor: el("visLightningHex")?.value || "#38BDF8",
       },
@@ -2246,14 +3239,34 @@ function renderTreeAccordion() {
         cor: el("visCloakHex")?.value || "#FFE600",
         opacidade: parseFloat(el("visCloakOpacity")?.value || "0.45"),
       },
+      outline_shader: el("visOutlineEnabled")
+        ? {
+            ...(prevVis.outline_shader && typeof prevVis.outline_shader === "object" ? prevVis.outline_shader : {}),
+            enabled: Boolean(el("visOutlineEnabled").checked),
+            primaryColor: el("visOutlinePrimaryHex")?.value || "#FFFFFF",
+            secondaryColor: el("visOutlineSecondaryHex")?.value || "#38BDF8",
+            outlineThickness: parseFloat(el("visOutlineThickness")?.value || "1.0"),
+            fireIntensity: parseFloat(el("visOutlineFireIntensity")?.value || "0.5"),
+            colorMode: el("visOutlineColorMode")?.value || "pulse",
+          }
+        : prevVis.outline_shader,
     };
 
+    const prevReqs = state.activeForm.requisitos || {};
     state.activeForm.requisitos = {
-      ...(state.activeForm.requisitos || {}),
+      ...prevReqs,
       nivel_dmz_minimo: parseInt(el("req_dmz_lvl")?.value || "1", 10),
       nivel_requisito: parseInt(el("req_lvl_req")?.value || "0", 10),
       saga: el("req_saga")?.value || "",
       forma_previa: el("req_prev_form")?.value || "",
+      tipo_requisito_forma: el("req_form_req_type")?.value || prevReqs.tipo_requisito_forma || "all",
+      maestria_desbloqueio: parseFloat(el("req_unlock_mastery")?.value || "0"),
+      maestria_stack: parseFloat(el("req_stack_mastery")?.value || "0"),
+      maestria_transf_gratis: parseFloat(el("req_free_mastery")?.value || "0"),
+      dreno_outro_mundo_maestria: parseFloat(el("req_otherworld_drain")?.value || "1.0"),
+      incompativel_com: (Array.isArray(prevReqs.incompativel_com) ? prevReqs.incompativel_com : [])
+        .map((x) => String(x || "").trim())
+        .filter(Boolean),
     };
 
     state.dirty = true;
@@ -2265,8 +3278,11 @@ function renderTreeAccordion() {
 
   function _buildFormUpdatePayload(snap) {
     const formObj = snap.forma || {};
+    const isUniversal = snap.raca === "universal" || snap.raca === "formas_universais_e_stack";
     return {
       ...formObj,
+      escopo: isUniversal ? "universal" : "raca",
+      grupo: isUniversal ? snap.arvore : undefined,
       chave_forma: snap.chave_forma,
       raca: snap.raca,
       arvore: snap.arvore,
@@ -2377,10 +3393,14 @@ function renderTreeAccordion() {
     const list = el("stagingDockList");
     const countBadge = el("stagingBadgeCount");
     const dockBar = el("stagingDockBar");
+    const btnAllocAll = el("btnAllocateAllStaging");
+    const btnClear = el("btnClearStagingDock");
     if (!list || !countBadge) return;
 
     const items = state.stagingDock || [];
     countBadge.textContent = items.length;
+    if (btnAllocAll) btnAllocAll.disabled = items.length === 0;
+    if (btnClear) btnClear.disabled = items.length === 0;
     list.innerHTML = "";
 
     if (items.length === 0) {
@@ -2388,7 +3408,7 @@ function renderTreeAccordion() {
         dockBar.classList.add("empty");
         dockBar.classList.remove("has-items");
       }
-      list.innerHTML = `<div style="text-align:center; padding:4px 8px; color:var(--text-muted); font-size:11px;">A Gaveta de Importados está vazia (0 formas).</div>`;
+      list.innerHTML = `<div style="text-align:center; padding:4px 8px; color:var(--text-muted); font-size:11px;">${tr("Staging Dock is empty (0 forms).", "A Gaveta de Importados está vazia (0 formas).")}</div>`;
       return;
     }
 
@@ -2406,82 +3426,133 @@ function renderTreeAccordion() {
       const hairColor = vis.cor_cabelo || "#FFE600";
       const mults = item.multiplicadores_detalhados || {};
       const multVal = (mults.forca_str || item.multiplicador || 1.0).toFixed(1);
-      const hint = item.origin_hint ? `[${item.origin_hint.race || "?"}/${item.origin_hint.tree || "?"}]` : "";
+      const hintRace = item.origin_hint?.race || "";
+      const hintTree = item.origin_hint?.tree || "";
+      const hint = (hintRace || hintTree) ? `[${hintRace || "?"}/${hintTree || "customforms"}]` : "";
+      const dlId = `stgTreesDl_${idx}`;
 
       card.innerHTML = `
         <div class="staging-item-header">
           <div class="staging-color-chips">
             <span class="color-chip" style="background:${escapeHtml(auraColor)};" title="Aura: ${escapeHtml(auraColor)}"></span>
-            <span class="color-chip" style="background:${escapeHtml(hairColor)};" title="Cabelo: ${escapeHtml(hairColor)}"></span>
+            <span class="color-chip" style="background:${escapeHtml(hairColor)};" title="${tr("Hair", "Cabelo")}: ${escapeHtml(hairColor)}"></span>
           </div>
           <span class="staging-item-name" title="${escapeHtml(item.id)}">${escapeHtml(item.nome || item.id)}</span>
           <span class="badge badge-bp">${multVal}x BP</span>
           <span class="text-xs text-muted">${escapeHtml(hint)}</span>
         </div>
         <div class="staging-item-controls">
-          <select class="select-xs staging-race-select" title="Raça Alvo"></select>
-          <select class="select-xs staging-tree-select" title="Grupo / Árvore Alvo"></select>
-          <button type="button" class="btn btn-xs btn-cyan" data-action="allocate">Alocar</button>
-          <button type="button" class="btn btn-xs btn-danger" data-action="remove" title="Remover da gaveta">x</button>
+          <select class="select-xs staging-race-select" title="${tr("Target Race", "Raça Alvo")}"></select>
+          <input type="text" class="staging-newrace-input" style="display:none;" placeholder="${tr("new_race_id", "id_nova_raca")}" title="${tr("New Race ID / Name", "ID / Nome da Nova Raça")}" />
+          <input type="text" class="staging-tree-input" list="${dlId}" placeholder="customforms.json" title="${tr("Target .json (blank = customforms.json)", ".json alvo (vazio = customforms.json)")}" />
+          <datalist id="${dlId}"></datalist>
+          <button type="button" class="btn btn-xs btn-cyan" data-action="allocate">${tr("Allocate", "Alocar")}</button>
+          <button type="button" class="btn btn-xs btn-danger" data-action="remove" title="${tr("Remove from dock", "Remover da gaveta")}">x</button>
         </div>
       `;
 
-      // Populate target race and tree selects dynamically
       const raceSel = card.querySelector(".staging-race-select");
-      const treeSel = card.querySelector(".staging-tree-select");
-      const defaultRace = item.origin_hint?.race || state.selectedRace || "saiyan";
-      const defaultTree = item.origin_hint?.tree || state.selectedTree || "customforms";
+      const newRaceInp = card.querySelector(".staging-newrace-input");
+      const treeInp = card.querySelector(".staging-tree-input");
+      const treeDl = card.querySelector(`#${dlId}`);
+      const defaultRace = hintRace || (state.selectedRace !== "all" ? state.selectedRace : "saiyan") || "saiyan";
+      const defaultTree = hintTree || "customforms.json";
 
-      if (raceSel && treeSel && state.catalog) {
+      if (raceSel && treeInp && state.catalog) {
+        let hasDefaultRace = false;
         Object.entries(state.catalog.racas || {}).forEach(([rKey, rObj]) => {
           const opt = document.createElement("option");
           opt.value = rKey;
-          opt.textContent = rObj.nome_exibicao || rKey;
-          if (rKey === defaultRace) opt.selected = true;
+          opt.textContent = getRaceDisplayName(rObj, rKey);
+          if (rKey === defaultRace) {
+            opt.selected = true;
+            hasDefaultRace = true;
+          }
           raceSel.appendChild(opt);
         });
+        const univOpt = document.createElement("option");
+        univOpt.value = "universal";
+        univOpt.textContent = tr("Universal & Stack", "Universal & Stack");
+        if (defaultRace === "universal") {
+          univOpt.selected = true;
+          hasDefaultRace = true;
+        }
+        raceSel.appendChild(univOpt);
 
-        const updateTrees = () => {
-          const chosenRace = raceSel.value;
-          treeSel.innerHTML = "";
-          const trees = state.catalog.racas?.[chosenRace]?.arvores_de_transformacao || {};
-          const treeKeys = Object.keys(trees);
-          if (treeKeys.length === 0) {
-            const opt = document.createElement("option");
-            opt.value = "customforms";
-            opt.textContent = "customforms";
-            treeSel.appendChild(opt);
-          } else {
-            treeKeys.forEach((tKey) => {
-              const opt = document.createElement("option");
-              opt.value = tKey;
-              opt.textContent = tKey;
-              if (tKey === defaultTree) opt.selected = true;
-              treeSel.appendChild(opt);
-            });
+        const newRaceOpt = document.createElement("option");
+        newRaceOpt.value = "__new__";
+        newRaceOpt.textContent = tr("+ New Race Tab...", "+ Nova Aba de Raça...");
+        raceSel.appendChild(newRaceOpt);
+
+        if (!hasDefaultRace && hintRace) {
+          raceSel.value = "__new__";
+          if (newRaceInp) {
+            newRaceInp.style.display = "inline-block";
+            newRaceInp.value = hintRace;
           }
+        }
+
+        const updateTreeSuggestions = () => {
+          const chosenRace = raceSel.value;
+          if (newRaceInp) {
+            newRaceInp.style.display = chosenRace === "__new__" ? "inline-block" : "none";
+          }
+          if (!treeDl) return;
+          treeDl.innerHTML = "";
+          const trees = chosenRace === "universal"
+            ? (state.catalog.formas_universais_e_stack || {})
+            : (state.catalog.racas?.[chosenRace]?.arvores_de_transformacao || {});
+          const keys = new Set(["customforms.json"]);
+          Object.entries(trees).forEach(([tKey, tObj]) => {
+            keys.add(tObj.arquivo || `${tKey}.json`);
+          });
+          keys.forEach((fname) => {
+            const opt = document.createElement("option");
+            opt.value = fname;
+            treeDl.appendChild(opt);
+          });
         };
 
-        raceSel.addEventListener("change", updateTrees);
-        updateTrees();
+        treeInp.value = defaultTree.endsWith(".json") ? defaultTree : `${defaultTree}.json`;
+        raceSel.addEventListener("change", updateTreeSuggestions);
+        updateTreeSuggestions();
       }
 
       card.querySelector('[data-action="allocate"]').addEventListener("click", async () => {
-        const rKey = card.querySelector(".staging-race-select")?.value || "saiyan";
-        const tKey = card.querySelector(".staging-tree-select")?.value || "customforms";
+        let rKey = raceSel?.value || "saiyan";
+        let newRaceName = "";
+        if (rKey === "__new__") {
+          const customRaw = String(newRaceInp?.value || "").trim();
+          if (!customRaw) {
+            showToast(tr("Type a new Race ID / Name first!", "Digite o ID / Nome da nova Raça primeiro!"), true);
+            newRaceInp?.focus();
+            return;
+          }
+          rKey = customRaw;
+          newRaceName = customRaw;
+        }
+        const rawTree = String(treeInp?.value || "").trim();
+        const treeFile = rawTree || "customforms.json";
         try {
           const res = await apiPost("/api/staging/allocate", {
             item_index: idx,
             staging_id: item.staging_id || item.id,
             id: item.id,
             race: rKey,
-            tree: tKey,
-            collision_policy: "rename",
+            tree: treeFile.replace(/\.json$/i, ""),
+            tree_filename: treeFile,
+            new_race_name: newRaceName,
+            conflict_strategy: "rename",
           });
           applyServerState(res);
-          showToast(`Forma '${item.nome || item.id}' alocada em ${rKey} / ${tKey}!`);
+          showToast(
+            tr(
+              `Form '${item.nome || item.id}' allocated into ${rKey} / ${treeFile}!`,
+              `Forma '${item.nome || item.id}' alocada em ${rKey} / ${treeFile}!`
+            )
+          );
         } catch (err) {
-          showToast(`Erro ao alocar: ${err.message}`, true);
+          showToast(tr(`Allocate error: ${err.message}`, `Erro ao alocar: ${err.message}`), true);
         }
       });
 
@@ -2494,9 +3565,9 @@ function renderTreeAccordion() {
           });
           state.stagingDock = res.staging_dock || [];
           renderStagingDock();
-          showToast("Item removido da Gaveta!");
+          showToast(tr("Item removed from Staging Dock.", "Item removido da Gaveta!"));
         } catch (err) {
-          showToast(`Erro: ${err.message}`, true);
+          showToast(tr(`Error: ${err.message}`, `Erro: ${err.message}`), true);
         }
       });
 
@@ -2507,20 +3578,25 @@ function renderTreeAccordion() {
   async function refreshDetectedLocations() {
     const list = el("knownLocationsList");
     if (!list) return;
+    list.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">${tr("Scanning for instances and files...", "Procurando instâncias e arquivos...")}</div>`;
     try {
       const res = await apiPost("/api/detect-locations", {});
-      if (!res.ok) return;
-      list.innerHTML = "";
-      const modpacks = res.modpacks || [];
-      const jsons = res.jsons || [];
-      if (modpacks.length === 0 && jsons.length === 0) {
-        list.innerHTML = `<div style="font-size:11.5px; color:var(--text-muted);">Nenhum caminho padrão detectado. Use os botões Procurar abaixo.</div>`;
+      if (!res || !res.ok) {
+        list.innerHTML = `<div style="font-size:11.5px; color:#F59E0B;">${tr("Could not detect folders automatically. Use Browse Folder below.", "Não foi possível detectar pastas automaticamente. Use Procurar Pasta abaixo.")}</div>`;
         return;
       }
+      list.innerHTML = "";
+      const modpacks = res.modpacks || res.detected_modpacks || [];
+      const jsons = res.jsons || res.detected_jsons || [];
+      if (modpacks.length === 0 && jsons.length === 0) {
+        list.innerHTML = `<div style="font-size:11.5px; color:var(--text-muted);">${tr("No DragonMineZ instances found automatically. Use Browse Folder below.", "Nenhuma instância DragonMineZ detectada automaticamente. Use Procurar Pasta abaixo.")}</div>`;
+        return;
+      }
+      const selLabel = tr("Select", "Selecionar");
       modpacks.forEach((mp) => {
         const item = document.createElement("div");
-        item.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#0B0F19; border:1px solid #1E293B; border-radius:4px; padding:4px 8px; margin-bottom:4px; font-size:11px; cursor:pointer;";
-        item.innerHTML = `<span><b>Modpack:</b> ${escapeHtml(mp)}</span><span class="badge badge-emerald">Selecionar</span>`;
+        item.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0B0F19; border:1px solid #1E293B; border-radius:4px; padding:5px 8px; margin-bottom:4px; font-size:11px; cursor:pointer;";
+        item.innerHTML = `<span style="word-break:break-all;"><b>Modpack:</b> ${escapeHtml(mp)}</span><span class="badge badge-emerald" style="flex-shrink:0;">${selLabel}</span>`;
         item.addEventListener("click", () => {
           if (el("inpModpackPath")) el("inpModpackPath").value = mp;
         });
@@ -2528,15 +3604,15 @@ function renderTreeAccordion() {
       });
       jsons.forEach((js) => {
         const item = document.createElement("div");
-        item.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#0B0F19; border:1px solid #1E293B; border-radius:4px; padding:4px 8px; margin-bottom:4px; font-size:11px; cursor:pointer;";
-        item.innerHTML = `<span><b>JSON:</b> ${escapeHtml(js)}</span><span class="badge badge-cyan">Selecionar</span>`;
+        item.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0B0F19; border:1px solid #1E293B; border-radius:4px; padding:5px 8px; margin-bottom:4px; font-size:11px; cursor:pointer;";
+        item.innerHTML = `<span style="word-break:break-all;"><b>JSON:</b> ${escapeHtml(js)}</span><span class="badge badge-cyan" style="flex-shrink:0;">${selLabel}</span>`;
         item.addEventListener("click", () => {
           if (el("inpJsonPath")) el("inpJsonPath").value = js;
         });
         list.appendChild(item);
       });
-    } catch {
-      // Ignore network errors in path detection
+    } catch (err) {
+      list.innerHTML = `<div style="font-size:11.5px; color:#F43F5E;">${tr("Scan failed:", "Falha ao escanear:")} ${escapeHtml(err?.message || "Unknown error")}</div>`;
     }
   }
 
@@ -2736,15 +3812,29 @@ function renderTreeAccordion() {
       el("exportModal").style.display = "flex";
     };
     el("btnExportSelective")?.addEventListener("click", openExportModal);
-    el("exportShareBtn")?.addEventListener("click", openExportModal);
     el("btnCloseExportHeader")?.addEventListener("click", () => (el("exportModal").style.display = "none"));
     el("btnCopyExportClipboard")?.addEventListener("click", handleCopyExport);
     el("btnSaveExportJson")?.addEventListener("click", handleSaveExportFile);
 
-    // Import Staging / Dedicated Modal
+    // Import Staging / Verification & Granular Merge Modal
     el("btnImportStaging")?.addEventListener("click", openImportModal);
-    el("importDockBtn")?.addEventListener("click", openImportModal);
     bindImportModal();
+
+    // Staging Dock Bulk Actions: Allocate All & Clear Dock
+    el("btnAllocateAllStaging")?.addEventListener("click", openAllocateAllModal);
+    bindAllocateAllModal();
+    el("btnClearStagingDock")?.addEventListener("click", async () => {
+      if (!state.stagingDock || state.stagingDock.length === 0) return;
+      if (!confirm(tr(`Clear all ${state.stagingDock.length} staged form(s) from the dock?`, `Limpar todas as ${state.stagingDock.length} forma(s) da Gaveta?`))) return;
+      try {
+        const res = await apiPost("/api/staging/clear", {});
+        state.stagingDock = res.staging_dock || [];
+        renderStagingDock();
+        showToast(tr("Staging Dock cleared!", "Gaveta limpa com sucesso!"));
+      } catch (err) {
+        showToast(tr(`Clear dock error: ${err.message}`, `Erro ao limpar gaveta: ${err.message}`), true);
+      }
+    });
 
     // Move form button in inspector
     el("btnConfirmMoveForm")?.addEventListener("click", handleMoveForm);
@@ -2758,14 +3848,14 @@ function renderTreeAccordion() {
     el("btnOpenBackupsFolder")?.addEventListener("click", openBackupsFolder);
     el("btnOpenBackupsDirSettings")?.addEventListener("click", openBackupsFolder);
     el("btnRestoreOriginalModpack")?.addEventListener("click", async () => {
-      if (!confirm("Deseja restaurar o modpack para o seu estado original (antes das edições do KiForge) e regenerar os hashes .dmzultra_hash?")) return;
+      if (!confirm(tr("Restore modpack to its original state (before Capsule Studio edits) and regenerate .dmzultra_hash?", "Deseja restaurar o modpack para o estado original (antes das edições do Capsule Studio) e regenerar .dmzultra_hash?"))) return;
       try {
         const res = await apiPost("/api/backups/restore", {});
         el("settingsModal").style.display = "none";
         applyServerState(res);
-        showToast(`Modpack original restaurado (${res.arquivos_restaurados || 0} arquivos)!`);
+        showToast(tr(`Original modpack restored (${res.arquivos_restaurados || 0} files)!`, `Modpack original restaurado (${res.arquivos_restaurados || 0} arquivos)!`));
       } catch (err) {
-        showToast(`Erro ao restaurar original: ${err.message}`, true);
+        showToast(tr(`Restore error: ${err.message}`, `Erro ao restaurar original: ${err.message}`), true);
       }
     });
 
@@ -2778,9 +3868,8 @@ function renderTreeAccordion() {
       await refreshDetectedLocations();
     };
     el("btnOpenSettings")?.addEventListener("click", openSettingsModal);
-    el("openConfigBtn")?.addEventListener("click", openSettingsModal);
     el("btnChooseFolderSidebar")?.addEventListener("click", openSettingsModal);
-    el("chooseConfigQuickBtn")?.addEventListener("click", openSettingsModal);
+    el("btnRescanLocations")?.addEventListener("click", refreshDetectedLocations);
     el("btnHeaderCloseSettings")?.addEventListener("click", () => (el("settingsModal").style.display = "none"));
     el("btnCloseSettings")?.addEventListener("click", () => (el("settingsModal").style.display = "none"));
     el("btnBrowseFolder")?.addEventListener("click", async () => {
@@ -2879,7 +3968,7 @@ function renderTreeAccordion() {
     Object.values(state.catalog.racas || {}).forEach((r) => {
       const opt = document.createElement("option");
       opt.value = r.id_raca;
-      opt.textContent = r.nome_exibicao;
+      opt.textContent = getRaceDisplayName(r, r.id_raca);
       rSel.appendChild(opt);
     });
 
@@ -2900,15 +3989,8 @@ function renderTreeAccordion() {
     rSel.onchange = updateTrees;
     updateTrees();
 
-    // Sagas dropdown
-    const sSel = el("wzSagaSelect");
-    sSel.innerHTML = `<option value="">— Nenhuma saga exigida —</option>`;
-    (state.catalog.opcoes_sagas || []).forEach((s) => {
-      const opt = document.createElement("option");
-      opt.value = s.id;
-      opt.textContent = `${s.categoria}: ${s.nome}`;
-      sSel.appendChild(opt);
-    });
+    // Sagas dropdown (grouped by saga with every quest)
+    populateSagaSelectWithQuests(el("wzSagaSelect"), "");
   }
 
   function renderDiffTable(diff) {
@@ -2920,10 +4002,13 @@ function renderTreeAccordion() {
     const deleted = diff.deleted || [];
 
     const total = added.length + modified.length + deleted.length;
-    el("diffStatsCount").textContent = `${total} alterações detectadas: ${added.length} novas, ${modified.length} modificadas, ${deleted.length} excluídas`;
+    el("diffStatsCount").textContent = tr(
+      `${total} changes detected: ${added.length} added, ${modified.length} modified, ${deleted.length} deleted`,
+      `${total} alterações detectadas: ${added.length} novas, ${modified.length} modificadas, ${deleted.length} excluídas`
+    );
 
     if (total === 0) {
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-muted);">Nenhuma alteração detectada em relação ao modpack lido do disco.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:var(--text-muted);">${tr("No changes detected compared to the modpack on disk.", "Nenhuma alteração detectada em relação ao modpack lido do disco.")}</td></tr>`;
       return;
     }
 
@@ -3221,7 +4306,7 @@ function populateReorderList() {
       rHeader.innerHTML = `
         <label style="display:flex; align-items:center; gap:6px; font-weight:700; color:#F8FAFC; cursor:pointer;">
           <input type="checkbox" class="export-chk export-race-chk" data-race="${rKey}" checked />
-          <span>${escapeHtml(rObj.nome_exibicao)}</span>
+          <span>${escapeHtml(getRaceDisplayName(rObj, rKey))}</span>
           <span class="badge" style="background:#1E293B; font-size:9.5px;">${rFormCount}</span>
         </label>
         <button type="button" class="btn btn-xs export-toggle-btn" style="padding:1px 6px;">v</button>
@@ -3298,7 +4383,10 @@ function populateReorderList() {
       const checkedForms = container.querySelectorAll(".export-form-chk:checked");
       const countEl = el("exportSelectedCount");
       if (countEl) {
-        countEl.textContent = `${checkedForms.length} de ${totalPossible} formas selecionadas`;
+        countEl.textContent = tr(
+          `${checkedForms.length} of ${totalPossible} forms selected`,
+          `${checkedForms.length} de ${totalPossible} formas selecionadas`
+        );
       }
     }
 
@@ -3403,7 +4491,7 @@ function populateReorderList() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kiforge_export_${Date.now()}.json`;
+      a.download = `capsule_studio_export_${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("Arquivo JSON exportado!");
@@ -3413,24 +4501,96 @@ function populateReorderList() {
     }
   }
 
-  // ==================== DEDICATED IMPORT MODAL (FILE / TEXT) ====================
+  // ==================== DEDICATED SMART IMPORT MODAL (VERIFY + GRANULAR MERGE) & ALLOCATE ALL ====================
+
+  function _applyMergePresetCheckboxes(selector, presetName) {
+    const chks = document.querySelectorAll(selector);
+    chks.forEach((chk) => {
+      const sec = chk.dataset.section;
+      if (presetName === "all") {
+        chk.checked = true;
+      } else if (presetName === "stats_only") {
+        chk.checked = sec === "stats" || sec === "progression" || sec === "drains_mastery";
+      } else if (presetName === "visual_only") {
+        chk.checked = sec === "visual";
+      }
+    });
+  }
+
+  function _collectMergeSections(selector) {
+    const out = {};
+    document.querySelectorAll(selector).forEach((chk) => {
+      if (chk.dataset.section) out[chk.dataset.section] = Boolean(chk.checked);
+    });
+    return out;
+  }
+
+  function _populateRaceSelectWithNewOption(selectEl, includeKeepOrigin = false) {
+    if (!selectEl) return;
+    selectEl.innerHTML = "";
+    if (includeKeepOrigin) {
+      const keepOpt = document.createElement("option");
+      keepOpt.value = "";
+      keepOpt.textContent = tr("— Keep Original Race IDs from File —", "— Manter IDs Originais das Raças do Arquivo —");
+      selectEl.appendChild(keepOpt);
+    }
+    Object.entries(state.catalog?.racas || {}).forEach(([rKey, rObj]) => {
+      const opt = document.createElement("option");
+      opt.value = rKey;
+      opt.textContent = getRaceDisplayName(rObj, rKey);
+      selectEl.appendChild(opt);
+    });
+    const univOpt = document.createElement("option");
+    univOpt.value = "universal";
+    univOpt.textContent = tr("Universal & Stack Forms", "Formas Universais & Stack");
+    selectEl.appendChild(univOpt);
+    const newOpt = document.createElement("option");
+    newOpt.value = "__new__";
+    newOpt.textContent = tr("+ Create New Race Tab...", "+ Criar Nova Aba de Raça...");
+    selectEl.appendChild(newOpt);
+  }
+
+  let _lastImportAnalysis = null;
 
   function openImportModal() {
     const m = el("importModal");
     if (!m) return;
     m.style.display = "flex";
+    _lastImportAnalysis = null;
     if (el("importJsonTextarea")) el("importJsonTextarea").value = "";
     if (el("importFileInput")) el("importFileInput").value = "";
     if (el("importFileNameDisplay")) {
       el("importFileNameDisplay").style.display = "none";
       el("importFileNameDisplay").textContent = "";
     }
-    if (el("importSummaryBox")) {
-      el("importSummaryBox").style.display = "none";
-      el("importSummaryBox").innerHTML = "";
-    }
+    if (el("importVerifyPanel")) el("importVerifyPanel").style.display = "none";
+    if (el("importSummaryBox")) el("importSummaryBox").innerHTML = "";
     if (el("importParseStatus")) el("importParseStatus").textContent = "";
     if (el("btnConfirmImport")) el("btnConfirmImport").disabled = true;
+    if (el("importScopeSelect")) el("importScopeSelect").value = "all";
+    if (el("importDestSelect")) el("importDestSelect").value = "staging";
+    if (el("importConflictMode")) el("importConflictMode").value = "merge";
+    if (el("importTargetTreeInput")) el("importTargetTreeInput").value = "";
+    if (el("importNewRaceName")) el("importNewRaceName").value = "";
+    if (el("importNewRaceWrap")) el("importNewRaceWrap").style.display = "none";
+    _populateRaceSelectWithNewOption(el("importTargetRaceOverride"), true);
+    _applyMergePresetCheckboxes(".imp-merge-chk", "all");
+    updateImportOptionsVisibility();
+  }
+
+  function updateImportOptionsVisibility() {
+    const scope = el("importScopeSelect")?.value || "all";
+    const dest = el("importDestSelect")?.value || "staging";
+    const conflict = el("importConflictMode")?.value || "merge";
+    const directBox = el("importDirectOptionsBox");
+    const mergeWrap = el("importMergeSectionsWrap");
+    const raceOver = el("importTargetRaceOverride")?.value || "";
+    const newRaceWrap = el("importNewRaceWrap");
+
+    const showDirect = dest === "direct" || scope === "races_only";
+    if (directBox) directBox.style.display = showDirect ? "block" : "none";
+    if (mergeWrap) mergeWrap.style.display = conflict === "merge" ? "block" : "none";
+    if (newRaceWrap) newRaceWrap.style.display = raceOver === "__new__" ? "block" : "none";
   }
 
   function bindImportModal() {
@@ -3438,7 +4598,12 @@ function populateReorderList() {
     const fileInput = el("importFileInput");
     if (!dropZone || !fileInput) return;
 
-    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("click", (e) => {
+      if (e.target === fileInput) return;
+      fileInput.click();
+    });
+
+    fileInput.addEventListener("click", (e) => e.stopPropagation());
 
     fileInput.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
@@ -3463,9 +4628,26 @@ function populateReorderList() {
       if (file) handleImportFile(file);
     });
 
+    let importPreviewTimer = null;
+    el("importJsonTextarea")?.addEventListener("input", () => {
+      clearTimeout(importPreviewTimer);
+      importPreviewTimer = setTimeout(() => {
+        parseAndPreviewImportText(el("importJsonTextarea")?.value || "");
+      }, 240);
+    });
+
     el("btnParseImportJson")?.addEventListener("click", () => {
-      const text = el("importJsonTextarea")?.value || "";
-      parseAndPreviewImportText(text);
+      parseAndPreviewImportText(el("importJsonTextarea")?.value || "");
+    });
+
+    ["importScopeSelect", "importDestSelect", "importConflictMode", "importTargetRaceOverride"].forEach((id) => {
+      el(id)?.addEventListener("change", updateImportOptionsVisibility);
+    });
+
+    document.querySelectorAll(".import-merge-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        _applyMergePresetCheckboxes(".imp-merge-chk", btn.dataset.preset || "all");
+      });
     });
 
     el("btnCloseImportHeader")?.addEventListener("click", () => {
@@ -3476,26 +4658,74 @@ function populateReorderList() {
     });
 
     el("btnConfirmImport")?.addEventListener("click", async () => {
-      const rawText = el("importJsonTextarea")?.value || "";
-      if (!rawText.trim()) return;
+      const rawText = String(el("importJsonTextarea")?.value || "").replace(/^\uFEFF/, "").trim();
+      if (!rawText) return;
+      const scope = el("importScopeSelect")?.value || "all";
+      const dest = scope === "races_only" ? "direct" : (el("importDestSelect")?.value || "staging");
+      const conflictMode = el("importConflictMode")?.value || "merge";
+      let raceOverride = el("importTargetRaceOverride")?.value || "";
+      let newRaceName = "";
+      if (raceOverride === "__new__") {
+        newRaceName = String(el("importNewRaceName")?.value || "").trim();
+        if (!newRaceName) {
+          showToast(tr("Enter the new Race ID / Name first!", "Informe o ID / Nome da nova Raça primeiro!"), true);
+          el("importNewRaceName")?.focus();
+          return;
+        }
+        raceOverride = newRaceName;
+      }
+
+      const options = {
+        import_scope: scope,
+        destination: dest,
+        conflict_mode: conflictMode,
+        merge_sections: _collectMergeSections(".imp-merge-chk"),
+        create_missing_races: Boolean(el("chkImportCreateMissingRaces")?.checked ?? true),
+        target_race_override: raceOverride,
+        new_race_name: newRaceName,
+        default_tree_filename: String(el("importTargetTreeInput")?.value || "").trim() || "customforms.json",
+      };
+
       try {
-        const res = await apiPost("/api/staging/import", { raw_text: rawText });
+        let reqPayload;
+        try {
+          reqPayload = { data: JSON.parse(rawText), options };
+        } catch {
+          reqPayload = { raw_text: rawText, options };
+        }
+        const res = await apiPost("/api/import/execute", reqPayload);
         el("importModal").style.display = "none";
-        state.stagingDock = res.staging_dock || [];
-        renderStagingDock();
-        state.stagingOpen = true;
-        const drawer = el("stagingDockDrawer");
-        if (drawer) drawer.style.display = "flex";
-        showToast(`${res.imported_count || 1} forma(s) importada(s) para a Gaveta!`);
+        applyServerState(res);
+        const s = res.import_summary || {};
+        if ((s.forms_staged || 0) > 0) {
+          state.stagingOpen = true;
+          const drawer = el("stagingDockDrawer");
+          if (drawer) drawer.style.display = "flex";
+          if (el("stagingToggleIcon")) el("stagingToggleIcon").textContent = "^";
+        }
+        const parts = [];
+        if (s.races_created) parts.push(tr(`${s.races_created} new race(s)`, `${s.races_created} nova(s) raça(s)`));
+        if (s.races_merged) parts.push(tr(`${s.races_merged} race(s) updated`, `${s.races_merged} raça(s) atualizada(s)`));
+        if (s.forms_staged) parts.push(tr(`${s.forms_staged} staged in dock`, `${s.forms_staged} na Gaveta`));
+        if (s.forms_added) parts.push(tr(`${s.forms_added} form(s) added`, `${s.forms_added} forma(s) adicionada(s)`));
+        if (s.forms_merged) parts.push(tr(`${s.forms_merged} merged`, `${s.forms_merged} mesclada(s)`));
+        if (s.forms_overwritten) parts.push(tr(`${s.forms_overwritten} overwritten`, `${s.forms_overwritten} sobrescrita(s)`));
+        if (s.forms_renamed) parts.push(tr(`${s.forms_renamed} renamed`, `${s.forms_renamed} renomeada(s)`));
+        if (s.forms_skipped) parts.push(tr(`${s.forms_skipped} ignored`, `${s.forms_skipped} ignorada(s)`));
+        showToast(
+          parts.length > 0
+            ? `${tr("Import complete:", "Importação concluída:")} ${parts.join(" · ")}`
+            : tr("Import processed.", "Importação processada.")
+        );
       } catch (err) {
-        showToast(`Erro ao importar: ${err.message}`, true);
+        showToast(tr(`Import error: ${err.message}`, `Erro ao importar: ${err.message}`), true);
       }
     });
   }
 
   function handleImportFile(file) {
-    if (!file.name.endsWith(".json")) {
-      showToast("Por favor selecione um arquivo .json!", true);
+    if (!file.name.toLowerCase().endsWith(".json")) {
+      showToast(tr("Please select a .json file!", "Por favor selecione um arquivo .json!"), true);
       return;
     }
     const nameDisp = el("importFileNameDisplay");
@@ -3505,71 +4735,204 @@ function populateReorderList() {
     }
     const reader = new FileReader();
     reader.onload = (e) => {
-      const text = e.target.result;
+      const text = String(e.target.result || "").replace(/^\uFEFF/, "");
       if (el("importJsonTextarea")) el("importJsonTextarea").value = text;
       parseAndPreviewImportText(text);
     };
-    reader.readAsText(file);
+    reader.readAsText(file, "UTF-8");
   }
 
-  function parseAndPreviewImportText(rawText) {
+  async function parseAndPreviewImportText(rawText) {
+    const verifyPanel = el("importVerifyPanel");
+    const countersBox = el("importVerifyCounters");
     const summaryBox = el("importSummaryBox");
     const statusSpan = el("importParseStatus");
     const confirmBtn = el("btnConfirmImport");
-    if (!rawText.trim()) {
-      if (statusSpan) statusSpan.textContent = "Cole ou selecione um JSON primeiro.";
+    const cleanText = String(rawText || "").replace(/^\uFEFF/, "").trim();
+
+    if (!cleanText) {
+      if (statusSpan) statusSpan.textContent = tr("Paste or select a JSON file first.", "Cole ou selecione um JSON primeiro.");
+      if (verifyPanel) verifyPanel.style.display = "none";
       if (confirmBtn) confirmBtn.disabled = true;
       return;
     }
+
+    let parsed;
     try {
-      const parsed = JSON.parse(rawText);
-      let detectedCount = 0;
-      let detectedRaces = 0;
-      let detectedGroups = 0;
-      const previewItems = [];
-
-      if (parsed.racas && typeof parsed.racas === "object") {
-        detectedRaces = Object.keys(parsed.racas).length;
-        Object.entries(parsed.racas).forEach(([rKey, rVal]) => {
-          const trees = rVal.arvores_de_transformacao || {};
-          detectedGroups += Object.keys(trees).length;
-          Object.entries(trees).forEach(([tKey, tVal]) => {
-            (tVal.formas || []).forEach((f) => {
-              detectedCount++;
-              previewItems.push(`${f.nome || f.id} (${rKey} · ${tKey})`);
-            });
-          });
-        });
-      } else if (parsed.formas && Array.isArray(parsed.formas)) {
-        detectedGroups = 1;
-        detectedCount = parsed.formas.length;
-        parsed.formas.forEach((f) => previewItems.push(f.nome || f.id || "Forma"));
-      } else if (parsed.id || parsed.nome) {
-        detectedCount = 1;
-        previewItems.push(parsed.nome || parsed.id);
-      }
-
-      if (detectedCount > 0) {
-        if (statusSpan) statusSpan.innerHTML = `<span style="color:#10B981; font-weight:600;">${detectedCount} forma(s) detectada(s)!</span>`;
-        if (summaryBox) {
-          summaryBox.style.display = "block";
-          summaryBox.innerHTML = `
-            <div style="font-weight:700; color:#38BDF8; margin-bottom:6px;">Resumo: ${detectedCount} forma(s) em ${detectedGroups} grupo(s)</div>
-            <ul style="margin:0; padding-left:18px; font-size:11px; color:#CBD5E1;">
-              ${previewItems.slice(0, 15).map((it) => `<li>${escapeHtml(it)}</li>`).join("")}
-              ${previewItems.length > 15 ? `<li>...e mais ${previewItems.length - 15} forma(s)</li>` : ""}
-            </ul>
-          `;
-        }
-        if (confirmBtn) confirmBtn.disabled = false;
-      } else {
-        if (statusSpan) statusSpan.innerHTML = `<span style="color:#F59E0B;">Nenhuma transformação reconhecida na estrutura JSON.</span>`;
-        if (confirmBtn) confirmBtn.disabled = true;
-      }
+      parsed = JSON.parse(cleanText);
     } catch (err) {
-      if (statusSpan) statusSpan.innerHTML = `<span style="color:#EF4444;">Erro de sintaxe JSON: ${escapeHtml(err.message)}</span>`;
+      if (statusSpan) {
+        statusSpan.innerHTML = `<span style="color:#EF4444;">${tr("JSON syntax error:", "Erro de sintaxe JSON:")} ${escapeHtml(err.message)}</span>`;
+      }
+      if (verifyPanel) verifyPanel.style.display = "none";
+      if (confirmBtn) confirmBtn.disabled = true;
+      return;
+    }
+
+    try {
+      const analysis = await apiPost("/api/import/analyze", { data: parsed });
+      _lastImportAnalysis = analysis;
+      const totalItems = (analysis.total_races || 0) + (analysis.total_forms || 0);
+      if (totalItems === 0) {
+        if (statusSpan) {
+          statusSpan.innerHTML = `<span style="color:#F59E0B;">${tr("No races or transformations recognized in JSON.", "Nenhuma raça ou transformação reconhecida no JSON.")}</span>`;
+        }
+        if (verifyPanel) verifyPanel.style.display = "none";
+        if (confirmBtn) confirmBtn.disabled = true;
+        return;
+      }
+
+      const rNew = analysis.races_new || [];
+      const rExist = analysis.races_existing || [];
+      const fNew = analysis.forms_new || [];
+      const fConf = analysis.forms_conflicts || [];
+
+      if (statusSpan) {
+        statusSpan.innerHTML = `<span style="color:#10B981; font-weight:600;">${tr(
+          `Verified: ${analysis.total_races} race(s), ${analysis.total_forms} form(s)`,
+          `Verificado: ${analysis.total_races} raça(s), ${analysis.total_forms} forma(s)`
+        )}</span>`;
+      }
+
+      if (countersBox) {
+        countersBox.innerHTML = `
+          <span class="verify-pill new-race">${rNew.length} ${tr("New Race(s)", "Nova(s) Raça(s)")}</span>
+          <span class="verify-pill exist-race">${rExist.length} ${tr("Existing Race(s)", "Raça(s) Existente(s)")}</span>
+          <span class="verify-pill new-form">${fNew.length} ${tr("New Form(s)", "Nova(s) Forma(s)")}</span>
+          <span class="verify-pill conflict">${fConf.length} ${tr("ID Conflict(s)", "Conflito(s) de ID")}</span>
+        `;
+      }
+
+      if (summaryBox) {
+        const lines = [];
+        rNew.slice(0, 8).forEach((r) => {
+          lines.push(`<div><span style="color:#34D399; font-weight:700;">[+ ${tr("NEW RACE", "NOVA RAÇA")}]</span> <b>${escapeHtml(r.id_raca)}</b> — ${escapeHtml(state.language === "pt" ? r.nome_exibicao : r.nome_exibicao_en)} (${r.total_formas} ${tr("forms", "formas")})</div>`);
+        });
+        rExist.slice(0, 6).forEach((r) => {
+          lines.push(`<div><span style="color:#38BDF8; font-weight:700;">[= ${tr("RACE", "RAÇA")}]</span> <b>${escapeHtml(r.id_raca)}</b> (${r.total_formas} ${tr("forms", "formas")})</div>`);
+        });
+        fConf.slice(0, 8).forEach((f) => {
+          lines.push(`<div><span style="color:#FCD34D; font-weight:700;">[! ${tr("CONFLICT", "CONFLITO")}]</span> <b>${escapeHtml(f.nome)}</b> <code>${escapeHtml(f.race || "?")}/${escapeHtml(f.tree)}.json :: ${escapeHtml(f.id)}</code> (${escapeHtml(f.existing_bp)} -&gt; ${escapeHtml(f.incoming_bp)})</div>`);
+        });
+        fNew.slice(0, 8).forEach((f) => {
+          lines.push(`<div><span style="color:#C4B5FD; font-weight:700;">[+ ${tr("FORM", "FORMA")}]</span> ${escapeHtml(f.nome)} <code>${escapeHtml(f.race || "?")}/${escapeHtml(f.tree)}.json :: ${escapeHtml(f.id)}</code></div>`);
+        });
+        const shown = Math.min(rNew.length, 8) + Math.min(rExist.length, 6) + Math.min(fConf.length, 8) + Math.min(fNew.length, 8);
+        const totalLines = rNew.length + rExist.length + fConf.length + fNew.length;
+        if (totalLines > shown) {
+          lines.push(`<div class="text-muted">...${tr(`and ${totalLines - shown} more item(s)`, `e mais ${totalLines - shown} item(ns)`)}</div>`);
+        }
+        summaryBox.innerHTML = lines.join("");
+      }
+
+      // Smart default: if races or conflicts exist, suggest Direct Apply / Merge so user immediately sees granular merge controls
+      if ((fConf.length > 0 || rNew.length > 0) && el("importDestSelect")) {
+        el("importDestSelect").value = "direct";
+      }
+      if (verifyPanel) verifyPanel.style.display = "flex";
+      updateImportOptionsVisibility();
+      if (confirmBtn) confirmBtn.disabled = false;
+    } catch (err) {
+      if (statusSpan) {
+        statusSpan.innerHTML = `<span style="color:#EF4444;">${tr("Analysis error:", "Erro na análise:")} ${escapeHtml(err.message)}</span>`;
+      }
+      if (verifyPanel) verifyPanel.style.display = "none";
       if (confirmBtn) confirmBtn.disabled = true;
     }
+  }
+
+  function openAllocateAllModal() {
+    const m = el("allocateAllModal");
+    if (!m) return;
+    const count = (state.stagingDock || []).length;
+    if (count === 0) {
+      showToast(tr("Staging Dock is empty.", "A Gaveta está vazia."), true);
+      return;
+    }
+    if (el("allocAllSummaryBanner")) {
+      el("allocAllSummaryBanner").textContent = tr(
+        `${count} form(s) ready in Staging Dock`,
+        `${count} forma(s) prontas na Gaveta`
+      );
+    }
+    _populateRaceSelectWithNewOption(el("allocAllRaceSelect"), false);
+    if (el("allocAllTreeFilename")) el("allocAllTreeFilename").value = "";
+    if (el("allocAllNewRaceInput")) el("allocAllNewRaceInput").value = "";
+    if (el("allocAllConflictSelect")) el("allocAllConflictSelect").value = "merge";
+    const preserveRadio = document.querySelector('input[name="allocAllMode"][value="preserve_origin"]');
+    if (preserveRadio) preserveRadio.checked = true;
+    _applyMergePresetCheckboxes(".alloc-merge-chk", "all");
+    updateAllocateAllVisibility();
+    m.style.display = "flex";
+  }
+
+  function updateAllocateAllVisibility() {
+    const mode = document.querySelector('input[name="allocAllMode"]:checked')?.value || "preserve_origin";
+    const conflict = el("allocAllConflictSelect")?.value || "merge";
+    const raceVal = el("allocAllRaceSelect")?.value || "";
+    if (el("allocAllOriginOpts")) el("allocAllOriginOpts").style.display = mode === "preserve_origin" ? "block" : "none";
+    if (el("allocAllSingleOpts")) el("allocAllSingleOpts").style.display = mode === "single_target" ? "block" : "none";
+    if (el("allocAllNewRaceWrap")) el("allocAllNewRaceWrap").style.display = (mode === "single_target" && raceVal === "__new__") ? "block" : "none";
+    if (el("allocAllMergeSectionsWrap")) el("allocAllMergeSectionsWrap").style.display = conflict === "merge" ? "block" : "none";
+  }
+
+  function bindAllocateAllModal() {
+    el("btnCloseAllocAllHeader")?.addEventListener("click", () => {
+      if (el("allocateAllModal")) el("allocateAllModal").style.display = "none";
+    });
+    el("btnCancelAllocAll")?.addEventListener("click", () => {
+      if (el("allocateAllModal")) el("allocateAllModal").style.display = "none";
+    });
+    document.querySelectorAll('input[name="allocAllMode"]').forEach((r) => {
+      r.addEventListener("change", updateAllocateAllVisibility);
+    });
+    el("allocAllRaceSelect")?.addEventListener("change", updateAllocateAllVisibility);
+    el("allocAllConflictSelect")?.addEventListener("change", updateAllocateAllVisibility);
+    document.querySelectorAll(".alloc-merge-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        _applyMergePresetCheckboxes(".alloc-merge-chk", btn.dataset.preset || "all");
+      });
+    });
+
+    el("btnConfirmAllocAll")?.addEventListener("click", async () => {
+      const mode = document.querySelector('input[name="allocAllMode"]:checked')?.value || "preserve_origin";
+      const conflictStrategy = el("allocAllConflictSelect")?.value || "merge";
+      let targetRace = el("allocAllRaceSelect")?.value || "saiyan";
+      let newRaceName = "";
+      if (mode === "single_target" && targetRace === "__new__") {
+        newRaceName = String(el("allocAllNewRaceInput")?.value || "").trim();
+        if (!newRaceName) {
+          showToast(tr("Enter the new Race ID / Name first!", "Digite o ID / Nome da nova Raça primeiro!"), true);
+          el("allocAllNewRaceInput")?.focus();
+          return;
+        }
+        targetRace = newRaceName;
+      }
+      const treeFile = String(el("allocAllTreeFilename")?.value || "").trim() || "customforms.json";
+
+      try {
+        const res = await apiPost("/api/staging/allocate-all", {
+          target_mode: mode,
+          target_race: targetRace,
+          new_race_name: newRaceName,
+          tree_filename: treeFile,
+          create_missing_races: Boolean(el("chkAllocCreateMissingRaces")?.checked ?? true),
+          conflict_strategy: conflictStrategy,
+          merge_sections: _collectMergeSections(".alloc-merge-chk"),
+        });
+        if (el("allocateAllModal")) el("allocateAllModal").style.display = "none";
+        applyServerState(res);
+        const s = res.allocate_all_summary || {};
+        showToast(
+          tr(
+            `Allocated all: ${s.allocated || 0} new, ${s.merged || 0} merged, ${s.overwritten || 0} overwritten, ${s.skipped || 0} skipped, ${s.races_created || 0} race(s) created!`,
+            `Tudo alocado: ${s.allocated || 0} novas, ${s.merged || 0} mescladas, ${s.overwritten || 0} sobrescritas, ${s.skipped || 0} ignoradas, ${s.races_created || 0} raça(s) criada(s)!`
+          )
+        );
+      } catch (err) {
+        showToast(tr(`Allocate All error: ${err.message}`, `Erro ao alocar tudo: ${err.message}`), true);
+      }
+    });
   }
 
   async function openBackupsFolder() {
@@ -3587,22 +4950,22 @@ function populateReorderList() {
 
   async function reloadAddonsTable(force = false) {
     const tbody = el("addonsTableBody");
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-muted);">Escanear pasta mods...</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-muted);">${tr("Scanning mods folder...", "Escaneando pasta mods...")}</td></tr>`;
     try {
       const res = await apiGet(`/api/addons?force=${force ? "1" : "0"}`);
       const addons = res.addons || [];
       tbody.innerHTML = "";
 
       if (addons.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-muted);">Nenhum mod DMZ encontrado na pasta mods.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-muted);">${tr("No supported DMZ reference mods found in mods folder.", "Nenhum mod DMZ de referência encontrado na pasta mods.")}</td></tr>`;
         return;
       }
 
       addons.forEach((add) => {
         const row = document.createElement("tr");
         const statusBadge = add.enabled
-          ? `<span class="badge" style="background:#10B981; color:#FFF;">Ativado</span>`
-          : `<span class="badge" style="background:#64748B; color:#FFF;">Desativado (.disabled)</span>`;
+          ? `<span class="badge" style="background:#10B981; color:#FFF;">${tr("Enabled", "Ativado")}</span>`
+          : `<span class="badge" style="background:#64748B; color:#FFF;">${tr("Disabled (.disabled)", "Desativado (.disabled)")}</span>`;
 
         row.innerHTML = `
           <td>${statusBadge}</td>
@@ -3614,7 +4977,7 @@ function populateReorderList() {
         `;
 
         row.style.cursor = "pointer";
-        row.title = "Clique para alternar (ativar/desativar)";
+        row.title = tr("Click to toggle (enable / disable)", "Clique para alternar (ativar/desativar)");
         row.addEventListener("click", async () => {
           try {
             await apiPost("/api/addons/toggle", {
@@ -3622,17 +4985,498 @@ function populateReorderList() {
               enabled: !add.enabled,
             });
             await reloadAddonsTable(true);
-            showToast(`Mod '${add.display_name}' ${!add.enabled ? "ativado" : "desativado"}!`);
+            showToast(
+              tr(
+                `Mod '${add.display_name}' ${!add.enabled ? "enabled" : "disabled"}!`,
+                `Mod '${add.display_name}' ${!add.enabled ? "ativado" : "desativado"}!`
+              )
+            );
           } catch (err) {
-            showToast(`Erro ao alternar mod: ${err.message}`, true);
+            showToast(tr(`Toggle mod error: ${err.message}`, `Erro ao alternar mod: ${err.message}`), true);
           }
         });
 
         tbody.appendChild(row);
       });
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:#F43F5E;">Erro: ${escapeHtml(err.message)}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:#F43F5E;">${tr("Error:", "Erro:")} ${escapeHtml(err.message)}</td></tr>`;
     }
+  }
+
+  // ==================== PASSIVES STUDIO, MOB EFFECTS & RACIAL SKILLS ====================
+
+  let cachedPassivesData = null;
+
+  async function ensurePassivesData(forceReload = false) {
+    if (cachedPassivesData && !forceReload) return cachedPassivesData;
+    try {
+      const data = await apiGet("/api/passives");
+      cachedPassivesData = data;
+      return data;
+    } catch {
+      return cachedPassivesData;
+    }
+  }
+
+  function buildRacialSkillOptionsHtml(selectedVal = "") {
+    const cat = cachedPassivesData?.catalog || {};
+    const plusList = Array.isArray(cat.dmz_passives_plus) && cat.dmz_passives_plus.length > 0
+      ? cat.dmz_passives_plus
+      : [
+          { id: "rage_mode", name: "Rage Mode" },
+          { id: "self_destruction", name: "Self Destruction" },
+          { id: "ki_master", name: "Ki Master" },
+          { id: "long_reach", name: "Long Reach" },
+          { id: "cold_blood", name: "Cold Blood" },
+          { id: "parasitism", name: "Parasitism" },
+          { id: "ki_absorption", name: "Ki Absorption" },
+          { id: "tenacity", name: "Tenacity" },
+        ];
+    const revampList = Array.isArray(cat.dmz_revamp_racials) && cat.dmz_revamp_racials.length > 0
+      ? cat.dmz_revamp_racials
+      : [
+          { id: "saiyanrevamp", label: "Saiyan Revamp" },
+          { id: "humanrevamp", label: "Human Revamp" },
+          { id: "namekianrevamp", label: "Namekian Revamp" },
+          { id: "frostdemonrevamp", label: "Frost Demon Revamp" },
+          { id: "majinrevamp", label: "Majin Revamp" },
+          { id: "bioandroidrevamp", label: "Bio-Android Revamp" },
+          { id: "glind", label: "Glind / Shinjin" },
+        ];
+
+    const cur = String(selectedVal || "").trim();
+    const knownIds = new Set(["", ...plusList.map((p) => p.id), ...revampList.map((r) => r.id)]);
+    let html = `<option value="">${tr("— None / Default —", "— Nenhuma / Padrão —")}</option>`;
+    html += `<optgroup label="${tr("DMZPassives+ (8 Passives)", "DMZPassives+ (8 Passivas)")}">`;
+    plusList.forEach((p) => {
+      html += `<option value="${escapeHtml(p.id)}"${cur === p.id ? " selected" : ""}>${escapeHtml(p.name || p.id)} (${escapeHtml(p.id)})</option>`;
+    });
+    html += `</optgroup><optgroup label="${tr("DMZRevamp (Racial Passives)", "DMZRevamp (Passivas Raciais)")}">`;
+    revampList.forEach((r) => {
+      html += `<option value="${escapeHtml(r.id)}"${cur === r.id ? " selected" : ""}>${escapeHtml(r.label || r.id)} (${escapeHtml(r.id)})</option>`;
+    });
+    html += `</optgroup>`;
+    if (cur && !knownIds.has(cur)) {
+      html += `<optgroup label="Custom (Modpack)"><option value="${escapeHtml(cur)}" selected>${escapeHtml(cur)}</option></optgroup>`;
+    }
+    return html;
+  }
+
+  function describeRacialSkill(skillId) {
+    const clean = String(skillId || "").trim();
+    if (!clean) return tr("No explicit racial passive defined in character.json.", "Nenhuma passiva racial explícita definida no character.json.");
+    const cat = cachedPassivesData?.catalog || {};
+    const hitPlus = (cat.dmz_passives_plus || []).find((p) => p.id === clean);
+    if (hitPlus) return `DMZPassives+: ${state.language === "pt" ? (hitPlus.desc || hitPlus.desc_en || hitPlus.name) : (hitPlus.desc_en || hitPlus.desc || hitPlus.name)}`;
+    const hitRev = (cat.dmz_revamp_racials || []).find((r) => r.id === clean);
+    if (hitRev) return `DMZRevamp: ${hitRev.label}`;
+    return `${tr("Custom skill configured in modpack", "Skill custom configurada no modpack")}: ${clean}`;
+  }
+
+  function populateInspectorRacialSkill(raceKey) {
+    const sel = el("inspRaceRacialSkill");
+    const descEl = el("inspRaceRacialSkillDesc");
+    const btn = el("btnSaveRaceRacialSkill");
+    if (!sel) return;
+    if (!raceKey || raceKey === "universal" || raceKey === "all") {
+      sel.innerHTML = `<option value="">${tr("(Universal Form — no single racial passive)", "(Forma Universal — sem passiva racial única)")}</option>`;
+      sel.disabled = true;
+      if (btn) btn.disabled = true;
+      if (descEl) descEl.textContent = tr("Universal forms apply effects via mobEffects or [linepassives].", "Formas universais aplicam efeitos via mobEffects ou [linepassives].");
+      return;
+    }
+    sel.disabled = false;
+    if (btn) btn.disabled = false;
+    const raceObj = state.catalog?.racas?.[raceKey];
+    const currentSkill = raceObj?.defaults?.racial_skill
+      ?? cachedPassivesData?.race_skills?.[raceKey]
+      ?? "";
+    sel.innerHTML = buildRacialSkillOptionsHtml(currentSkill);
+    sel.value = currentSkill;
+    if (descEl) descEl.textContent = describeRacialSkill(currentSkill);
+  }
+
+  function renderMobEffectsList(effects = []) {
+    const container = el("mobEffectsList");
+    const badge = el("mobEffectsCountBadge");
+    if (!container) return;
+    const list = Array.isArray(effects) ? effects : [];
+    if (badge) {
+      badge.textContent = state.language === "pt"
+        ? `${list.length} efeito${list.length === 1 ? "" : "s"}`
+        : `${list.length} effect${list.length === 1 ? "" : "s"}`;
+    }
+    container.innerHTML = "";
+
+    if (list.length === 0) {
+      container.innerHTML = `<div class="text-xs text-muted" style="padding:6px 8px; background:#070A10; border:1px dashed #1E293B; border-radius:6px;">${tr("No passive effects (<code>mobEffects</code>) active on this transformation.", "Nenhum efeito passivo (<code>mobEffects</code>) ativo nesta transformação.")}</div>`;
+      return;
+    }
+
+    list.forEach((eff, idx) => {
+      const row = document.createElement("div");
+      row.className = "mob-effect-row";
+      const amp = parseInt(eff.amplifier ?? 0, 10) || 0;
+      const dur = parseInt(eff.durationTicks ?? 200, 10) || 200;
+      const durSec = (dur / 20).toFixed(1);
+      row.innerHTML = `
+        <div class="mob-effect-row-info">
+          <span class="mob-effect-id">${escapeHtml(eff.effectId || "minecraft:speed")}</span>
+          <span class="mob-effect-meta">${tr("Level", "Nível")} ${amp + 1} (amp=${amp}) · ${dur} ticks (${durSec}s) · ${eff.showIcon !== false ? tr("Icon ON", "Ícone ON") : tr("Icon OFF", "Ícone OFF")}</span>
+        </div>
+        <button type="button" class="btn btn-xs btn-danger" title="${tr("Remove effect", "Remover efeito")}">${tr("Remove", "Remover")}</button>
+      `;
+      row.querySelector("button").addEventListener("click", () => {
+        if (!state.activeForm) return;
+        const nextList = list.filter((_, i) => i !== idx);
+        state.activeForm.efeitos_passivos = nextList;
+        if (state.dirtyFields) state.dirtyFields.add("efeitos_passivos");
+        renderMobEffectsList(nextList);
+        state.dirty = true;
+        if (el("statusDirtyPill")) el("statusDirtyPill").style.display = "inline-block";
+        persistFormUpdateToServer();
+      });
+      container.appendChild(row);
+    });
+  }
+
+  function renderItemCostsSummary(custos = {}) {
+    const box = el("itemCostsSummaryBox");
+    const listBox = el("itemCostsEditorList");
+    const trig = Array.isArray(custos.ativacao) ? custos.ativacao : [];
+    const dur = Array.isArray(custos.duracao) ? custos.duracao : [];
+
+    if (box) {
+      if (trig.length === 0 && dur.length === 0) {
+        box.textContent = tr(
+          "No item costs (triggerItemCosts / durationItemCosts) configured on this form.",
+          "Nenhum custo de item (triggerItemCosts / durationItemCosts) configurado nesta forma."
+        );
+      } else {
+        const parts = [];
+        if (trig.length > 0) {
+          parts.push(`${tr("Trigger", "Ativação")}: ${trig.map((i) => `${i.count || 1}x ${i.itemId || i.itemTag || "?"}${i.consume ? tr(" (consumed)", " (consome)") : ""}`).join(", ")}`);
+        }
+        if (dur.length > 0) {
+          parts.push(`${tr("Upkeep", "Manutenção")}: ${dur.map((i) => `${i.itemId || i.itemTag || "?"} (${i.durationSeconds || 0}s)`).join(", ")}`);
+        }
+        box.textContent = parts.join(" · ");
+      }
+    }
+
+    if (!listBox) return;
+    listBox.innerHTML = "";
+    const addRow = (kind, item, idx) => {
+      const row = document.createElement("div");
+      row.className = "item-cost-row";
+      const label = kind === "ativacao"
+        ? `[${tr("Trigger", "Ativação")}] ${item.count || 1}x ${item.itemId || item.itemTag || "?"}${item.consume ? ` (${tr("consume", "consome")})` : ""}`
+        : `[${tr("Upkeep", "Manutenção")}] ${item.itemId || item.itemTag || "?"} (${item.durationSeconds || 0}s)`;
+      row.innerHTML = `<span>${escapeHtml(label)}</span><button type="button" class="btn btn-xs btn-danger">x</button>`;
+      row.querySelector("button").addEventListener("click", () => {
+        if (!state.activeForm) return;
+        const nextCustos = {
+          ativacao: kind === "ativacao" ? trig.filter((_, i) => i !== idx) : [...trig],
+          duracao: kind === "duracao" ? dur.filter((_, i) => i !== idx) : [...dur],
+        };
+        state.activeForm.custos_itens = nextCustos;
+        if (state.dirtyFields) state.dirtyFields.add("custos_itens");
+        renderItemCostsSummary(nextCustos);
+        state.dirty = true;
+        if (el("statusDirtyPill")) el("statusDirtyPill").style.display = "inline-block";
+        persistFormUpdateToServer();
+      });
+      listBox.appendChild(row);
+    };
+    trig.forEach((it, idx) => addRow("ativacao", it, idx));
+    dur.forEach((it, idx) => addRow("duracao", it, idx));
+  }
+
+  function renderPassivesStudioModal(data) {
+    const cat = data?.catalog || {};
+    const raceSkills = data?.race_skills || {};
+    const ppValues = data?.passives_plus_values || {};
+    const lpValues = data?.line_passives_values || {};
+    const files = data?.files_detected || {};
+
+    // Tab 1: Races racialSkill grid
+    const racesGrid = el("passivesRacesGrid");
+    if (racesGrid) {
+      racesGrid.innerHTML = "";
+      const allRaceIds = Array.from(
+        new Set([...Object.keys(state.catalog?.racas || {}), ...Object.keys(raceSkills)])
+      ).sort();
+
+      allRaceIds.forEach((rId) => {
+        const rObj = state.catalog?.racas?.[rId];
+        const rLabel = getRaceDisplayName(rObj, rId);
+        const curSkill = rObj?.defaults?.racial_skill ?? raceSkills[rId] ?? "";
+        const card = document.createElement("div");
+        card.className = "passive-race-card";
+        card.innerHTML = `
+          <div class="passive-race-card-head">
+            <span>${escapeHtml(rLabel)}</span>
+            <code class="text-xs text-muted">${escapeHtml(rId)}</code>
+          </div>
+          <select class="select-field select-sm passive-race-select" data-race-id="${escapeHtml(rId)}">
+            ${buildRacialSkillOptionsHtml(curSkill)}
+          </select>
+          <span class="text-xs text-muted passive-race-desc">${escapeHtml(describeRacialSkill(curSkill))}</span>
+        `;
+        const selEl = card.querySelector("select");
+        const descSpan = card.querySelector(".passive-race-desc");
+        selEl.value = curSkill;
+        selEl.addEventListener("change", () => {
+          descSpan.textContent = describeRacialSkill(selEl.value);
+        });
+        racesGrid.appendChild(card);
+      });
+    }
+
+    // Tab 2: DMZPassives+ TOML sections
+    const ppBox = el("passivesPlusSections");
+    if (ppBox) {
+      ppBox.innerHTML = "";
+      const sections = Object.entries(ppValues);
+      if (sections.length === 0) {
+        ppBox.innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1; padding:12px;">Arquivo <code>config/DMZPassives+/dmzpassivesplus-common.toml</code> não detectado na pasta do modpack atual.</div>`;
+      } else {
+        sections.forEach(([secName, kvObj]) => {
+          const secMeta = (cat.dmz_passives_plus || []).find((p) => p.config_section === secName);
+          const secCard = document.createElement("div");
+          secCard.className = "passive-toml-section";
+          secCard.innerHTML = `
+            <h4>${escapeHtml(secMeta ? `${secMeta.name} [${secName}]` : `[${secName}]`)}</h4>
+            ${secMeta ? `<div class="text-xs text-muted" style="margin-bottom:4px;">${escapeHtml(secMeta.desc || "")}</div>` : ""}
+          `;
+          Object.entries(kvObj || {}).forEach(([k, v]) => {
+            const row = document.createElement("label");
+            row.className = "passive-kv-row";
+            const isBool = typeof v === "boolean";
+            const isNum = typeof v === "number";
+            const inpHtml = isBool
+              ? `<input type="checkbox" class="pp-toml-input" data-sec="${escapeHtml(secName)}" data-key="${escapeHtml(k)}" data-type="bool"${v ? " checked" : ""} />`
+              : isNum
+                ? `<input type="number" step="any" class="input-field pp-toml-input" data-sec="${escapeHtml(secName)}" data-key="${escapeHtml(k)}" data-type="${Number.isInteger(v) ? "int" : "float"}" value="${escapeHtml(String(v))}" />`
+                : `<input type="text" class="input-field pp-toml-input" data-sec="${escapeHtml(secName)}" data-key="${escapeHtml(k)}" data-type="str" value="${escapeHtml(Array.isArray(v) ? JSON.stringify(v) : String(v))}" />`;
+            row.innerHTML = `<span>${escapeHtml(k)}</span>${inpHtml}`;
+            secCard.appendChild(row);
+          });
+          ppBox.appendChild(secCard);
+        });
+      }
+    }
+
+    // Tab 3: DMZUltra [linepassives] + DMZRevamp class passive reference
+    const lpGrid = el("ultraLinePassivesGrid");
+    const lpStatus = el("ultraLinePassivesStatus");
+    if (lpGrid) {
+      lpGrid.innerHTML = "";
+      const lpDescMap = {};
+      (cat.dmz_ultra_line_passives || []).forEach((item) => {
+        lpDescMap[item.id] = item.description || "";
+      });
+      const lpKeys = Object.keys(lpValues);
+      if (lpStatus) {
+        lpStatus.textContent = lpKeys.length > 0 ? `${lpKeys.length} chaves` : "TOML não detectado";
+      }
+      if (lpKeys.length === 0) {
+        lpGrid.innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1;">Arquivo <code>config/dmzultra-common.toml</code> não detectado na pasta do modpack atual.</div>`;
+      } else {
+        lpKeys.forEach((k) => {
+          const val = lpValues[k];
+          const label = document.createElement("label");
+          label.className = "toggle-row";
+          label.title = lpDescMap[k] || k;
+          label.innerHTML = `
+            <span style="display:flex; flex-direction:column; gap:1px;">
+              <strong style="color:#E2E8F0; font-size:11.5px;">${escapeHtml(k)}</strong>
+              ${lpDescMap[k] ? `<span style="font-size:10px; color:#94A3B8;">${escapeHtml(lpDescMap[k])}</span>` : ""}
+            </span>
+            <input type="checkbox" class="lp-toml-input" data-key="${escapeHtml(k)}"${val ? " checked" : ""} />
+          `;
+          lpGrid.appendChild(label);
+        });
+      }
+    }
+
+    const revRef = el("revampClassPassivesRef");
+    if (revRef) {
+      revRef.innerHTML = "";
+      const typesObj = cat.dmz_revamp_class_passive_types || {};
+      Object.entries(typesObj).forEach(([tNum, tInfo]) => {
+        const items = tInfo.effects || tInfo.triggers || tInfo.resources || tInfo.specials || [];
+        const div = document.createElement("div");
+        div.style.cssText = "background:#080D17; border:1px solid #1E293B; border-radius:6px; padding:8px;";
+        div.innerHTML = `
+          <div style="font-weight:700; color:#A78BFA; margin-bottom:4px;">Tipo ${escapeHtml(tNum)} — ${escapeHtml(tInfo.name || "")}</div>
+          <div style="color:#94A3B8; line-height:1.45;">${escapeHtml(items.join(" · "))}</div>
+        `;
+        revRef.appendChild(div);
+      });
+    }
+
+    const pathsInfo = el("passivesFilePathsInfo");
+    if (pathsInfo) {
+      const detected = Object.keys(files).length;
+      pathsInfo.textContent = detected > 0
+        ? `Arquivos TOML conectados: ${Object.keys(files).join(", ")}`
+        : "Conecte a pasta config/dragonminez para editar arquivos TOML de passivas.";
+    }
+  }
+
+  function bindPassivesStudio() {
+    const dialog = el("passivesModal");
+    if (!dialog) return;
+
+    // Progressive enhancement fallback for closedby="any" (modern-web-guidance)
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const isOutside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener("pointerdown", (e) => {
+        pressedOutside = isOutside(e);
+      });
+      dialog.addEventListener("pointerup", (e) => {
+        if (pressedOutside && isOutside(e)) dialog.close();
+      });
+    }
+
+    const openPassivesModal = async () => {
+      const data = await ensurePassivesData(true);
+      renderPassivesStudioModal(data || {});
+      if (typeof dialog.showModal === "function") {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+      }
+    };
+
+    const closePassivesModal = () => {
+      if (typeof dialog.close === "function") {
+        if (dialog.open) dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+      }
+    };
+
+    el("btnOpenPassives")?.addEventListener("click", openPassivesModal);
+    el("btnOpenPassivesFromTab")?.addEventListener("click", openPassivesModal);
+    el("btnHeaderClosePassives")?.addEventListener("click", closePassivesModal);
+    el("btnClosePassives")?.addEventListener("click", closePassivesModal);
+
+    // Sub-tabs inside Passives dialog
+    dialog.querySelectorAll(".passives-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dialog.querySelectorAll(".passives-tab-btn").forEach((b) => {
+          b.classList.remove("active", "btn-cyan");
+        });
+        dialog.querySelectorAll(".passives-tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active", "btn-cyan");
+        const tab = btn.dataset.ptab;
+        if (tab === "races") el("passivesTabRaces")?.classList.add("active");
+        if (tab === "passivesplus") el("passivesTabPlus")?.classList.add("active");
+        if (tab === "linepassives") el("passivesTabUltra")?.classList.add("active");
+      });
+    });
+
+    // Save all passives from modal
+    el("btnSavePassives")?.addEventListener("click", async () => {
+      try {
+        const raceSkillsPayload = {};
+        dialog.querySelectorAll(".passive-race-select").forEach((sel) => {
+          const rId = sel.dataset.raceId;
+          if (rId) raceSkillsPayload[rId] = sel.value || "";
+        });
+
+        const ppPayload = {};
+        dialog.querySelectorAll(".pp-toml-input").forEach((inp) => {
+          const sec = inp.dataset.sec;
+          const key = inp.dataset.key;
+          const typ = inp.dataset.type;
+          if (!sec || !key) return;
+          if (!ppPayload[sec]) ppPayload[sec] = {};
+          if (typ === "bool") ppPayload[sec][key] = Boolean(inp.checked);
+          else if (typ === "int") ppPayload[sec][key] = parseInt(inp.value || "0", 10);
+          else if (typ === "float") ppPayload[sec][key] = parseFloat(inp.value || "0");
+          else ppPayload[sec][key] = inp.value;
+        });
+
+        const lpPayload = {};
+        dialog.querySelectorAll(".lp-toml-input").forEach((inp) => {
+          const key = inp.dataset.key;
+          if (key) lpPayload[key] = Boolean(inp.checked);
+        });
+
+        const res = await apiPost("/api/passives/save", {
+          race_skills: raceSkillsPayload,
+          passives_plus_values: ppPayload,
+          line_passives_values: lpPayload,
+        });
+        cachedPassivesData = null;
+        if (res.state) applyServerState(res.state);
+        await ensurePassivesData(true);
+        populateInspectorRacialSkill(state.selectedRace);
+        showToast(`Passivas salvas! (${res.updated_count || 0} arquivo(s) atualizado(s))`);
+        closePassivesModal();
+      } catch (err) {
+        showToast(`Erro ao salvar passivas: ${err.message}`, true);
+      }
+    });
+
+    // Quick Inspector Tab 3: Apply current race's racialSkill
+    el("inspRaceRacialSkill")?.addEventListener("change", (e) => {
+      if (el("inspRaceRacialSkillDesc")) {
+        el("inspRaceRacialSkillDesc").textContent = describeRacialSkill(e.target.value);
+      }
+    });
+
+    el("btnSaveRaceRacialSkill")?.addEventListener("click", async () => {
+      const rId = state.selectedRace;
+      if (!rId || rId === "universal" || rId === "all") return;
+      const skillVal = el("inspRaceRacialSkill")?.value || "";
+      try {
+        const res = await apiPost("/api/race/racial-skill", {
+          race_id: rId,
+          racial_skill: skillVal,
+        });
+        applyServerState(res);
+        showToast(`Passiva racial de '${rId}' definida para '${skillVal || "nenhuma"}' (lembre de Aplicar no Modpack).`);
+      } catch (err) {
+        showToast(`Erro ao definir passiva racial: ${err.message}`, true);
+      }
+    });
+
+    // Quick Inspector Tab 3: Add MobEffect to active form
+    el("btnAddMobEffect")?.addEventListener("click", () => {
+      if (!state.activeForm) return;
+      const customId = String(el("newMobEffectCustomId")?.value || "").trim();
+      const presetId = String(el("newMobEffectPreset")?.value || "minecraft:speed").trim();
+      const effectId = customId || presetId;
+      if (!effectId) return;
+      const amp = Math.max(0, parseInt(el("newMobEffectAmp")?.value || "0", 10) || 0);
+      const dur = Math.max(20, parseInt(el("newMobEffectDuration")?.value || "200", 10) || 200);
+
+      const curList = Array.isArray(state.activeForm.efeitos_passivos) ? [...state.activeForm.efeitos_passivos] : [];
+      curList.push({
+        effectId: effectId,
+        amplifier: amp,
+        durationTicks: dur,
+        ambient: true,
+        visible: false,
+        showIcon: true,
+      });
+      state.activeForm.efeitos_passivos = curList;
+      if (state.dirtyFields) state.dirtyFields.add("efeitos_passivos");
+      if (el("newMobEffectCustomId")) el("newMobEffectCustomId").value = "";
+      renderMobEffectsList(curList);
+      state.dirty = true;
+      if (el("statusDirtyPill")) el("statusDirtyPill").style.display = "inline-block";
+      persistFormUpdateToServer();
+      showToast(`Efeito '${effectId}' adicionado à forma!`);
+    });
   }
 
   // ==================== INITIALIZATION & STATE LOAD ====================
@@ -3653,16 +5497,7 @@ function populateReorderList() {
     el("btnUndo").disabled = !state.canUndo;
     el("btnRedo").disabled = !state.canRedo;
 
-    const sourcePill = el("statusSourcePill");
-    if (state.source === "modpack") {
-      sourcePill.className = "status-pill modpack";
-      sourcePill.textContent = "Modpack Conectado";
-    } else {
-      sourcePill.className = "status-pill json";
-      sourcePill.textContent = "Arquivo JSON";
-    }
-
-    el("statusCounts").textContent = `${state.catalog.total_racas || 0} raças · ${state.catalog.total_transformacoes || 0} transformações`;
+    updateTopbarStatusI18n();
     el("statusPathInfo").textContent = state.dmzConfigDir ? state.dmzConfigDir.split(/[\\/]/).slice(-3).join("/") : "";
 
     // Render Components
@@ -3741,7 +5576,7 @@ function populateReorderList() {
     }
 
     if (!sel) return;
-    sel.innerHTML = `<option value="">(Automático da Raça / Modelo .geo.json Real)</option>`;
+    sel.innerHTML = `<option value="">${tr("(Auto by Race / Real .geo.json Model)", "(Automático da Raça / Modelo .geo.json Real)")}</option>`;
 
     // Include all bundled .geo.json bodies/entities from manifest in #visModModelSelect
     try {
@@ -3817,12 +5652,13 @@ function populateReorderList() {
       initThreePreview();
       bindInputEvents();
       bindModals();
+      bindPassivesStudio();
 
-      // Language Toggle
+      // Language Toggle (English default)
       el("btnLangToggle")?.addEventListener("click", () => {
         applyLanguage(state.language === "pt" ? "en" : "pt");
       });
-      applyLanguage(state.language || "pt");
+      applyLanguage(state.language || "en");
 
       // Keyboard shortcuts
       window.addEventListener("keydown", (e) => {
@@ -3842,6 +5678,9 @@ function populateReorderList() {
       const stateData = await apiGet("/api/state");
       applyServerState(stateData);
       loadModAssets();
+      ensurePassivesData(false).then(() => {
+        if (state.selectedRace) populateInspectorRacialSkill(state.selectedRace);
+      });
     } catch (err) {
       console.error("Erro na inicialização:", err);
       showToast(`Erro ao carregar estado: ${err.message}`, true);

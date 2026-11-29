@@ -1,0 +1,27 @@
+{
+  "name": "Legendary Resonance",
+  "kind": "invented",
+  "colors": {
+    "skin": "#7ACB3A",
+    "inner": "#1E4A12",
+    "core": "#D8FFC0",
+    "edge": "#7ACB3A",
+    "edgeAmount": 0.45
+  },
+  "shape": {
+    "tongues": 1.1
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#9CFF4A",
+      "rate": 0.3,
+      "rise": 0.06
+    },
+    {
+      "kind": "spark",
+      "color": "#C8FF8A",
+      "rate": 0.2
+    }
+  ]
+}

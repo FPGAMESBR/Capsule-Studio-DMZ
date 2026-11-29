@@ -1,0 +1,30 @@
+{
+  "blend": {
+    "func": "add",
+    "srcrgb": "srcalpha",
+    "dstrgb": "1-srcalpha"
+  },
+  "vertex": "dmzultra:cinema_singularity",
+  "fragment": "dmzultra:vfx_ground",
+  "attributes": [
+    "Position",
+    "UV0"
+  ],
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] },
+    { "name": "Time", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Color", "type": "float", "count": 3, "values": [1.0, 0.82, 0.25] },
+    { "name": "Core", "type": "float", "count": 3, "values": [1.0, 0.98, 0.85] },
+    { "name": "Glow", "type": "float", "count": 1, "values": [0.6] },
+    { "name": "Ring", "type": "float", "count": 2, "values": [0.0, 0.0] },
+    { "name": "Pulse", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Crack", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Swirl", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Scorch", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Fine", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Cover", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "Seed", "type": "float", "count": 1, "values": [0.0] }
+  ]
+}

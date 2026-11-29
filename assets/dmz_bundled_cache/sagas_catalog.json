@@ -1,0 +1,406 @@
+[
+  {
+    "id": "android21_saga",
+    "label": "Android21 Saga"
+  },
+  {
+    "id": "android_saga",
+    "label": "Android Saga"
+  },
+  {
+    "id": "android_saga:10",
+    "label": "Android Saga (Quest #10)"
+  },
+  {
+    "id": "android_saga:13",
+    "label": "Android Saga (Quest #13)"
+  },
+  {
+    "id": "android_saga:15",
+    "label": "Android Saga (Quest #15)"
+  },
+  {
+    "id": "android_saga:5",
+    "label": "Android Saga (Quest #5)"
+  },
+  {
+    "id": "bardock_saga",
+    "label": "Bardock Saga"
+  },
+  {
+    "id": "beerus_saga",
+    "label": "Beerus Saga"
+  },
+  {
+    "id": "bl_arc_arrancar",
+    "label": "Bleach: Arrancar"
+  },
+  {
+    "id": "bl_arc_arrancar:4",
+    "label": "Bleach: Arrancar (Quest #4)"
+  },
+  {
+    "id": "bl_arc_arrancar:5",
+    "label": "Bleach: Arrancar (Quest #5)"
+  },
+  {
+    "id": "bl_arc_arrancar:6",
+    "label": "Bleach: Arrancar (Quest #6)"
+  },
+  {
+    "id": "bl_arc_arrancar:9",
+    "label": "Bleach: Arrancar (Quest #9)"
+  },
+  {
+    "id": "bl_arc_fake_karakura",
+    "label": "Bleach: Fake Karakura"
+  },
+  {
+    "id": "bl_arc_fake_karakura:6",
+    "label": "Bleach: Fake Karakura (Quest #6)"
+  },
+  {
+    "id": "bl_arc_fake_karakura:9",
+    "label": "Bleach: Fake Karakura (Quest #9)"
+  },
+  {
+    "id": "bl_arc_hueco_mundo",
+    "label": "Bleach: Hueco Mundo"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:3",
+    "label": "Bleach: Hueco Mundo (Quest #3)"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:6",
+    "label": "Bleach: Hueco Mundo (Quest #6)"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:9",
+    "label": "Bleach: Hueco Mundo (Quest #9)"
+  },
+  {
+    "id": "bl_arc_lost_agent",
+    "label": "Bleach: Lost Agent"
+  },
+  {
+    "id": "bl_arc_lost_agent:8",
+    "label": "Bleach: Lost Agent (Quest #8)"
+  },
+  {
+    "id": "bl_arc_pendulum",
+    "label": "Bleach: Pendulum"
+  },
+  {
+    "id": "bl_arc_soul_society",
+    "label": "Bleach: Soul Society"
+  },
+  {
+    "id": "bl_arc_soul_society:1",
+    "label": "Bleach: Soul Society (Quest #1)"
+  },
+  {
+    "id": "bl_arc_soul_society:6",
+    "label": "Bleach: Soul Society (Quest #6)"
+  },
+  {
+    "id": "bl_arc_soul_society:8",
+    "label": "Bleach: Soul Society (Quest #8)"
+  },
+  {
+    "id": "bl_arc_substitute",
+    "label": "Bleach: Substitute"
+  },
+  {
+    "id": "bl_arc_substitute:6",
+    "label": "Bleach: Substitute (Quest #6)"
+  },
+  {
+    "id": "bl_arc_substitute:8",
+    "label": "Bleach: Substitute (Quest #8)"
+  },
+  {
+    "id": "bl_arc_tybw_1",
+    "label": "Bleach: Tybw 1"
+  },
+  {
+    "id": "bl_arc_tybw_1:2",
+    "label": "Bleach: Tybw 1 (Quest #2)"
+  },
+  {
+    "id": "bl_arc_tybw_2",
+    "label": "Bleach: Tybw 2"
+  },
+  {
+    "id": "bl_arc_tybw_2:5",
+    "label": "Bleach: Tybw 2 (Quest #5)"
+  },
+  {
+    "id": "bl_arc_tybw_2:6",
+    "label": "Bleach: Tybw 2 (Quest #6)"
+  },
+  {
+    "id": "bl_arc_tybw_3",
+    "label": "Bleach: Tybw 3"
+  },
+  {
+    "id": "bl_arc_tybw_3:8",
+    "label": "Bleach: Tybw 3 (Quest #8)"
+  },
+  {
+    "id": "bl_arc_tybw_4",
+    "label": "Bleach: Tybw 4"
+  },
+  {
+    "id": "bl_arc_tybw_4:10",
+    "label": "Bleach: Tybw 4 (Quest #10)"
+  },
+  {
+    "id": "black_saga",
+    "label": "Black Saga"
+  },
+  {
+    "id": "bleach_awakening",
+    "label": "Bleach Awakening"
+  },
+  {
+    "id": "bleach_lost_agent",
+    "label": "Bleach Lost Agent"
+  },
+  {
+    "id": "bloodline_angel_saga:1",
+    "label": "Bloodline Angel Saga (Quest #1)"
+  },
+  {
+    "id": "bloodline_angel_saga:2",
+    "label": "Bloodline Angel Saga (Quest #2)"
+  },
+  {
+    "id": "bloodline_angel_saga:3",
+    "label": "Bloodline Angel Saga (Quest #3)"
+  },
+  {
+    "id": "bloodline_makaijin_saga:1",
+    "label": "Bloodline Makaijin Saga (Quest #1)"
+  },
+  {
+    "id": "bloodline_makaijin_saga:2",
+    "label": "Bloodline Makaijin Saga (Quest #2)"
+  },
+  {
+    "id": "bloodline_makaijin_saga:3",
+    "label": "Bloodline Makaijin Saga (Quest #3)"
+  },
+  {
+    "id": "bloodline_seiunjin_saga:1",
+    "label": "Bloodline Seiunjin Saga (Quest #1)"
+  },
+  {
+    "id": "bloodline_seiunjin_saga:2",
+    "label": "Bloodline Seiunjin Saga (Quest #2)"
+  },
+  {
+    "id": "bloodline_seiunjin_saga:3",
+    "label": "Bloodline Seiunjin Saga (Quest #3)"
+  },
+  {
+    "id": "bloodline_sekhari_saga:1",
+    "label": "Bloodline Sekhari Saga (Quest #1)"
+  },
+  {
+    "id": "bloodline_sekhari_saga:2",
+    "label": "Bloodline Sekhari Saga (Quest #2)"
+  },
+  {
+    "id": "bloodline_sekhari_saga:3",
+    "label": "Bloodline Sekhari Saga (Quest #3)"
+  },
+  {
+    "id": "bloodline_soulreaper_saga:1",
+    "label": "Bloodline Soulreaper Saga (Quest #1)"
+  },
+  {
+    "id": "bloodline_taimujin_saga:1",
+    "label": "Bloodline Taimujin Saga (Quest #1)"
+  },
+  {
+    "id": "bloodline_taimujin_saga:2",
+    "label": "Bloodline Taimujin Saga (Quest #2)"
+  },
+  {
+    "id": "bloodline_taimujin_saga:3",
+    "label": "Bloodline Taimujin Saga (Quest #3)"
+  },
+  {
+    "id": "bridge",
+    "label": "Bridge"
+  },
+  {
+    "id": "broly_saga",
+    "label": "Broly Saga"
+  },
+  {
+    "id": "buu_saga",
+    "label": "Buu Saga"
+  },
+  {
+    "id": "buu_saga:1",
+    "label": "Buu Saga (Quest #1)"
+  },
+  {
+    "id": "buu_saga:35",
+    "label": "Buu Saga (Quest #35)"
+  },
+  {
+    "id": "buu_saga:4",
+    "label": "Buu Saga (Quest #4)"
+  },
+  {
+    "id": "classic_films_saga",
+    "label": "Classic Films Saga"
+  },
+  {
+    "id": "classic_saga",
+    "label": "Classic Saga"
+  },
+  {
+    "id": "classic_saga:46",
+    "label": "Classic Saga (Quest #46)"
+  },
+  {
+    "id": "daima_saga",
+    "label": "Daima Saga"
+  },
+  {
+    "id": "films",
+    "label": "Films"
+  },
+  {
+    "id": "frieza_saga",
+    "label": "Frieza Saga"
+  },
+  {
+    "id": "frieza_saga:10",
+    "label": "Frieza Saga (Quest #10)"
+  },
+  {
+    "id": "frieza_saga:13",
+    "label": "Frieza Saga (Quest #13)"
+  },
+  {
+    "id": "frieza_saga:5",
+    "label": "Frieza Saga (Quest #5)"
+  },
+  {
+    "id": "fullbring_trials",
+    "label": "Fullbring Trials"
+  },
+  {
+    "id": "future_saga",
+    "label": "Future Saga"
+  },
+  {
+    "id": "godfall_saga",
+    "label": "Godfall Saga"
+  },
+  {
+    "id": "granolah_saga",
+    "label": "Granolah Saga"
+  },
+  {
+    "id": "gt_black_star_saga",
+    "label": "Gt Black Star Saga"
+  },
+  {
+    "id": "gt_saga",
+    "label": "Gt Saga"
+  },
+  {
+    "id": "heroes_saga",
+    "label": "Heroes Saga"
+  },
+  {
+    "id": "hit_contract_saga",
+    "label": "Hit Contract Saga"
+  },
+  {
+    "id": "hollow_evolution",
+    "label": "Hollow Evolution"
+  },
+  {
+    "id": "moro_saga",
+    "label": "Moro Saga"
+  },
+  {
+    "id": "movies_saga",
+    "label": "Movies Saga"
+  },
+  {
+    "id": "plan_saiyans_saga",
+    "label": "Plan Saiyans Saga"
+  },
+  {
+    "id": "quincy_trials",
+    "label": "Quincy Trials"
+  },
+  {
+    "id": "rof_saga",
+    "label": "Rof Saga"
+  },
+  {
+    "id": "saiyan_saga",
+    "label": "Saiyan Saga"
+  },
+  {
+    "id": "saiyan_saga:12",
+    "label": "Saiyan Saga (Quest #12)"
+  },
+  {
+    "id": "shadow_saga",
+    "label": "Shadow Saga"
+  },
+  {
+    "id": "shadow_saga:2",
+    "label": "Shadow Saga (Quest #2)"
+  },
+  {
+    "id": "shadow_saga:4",
+    "label": "Shadow Saga (Quest #4)"
+  },
+  {
+    "id": "shadow_saga:6",
+    "label": "Shadow Saga (Quest #6)"
+  },
+  {
+    "id": "soul_reaper_trials",
+    "label": "Soul Reaper Trials"
+  },
+  {
+    "id": "super_hero_saga",
+    "label": "Super Hero Saga"
+  },
+  {
+    "id": "time_patrol",
+    "label": "Time Patrol"
+  },
+  {
+    "id": "time_patrol_saga",
+    "label": "Time Patrol Saga"
+  },
+  {
+    "id": "top_saga",
+    "label": "Top Saga"
+  },
+  {
+    "id": "u7vsu6_saga",
+    "label": "U7Vsu6 Saga"
+  },
+  {
+    "id": "visored_trials",
+    "label": "Visored Trials"
+  },
+  {
+    "id": "yardrat_tales",
+    "label": "Yardrat Tales"
+  }
+]

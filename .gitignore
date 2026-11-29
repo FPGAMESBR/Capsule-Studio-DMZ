@@ -23,7 +23,10 @@ htmlcov/
 _referencia_dmz
 dmz_editor_settings.json
 kiforge_settings.json
+capsule_studio_settings.json
+*_settings.json
 backups/
+*.zip
 *.bak
 *.bak_*
 *.log

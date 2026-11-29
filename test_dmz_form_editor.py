@@ -1078,26 +1078,35 @@ description="Ultra Instinct addon"
 """)
         zf.writestr("data/dragonminez/races/saiyan/forms/ultraforms.json", "{}")
 
-    # 2. Disabled addon jar
-    jar_sparking = mods_dir / "dmzsparking-1.5.0.jar.disabled"
-    with zipfile.ZipFile(jar_sparking, "w") as zf:
+    # 2. Disabled reference addon jar (dmzrevamp) + unsupported third-party jars that MUST be filtered out
+    jar_revamp = mods_dir / "dmzrevamp-2.2.4.jar.disabled"
+    with zipfile.ZipFile(jar_revamp, "w") as zf:
         zf.writestr("META-INF/mods.toml", """
 [[mods]]
-modId="dmzsparking"
-version="1.5.0"
-displayName="DMZ Sparking"
-authors="Yami"
-description="Sparking forms"
+modId="dmzrevamp"
+version="2.2.4"
+displayName="DMZ Revamp"
+authors="FPGAMESBR"
+description="DMZ Revamp reference mod"
 """)
 
-    addons = scan_dmz_addons(str(inst_dir))
+    for skipped_name, skipped_id in [
+        ("dmzsparking-1.5.0.jar", "dmzsparking"),
+        ("ApothicAttributes-1.20.1-1.3.7.jar", "attributeslib"),
+        ("DMZCA-0.5.2.jar", "dmzca"),
+        ("DragonMineZ-Better-Dragon-Balls-1.1.2.jar", "betterdragonballs"),
+    ]:
+        with zipfile.ZipFile(mods_dir / skipped_name, "w") as zf:
+            zf.writestr("META-INF/mods.toml", f'[[mods]]\nmodId="{skipped_id}"\ndisplayName="{skipped_id}"\n')
+
+    addons = scan_dmz_addons(str(inst_dir), force=True)
     assert len(addons) == 2
     ultra = next(a for a in addons if a["mod_id"] == "dmzultra")
-    sparking = next(a for a in addons if a["mod_id"] == "dmzsparking")
+    revamp = next(a for a in addons if a["mod_id"] == "dmzrevamp")
     assert ultra["enabled"] is True
-    assert sparking["enabled"] is False
+    assert revamp["enabled"] is False
     assert ultra["display_name"] == "DMZ Ultra"
-    assert sparking["display_name"] == "DMZ Sparking"
+    assert revamp["display_name"] == "DMZ Revamp"
 
     # Test toggling ultra off (.jar -> .jar.disabled)
     res_off = toggle_addon_mod(str(inst_dir), "dmzultra-0.4.1.jar", enable=False, allowed_roots=[str(tmp_path)])
@@ -1106,12 +1115,12 @@ description="Sparking forms"
     assert (mods_dir / "dmzultra-0.4.1.jar.disabled").is_file()
     assert not (mods_dir / "dmzultra-0.4.1.jar").is_file()
 
-    # Test toggling sparking on (.jar.disabled -> .jar)
-    res_on = toggle_addon_mod(str(inst_dir), "dmzsparking-1.5.0.jar.disabled", enable=True, allowed_roots=[str(tmp_path)])
+    # Test toggling revamp on (.jar.disabled -> .jar)
+    res_on = toggle_addon_mod(str(inst_dir), "dmzrevamp-2.2.4.jar.disabled", enable=True, allowed_roots=[str(tmp_path)])
     assert res_on["ok"] is True
     assert res_on["enabled"] is True
-    assert (mods_dir / "dmzsparking-1.5.0.jar").is_file()
-    assert not (mods_dir / "dmzsparking-1.5.0.jar.disabled").is_file()
+    assert (mods_dir / "dmzrevamp-2.2.4.jar").is_file()
+    assert not (mods_dir / "dmzrevamp-2.2.4.jar.disabled").is_file()
 
 
 def test_api_endpoints_add_delete_addons_and_language(mock_modpack: Path, tmp_path: Path) -> None:
@@ -1243,14 +1252,14 @@ def test_master_lore_inference_and_addons_cache(tmp_path: Path) -> None:
     assert m_id3 == "beerus"
     assert "Bills" in m_name3 or "Beerus" in m_name3
 
-    # Addons cache
+    # Addons cache (strictly reference mods: dmzlayers)
     import zipfile
     inst_dir = tmp_path / "inst"
     mods_dir = inst_dir / "mods"
     mods_dir.mkdir(parents=True)
-    jar_file = mods_dir / "dmz-addon.jar"
+    jar_file = mods_dir / "dmzlayers-2.2.1.jar"
     with zipfile.ZipFile(jar_file, "w") as zf:
-        zf.writestr("META-INF/mods.toml", '[[mods]]\nmodId="dmzaddon"\n')
+        zf.writestr("META-INF/mods.toml", '[[mods]]\nmodId="dmzlayers"\ndisplayName="DMZ Layers"\n')
 
     _ADDONS_CACHE.clear()
     addons1 = scan_dmz_addons(str(inst_dir))
@@ -1260,7 +1269,7 @@ def test_master_lore_inference_and_addons_cache(tmp_path: Path) -> None:
     # Second call should use cache
     addons2 = scan_dmz_addons(str(inst_dir))
     assert len(addons2) == 1
-    assert addons2[0]["filename"] == "dmz-addon.jar"
+    assert addons2[0]["filename"] == "dmzlayers-2.2.1.jar"
 
 
 def test_prior_and_incompatible_selectors_and_new_form_modal() -> None:
@@ -2309,7 +2318,7 @@ def test_bundled_assets_manifest_hairs_bodies_and_auras() -> None:
 
     cache_dir = Path(_EDITOR_DIR) / "assets" / "dmz_bundled_cache"
     manifest = ensure_bundled_cache_populated()
-    assert manifest.get("schema_version") in ("2.0", "2.1")
+    assert manifest.get("schema_version") in ("2.0", "2.1", "2.2")
 
     # 1. Hair presets exist and export hierarchical non-zero rotations + tapering segments
     required_hairs = (
@@ -2818,6 +2827,506 @@ def test_bundled_modular_parts_glow_rules_and_engine_hooks() -> None:
         "evil_veins_skin.png",
     ):
         assert sym in engine_js, f"Missing 3D engine modular feature symbol: {sym}"
+
+
+def test_universal_form_update_no_race_not_found_error(mock_modpack: Path) -> None:
+    """Editing a universal form (raca='universal') must route to formas_universais_e_stack without error."""
+    uni_dir = mock_modpack / "forms"
+    uni_dir.mkdir(parents=True, exist_ok=True)
+    (uni_dir / "visoredmask.json").write_text(
+        json.dumps(
+            {
+                "groupName": "visoredmask",
+                "formType": "visoredmask",
+                "forms": {
+                    "l3": {
+                        "name": "l3",
+                        "unlockOnSkillLevel": 3,
+                        "strMultiplier": 1.6,
+                        "skpMultiplier": 1.6,
+                        "defMultiplier": 1.5,
+                        "pwrMultiplier": 1.6,
+                        "vitMultiplier": 1.0,
+                        "eneMultiplier": 1.0,
+                        "auraColor": "#FFFFFF",
+                        "hasLightnings": False,
+                    }
+                },
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    cat = load_catalog_from_modpack(str(mock_modpack))
+    assert "visoredmask" in cat.get("formas_universais_e_stack", {})
+
+    updated = apply_form_update(
+        cat,
+        {
+            "raca": "universal",
+            "arvore": "visoredmask",
+            "id": "l3",
+            "modified_fields": ["visual.cor_aura", "visual.raios.ativo"],
+            "forma": {
+                "visual": {
+                    "cor_aura": "#EF4444",
+                    "raios": {"ativo": True, "cor": "#F87171"},
+                }
+            },
+        },
+    )
+    f_l3 = updated["formas_universais_e_stack"]["visoredmask"]["formas"][0]
+    assert f_l3["visual"]["cor_aura"] == "#EF4444"
+    assert f_l3["visual"]["raios"]["ativo"] is True
+
+
+def test_mob_effects_and_outline_shader_surgical_persistence(mock_modpack: Path) -> None:
+    """Verify mobEffects and outlineShader persist cleanly via surgical diff-only update."""
+    from dmz_form_editor_io import _apply_entry_to_raw_form
+
+    cat = load_catalog_from_modpack(str(mock_modpack))
+    updated = apply_form_update(
+        cat,
+        {
+            "raca": "saiyan",
+            "arvore": "supersaiyanx",
+            "id": "supersaiyan1",
+            "modified_fields": ["efeitos_passivos", "visual.outline_shader"],
+            "forma": {
+                "efeitos_passivos": [
+                    {
+                        "effectId": "minecraft:speed",
+                        "amplifier": 2,
+                        "durationTicks": 120,
+                        "ambient": True,
+                        "visible": False,
+                        "showIcon": True,
+                    }
+                ],
+                "visual": {
+                    "outline_shader": {
+                        "enabled": True,
+                        "primaryColor": "#00E5FF",
+                        "secondaryColor": "#FFFFFF",
+                        "outlineThickness": 1.5,
+                        "fireIntensity": 0.8,
+                        "colorMode": "gradient",
+                    }
+                },
+            },
+        },
+    )
+    entry = updated["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]
+    raw_base = {"name": "supersaiyan1", "strMultiplier": 2.5, "keepCustomTag": "untouched"}
+    raw_out = _apply_entry_to_raw_form(raw_base, entry)
+    assert raw_out["keepCustomTag"] == "untouched"
+    assert raw_out["strMultiplier"] == 2.5
+    assert raw_out["mobEffects"][0]["effectId"] == "minecraft:speed"
+    assert raw_out["mobEffects"][0]["amplifier"] == 2
+    assert raw_out["outlineShader"]["enabled"] is True
+    assert raw_out["outlineShader"]["primaryColor"] == "#00E5FF"
+    assert raw_out["outlineShader"]["colorMode"] == "gradient"
+
+
+def test_passives_config_toml_roundtrip_and_racial_skill(mock_modpack: Path, tmp_path: Path) -> None:
+    """Verify load_passives_config, comment-preserving save_passives_config, and racialSkill API."""
+    from dmz_form_editor_io import load_passives_config, save_passives_config
+    from dmz_form_editor_gui import EditorController
+
+    cfg_root = mock_modpack.parent
+    pp_dir = cfg_root / "DMZPassives+"
+    pp_dir.mkdir(parents=True, exist_ok=True)
+    pp_toml = pp_dir / "dmzpassivesplus-common.toml"
+    pp_toml.write_text(
+        "# DMZPassives+ Header Comment\n"
+        "[rageMode]\n"
+        "\t# Keep this comment intact\n"
+        "\tenabled = true\n"
+        "\thealthThreshold = 0.25\n",
+        encoding="utf-8",
+    )
+    ultra_toml = cfg_root / "dmzultra-common.toml"
+    ultra_toml.write_text(
+        "# DMZUltra Comment\n"
+        "[linepassives]\n"
+        "\tenabled = true\n"
+        "\tcorrupted_fury = true\n"
+        "\trose_thorns = false\n",
+        encoding="utf-8",
+    )
+    char_path = mock_modpack / "races" / "saiyan" / "character.json"
+    char_path.write_text(json.dumps({"racialSkill": "saiyanrevamp"}, indent=2), encoding="utf-8")
+
+    loaded = load_passives_config(str(mock_modpack))
+    assert loaded["ok"] is True
+    assert loaded["passives_plus_values"]["rageMode"]["healthThreshold"] == pytest.approx(0.25)
+    assert loaded["line_passives_values"]["rose_thorns"] is False
+    assert loaded["race_skills"]["saiyan"] == "saiyanrevamp"
+
+    saved = save_passives_config(
+        str(mock_modpack),
+        {
+            "passives_plus_values": {"rageMode": {"healthThreshold": 0.35}},
+            "line_passives_values": {"rose_thorns": True},
+            "race_skills": {"saiyan": "rage_mode"},
+        },
+        allowed_roots=[str(tmp_path)],
+    )
+    assert saved["ok"] is True
+    assert saved["updated_count"] == 3
+
+    pp_after = pp_toml.read_text(encoding="utf-8")
+    assert "# Keep this comment intact" in pp_after
+    assert "healthThreshold = 0.35" in pp_after
+    assert "rose_thorns = true" in ultra_toml.read_text(encoding="utf-8")
+    assert json.loads(char_path.read_text(encoding="utf-8"))["racialSkill"] == "rage_mode"
+
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+    )
+    st = ctrl.set_race_racial_skill({"race_id": "saiyan", "racial_skill": "tenacity"})
+    assert st["catalog"]["racas"]["saiyan"]["defaults"]["racial_skill"] == "tenacity"
+
+
+def test_v22_sagas_passives_catalogs_and_3d_overhaul() -> None:
+    """Verify v2.2 sagas/passives catalogs, VolumeAuras shaders, Oozaru/Visored fixes, and cockpit UI."""
+    from dmz_form_editor_sagas import extract_modpack_sagas
+
+    cache_dir = Path(_EDITOR_DIR) / "assets" / "dmz_bundled_cache"
+    sagas_cat = json.loads((cache_dir / "sagas_catalog.json").read_text(encoding="utf-8"))
+    passives_cat = json.loads((cache_dir / "passives_catalog.json").read_text(encoding="utf-8"))
+
+    sagas_list = sagas_cat if isinstance(sagas_cat, list) else sagas_cat.get("sagas", [])
+    assert len(sagas_list) >= 80
+    assert len(passives_cat.get("dmz_passives_plus", [])) == 8
+    assert len(passives_cat.get("dmz_ultra_line_passives", [])) >= 18
+
+    all_sagas = extract_modpack_sagas("", {})
+    saga_quest_vals = {
+        q["valor"]
+        for s in all_sagas
+        for q in (s.get("quests") or [])
+    }
+    assert "bl_arc_arrancar:5" in saga_quest_vals
+
+    engine_js = (Path(_EDITOR_DIR) / "assets" / "dmz_3d_engine.js").read_text(encoding="utf-8")
+    for sym in (
+        "createAu3dShellMaterial",
+        "buildOpenFlameColumnGeometry",
+        "buildAu3dFlameTongues",
+        "buildAu3dLightningArcs",
+        "swapLayer1And2",
+        "visoredmask",
+        "shinjin",
+        "tuffle",
+        "yardrat",
+    ):
+        assert sym in engine_js, f"Missing v2.2 3D engine symbol: {sym}"
+
+    editor_js = (Path(_EDITOR_DIR) / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    assert "fitCameraAndAuraToCharacter" in editor_js
+    assert "bindPassivesStudio" in editor_js
+
+    html_txt = (Path(_EDITOR_DIR) / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    assert '<dialog id="passivesModal"' in html_txt
+    assert 'id="tabPanelPassives"' in html_txt
+    assert 'id="visOutlineEnabled"' in html_txt
+
+
+def test_v23_import_i18n_en_default_tails_wings_and_pure_3d_auras() -> None:
+    """Verify v2.3 fixes: universal raw DMZ import, EN default + 100% I18N, Saiyan tail/SSJ5 fur, wing chirality, pure 3D auras (no Sparking/2D PNGs)."""
+    import re
+    from dmz_form_editor_core import import_to_staging
+
+    # 1. Universal import supports raw DragonMineZ forms file (with UTF-8 BOM), universal-only package, and single raw form
+    raw_dmz_file = "\ufeff" + json.dumps(
+        {
+            "groupName": "supersaiyan",
+            "formType": "super",
+            "forms": {
+                "ssj_custom": {
+                    "name": "SSJ Custom",
+                    "unlockOnSkillLevel": 1,
+                    "strMultiplier": 2.5,
+                    "skpMultiplier": 2.5,
+                    "defMultiplier": 2.0,
+                    "pwrMultiplier": 2.5,
+                    "vitMultiplier": 1.0,
+                    "eneMultiplier": 1.0,
+                    "auraColor": "#FFD700",
+                    "hairColor": "#FFE600",
+                }
+            },
+        }
+    )
+    dock1, cnt1 = import_to_staging([], raw_dmz_file)
+    assert cnt1 == 1
+    assert dock1[0]["id"] == "ssj_custom"
+    assert dock1[0]["nome"].lower() == "ssj custom"
+    assert dock1[0]["multiplicadores_detalhados"]["forca_str"] == 2.5
+
+    univ_pkg = {
+        "formas_universais_e_stack": {
+            "kaioken": {
+                "formas": [
+                    {"id": "kkx20", "nome": "Kaioken x20", "multiplicadores_detalhados": {"forca_str": 3.0}}
+                ]
+            }
+        }
+    }
+    dock2, cnt2 = import_to_staging([], univ_pkg)
+    assert cnt2 == 1
+    assert dock2[0]["id"] == "kkx20"
+    assert dock2[0]["origin_hint"]["race"] == "universal"
+
+    # 2. English default + 100% I18N parity across HTML & JS
+    html_txt = (Path(_EDITOR_DIR) / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    editor_js = (Path(_EDITOR_DIR) / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    engine_js = (Path(_EDITOR_DIR) / "assets" / "dmz_3d_engine.js").read_text(encoding="utf-8")
+
+    assert '<html lang="en">' in html_txt
+    assert 'localStorage.getItem("kiforge_lang") || "en"' in editor_js
+    assert 'applyLanguage(state.language || "en")' in editor_js
+
+    html_keys = set(re.findall(r'data-i18n(?:-ph|-title)?="([^"]+)"', html_txt))
+    m_en = re.search(r"\ben:\s*\{(.*?)\n\s*\},", editor_js, re.S)
+    m_pt = re.search(r"\bpt:\s*\{(.*?)\n\s*\},", editor_js, re.S)
+    assert m_en and m_pt
+    en_keys = set(re.findall(r"^\s*([a-zA-Z0-9_]+):", m_en.group(1), re.M))
+    pt_keys = set(re.findall(r"^\s*([a-zA-Z0-9_]+):", m_pt.group(1), re.M))
+    assert not (html_keys - en_keys), f"Missing EN keys: {html_keys - en_keys}"
+    assert not (html_keys - pt_keys), f"Missing PT keys: {html_keys - pt_keys}"
+
+    # 3. Sparking removed from UI & pure 3D volumetric auras (no 2D spinning PNG cards in buildRealAuraSystem)
+    assert 'value="dmzsparking"' not in html_txt
+    assert 'data-aura="dmzsparking"' not in html_txt
+    aura_fn_idx = engine_js.index("async function buildRealAuraSystem")
+    aura_fn_end = engine_js.index("function tickCharacterMotions", aura_fn_idx)
+    aura_fn_body = engine_js[aura_fn_idx:aura_fn_end]
+    assert "ki_aura.geo.json" not in aura_fn_body
+    assert "kakarot_cross.png" not in aura_fn_body
+    assert "orange_ring.png" not in aura_fn_body
+    assert "addRisingAuraMotes" not in aura_fn_body
+    assert "createDragonMineZAuraShaderMaterial" in aura_fn_body
+    assert "createAu3dShellMaterial" in aura_fn_body
+
+    # 4. Bedrock wing/bone rotation chirality + Saiyan furred tail + SSJ4/SSJ5 fur + clean outline shader
+    assert "THREE.MathUtils.degToRad(-b.rotation[0])" in engine_js
+    assert "THREE.MathUtils.degToRad(b.rotation[1])" in engine_js
+    assert "THREE.MathUtils.degToRad(-b.rotation[2])" in engine_js
+    assert 'loadTextureCached("overlays/tail_fur.png"' in engine_js
+    assert 'cmLow === "ssj4d"' in engine_js
+    assert 'cmLow === "ssj4gt"' in engine_js
+    assert '!String(name || "").toLowerCase().endsWith("_layer")' in engine_js
+    assert 'kind === "flap"' in engine_js
+
+
+def test_v24_capsule_studio_smart_import_merge_autodetect_reqs_and_3d(mock_modpack: Path, tmp_path: Path) -> None:
+    """Verify v2.4 Capsule Studio upgrades: smart import/race verification, granular merge, Allocate All/Clear Dock,
+    default customforms.json, auto-detect Path fix, new DMZ 2.2.1 reqs, bilingual race names, 3D wing UV & lightning."""
+    from dmz_form_editor_core import (
+        analyze_import_payload,
+        execute_smart_import,
+        allocate_from_staging,
+        allocate_all_from_staging,
+        clear_staging_dock,
+        apply_form_update,
+    )
+    from dmz_form_editor_io import load_catalog_from_modpack, apply_catalog_to_modpack
+    from dmz_form_editor_gui import EditorController
+
+    cat = load_catalog_from_modpack(str(mock_modpack), allowed_roots=[str(tmp_path)])
+    # Bilingual race display names emitted by backend
+    assert cat["racas"]["saiyan"]["nome_exibicao_en"] == "Saiyan"
+    assert "Saiyajin" in cat["racas"]["saiyan"]["nome_exibicao_pt"]
+
+    # Build package containing 1 existing race + conflicting form + 1 brand new race with form
+    import_pkg = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "nome_exibicao": "Saiyan",
+                "defaults": {"racial_skill": "rage_mode"},
+                "arvores_de_transformacao": {
+                    "supersaiyanx": {
+                        "arquivo": "supersaiyanx.json",
+                        "formas": [
+                            {
+                                "id": "supersaiyan1",
+                                "nome": "SSJ1 Imported Buffed",
+                                "multiplicadores_detalhados": {"forca_str": 9.5, "poder_ki_pwr": 9.5},
+                                "visual": {"cor_aura": "#00FF00", "cor_cabelo": "#00FF00"},
+                            }
+                        ],
+                    }
+                },
+            },
+            "kryptonian": {
+                "id_raca": "kryptonian",
+                "nome_exibicao": "Kryptonian",
+                "defaults": {"racial_skill": "tenacity"},
+                "arvores_de_transformacao": {
+                    "solarforms": {
+                        "arquivo": "solarforms.json",
+                        "formas": [
+                            {
+                                "id": "solar_prime",
+                                "nome": "Solar Prime",
+                                "multiplicadores_detalhados": {"forca_str": 6.0},
+                                "visual": {"cor_aura": "#38BDF8"},
+                            }
+                        ],
+                    }
+                },
+            },
+        }
+    }
+
+    # 1. Analyze detects 1 new race, 1 existing race, 1 new form, 1 conflict
+    analysis = analyze_import_payload(cat, import_pkg)
+    assert analysis["ok"] is True
+    assert len(analysis["races_new"]) == 1
+    assert analysis["races_new"][0]["id_raca"] == "kryptonian"
+    assert len(analysis["races_existing"]) == 1
+    assert len(analysis["forms_conflicts"]) == 1
+    assert analysis["forms_conflicts"][0]["id"] == "supersaiyan1"
+    assert len(analysis["forms_new"]) == 1
+
+    # 2. Granular Merge (stats=True, visual=False): updates STR to 9.5, keeps original supersaiyan1 visual aura/hair!
+    orig_ssj1 = next(f for f in cat["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"] if f["id"] == "supersaiyan1")
+    orig_aura = orig_ssj1["visual"]["cor_aura"]
+    merged_cat, dock_after, summary = execute_smart_import(
+        cat,
+        [],
+        import_pkg,
+        options={
+            "import_scope": "all",
+            "destination": "direct",
+            "conflict_mode": "merge",
+            "merge_sections": {"stats": True, "visual": False, "progression": False, "drains_mastery": False, "passives": False, "requirements": False, "race_defaults": True},
+        },
+    )
+    assert summary["races_created"] == 1
+    assert summary["forms_merged"] == 1
+    assert summary["forms_added"] == 1
+    assert "kryptonian" in merged_cat["racas"]
+    new_ssj1 = next(f for f in merged_cat["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"] if f["id"] == "supersaiyan1")
+    assert new_ssj1["multiplicadores_detalhados"]["forca_str"] == 9.5
+    assert new_ssj1["visual"]["cor_aura"] == orig_aura  # Visual preserved!
+
+    # 3. Races-only import creates new race without adding forms
+    races_only_cat, _, r_sum = execute_smart_import(cat, [], import_pkg, options={"import_scope": "races_only", "destination": "direct"})
+    assert r_sum["races_created"] == 1
+    assert "kryptonian" in races_only_cat["racas"]
+    assert races_only_cat["racas"]["kryptonian"]["total_formas"] == 0
+
+    # 4. Staging Dock -> Allocate individual with blank tree defaults to customforms.json + Allocate All (preserve_origin & single_target) + Clear Dock
+    _, staged_dock, stg_sum = execute_smart_import(cat, [], import_pkg, options={"import_scope": "forms_only", "destination": "staging"})
+    assert stg_sum["forms_staged"] == 2
+    cat_single, rem_dock, _ = allocate_from_staging(
+        cat,
+        staged_dock,
+        staging_id=staged_dock[1]["staging_id"],
+        target_race="brand_new_race",
+        target_tree="",
+        tree_filename="",
+        new_race_name="Brand New Race",
+    )
+    assert "brand_new_race" in cat_single["racas"]
+    assert "customforms" in cat_single["racas"]["brand_new_race"]["arvores_de_transformacao"]
+    assert cat_single["racas"]["brand_new_race"]["arvores_de_transformacao"]["customforms"]["arquivo"] == "customforms.json"
+    assert len(rem_dock) == 1
+
+    # Allocate All preserving original Race/.json IDs with conflict=skip
+    cat_all_orig, dock_empty, all_sum = allocate_all_from_staging(
+        cat,
+        staged_dock,
+        options={"target_mode": "preserve_origin", "conflict_strategy": "skip", "create_missing_races": True},
+    )
+    assert dock_empty == []
+    assert all_sum["skipped"] == 1
+    assert all_sum["allocated"] == 1
+    assert "kryptonian" in cat_all_orig["racas"]
+
+    # Allocate All single target defaulting to customforms.json
+    cat_all_custom, dock_empty2, all_sum2 = allocate_all_from_staging(
+        cat,
+        staged_dock,
+        options={"target_mode": "single_target", "target_race": "saiyan", "tree_filename": "", "conflict_strategy": "overwrite"},
+    )
+    assert dock_empty2 == []
+    assert "customforms" in cat_all_custom["racas"]["saiyan"]["arvores_de_transformacao"]
+    assert len(cat_all_custom["racas"]["saiyan"]["arvores_de_transformacao"]["customforms"]["formas"]) == 2
+    assert clear_staging_dock() == []
+
+    # 5. Auto-detect locations works cleanly (no Path NameError)
+    ctrl = EditorController(dmz_config_dir=str(mock_modpack), desktop_json_path="", instance_json_path="", allowed_roots=[str(tmp_path)])
+    loc_res = ctrl.detect_known_locations()
+    assert loc_res["ok"] is True
+    assert isinstance(loc_res["detected_modpacks"], list)
+    assert len(loc_res["detected_modpacks"]) >= 1
+
+    # 6. New DMZ 2.2.1 requirement fields surgical persistence & blank incompatible filtering
+    upd_cat = apply_form_update(
+        cat,
+        {
+            "escopo": "raca",
+            "raca": "saiyan",
+            "arvore": "supersaiyanx",
+            "id": "supersaiyan1",
+            "modified_fields": [
+                "requisitos.tipo_requisito_forma",
+                "requisitos.maestria_desbloqueio",
+                "requisitos.maestria_stack",
+                "requisitos.maestria_transf_gratis",
+                "requisitos.dreno_outro_mundo_maestria",
+                "requisitos.incompativel_com",
+            ],
+            "requisitos": {
+                "tipo_requisito_forma": "any",
+                "maestria_desbloqueio": 50.0,
+                "maestria_stack": 25.0,
+                "maestria_transf_gratis": 60.0,
+                "dreno_outro_mundo_maestria": 0.5,
+                "incompativel_com": ["", "ultimate.ultimate", "   "],
+            },
+        },
+    )
+    apply_catalog_to_modpack(upd_cat, str(mock_modpack), allowed_roots=[str(tmp_path)], create_backup=False)
+    raw_disk = json.loads((mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json").read_text(encoding="utf-8"))
+    f_disk = raw_disk["forms"]["supersaiyan1"]
+    assert f_disk["formRequisiteType"] == "any"
+    assert f_disk["unlockOnMastery"] == 50.0
+    assert f_disk["stackOnMastery"] == 25.0
+    assert f_disk["allowFreeTransformOnMastery"] == 60.0
+    assert f_disk["otherworldTimeDrainMastered"] == 0.5
+    assert f_disk["incompatibleWith"] == ["ultimate.ultimate"]
+
+    # 7. Capsule Studio branding, icon assets, 3D wing UV fix & branching lightning
+    editor_root = Path(_EDITOR_DIR)
+    assert (editor_root / "assets" / "capsule_logo.png").is_file()
+    assert (editor_root / "assets" / "favicon.ico").is_file()
+    assert (editor_root / "CapsuleStudio.spec").is_file()
+    html_txt = (editor_root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js_txt = (editor_root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    eng_txt = (editor_root / "assets" / "dmz_3d_engine.js").read_text(encoding="utf-8")
+    assert "<title>Capsule Studio" in html_txt
+    assert "/assets/capsule_logo.png" in html_txt
+    assert 'id="allocateAllModal"' in html_txt
+    assert 'id="btnAllocateAllStaging"' in html_txt
+    assert 'id="btnClearStagingDock"' in html_txt
+    assert 'id="importVerifyPanel"' in html_txt
+    assert "getRaceDisplayName" in js_txt
+    assert "populateSagaSelectWithQuests" in js_txt
+    assert "isVerticalFace" in eng_txt
+    assert "appendRibbonPolyline" in eng_txt
+
+
+
 
 
 
