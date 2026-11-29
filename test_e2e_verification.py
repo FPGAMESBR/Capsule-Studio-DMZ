@@ -7,7 +7,8 @@ import time
 from pathlib import Path
 
 # Add project root to path
-sys.path.insert(0, r"C:\Projetos\KiForge-DMZ-Studio")
+_ROOT_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(_ROOT_DIR))
 
 from dmz_form_editor_gui import EditorController, create_http_server
 
@@ -113,7 +114,7 @@ def run_e2e_verification():
         html_emojis = re.findall(r'[\U00010000-\U0010ffff]|[\u2600-\u27bf]', html)
         assert len(html_emojis) == 0, f"Found emojis in HTML: {html_emojis}"
 
-        with open(r"C:\Projetos\KiForge-DMZ-Studio\assets\dmz_form_editor.js", "r", encoding="utf-8") as f:
+        with open(_ROOT_DIR / "assets" / "dmz_form_editor.js", "r", encoding="utf-8") as f:
             js_content = f.read()
         js_emojis = re.findall(r'[\U00010000-\U0010ffff]|[\u2600-\u27bf]', js_content)
         assert len(js_emojis) == 0, f"Found emojis in JS: {js_emojis}"

@@ -9,7 +9,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-sys.path.insert(0, r"C:\Projetos\KiForge-DMZ-Studio")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dmz_form_editor_gui import EditorController, create_http_server
 
 def run_headless_e2e():

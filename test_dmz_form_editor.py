@@ -2452,7 +2452,7 @@ def test_hair_16x16_uv_and_exact_legacy_centerline_fk() -> None:
         assert s0 and s1
         assert s0["parent"] == "Head"
         assert s1["parent"] == s0["name"]
-        assert "kiforge_seg_t" in s0 and "kiforge_seg_t" in s1
+        assert "capsule_seg_t" in s0 and "capsule_seg_t" in s1
         uv = s0["cubes"][0]["uv"]
         assert isinstance(uv, dict) and uv["north"] == {"uv": [0, 0], "uv_size": [16, 16]}
 
@@ -3089,7 +3089,7 @@ def test_v23_import_i18n_en_default_tails_wings_and_pure_3d_auras() -> None:
     engine_js = (Path(_EDITOR_DIR) / "assets" / "dmz_3d_engine.js").read_text(encoding="utf-8")
 
     assert '<html lang="en">' in html_txt
-    assert 'localStorage.getItem("kiforge_lang") || "en"' in editor_js
+    assert 'localStorage.getItem("capsule_lang") || "en"' in editor_js
     assert 'applyLanguage(state.language || "en")' in editor_js
 
     html_keys = set(re.findall(r'data-i18n(?:-ph|-title)?="([^"]+)"', html_txt))

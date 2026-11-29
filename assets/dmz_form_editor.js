@@ -7,7 +7,7 @@
   const state = {
     catalog: null,
     source: "modpack",
-    language: localStorage.getItem("capsule_lang") || localStorage.getItem("kiforge_lang") || "en",
+    language: localStorage.getItem("capsule_lang") || "en",
     dirty: false,
     canUndo: false,
     canRedo: false,
@@ -769,7 +769,6 @@
   function applyLanguage(lang) {
     state.language = lang === "pt" ? "pt" : "en";
     localStorage.setItem("capsule_lang", state.language);
-    localStorage.setItem("kiforge_lang", state.language);
     document.documentElement.lang = state.language === "pt" ? "pt-BR" : "en";
     document.title = state.language === "pt" ? "Capsule Studio — Dragon Mine Z" : "Capsule Studio — Dragon Mine Z";
     const dict = I18N[state.language] || I18N.en;

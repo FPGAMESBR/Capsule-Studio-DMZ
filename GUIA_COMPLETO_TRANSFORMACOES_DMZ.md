@@ -18,7 +18,7 @@ No carregamento/validação em jogo (`com.dragonminez.common.config.FormConfig$F
 
 ### 2.1 Regra de Chave (`id` / `name`)
 - Expressão regular obrigatória (`FormValidator.validKey`): **`^[a-z0-9_]{1,32}$`** (apenas letras minúsculas ASCII, dígitos `0-9` e `_`, no máximo 32 caracteres).
-- Ao criar uma forma no KiForge, `validate_form_key` sanitiza automaticamente o ID dentro desse formato.
+- Ao criar uma forma no Capsule Studio, `validate_form_key` sanitiza automaticamente o ID dentro desse formato.
 
 ### 2.2 Os 6 Atributos Principais vs. Parâmetros Internos
 O mod **DMZ Revamp** (`assets/dmzrevamp/lang/en_us.json` — `gui.dmzrevamp.character_stats.spd: SPD`) renomeou o atributo **`SKP` (`skpMultiplier`)** da UI do DragonMineZ para **`SPD`** ("Increases your Movement and Attack Speed while also lowering dash and attacks cooldown").
@@ -47,7 +47,7 @@ Portanto:
 - **Drenos:**
   - `energyDrain`: `[-1000.0, 1000.0]`
   - `staminaDrain`: `[-1000.0, 1000.0]`
-  - `healthDrain`: `[-1000.0, 1000.0]` (no `FormValidator.RANGES` estrito aceita `[-1000.0, 0.0]`, porém formas nativas do DMZ/modpack como `kaioken.json` usam valores positivos `0.033..0.33`, portanto o validador do KiForge permite `[-1000.0, 1000.0]` para preservar carregamentos e edições reais)
+  - `healthDrain`: `[-1000.0, 1000.0]` (no `FormValidator.RANGES` estrito aceita `[-1000.0, 0.0]`, porém formas nativas do DMZ/modpack como `kaioken.json` usam valores positivos `0.033..0.33`, portanto o validador do Capsule Studio permite `[-1000.0, 1000.0]` para preservar carregamentos e edições reais)
   - `staminaDrainMultiplier`: `[0.0, 100.0]`
   - `stackDrainMultiplier`: `[0.0, 100.0]`
   - `otherworldTimeDrain`, `otherworldTimeDrainMastered`: `[0.0, 1000.0]`
@@ -63,7 +63,7 @@ Portanto:
 - Escala 3D: **`modelScaling`** no formato vetor `[x, y, z]` (default `FormData`: `[0.9375, 0.9375, 0.9375]`; exemplo real: `human/fistforms/limitbreaker` = `[1.04, 1.04, 1.04]`, `bleach_hollow/hollowevolution/gillian` = `[2.0, 2.0, 2.0]`).
 - Estilo de Aura 3D: `auraType` (ex.: `"kakarot"`), `auraType3D` (ex.: `"userPreference"`, `"smooth"`, `"god"`, `"sparking"`), `aura3DStyle` (`size`, `flamePeaks`, `waveFrequency`, `waveSpeed`, `waveAmplitude`, `noiseDetail`, `upwardBias`, `coreAlpha`, `rimAlpha`, `rimPower`, `rimThreshold`, `coreColor`, `rimColor`, `noiseColor`, `bloomIntensity`, `spikeDensity`, `spikeBurstRate`, `spikeRarity`, `bandStart`, `secondBorderColor`).
 
-> **Persistência Cirúrgica (Diff-Only) no KiForge:** Ao editar uma transformação já existente, `_apply_entry_to_raw_form` compara o registro atualizado contra `_raw_payload` + `_dirty_fields` e modifica **somente as chaves realmente alteradas** (jamais injetando campos inventados ou sobrescrevendo arquivos/árvores não editadas). Apenas ao **criar** uma nova forma (`_create_raw_form_scaffold`) o KiForge preenche o conjunto completo de defaults válidos do `FormData`.
+> **Persistência Cirúrgica (Diff-Only) no Capsule Studio:** Ao editar uma transformação já existente, `_apply_entry_to_raw_form` compara o registro atualizado contra `_raw_payload` + `_dirty_fields` e modifica **somente as chaves realmente alteradas** (jamais injetando campos inventados ou sobrescrevendo arquivos/árvores não editadas). Apenas ao **criar** uma nova forma (`_create_raw_form_scaffold`) o Capsule Studio preenche o conjunto completo de defaults válidos do `FormData`.
 
 ---
 
@@ -107,7 +107,7 @@ A investigação em `TransformationsHelper.getOrderedFormsForRace` + `character.
 1. Em raças como `saiyan`, `human`, `frostdemon`, `namekian` e `majin`, o arquivo `character.json` lista as chaves de `formSkillsCosts` começando por **`legendaryforms`** e **`godforms`** antes de **`superforms`** — fazendo grupos `T4–T9` ficarem no topo da lista acima de `T1–T3`.
 2. Em `bleach_hollow` e `soulreaper`, os arquivos se chamam `hollowevolution.json` e `zanpakutoforms.json` (com `"formType": "superforms"` dentro do JSON), mas `_read_race_entry` antes comparava só o nome do arquivo (`stem`), perdendo o match com `formSkillsCosts`, caindo para posição `9999` e jogando `resurreccionforms` / `truezanpakutoforms` para o topo!
 
-**Correção aplicada no KiForge:**
+**Correção aplicada no Capsule Studio:**
 - Ao carregar uma raça sem `formLines` personalizado pelo usuário, `_read_race_entry` ordena as árvores por `(min_tier_do_grupo, grupo_super_primeiro, media_soma_6, ordem_skill_stem_ou_formType)`, garantindo que grupos **T1** fiquem sempre no topo e grupos **T4–T9** (`legendaryforms`, etc.) fiquem abaixo.
 - Dentro de cada árvore, os estágios seguem `unlockOnSkillLevel` crescente (`1, 2, 3...`) desempatados por Tier crescente (`T1 -> T10`), e o botão/endpoint `/api/organize-tiers` (`organize_catalog_by_tier`) permite reordenar formas e grupos estritamente de **T1 -> T10** sob demanda.
 
@@ -138,7 +138,7 @@ A investigação em `TransformationsHelper.getOrderedFormsForRace` + `character.
 
 2. **Aura Multi-Estilos & VolumeAuras (`dmzultra-0.6.2.jar`):**
    - `auras/forms.json` mapeia `<raca>/<grupo>/<forma>`, grupos e presets de Bleach para os arquivos em `auras/styles/*.json` (`colors`, `shape`, `particles`, `ornaments`, `ground`).
-   - **VolumeAuras 0.6.2 (`au3d_shell.fsh` + `au3d_ribbon.fsh`):** substitui envoltórios fechados por colunas abertas com coroa de chamas rasgadas (`gate`), 5 modos (`flame`, `smooth`, `wisp`, `smoke`, `storm`), limpeza central na frente do tronco/rosto (`frontClear`), línguas de fogo em gota (`v 0..1`) e arcos elétricos em zigue-zague (`v 2..3`). No KiForge 3D Engine, isso foi portado nativamente para WebGL + auto-enquadramento de câmera via `THREE.Box3` (enquadrando tanto personagens 1.0x quanto gigantes 3.8x como Oozaru, Golden Great Ape Baby, Xeno Max, Metal-Core e Giant Innocence Demon).
+   - **VolumeAuras 0.6.2 (`au3d_shell.fsh` + `au3d_ribbon.fsh`):** substitui envoltórios fechados por colunas abertas com coroa de chamas rasgadas (`gate`), 5 modos (`flame`, `smooth`, `wisp`, `smoke`, `storm`), limpeza central na frente do tronco/rosto (`frontClear`), línguas de fogo em gota (`v 0..1`) e arcos elétricos em zigue-zague (`v 2..3`). No Capsule Studio 3D Engine, isso foi portado nativamente para WebGL + auto-enquadramento de câmera via `THREE.Box3` (enquadrando tanto personagens 1.0x quanto gigantes 3.8x como Oozaru, Golden Great Ape Baby, Xeno Max, Metal-Core e Giant Innocence Demon).
 
 3. **Auras 100% 3D Volumétricas (Sparking! descontinuado/absorvido pelo DMZ Ultra):**
    - O antigo estilo `dmzsparking` foi removido da UI porque o **DMZ Ultra 0.6.2 (`VolumeAuras`)** absorveu suas funcionalidades. Projetos legados com `estilo_aura: "dmzsparking"` são redirecionados automaticamente para `dmzultra` 3D VolumeAuras.
@@ -148,12 +148,12 @@ A investigação em `TransformationsHelper.getOrderedFormsForRace` + `character.
 
 ## 7. Como Funcionam as Passivas, `mobEffects`, `outlineShader` e `DMZLayers`
 
-O ecossistema atual divide passivas e efeitos em **4 camadas independentes**, todas integradas ao **KiForge DMZ Studio** (aba **Passivas & Efeitos** + modal **Studio de Passivas**):
+O ecossistema atual divide passivas e efeitos em **4 camadas independentes**, todas integradas ao **Capsule Studio** (aba **Passivas & Efeitos** + modal **Studio de Passivas**):
 
 1. **Passivas Raciais (`character.json -> "racialSkill"`):**
    - **`DMZPassives+ 1.5.1`** (`dmz_passives_plus-1.5.1.jar`) ativa 8 passivas raciais quando definidas em `config/dragonminez/races/<raca>/character.json`:
      - `rage_mode`, `self_destruction`, `ki_master`, `long_reach`, `cold_blood`, `parasitism`, `ki_absorption`, `tenacity`.
-   - Os parâmetros numéricos de cada passiva ficam em **`config/DMZPassives+/dmzpassivesplus-common.toml`** (seções `[rageMode]`, `[self_destruction]`, `[ki_master]`, `[long_reach]`, `[cold_blood]`, `[parasitism]`, `[ki_absorption]`, `[tenacity]`) e são editados no KiForge com patch cirúrgico preservando 100% dos comentários.
+   - Os parâmetros numéricos de cada passiva ficam em **`config/DMZPassives+/dmzpassivesplus-common.toml`** (seções `[rageMode]`, `[self_destruction]`, `[ki_master]`, `[long_reach]`, `[cold_blood]`, `[parasitism]`, `[ki_absorption]`, `[tenacity]`) e são editados no Capsule Studio com patch cirúrgico preservando 100% dos comentários.
    - **`DMZRevamp 2.2.4`** (`dmzrevamp-2.2.4.jar`) adiciona 7 `racialSkill` próprias (`saiyanrevamp`, `humanrevamp`, `namekianrevamp`, `frostdemonrevamp`, `majinrevamp`, `bioandroidrevamp`, `glind`) além de passivas customizadas de classe em JSON com 4 tipos (`PassiveType 1=Simple`, `2=Combo`, `3=Resource`, `4=Special`).
 
 2. **Passivas por Linha de Transformação (`DMZUltra 0.6.2` — `[linepassives]`):**
@@ -161,7 +161,7 @@ O ecossistema atual divide passivas e efeitos em **4 camadas independentes**, to
 
 3. **Efeitos Passivos e Contorno Por Forma (`FormConfig$FormData`):**
    - **`mobEffects`**: lista de objetos `{ effectId, amplifier, durationTicks, ambient, visible, showIcon }` aplicados continuamente enquanto a transformação estiver ativa.
-   - **`outlineShader`**: `{ enabled, primaryColor, secondaryColor, outlineThickness, fireIntensity, colorMode, bodyGlow }` — contorno luminoso 3D em jogo e pré-visualizado no viewport do KiForge.
+   - **`outlineShader`**: `{ enabled, primaryColor, secondaryColor, outlineThickness, fireIntensity, colorMode, bodyGlow }` — contorno luminoso 3D em jogo e pré-visualizado no viewport do Capsule Studio.
    - **`triggerItemCosts` / `durationItemCosts`**: itens exigidos para ativação ou manutenção de formas especiais.
    - **`shareMasteryWith` / `shareMasteryMultiplier`**: compartilhamento de ganho de maestria entre estágios.
 

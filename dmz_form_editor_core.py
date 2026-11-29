@@ -24,7 +24,7 @@ from pathlib import Path
 def detect_environment_paths() -> dict[str, str]:
     """Dynamically discover DMZ modpack configs, instances, and JSON files.
 
-    Checks kiforge_settings.json first, then scans standard launcher directories
+    Checks capsule_studio_settings.json first, then scans standard launcher directories
     (CurseForge, .minecraft, PrismLauncher, Modrinth, ATLauncher, Desktop)
     without any hardcoded usernames or fixed paths.
     """
@@ -32,9 +32,9 @@ def detect_environment_paths() -> dict[str, str]:
     appdata_str = os.environ.get("APPDATA", "")
     appdata = Path(appdata_str) if appdata_str else None
 
-    # 1. Check local settings file (capsule_studio_settings.json, kiforge_settings.json, or dmz_editor_settings.json)
+    # 1. Check local settings file (capsule_studio_settings.json or dmz_editor_settings.json)
     app_dir = Path(__file__).resolve().parent
-    for s_name in ("capsule_studio_settings.json", "kiforge_settings.json", "dmz_editor_settings.json"):
+    for s_name in ("capsule_studio_settings.json", "dmz_editor_settings.json"):
         s_file = app_dir / s_name
         if s_file.is_file():
             try:

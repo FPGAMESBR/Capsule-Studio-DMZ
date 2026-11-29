@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Extrator e construtor do cache de assets embutidos do KiForge DMZ Studio (Etapa 0).
+"""Extrator e construtor do cache de assets embutidos do Capsule Studio (Etapa 0).
 
 Extrai dos 8 arquivos .jar de referência em `_referencia_dmz/`:
 1. Cabelos reais (`hairs/*.geo.json`):
@@ -740,9 +740,9 @@ def hair_slot_nbt_to_bedrock_geo(
                         "parent": parent_name,
                         "pivot": [round(cur_pivot[0], 4), round(cur_pivot[1], 4), round(cur_pivot[2], 4)],
                         "rotation": rot,
-                        "kiforge_seg_t": round(sd["t"], 4),
-                        "kiforge_seg_idx": seg,
-                        "kiforge_face": face_key,
+                        "capsule_seg_t": round(sd["t"], 4),
+                        "capsule_seg_idx": seg,
+                        "capsule_face": face_key,
                         "cubes": [
                             {
                                 "origin": cube_origin,
@@ -757,7 +757,7 @@ def hair_slot_nbt_to_bedrock_geo(
 
     return {
         "format_version": "1.12.0",
-        "kiforge_meta": {
+        "capsule_meta": {
             "hair_name": hair_name or geometry_id,
             "global_color": global_color,
             "source": "dragonminez:HairPresets",
@@ -1164,7 +1164,7 @@ def _build_aura_shell_geo(
             )
     return {
         "format_version": "1.12.0",
-        "kiforge_meta": {
+        "capsule_meta": {
             "source": "dragonminez:AuraMeshFactory",
             "profile": profile_mode,
         },
@@ -1223,7 +1223,7 @@ def _build_spark_lightning_geo() -> Dict[str, Any]:
         )
     return {
         "format_version": "1.12.0",
-        "kiforge_meta": {"source": "dragonminez:SparkRenderer"},
+        "capsule_meta": {"source": "dragonminez:SparkRenderer"},
         "minecraft:geometry": [
             {
                 "description": {

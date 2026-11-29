@@ -99,9 +99,6 @@ ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
 DEFAULT_SETTINGS_PATH = os.path.join(
     _APP_DIR, "capsule_studio_settings.json"
 )
-KIFORGE_LEGACY_SETTINGS_PATH = os.path.join(
-    _APP_DIR, "kiforge_settings.json"
-)
 LEGACY_SETTINGS_PATH = os.path.join(
     _APP_DIR, "dmz_editor_settings.json"
 )
@@ -222,8 +219,6 @@ class EditorController:
 
         if self._settings_path:
             saved = load_editor_settings(self._settings_path)
-            if not saved and os.path.isfile(KIFORGE_LEGACY_SETTINGS_PATH):
-                saved = load_editor_settings(KIFORGE_LEGACY_SETTINGS_PATH)
             if not saved and os.path.isfile(LEGACY_SETTINGS_PATH):
                 saved = load_editor_settings(LEGACY_SETTINGS_PATH)
             saved_dmz = saved.get("dmz_config_dir", "").strip()
@@ -1291,10 +1286,6 @@ STATIC_ASSETS: dict[str, tuple[str, str]] = {
     ),
     "/assets/capsule_logo.png": (
         "capsule_logo.png",
-        "image/png",
-    ),
-    "/assets/kiforge_logo.png": (
-        "kiforge_logo.png",
         "image/png",
     ),
     "/assets/favicon.ico": (

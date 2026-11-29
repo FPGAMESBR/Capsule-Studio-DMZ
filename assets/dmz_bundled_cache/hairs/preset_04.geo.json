@@ -1,6 +1,6 @@
 {
   "format_version": "1.12.0",
-  "kiforge_meta": {
+  "capsule_meta": {
     "hair_name": "Preset Oficial DMZ #04",
     "global_color": "#000000",
     "source": "dragonminez:HairPresets"
@@ -42,9 +42,9 @@
             0.0,
             56.6197
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "F",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "F",
           "cubes": [
             {
               "origin": [
@@ -135,9 +135,9 @@
             4.3072,
             -26.1484
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "F",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "F",
           "cubes": [
             {
               "origin": [
@@ -228,9 +228,9 @@
             16.0563,
             -68.4507
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "F",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "F",
           "cubes": [
             {
               "origin": [
@@ -321,9 +321,9 @@
             0.0,
             -0.2347
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "F",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "F",
           "cubes": [
             {
               "origin": [
@@ -414,9 +414,9 @@
             -7.6056,
             -14.3662
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "F",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "F",
           "cubes": [
             {
               "origin": [
@@ -507,9 +507,9 @@
             0.0164,
             -0.2556
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "F",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "F",
           "cubes": [
             {
               "origin": [
@@ -600,9 +600,9 @@
             -0.0,
             -48.169
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "F",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "F",
           "cubes": [
             {
               "origin": [
@@ -693,9 +693,9 @@
             -3.1529,
             21.4028
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "F",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "F",
           "cubes": [
             {
               "origin": [
@@ -786,9 +786,9 @@
             0.0,
             -14.3662
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -879,9 +879,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -972,9 +972,9 @@
             0.0,
             -7.6056
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1065,9 +1065,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1158,9 +1158,9 @@
             -0.0,
             5.9155
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1251,9 +1251,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1344,9 +1344,9 @@
             0.0,
             10.9859
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1437,9 +1437,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1530,9 +1530,9 @@
             0.0,
             -7.6056
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1623,9 +1623,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1716,9 +1716,9 @@
             0.0,
             7.6056
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1809,9 +1809,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1902,9 +1902,9 @@
             0.0,
             -9.2958
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -1995,9 +1995,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2088,9 +2088,9 @@
             0.0,
             10.9859
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2181,9 +2181,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2274,9 +2274,9 @@
             0.0,
             -17.7465
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2367,9 +2367,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2460,9 +2460,9 @@
             -0.8451,
             -12.6761
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2553,9 +2553,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2646,9 +2646,9 @@
             0.0,
             12.6761
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2739,9 +2739,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2832,9 +2832,9 @@
             0.0,
             22.8169
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "B",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -2925,9 +2925,9 @@
             0.0,
             -0.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "B",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "B",
           "cubes": [
             {
               "origin": [
@@ -3018,9 +3018,9 @@
             0.0,
             119.1549
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "L",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3111,9 +3111,9 @@
             0.0,
             38.2629
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "L",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3204,9 +3204,9 @@
             0.0,
             5.9155
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "L",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3297,9 +3297,9 @@
             0.0,
             46.2441
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "L",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3390,9 +3390,9 @@
             0.0,
             65.0704
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "L",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3483,9 +3483,9 @@
             0.0,
             50.0
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "L",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3576,9 +3576,9 @@
             0.0,
             149.5775
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "L",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3669,9 +3669,9 @@
             0.0,
             33.5681
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "L",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3762,9 +3762,9 @@
             0.0,
             124.2253
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "L",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3855,9 +3855,9 @@
             0.0,
             44.3662
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "L",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -3948,9 +3948,9 @@
             0.0,
             124.2253
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "L",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -4041,9 +4041,9 @@
             0.0,
             32.6291
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "L",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -4134,9 +4134,9 @@
             0.0,
             159.7183
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "L",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -4227,9 +4227,9 @@
             0.0,
             93.8028
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "L",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -4320,9 +4320,9 @@
             0.0,
             -55.5709
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "L",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "L",
           "cubes": [
             {
               "origin": [
@@ -4413,9 +4413,9 @@
             22.8169,
             -115.7747
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -4506,9 +4506,9 @@
             0.0,
             -24.1784
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "R",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -4599,9 +4599,9 @@
             0.0,
             -130.9859
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -4692,9 +4692,9 @@
             0.0,
             -24.6479
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "R",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -4785,9 +4785,9 @@
             -0.8451,
             -130.9859
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -4878,9 +4878,9 @@
             0.0,
             -24.1784
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "R",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -4971,9 +4971,9 @@
             0.0,
             -95.493
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5064,9 +5064,9 @@
             0.0,
             -16.6667
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5157,9 +5157,9 @@
             0.0,
             -16.6667
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "R",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5250,9 +5250,9 @@
             -19.4366,
             -147.8873
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5343,9 +5343,9 @@
             0.0,
             -24.6479
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "R",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5436,9 +5436,9 @@
             -0.0,
             -132.6761
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5529,9 +5529,9 @@
             0.0,
             -24.1784
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "R",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5622,9 +5622,9 @@
             0.0,
             -152.9577
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5715,9 +5715,9 @@
             0.0,
             -24.1784
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "R",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5808,9 +5808,9 @@
             0.0,
             -152.9577
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "R",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "R",
           "cubes": [
             {
               "origin": [
@@ -5901,9 +5901,9 @@
             0.0,
             -48.169
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -5994,9 +5994,9 @@
             0.0,
             -32.1596
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6087,9 +6087,9 @@
             0.0,
             -31.2676
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6180,9 +6180,9 @@
             0.018,
             -18.3851
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6273,9 +6273,9 @@
             0.0,
             -87.0423
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6366,9 +6366,9 @@
             0.0,
             -22.4001
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6459,9 +6459,9 @@
             0.0,
             -20.2951
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6552,9 +6552,9 @@
             0.0,
             -60.0
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6645,9 +6645,9 @@
             0.0,
             -27.4648
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6738,9 +6738,9 @@
             0.0,
             -27.4648
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6831,9 +6831,9 @@
             0.0,
             -19.4366
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -6924,9 +6924,9 @@
             0.0,
             -29.983
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7017,9 +7017,9 @@
             0.0,
             -25.0448
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7110,9 +7110,9 @@
             0.0,
             -16.0563
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7203,9 +7203,9 @@
             0.0,
             -31.6811
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7296,9 +7296,9 @@
             0.0,
             -43.1456
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7389,9 +7389,9 @@
             -38.0282,
             2.5352
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7482,9 +7482,9 @@
             0.0,
             -0.2347
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7575,9 +7575,9 @@
             0.0,
             -0.2347
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7668,9 +7668,9 @@
             0.0,
             -58.3099
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7761,9 +7761,9 @@
             0.0,
             -34.0376
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7854,9 +7854,9 @@
             0.0,
             -34.0376
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -7947,9 +7947,9 @@
             0.0,
             -130.9859
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8040,9 +8040,9 @@
             0.0,
             7.124
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8133,9 +8133,9 @@
             0.0,
             7.3087
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8226,9 +8226,9 @@
             0.0,
             -51.5493
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8319,9 +8319,9 @@
             0.0,
             -26.3769
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8412,9 +8412,9 @@
             0.0,
             -38.8821
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8505,9 +8505,9 @@
             0.0,
             -44.7887
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8598,9 +8598,9 @@
             0.0,
             -26.4108
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8691,9 +8691,9 @@
             0.0,
             -28.5724
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8784,9 +8784,9 @@
             0.0,
             -87.0423
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8877,9 +8877,9 @@
             -12.6761,
             -119.1549
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -8970,9 +8970,9 @@
             -0.0,
             -18.6389
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -9063,9 +9063,9 @@
             0.0,
             -24.9948
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -9156,9 +9156,9 @@
             -12.6761,
             -134.3662
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -9249,9 +9249,9 @@
             0.0,
             -21.7153
           ],
-          "kiforge_seg_t": 0.5,
-          "kiforge_seg_idx": 1,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.5,
+          "capsule_seg_idx": 1,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -9342,9 +9342,9 @@
             0.0,
             -27.1401
           ],
-          "kiforge_seg_t": 1.0,
-          "kiforge_seg_idx": 2,
-          "kiforge_face": "T",
+          "capsule_seg_t": 1.0,
+          "capsule_seg_idx": 2,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [
@@ -9435,9 +9435,9 @@
             0.0,
             -14.3662
           ],
-          "kiforge_seg_t": 0.0,
-          "kiforge_seg_idx": 0,
-          "kiforge_face": "T",
+          "capsule_seg_t": 0.0,
+          "capsule_seg_idx": 0,
+          "capsule_face": "T",
           "cubes": [
             {
               "origin": [

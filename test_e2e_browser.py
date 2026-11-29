@@ -1,4 +1,4 @@
-"""End-to-End browser verification for KiForge DMZ Studio using Headless Chrome and CDP.
+"""End-to-End browser verification for Capsule Studio using Headless Chrome and CDP.
 
 Proves:
 1. Zero errors in JS Console.
@@ -437,7 +437,7 @@ async def run_e2e_checks(page_ws_url: str, target_url: str) -> dict[str, any]:
 
 
 def main() -> int:
-    print("=== KiForge DMZ Studio: Starting End-to-End Headless Verification ===")
+    print("=== Capsule Studio: Starting End-to-End Headless Verification ===")
     controller = EditorController()
     server, url, csrf_token = create_http_server(controller)
 

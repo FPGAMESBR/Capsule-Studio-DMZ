@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KiForge: DMZ Form Studio — Real GeckoLib 3D Engine & 3-Mod Aura Renderer
+   Capsule Studio — Real GeckoLib 3D Engine & Volumetric Aura Renderer
    Carrega modelos .geo.json reais (corpos + cabelos decodificados de HairPresets),
    texturas .png reais (skins + overlays faciais mapeados via UV) e os 3 sistemas
    de aura reais (dragonminez, dmzultra, dmzsparking) em escala 1:1 de pixels
@@ -811,7 +811,7 @@
           if (isCustomHair && boxGeo.attributes.position) {
             const posAttr = boxGeo.attributes.position;
             const normAttr = boxGeo.attributes.normal;
-            const segT = typeof b.kiforge_seg_t === "number" ? b.kiforge_seg_t : 0.4;
+            const segT = typeof b.capsule_seg_t === "number" ? b.capsule_seg_t : 0.4;
             const colors = new Float32Array(posAttr.count * 3);
             for (let vi = 0; vi < posAttr.count; vi++) {
               const vy = posAttr.getY(vi);
