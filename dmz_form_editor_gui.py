@@ -108,8 +108,8 @@ MAX_BODY_BYTES = 16 * 1024 * 1024
 
 def _empty_catalog() -> dict[str, Any]:
     return {
-        "titulo": "Dragon Mine Z - Guia Completo de Transformações, Custos de TP e Multiplicadores de BP",
-        "versao_modpack": "Dragon Mine Z RPG 1.20.1",
+        "titulo": "Capsule Studio - Dragon Mine Z Transformations Catalog",
+        "versao_modpack": "Dragon Mine Z 1.20.1",
         "caminho_modpack": "",
         "total_racas": 0,
         "total_transformacoes": 0,
@@ -123,6 +123,15 @@ def _empty_catalog() -> dict[str, Any]:
     }
 
 
+def _hidden_startupinfo() -> Any:
+    if sys.platform != "win32":
+        return None
+    si = subprocess.STARTUPINFO()
+    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    si.wShowWindow = 0  # SW_HIDE
+    return si
+
+
 def _powershell_pick_folder(start_dir: str = "") -> str:
     """Native topmost Windows folder picker via isolated PowerShell process."""
     start = (
@@ -134,7 +143,7 @@ def _powershell_pick_folder(start_dir: str = "") -> str:
     script = (
         "[System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms') | Out-Null; "
         "$f = New-Object System.Windows.Forms.FolderBrowserDialog; "
-        "$f.Description = 'Selecione a pasta do Modpack ou config/dragonminez'; "
+        "$f.Description = 'Select Modpack or config/dragonminez Folder'; "
         f"$f.SelectedPath = '{clean_start}'; "
         "$f.ShowNewFolderButton = $false; "
         "$form = New-Object System.Windows.Forms.Form; "
@@ -149,6 +158,7 @@ def _powershell_pick_folder(start_dir: str = "") -> str:
             capture_output=True,
             text=True,
             creationflags=0x08000000,
+            startupinfo=_hidden_startupinfo(),
             timeout=180,
         )
         return res.stdout.strip()
@@ -167,8 +177,8 @@ def _powershell_pick_json(start_dir: str = "") -> str:
     script = (
         "[System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms') | Out-Null; "
         "$f = New-Object System.Windows.Forms.OpenFileDialog; "
-        "$f.Title = 'Selecione o arquivo .json de Transformações'; "
-        "$f.Filter = 'Arquivos JSON (*.json)|*.json|Todos os Arquivos (*.*)|*.*'; "
+        "$f.Title = 'Select Transformations .json File'; "
+        "$f.Filter = 'JSON Files (*.json)|*.json|All Files (*.*)|*.*'; "
         f"$f.InitialDirectory = '{clean_start}'; "
         "$form = New-Object System.Windows.Forms.Form; "
         "$form.TopMost = $true; "
@@ -182,11 +192,64 @@ def _powershell_pick_json(start_dir: str = "") -> str:
             capture_output=True,
             text=True,
             creationflags=0x08000000,
+            startupinfo=_hidden_startupinfo(),
             timeout=180,
         )
         return res.stdout.strip()
     except Exception:
         return ""
+
+
+def _powershell_save_json(
+    start_dir: str = "", default_filename: str = "capsule_studio_forms.json"
+) -> tuple[str, bool]:
+    """Native topmost Windows SaveFileDialog via isolated PowerShell process.
+
+    Returns `(chosen_path, dialog_shown)` so Cancel does not fall through to a second dialog.
+    """
+    desktop_dir = os.path.join(os.path.expanduser("~"), "Desktop")
+    start = (
+        start_dir
+        if (start_dir and os.path.isdir(start_dir))
+        else (desktop_dir if os.path.isdir(desktop_dir) else os.path.expanduser("~"))
+    )
+    safe_name = os.path.basename(str(default_filename or "capsule_studio_forms.json").strip())
+    safe_name = safe_name.replace("'", "").replace('"', "") or "capsule_studio_forms.json"
+    if not safe_name.lower().endswith(".json"):
+        safe_name = f"{safe_name}.json"
+
+    clean_start = start.replace("'", "''")
+    clean_name = safe_name.replace("'", "''")
+    script = (
+        "[System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms') | Out-Null; "
+        "$f = New-Object System.Windows.Forms.SaveFileDialog; "
+        "$f.Title = 'Export Dragon Mine Z Forms (.json)'; "
+        "$f.Filter = 'JSON Files (*.json)|*.json|All Files (*.*)|*.*'; "
+        "$f.DefaultExt = 'json'; "
+        "$f.AddExtension = $true; "
+        "$f.OverwritePrompt = $true; "
+        f"$f.InitialDirectory = '{clean_start}'; "
+        f"$f.FileName = '{clean_name}'; "
+        "$form = New-Object System.Windows.Forms.Form; "
+        "$form.TopMost = $true; "
+        "if ($f.ShowDialog($form) -eq [System.Windows.Forms.DialogResult]::OK) { "
+        "    Write-Output $f.FileName "
+        "}"
+    )
+    try:
+        res = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+            capture_output=True,
+            text=True,
+            creationflags=0x08000000,
+            startupinfo=_hidden_startupinfo(),
+            timeout=180,
+        )
+        if res.returncode == 0:
+            return res.stdout.strip(), True
+        return "", False
+    except Exception:
+        return "", False
 
 
 class EditorController:
@@ -601,25 +664,35 @@ class EditorController:
             else os.path.expanduser("~")
         )
         chosen = ""
+        dialog_shown = False
         if self._window_ref is not None:
             try:
                 import webview
 
-                res = self._window_ref.create_file_dialog(
-                    webview.FOLDER_DIALOG, directory=start_dir
+                folder_dlg = getattr(
+                    getattr(webview, "FileDialog", None),
+                    "FOLDER",
+                    getattr(webview, "FOLDER_DIALOG", 20),
                 )
-                if res and len(res) > 0:
-                    chosen = str(res[0])
+                res = self._window_ref.create_file_dialog(
+                    folder_dlg, directory=start_dir
+                )
+                dialog_shown = True
+                if isinstance(res, str):
+                    chosen = res.strip()
+                elif res and len(res) > 0:
+                    chosen = str(res[0]).strip()
             except Exception:
                 chosen = ""
 
-        if not chosen and sys.platform == "win32":
+        if not dialog_shown and not chosen and sys.platform == "win32":
             try:
                 chosen = _powershell_pick_folder(start_dir)
+                dialog_shown = True
             except Exception:
                 chosen = ""
 
-        if not chosen:
+        if not dialog_shown and not chosen:
             try:
                 import tkinter as tk
                 from tkinter import filedialog
@@ -630,7 +703,7 @@ class EditorController:
                 try:
                     chosen = filedialog.askdirectory(
                         initialdir=start_dir,
-                        title="Selecione a pasta do Modpack ou config/dragonminez",
+                        title="Select Modpack or config/dragonminez Folder",
                     )
                 finally:
                     root.destroy()
@@ -646,27 +719,37 @@ class EditorController:
             else os.path.expanduser("~")
         )
         chosen = ""
+        dialog_shown = False
         if self._window_ref is not None:
             try:
                 import webview
 
-                res = self._window_ref.create_file_dialog(
-                    webview.OPEN_DIALOG,
-                    directory=start_dir,
-                    file_types=("Arquivos JSON (*.json)", "Todos os arquivos (*.*)"),
+                open_dlg = getattr(
+                    getattr(webview, "FileDialog", None),
+                    "OPEN",
+                    getattr(webview, "OPEN_DIALOG", 10),
                 )
-                if res and len(res) > 0:
-                    chosen = str(res[0])
+                res = self._window_ref.create_file_dialog(
+                    open_dlg,
+                    directory=start_dir,
+                    file_types=("JSON Files (*.json)", "All Files (*.*)"),
+                )
+                dialog_shown = True
+                if isinstance(res, str):
+                    chosen = res.strip()
+                elif res and len(res) > 0:
+                    chosen = str(res[0]).strip()
             except Exception:
                 chosen = ""
 
-        if not chosen and sys.platform == "win32":
+        if not dialog_shown and not chosen and sys.platform == "win32":
             try:
                 chosen = _powershell_pick_json(start_dir)
+                dialog_shown = True
             except Exception:
                 chosen = ""
 
-        if not chosen:
+        if not dialog_shown and not chosen:
             try:
                 import tkinter as tk
                 from tkinter import filedialog
@@ -677,8 +760,8 @@ class EditorController:
                 try:
                     chosen = filedialog.askopenfilename(
                         initialdir=start_dir,
-                        title="Selecione o arquivo .json de Transformações",
-                        filetypes=[("Arquivos JSON", "*.json"), ("Todos os arquivos", "*.*")],
+                        title="Select Transformations .json File",
+                        filetypes=[("JSON Files", "*.json"), ("All Files", "*.*")],
                     )
                 finally:
                     root.destroy()
@@ -686,6 +769,85 @@ class EditorController:
                 chosen = ""
 
         return {"ok": True, "path": chosen or "", "selected_path": chosen or ""}
+
+    def browse_save_json_file(
+        self, default_filename: str = "capsule_studio_forms.json"
+    ) -> dict[str, Any]:
+        desktop_dir = os.path.join(os.path.expanduser("~"), "Desktop")
+        start_dir = (
+            os.path.dirname(self._desktop_json_path)
+            if (self._desktop_json_path and os.path.isdir(os.path.dirname(self._desktop_json_path)))
+            else (desktop_dir if os.path.isdir(desktop_dir) else os.path.expanduser("~"))
+        )
+        safe_name = os.path.basename(str(default_filename or "capsule_studio_forms.json").strip())
+        safe_name = safe_name or "capsule_studio_forms.json"
+        if not safe_name.lower().endswith(".json"):
+            safe_name = f"{safe_name}.json"
+
+        chosen = ""
+        dialog_shown = False
+
+        if self._window_ref is not None:
+            try:
+                import webview
+
+                save_dlg = getattr(
+                    getattr(webview, "FileDialog", None),
+                    "SAVE",
+                    getattr(webview, "SAVE_DIALOG", 30),
+                )
+                res = self._window_ref.create_file_dialog(
+                    save_dlg,
+                    directory=start_dir,
+                    save_filename=safe_name,
+                    file_types=("JSON Files (*.json)", "All Files (*.*)"),
+                )
+                dialog_shown = True
+                if isinstance(res, str):
+                    chosen = res.strip()
+                elif isinstance(res, (list, tuple)) and len(res) > 0:
+                    chosen = str(res[0]).strip()
+            except Exception:
+                chosen = ""
+
+        if not dialog_shown and sys.platform == "win32":
+            try:
+                chosen, dialog_shown = _powershell_save_json(start_dir, safe_name)
+            except Exception:
+                chosen = ""
+
+        if not dialog_shown:
+            try:
+                import tkinter as tk
+                from tkinter import filedialog
+
+                root = tk.Tk()
+                root.withdraw()
+                root.attributes("-topmost", True)
+                try:
+                    chosen = filedialog.asksaveasfilename(
+                        initialdir=start_dir,
+                        initialfile=safe_name,
+                        defaultextension=".json",
+                        title="Export Dragon Mine Z Forms (.json)",
+                        filetypes=[("JSON Files", "*.json"), ("All Files", "*.*")],
+                    )
+                    dialog_shown = True
+                finally:
+                    root.destroy()
+            except Exception:
+                chosen = ""
+
+        if chosen and not chosen.lower().endswith(".json"):
+            chosen = f"{chosen}.json"
+
+        return {
+            "ok": True,
+            "path": chosen or "",
+            "selected_path": chosen or "",
+            "cancelled": bool(dialog_shown and not chosen),
+            "dialog_available": dialog_shown,
+        }
 
     def detect_known_locations(self) -> dict[str, Any]:
         """Auto-detect existing DMZ modpack folders and JSON files on this machine dynamically."""
@@ -1020,21 +1182,72 @@ class EditorController:
                 sel_list = []
 
             pkg = export_selective_package(self._catalog, sel_list)
-            save_path = payload.get("save_path")
-            written_file = None
-            if save_path and str(save_path).strip():
+            pkg_json = json.dumps(pkg, indent=2, ensure_ascii=False)
+
+        save_path = str(payload.get("save_path") or "").strip()
+        use_save_dialog = bool(payload.get("save_dialog", False))
+        default_filename = str(
+            payload.get("default_filename") or "capsule_studio_forms.json"
+        ).strip()
+
+        dialog_available = True
+        if use_save_dialog and not save_path:
+            dlg_res = self.browse_save_json_file(default_filename=default_filename)
+            dialog_available = bool(dlg_res.get("dialog_available", False))
+            if not dialog_available:
+                return {
+                    "ok": True,
+                    "cancelled": False,
+                    "dialog_available": False,
+                    "package": pkg,
+                    "package_json": pkg_json,
+                    "written_file": None,
+                }
+            if dlg_res.get("cancelled") or not dlg_res.get("path"):
+                return {
+                    "ok": True,
+                    "cancelled": True,
+                    "dialog_available": True,
+                    "package": pkg,
+                    "package_json": pkg_json,
+                    "written_file": None,
+                }
+            save_path = str(dlg_res["path"]).strip()
+
+        written_file = None
+        if save_path:
+            if not save_path.lower().endswith(".json"):
+                save_path = f"{save_path}.json"
+            with self._lock:
+                if not self._strict_roots:
+                    save_dir = os.path.dirname(os.path.realpath(save_path))
+                    if save_dir and save_dir not in self._allowed_roots:
+                        self._allowed_roots = [*self._allowed_roots, save_dir]
                 safe_path = validate_allowed_path(
                     save_path, allowed_roots=self._allowed_roots
                 )
-                with open(safe_path, "w", encoding="utf-8") as fh:
-                    json.dump(pkg, fh, indent=2, ensure_ascii=False)
-                written_file = safe_path
-            return {
-                "ok": True,
-                "package": pkg,
-                "package_json": json.dumps(pkg, indent=2, ensure_ascii=False),
-                "written_file": written_file,
-            }
+            parent_dir = os.path.dirname(safe_path)
+            if parent_dir:
+                os.makedirs(parent_dir, exist_ok=True)
+            tmp_path = f"{safe_path}.tmp"
+            with open(tmp_path, "w", encoding="utf-8") as fh:
+                fh.write(pkg_json)
+                fh.flush()
+                try:
+                    os.fsync(fh.fileno())
+                except OSError:
+                    pass
+            os.replace(tmp_path, safe_path)
+            written_file = safe_path
+
+        return {
+            "ok": True,
+            "cancelled": False,
+            "dialog_available": dialog_available,
+            "package": pkg,
+            "package_json": pkg_json,
+            "written_file": written_file,
+        }
 
     def reorder_form(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:

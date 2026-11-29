@@ -24,6 +24,9 @@ from dmz_form_editor_core import (
     MASTER_FRIENDLY_NAMES,
     RACE_FRIENDLY_NAMES,
     _build_form_entry,
+    _convert_english_export_form,
+    _deserialize_race_defaults_from_export,
+    _is_english_export_form_dict,
     _normalize_loaded_entry,
     default_allowed_roots,
     detect_addon_origin,
@@ -732,8 +735,8 @@ def load_catalog_from_modpack(
                 }
 
     catalog: dict[str, Any] = {
-        "titulo": "Dragon Mine Z - Guia Completo de Transformações, Custos de TP e Multiplicadores de BP",
-        "versao_modpack": "Dragon Mine Z RPG 1.20.1",
+        "titulo": "Capsule Studio - Dragon Mine Z Transformations Catalog",
+        "versao_modpack": "Dragon Mine Z 1.20.1",
         "caminho_modpack": "",
         "total_racas": len(races),
         "total_transformacoes": total_forms,
@@ -753,26 +756,94 @@ def load_catalog_from_modpack(
 def load_catalog_from_json(
     json_path: str, allowed_roots: list[str] | None = None
 ) -> dict[str, Any]:
-    """Load an exported transformation catalog JSON and normalize missing fields."""
+    """Load an exported transformation catalog JSON (English or legacy PT) and normalize missing fields."""
     safe_path = validate_allowed_path(json_path, allowed_roots=allowed_roots)
     with open(safe_path, "r", encoding="utf-8") as fh:
         raw = json.load(fh)
 
-    result = copy.deepcopy(raw)
-    result["caminho_modpack"] = ""
-    for race_id, race_obj in result.get("racas", {}).items():
-        race_obj.setdefault("nome_exibicao_pt", race_obj.get("nome_exibicao") or resolve_race_friendly_name(race_id, "pt"))
-        race_obj.setdefault("nome_exibicao_en", resolve_race_friendly_name(race_id, "en"))
-        for tree_obj in race_obj.get("arvores_de_transformacao", {}).values():
-            tree_obj["formas"] = [
-                _normalize_loaded_entry(f, is_universal=False)
-                for f in tree_obj.get("formas", [])
+    if isinstance(raw, dict) and ("races" in raw or "universal_forms" in raw) and "racas" not in raw:
+        racas_map: dict[str, Any] = {}
+        total_forms = 0
+        for race_id, r_obj in (raw.get("races") or {}).items():
+            if not isinstance(r_obj, dict):
+                continue
+            trees_out: dict[str, Any] = {}
+            race_count = 0
+            for t_id, t_obj in (r_obj.get("trees") or {}).items():
+                if not isinstance(t_obj, dict):
+                    continue
+                t_forms_raw = t_obj.get("forms") if isinstance(t_obj.get("forms"), list) else (t_obj.get("formas") or [])
+                norm_forms = []
+                for f in t_forms_raw:
+                    if not isinstance(f, dict):
+                        continue
+                    conv = _convert_english_export_form(f, is_universal=False) if _is_english_export_form_dict(f) else f
+                    norm_forms.append(_normalize_loaded_entry(conv, is_universal=False))
+                trees_out[t_id] = {
+                    "arquivo": str(t_obj.get("file") or t_obj.get("arquivo") or f"{t_id}.json"),
+                    "tipo_habilidade": str(t_obj.get("skill_type") or t_obj.get("tipo_habilidade") or t_id),
+                    "total_formas": len(norm_forms),
+                    "formas": norm_forms,
+                }
+                race_count += len(norm_forms)
+            en_name = str(r_obj.get("display_name") or resolve_race_friendly_name(race_id, "en"))
+            pt_name = resolve_race_friendly_name(race_id, "pt") if race_id in RACE_FRIENDLY_NAMES else en_name
+            racas_map[race_id] = {
+                "id_raca": race_id,
+                "nome_exibicao": pt_name,
+                "nome_exibicao_pt": pt_name,
+                "nome_exibicao_en": en_name,
+                "total_formas": race_count,
+                "total_arvores": len(trees_out),
+                "arvores_de_transformacao": trees_out,
+                "stats": copy.deepcopy(r_obj.get("stats") or {}),
+                "defaults": _deserialize_race_defaults_from_export(r_obj.get("defaults")),
+            }
+            total_forms += race_count
+
+        univ_map: dict[str, Any] = {}
+        for g_id, g_obj in (raw.get("universal_forms") or {}).items():
+            if not isinstance(g_obj, dict):
+                continue
+            g_forms_raw = g_obj.get("forms") if isinstance(g_obj.get("forms"), list) else (g_obj.get("formas") or [])
+            norm_u = []
+            for f in g_forms_raw:
+                if not isinstance(f, dict):
+                    continue
+                conv = _convert_english_export_form(f, is_universal=True) if _is_english_export_form_dict(f) else f
+                norm_u.append(_normalize_loaded_entry(conv, is_universal=True))
+            univ_map[g_id] = {
+                "arquivo": str(g_obj.get("file") or g_obj.get("arquivo") or f"{g_id}.json"),
+                "tipo": str(g_obj.get("type") or g_obj.get("tipo") or g_id),
+                "formas": norm_u,
+            }
+            total_forms += len(norm_u)
+
+        result = {
+            "titulo": str(raw.get("title") or "Capsule Studio - Dragon Mine Z Transformations Catalog"),
+            "versao_modpack": str(raw.get("modpack_version") or "Dragon Mine Z 1.20.1"),
+            "caminho_modpack": "",
+            "total_racas": len(racas_map),
+            "total_transformacoes": total_forms,
+            "racas": racas_map,
+            "formas_universais_e_stack": univ_map,
+        }
+    else:
+        result = copy.deepcopy(raw)
+        result["caminho_modpack"] = ""
+        for race_id, race_obj in result.get("racas", {}).items():
+            race_obj.setdefault("nome_exibicao_pt", race_obj.get("nome_exibicao") or resolve_race_friendly_name(race_id, "pt"))
+            race_obj.setdefault("nome_exibicao_en", resolve_race_friendly_name(race_id, "en"))
+            for tree_obj in race_obj.get("arvores_de_transformacao", {}).values():
+                tree_obj["formas"] = [
+                    _normalize_loaded_entry(f, is_universal=False)
+                    for f in tree_obj.get("formas", [])
+                ]
+        for grp_obj in result.get("formas_universais_e_stack", {}).values():
+            grp_obj["formas"] = [
+                _normalize_loaded_entry(f, is_universal=True)
+                for f in grp_obj.get("formas", [])
             ]
-    for grp_obj in result.get("formas_universais_e_stack", {}).values():
-        grp_obj["formas"] = [
-            _normalize_loaded_entry(f, is_universal=True)
-            for f in grp_obj.get("formas", [])
-        ]
     if not result.get("opcoes_sagas"):
         result["opcoes_sagas"] = extract_modpack_sagas(None, {}, result)
     result["opcoes_mestres"] = [

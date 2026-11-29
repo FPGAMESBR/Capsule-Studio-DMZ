@@ -1860,7 +1860,7 @@ def test_staging_dock_import_allocate_and_remove(mock_modpack: Path) -> None:
 
 
 def test_selective_package_export(mock_modpack: Path) -> None:
-    """Verify export_selective_package exports clean self-contained packages with origin_hint."""
+    """Verify export_selective_package exports clean 100% English self-contained packages with origin_hint."""
     catalog = load_catalog_from_modpack(str(mock_modpack))
 
     # Select single form
@@ -1872,13 +1872,24 @@ def test_selective_package_export(mock_modpack: Path) -> None:
         }
     ]
     pkg = export_selective_package(catalog, selection)
-    assert pkg["total_transformacoes"] == 1
-    exported_forms = pkg["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"]
+    assert pkg["format"] == "capsule_studio_v2"
+    assert pkg["title"] == "Capsule Studio - Dragon Mine Z Exported Package"
+    assert pkg["modpack_version"] == "Dragon Mine Z 1.20.1"
+    assert pkg["total_forms"] == 1
+    assert pkg["total_races"] == 1
+    assert pkg["races"]["saiyan"]["display_name"] == "Saiyan"
+    exported_forms = pkg["races"]["saiyan"]["trees"]["supersaiyanx"]["forms"]
     assert len(exported_forms) == 1
     exported_f = exported_forms[0]
     assert exported_f["id"] == "supersaiyan1"
     assert exported_f["origin_hint"]["race"] == "saiyan"
     assert exported_f["origin_hint"]["tree"] == "supersaiyanx"
+    assert "multipliers" in exported_f
+    assert "drains" in exported_f
+    assert "mastery" in exported_f
+    assert "requirements" in exported_f
+    assert "visual" in exported_f
+    assert "raw_dmz_data" in exported_f
 
     # Select entire tree
     selection_tree = [
@@ -1886,7 +1897,7 @@ def test_selective_package_export(mock_modpack: Path) -> None:
         {"race_id": "saiyan", "tree_id": "supersaiyanx", "form_id": "supersaiyan2"},
     ]
     pkg_tree = export_selective_package(catalog, selection_tree)
-    assert pkg_tree["total_transformacoes"] == 2
+    assert pkg_tree["total_forms"] == 2
 
 
 def test_real_stats_and_bars_calculation() -> None:
@@ -3324,6 +3335,219 @@ def test_v24_capsule_studio_smart_import_merge_autodetect_reqs_and_3d(mock_modpa
     assert "populateSagaSelectWithQuests" in js_txt
     assert "isVerticalFace" in eng_txt
     assert "appendRibbonPolyline" in eng_txt
+
+
+def test_v24_english_export_roundtrip_and_native_save_dialog(
+    mock_modpack: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify exported JSON is 100% English, roundtrips losslessly on import/load, and native Save File dialog writes atomically."""
+    from dmz_form_editor_core import analyze_import_payload, execute_smart_import
+    from dmz_form_editor_gui import EditorController
+
+    cat = load_catalog_from_modpack(str(mock_modpack), allowed_roots=[str(tmp_path)])
+    # Add a synthetic empty race and custom form fields to verify full fidelity
+    cat["racas"]["yardrat"] = {
+        "id_raca": "yardrat",
+        "nome_exibicao": "Yardratiano (Yardrat)",
+        "nome_exibicao_pt": "Yardratiano (Yardrat)",
+        "nome_exibicao_en": "Yardrat",
+        "total_formas": 0,
+        "total_arvores": 0,
+        "arvores_de_transformacao": {},
+        "defaults": {"cor_pele": "#D4886A", "cor_aura": "#00E5FF", "racial_skill": "instant_transmission"},
+        "stats": {},
+    }
+
+    # Export Saiyan forms + empty Yardrat race + universal forms (if present)
+    selections: list[dict[str, Any]] = [
+        {"race": "saiyan", "tree": "supersaiyanx", "form_id": "supersaiyan1"},
+        {"race": "saiyan", "tree": "supersaiyanx", "form_id": "supersaiyan2"},
+        {"race": "yardrat"},
+    ]
+    for g_id, g_obj in (cat.get("formas_universais_e_stack") or {}).items():
+        for uf in g_obj.get("formas", []):
+            selections.append({"race": "universal", "tree": g_id, "form_id": uf["id"]})
+
+    pkg = export_selective_package(cat, selections)
+    pkg_text = json.dumps(pkg, indent=2, ensure_ascii=False)
+
+    # 1. Zero Portuguese schema keys or legacy PT labels in exported JSON
+    forbidden_pt_tokens = [
+        '"titulo"',
+        '"versao_modpack"',
+        '"racas"',
+        '"id_raca"',
+        '"nome_exibicao"',
+        '"arvores_de_transformacao"',
+        '"multiplicadores_detalhados"',
+        '"drenos"',
+        '"maestria"',
+        '"requisitos"',
+        '"efeitos_passivos"',
+        '"custos_itens"',
+        '"cor_aura"',
+        '"raios"',
+        '"manto"',
+        '"fervilhante"',
+        "Desejo de Shenron",
+        "Pacote de Transformações",
+        "Dragon Mine Z RPG 1.20.1",
+        "Saiyajin (Saiyan)",
+        "Yardratiano (Yardrat)",
+    ]
+    for bad in forbidden_pt_tokens:
+        assert bad not in pkg_text, f"Portuguese token leaked into English export: {bad}"
+
+    assert pkg["title"] == "Capsule Studio - Dragon Mine Z Exported Package"
+    assert pkg["format"] == "capsule_studio_v2"
+    assert pkg["modpack_version"] == "Dragon Mine Z 1.20.1"
+    assert pkg["races"]["saiyan"]["display_name"] == "Saiyan"
+    assert pkg["races"]["yardrat"]["display_name"] == "Yardrat"
+    assert pkg["races"]["yardrat"]["defaults"]["body_color_1"] == "#D4886A"
+    assert pkg["races"]["yardrat"]["defaults"]["aura_color"] == "#00E5FF"
+    assert pkg["races"]["yardrat"]["defaults"]["racial_skill"] == "instant_transmission"
+
+    # 2. Roundtrip via Smart Import (analyze + execute into a clean target catalog)
+    empty_target = {
+        "titulo": "Target",
+        "versao_modpack": "Dragon Mine Z 1.20.1",
+        "racas": {},
+        "formas_universais_e_stack": {},
+        "total_racas": 0,
+        "total_transformacoes": 0,
+    }
+    analysis = analyze_import_payload(empty_target, pkg_text)
+    assert analysis["total_forms"] >= 2
+    assert any(r["id_raca"] == "saiyan" for r in analysis["races_new"])
+    assert any(r["id_raca"] == "yardrat" for r in analysis["races_new"])
+
+    imported_cat, _dock, report = execute_smart_import(
+        empty_target,
+        [],
+        pkg_text,
+        options={
+            "import_scope": "all",
+            "destination": "direct",
+            "conflict_mode": "overwrite",
+            "create_missing_races": True,
+        },
+    )
+    assert report["forms_added"] >= 2
+    assert "saiyan" in imported_cat["racas"]
+    assert "yardrat" in imported_cat["racas"]
+    assert imported_cat["racas"]["yardrat"]["defaults"]["cor_pele"] == "#D4886A"
+    assert imported_cat["racas"]["yardrat"]["defaults"]["cor_aura"] == "#00E5FF"
+    imp_ssj1 = imported_cat["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]
+    orig_ssj1 = cat["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]
+    assert imp_ssj1["id"] == orig_ssj1["id"]
+    assert imp_ssj1["multiplicadores_detalhados"]["forca_str"] == orig_ssj1["multiplicadores_detalhados"]["forca_str"]
+    assert imp_ssj1["visual"]["cor_aura"] == orig_ssj1["visual"]["cor_aura"]
+    assert imp_ssj1["drenos"]["energia_ki"] == orig_ssj1["drenos"]["energia_ki"]
+
+    # 3. Legacy Portuguese JSON import still works with 0 regressions
+    legacy_pt_pkg = {
+        "titulo": "Legacy PT Package",
+        "racas": {
+            "frost_legacy": {
+                "id_raca": "frost_legacy",
+                "nome_exibicao": "Demônio do Gelo",
+                "arvores_de_transformacao": {
+                    "customforms": {
+                        "arquivo": "customforms.json",
+                        "formas": [
+                            {
+                                "id": "platinum_form",
+                                "nome": "Platinum Form",
+                                "multiplicadores_detalhados": {"forca_str": 5.5, "poder_ki_pwr": 5.5},
+                                "drenos": {"energia_ki": 0.12},
+                                "visual": {"cor_aura": "#E2E8F0"},
+                            }
+                        ],
+                    }
+                },
+            }
+        },
+    }
+    legacy_analysis = analyze_import_payload(empty_target, legacy_pt_pkg)
+    assert legacy_analysis["total_forms"] == 1
+    assert legacy_analysis["forms_new"][0]["id"] == "platinum_form"
+
+    # 4. Native Save File Dialog path writing, cancellation, and browser fallback in EditorController
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+    )
+    out_target = tmp_path / "exported_forms_no_ext"
+    monkeypatch.setattr(
+        ctrl,
+        "browse_save_json_file",
+        lambda default_filename="capsule_studio_forms.json": {
+            "ok": True,
+            "path": str(out_target),
+            "selected_path": str(out_target),
+            "cancelled": False,
+            "dialog_available": True,
+        },
+    )
+    res_saved = ctrl.export_selective(
+        {"selections": [{"race": "saiyan", "tree": "supersaiyanx", "form_id": "supersaiyan1"}], "save_dialog": True}
+    )
+    assert res_saved["ok"] is True
+    assert res_saved["cancelled"] is False
+    assert res_saved["written_file"] is not None
+    assert res_saved["written_file"].endswith(".json")
+    written_path = Path(res_saved["written_file"])
+    assert written_path.is_file()
+    disk_data = json.loads(written_path.read_text(encoding="utf-8"))
+    assert disk_data["format"] == "capsule_studio_v2"
+    assert disk_data["races"]["saiyan"]["display_name"] == "Saiyan"
+
+    # Loading the exported English JSON directly via load_catalog_from_json also works!
+    loaded_from_export = load_catalog_from_json(str(written_path), allowed_roots=[str(tmp_path)])
+    assert "saiyan" in loaded_from_export["racas"]
+    assert loaded_from_export["total_transformacoes"] == 1
+
+    # Dialog cancelled
+    monkeypatch.setattr(
+        ctrl,
+        "browse_save_json_file",
+        lambda default_filename="capsule_studio_forms.json": {
+            "ok": True,
+            "path": "",
+            "selected_path": "",
+            "cancelled": True,
+            "dialog_available": True,
+        },
+    )
+    res_cancel = ctrl.export_selective(
+        {"selections": [{"race": "saiyan", "tree": "supersaiyanx", "form_id": "supersaiyan1"}], "save_dialog": True}
+    )
+    assert res_cancel["ok"] is True
+    assert res_cancel["cancelled"] is True
+    assert res_cancel["written_file"] is None
+
+    # Headless / no dialog available fallback
+    monkeypatch.setattr(
+        ctrl,
+        "browse_save_json_file",
+        lambda default_filename="capsule_studio_forms.json": {
+            "ok": True,
+            "path": "",
+            "selected_path": "",
+            "cancelled": False,
+            "dialog_available": False,
+        },
+    )
+    res_fallback = ctrl.export_selective(
+        {"selections": [{"race": "saiyan", "tree": "supersaiyanx", "form_id": "supersaiyan1"}], "save_dialog": True}
+    )
+    assert res_fallback["ok"] is True
+    assert res_fallback["cancelled"] is False
+    assert res_fallback["dialog_available"] is False
+    assert res_fallback["written_file"] is None
+    assert '"format": "capsule_studio_v2"' in res_fallback["package_json"]
 
 
 

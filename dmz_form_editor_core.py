@@ -416,7 +416,91 @@ def infer_master_for_form(tree: str, form_id: str, form_type: str = "") -> tuple
             return m_id, m_nome
     return "", ""
 
+MASTER_FRIENDLY_NAMES_EN: dict[str, str] = {
+    "kingkai": "King Kai",
+    "oldkai": "Old Kai",
+    "beerus": "Lord Beerus",
+    "whis": "Whis",
+    "merus": "Merus",
+    "piccolo": "Piccolo",
+    "frieza": "Frieza",
+    "cell": "Cell",
+    "goku": "Goku",
+    "vegeta": "Vegeta",
+    "gohan": "Gohan",
+    "trunks": "Trunks",
+    "krillin": "Krillin",
+    "roshi": "Master Roshi",
+    "tien": "Tien",
+    "sparking_tien": "Tien (Sparking)",
+    "yamcha": "Yamcha",
+    "guru": "Grand Elder Guru",
+    "karin": "Korin",
+    "popo": "Mr. Popo",
+    "dende": "Dende",
+    "gero": "Dr. Gero",
+    "babidi": "Babidi",
+    "dabura": "Dabura",
+    "towa": "Towa",
+    "buu": "Majin Buu",
+    "sparking_buu": "Majin Buu (Sparking)",
+    "enma": "King Yemma",
+    "grandkai": "Grand Kai",
+    "master_visored": "Visored Master",
+    "dmzultra_visored_master": "Visored Master (Ultra)",
+    "master_soul_society": "Soul Society Master",
+    "dmzultra_soul_society_master": "Soul Society Master (Ultra)",
+    "master_fullbring": "Fullbring Master",
+    "sword_master": "Brave Sword Master (Tapion)",
+    "traitor_captain": "Aizen (Traitor Captain)",
+}
+
+_MASTER_PT_TO_EN_EXACT: dict[str, str] = {
+    pt_val.lower(): MASTER_FRIENDLY_NAMES_EN[k]
+    for k, pt_val in MASTER_FRIENDLY_NAMES.items()
+    if k in MASTER_FRIENDLY_NAMES_EN
+}
+
+
+def resolve_master_friendly_name_en(master_id: str, fallback_name: str = "") -> str:
+    """Resolve one or more `/` or `,`-separated master IDs/names into clean English."""
+    raw_id = str(master_id or "").strip()
+    raw_fb = str(fallback_name or "").strip()
+    if raw_id:
+        parts = [p.strip() for p in re.split(r"[/,]+", raw_id) if p.strip()]
+        resolved = [
+            MASTER_FRIENDLY_NAMES_EN.get(p.lower(), p.replace("_", " ").title())
+            for p in parts
+        ]
+        if resolved:
+            return " / ".join(resolved)
+    if raw_fb:
+        parts = [p.strip() for p in re.split(r"\s*/\s*", raw_fb) if p.strip()]
+        resolved = [
+            _MASTER_PT_TO_EN_EXACT.get(p.lower(), p)
+            for p in parts
+        ]
+        return " / ".join(resolved)
+    return ""
+
+
 PRICELESS_LABEL = "Priceless / Desejo de Shenron / Quest"
+PRICELESS_LABEL_EN = "Priceless / Shenron Wish / Quest"
+
+_CLOAK_STYLE_PT_TO_EN: dict[str, str] = {
+    "fervilhante": "boiling",
+    "chamas": "flames",
+    "eletrico": "electric",
+    "elétrico": "electric",
+    "energia": "energy",
+    "aura": "aura",
+}
+
+_CLOAK_STYLE_EN_TO_PT: dict[str, str] = {
+    "boiling": "fervilhante",
+    "flames": "chamas",
+    "electric": "eletrico",
+}
 
 
 def default_allowed_roots() -> list[str]:
@@ -668,6 +752,12 @@ def format_tp_display(tp_numeric: int) -> int | str:
     return int(tp_numeric)
 
 
+def format_tp_display_en(tp_numeric: int) -> int | str:
+    if tp_numeric < 0:
+        return PRICELESS_LABEL_EN
+    return int(tp_numeric)
+
+
 def parse_tp_numeric(value: Any) -> int:
     if isinstance(value, bool):
         return 0
@@ -676,9 +766,9 @@ def parse_tp_numeric(value: Any) -> int:
     if isinstance(value, str):
         stripped = value.strip()
         low = stripped.lower()
-        if not stripped or "priceless" in low or "desejo" in low:
+        if not stripped or "priceless" in low or "desejo" in low or "shenron" in low or "wish" in low or "quest" in low:
             return -1
-        if "inato" in low or "gratuito" in low:
+        if "inato" in low or "gratuito" in low or "free" in low or "innate" in low:
             return 0
         try:
             num = int(float(stripped))
@@ -2726,6 +2816,391 @@ def _merge_form_by_sections(
     return merged
 
 
+_PT_FORM_DISPLAY_TO_EN: dict[str, str] = {
+    "gigante": "Giant",
+    "gigante (giant namekian)": "Giant Namekian",
+    "super namekuseijin": "Super Namekian",
+    "buffed (muscular)": "Buffed",
+    "full power (poder total)": "Full Power",
+    "shiyoken (quatro braços)": "Four Witches (Shiyoken)",
+    "baby parasita (fase inicial)": "Baby Parasite",
+    "super baby 2 (vingança tsufurujin)": "Super Baby 2",
+}
+
+
+def _sanitize_export_modpack_version(raw_ver: Any) -> str:
+    val = str(raw_ver or "").strip()
+    if not val or val == "Dragon Mine Z RPG 1.20.1":
+        return "Dragon Mine Z 1.20.1"
+    return val
+
+
+def _serialize_race_defaults_for_export(defaults: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(defaults, dict) or not defaults:
+        return {}
+    key_map = {
+        "cor_pele": "body_color_1",
+        "cor_pele_2": "body_color_2",
+        "cor_pele_3": "body_color_3",
+        "cor_olho_1": "eye1_color",
+        "cor_olho_2": "eye2_color",
+        "cor_aura": "aura_color",
+    }
+    out: dict[str, Any] = {}
+    for k, v in defaults.items():
+        out[key_map.get(k, k)] = copy.deepcopy(v)
+    return out
+
+
+def _deserialize_race_defaults_from_export(defaults: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(defaults, dict) or not defaults:
+        return {}
+    key_map = {
+        "body_color_1": "cor_pele",
+        "skin_color": "cor_pele",
+        "body_color_2": "cor_pele_2",
+        "body_color_3": "cor_pele_3",
+        "eye1_color": "cor_olho_1",
+        "eye2_color": "cor_olho_2",
+        "aura_color": "cor_aura",
+    }
+    out: dict[str, Any] = {}
+    for k, v in defaults.items():
+        out[key_map.get(k, k)] = copy.deepcopy(v)
+    return out
+
+
+def _is_english_export_form_dict(item: dict[str, Any]) -> bool:
+    """Detect whether a dict uses Capsule Studio's international English export schema."""
+    if not isinstance(item, dict) or "multiplicadores_detalhados" in item:
+        return False
+    en_markers = (
+        "multipliers",
+        "drains",
+        "mastery",
+        "requirements",
+        "tp_cost",
+        "tp_cost_display",
+        "skill_level",
+        "passive_effects",
+        "item_costs",
+        "raw_dmz_data",
+        "source_addon",
+    )
+    return any(k in item for k in en_markers)
+
+
+def _serialize_form_for_export(
+    form_entry: dict[str, Any],
+    *,
+    race_id: str,
+    tree_id: str,
+    is_universal: bool = False,
+) -> dict[str, Any]:
+    """Serialize an internal form entry into clean international English JSON."""
+    f = copy.deepcopy(form_entry)
+    raw_name = str(f.get("nome") or f.get("name") or f.get("id") or "")
+    clean_name = _PT_FORM_DISPLAY_TO_EN.get(raw_name.strip().lower(), raw_name)
+
+    tp_num = int(f.get("custo_tp_numerico", parse_tp_numeric(f.get("custo_tp", -1))))
+    mults = f.get("multiplicadores_detalhados") or {}
+    dr = f.get("drenos") or {}
+    mst = f.get("maestria") or {}
+    req = f.get("requisitos") or {}
+    ic = f.get("custos_itens") or {}
+    vis = f.get("visual") or {}
+    raios = vis.get("raios") if isinstance(vis.get("raios"), dict) else {}
+    manto = vis.get("manto") if isinstance(vis.get("manto"), dict) else {}
+    raw_cloak_style = str(manto.get("estilo") or "fervilhante").strip().lower()
+    en_cloak_style = _CLOAK_STYLE_PT_TO_EN.get(raw_cloak_style, raw_cloak_style or "boiling")
+
+    master_id = str(f.get("mestre") or "")
+    master_name_en = resolve_master_friendly_name_en(master_id, str(f.get("mestre_nome") or ""))
+
+    exported: dict[str, Any] = {
+        "id": str(f.get("id") or ""),
+        "name": clean_name,
+        ("group" if is_universal else "tree"): tree_id,
+        "skill_type": str(f.get("tipo_habilidade") or tree_id),
+        "skill_level": int(f.get("nivel_habilidade", 1)),
+        "tp_cost": tp_num,
+        "tp_cost_display": format_tp_display_en(tp_num),
+        "buy_from_master": bool(f.get("comprar_no_mestre", False)),
+        "master": master_id,
+        "master_name": master_name_en,
+        "bp_multiplier_label": str(f.get("multiplicador_bp") or format_bp_string(mults)),
+        "base_multiplier": float(f.get("multiplicador_numerico_base", mults.get("forca_str", 1.0))),
+        "multipliers": {
+            "str": float(mults.get("forca_str", 1.0)),
+            "pwr": float(mults.get("poder_ki_pwr", 1.0)),
+            "def": float(mults.get("defesa_def", 1.0)),
+            "skp": float(mults.get("golpe_skp", 1.0)),
+            "stm": float(mults.get("estamina_stm", 1.0)),
+            "vit": float(mults.get("vitalidade_vit", 1.0)),
+            "ene": float(mults.get("energia_ene", 1.0)),
+            "speed": float(mults.get("velocidade_spd", 1.0)),
+            "attack_speed": float(mults.get("velocidade_ataque", 1.0)),
+        },
+        "drains": {
+            "ki": float(dr.get("energia_ki", 0.0)),
+            "stamina": float(dr.get("estamina", 0.0)),
+            "health": float(dr.get("vida", 0.0)),
+            "stamina_per_hit_mult": float(dr.get("mult_estamina_golpe", 1.0)),
+            "stackable": bool(dr.get("acumulavel", True)),
+            "stack_drain_mult": float(dr.get("mult_dreno_stack", 2.0)),
+        },
+        "mastery": {
+            "max_mastery": float(mst.get("maestria_maxima", 100.0)),
+            "gain_per_hit_dealt": float(mst.get("ganho_golpe_dado", 0.025)),
+            "gain_per_hit_received": float(mst.get("ganho_dano_recebido", 0.025)),
+            "passive_gain_5s": float(mst.get("ganho_passivo_5s", 0.01)),
+            "max_mastery_cost_mult": float(mst.get("mult_custo_maestria_max", 0.75)),
+            "max_mastery_stat_mult": float(mst.get("mult_status_maestria_max", 1.0)),
+            "instant_transform_mastery": float(mst.get("maestria_transf_instantanea", 40.0)),
+            "share_with": list(mst.get("compartilhar_com") or []),
+            "share_multiplier": float(mst.get("mult_compartilhamento", 1.0)),
+        },
+        "requirements": {
+            "min_dmz_level": int(req.get("nivel_dmz_minimo", 1)),
+            "tree_level": int(req.get("nivel_requisito", 0)),
+            "saga": req.get("saga"),
+            "previous_form": req.get("forma_previa"),
+            "form_requisite_type": str(req.get("tipo_requisito_forma") or "all"),
+            "incompatible_with": list(req.get("incompativel_com") or []),
+            "unlock_on_mastery": float(req.get("maestria_desbloqueio", 0.0)),
+            "stack_on_mastery": float(req.get("maestria_stack", 0.0)),
+            "free_transform_on_mastery": float(req.get("maestria_transf_gratis", 0.0)),
+            "otherworld_drain_mastered": float(req.get("dreno_outro_mundo_maestria", 1.0)),
+        },
+        "passive_effects": copy.deepcopy(f.get("efeitos_passivos") or []),
+        "item_costs": {
+            "trigger": copy.deepcopy(ic.get("ativacao") or []),
+            "duration": copy.deepcopy(ic.get("duracao") or []),
+        },
+        "visual": {
+            "aura_color": str(vis.get("cor_aura") or ""),
+            "aura_style": str(vis.get("estilo_aura") or "dragonminez"),
+            "aura_type": str(vis.get("tipo_aura") or "kakarot"),
+            "aura_3d_type": str(vis.get("aura_3d_type") or "userPreference"),
+            "aura_3d_style": copy.deepcopy(vis.get("aura_3d_style")),
+            "hair_color": str(vis.get("cor_cabelo") or ""),
+            "secondary_hair_color": str(vis.get("cor_cabelo_secundaria") or ""),
+            "hair_type": str(vis.get("tipo_cabelo") or "base"),
+            "model_type": str(vis.get("tipo_modelo") or "player"),
+            "custom_model": str(vis.get("modelo_custom") or ""),
+            "emissive": bool(vis.get("brilho_emissivo", False)),
+            "eye1_color": str(vis.get("cor_olho_1") or ""),
+            "eye2_color": str(vis.get("cor_olho_2") or ""),
+            "body_color_1": str(vis.get("cor_pele") or ""),
+            "body_color_2": str(vis.get("cor_pele_2") or ""),
+            "body_color_3": str(vis.get("cor_pele_3") or ""),
+            "eyes_type": vis.get("tipo_olhos"),
+            "nose_type": vis.get("tipo_nariz"),
+            "mouth_type": vis.get("tipo_boca"),
+            "has_tail": vis.get("has_tail"),
+            "fur_uses_hair_color": bool(vis.get("fur_uses_hair_color", False)),
+            "forced_hair_code": str(vis.get("hair_code_forcado") or ""),
+            "scale": float(vis.get("escala", 1.0)),
+            "model_scaling": copy.deepcopy(vis.get("model_scaling") or [float(vis.get("escala", 1.0))] * 3),
+            "lightnings": {
+                "enabled": bool(raios.get("ativo", False)),
+                "color": str(raios.get("cor") or "#00FFFF"),
+                "intensity": float(raios.get("intensidade", 1.0)),
+            },
+            "cloak": {
+                "enabled": bool(manto.get("ativo", False)),
+                "style": en_cloak_style,
+                "inner_color": str(manto.get("cor_interna") or "#FF4500"),
+                "edge_color": str(manto.get("cor_borda") or "#FFD700"),
+                "opacity": float(manto.get("opacidade", 0.7)),
+                "pulse_speed": float(manto.get("velocidade_pulsacao", 1.0)),
+            },
+            "outline_shader": copy.deepcopy(vis.get("outline_shader"))
+            if isinstance(vis.get("outline_shader"), dict)
+            else {
+                "enabled": False,
+                "primaryColor": "#FFFFFF",
+                "secondaryColor": "#FFFFFF",
+                "outlineThickness": 1.0,
+                "fireIntensity": 0.0,
+                "colorMode": "pulse",
+                "bodyGlow": 0.0,
+            },
+        },
+        "source_addon": str(f.get("addon_origem") or "Dragon Mine Z (Core)"),
+        "base_power_sum": float(f.get("poder_base_original", 6.0)),
+        "power_tier": int(f.get("tier", f.get("categoria_poder", 1))),
+        "tier_label": str(f.get("tier_label") or TIER_TITLES.get(int(f.get("tier", 1)), "Tier 1")),
+        "tier_rank_score": float(f.get("tier_rank_score", 0.0)),
+        "origin_hint": {"race": "universal" if is_universal else race_id, "tree": tree_id},
+        "raw_dmz_data": copy.deepcopy(f.get("_raw_payload") or {}),
+    }
+    return exported
+
+
+def _convert_english_export_form(
+    item: dict[str, Any],
+    *,
+    is_universal: bool = False,
+) -> dict[str, Any]:
+    """Convert a Capsule Studio English exported form object back into internal catalog format."""
+    src = copy.deepcopy(item)
+    hint = src.get("origin_hint") if isinstance(src.get("origin_hint"), dict) else {}
+    tree_id = str(src.get("tree") or src.get("group") or hint.get("tree") or "customforms").strip() or "customforms"
+    fid = str(src.get("id") or validate_form_key(str(src.get("name") or "imported_form"))).strip()
+    display_name = str(src.get("name") or src.get("nome") or fid.replace("_", " ").title()).strip()
+
+    raw_tp = src.get("tp_cost") if "tp_cost" in src else src.get("tp_cost_display", -1)
+    tp_num = parse_tp_numeric(raw_tp)
+
+    m = src.get("multipliers") if isinstance(src.get("multipliers"), dict) else {}
+    base_m = float(src.get("base_multiplier", m.get("str", 1.0)))
+    mults = {
+        "forca_str": round(float(m.get("str", base_m)), 3),
+        "poder_ki_pwr": round(float(m.get("pwr", base_m)), 3),
+        "defesa_def": round(float(m.get("def", base_m)), 3),
+        "golpe_skp": round(float(m.get("skp", base_m)), 3),
+        "estamina_stm": round(float(m.get("stm", 1.0)), 3),
+        "vitalidade_vit": round(float(m.get("vit", 1.0)), 3),
+        "energia_ene": round(float(m.get("ene", 1.0)), 3),
+        "velocidade_spd": round(float(m.get("speed", 1.0)), 3),
+        "velocidade_ataque": round(float(m.get("attack_speed", 1.0)), 3),
+    }
+
+    dr = src.get("drains") if isinstance(src.get("drains"), dict) else {}
+    drenos = {
+        "energia_ki": round(float(dr.get("ki", 0.0)), 4),
+        "estamina": round(float(dr.get("stamina", 0.0)), 4),
+        "vida": round(float(dr.get("health", 0.0)), 4),
+        "mult_estamina_golpe": round(float(dr.get("stamina_per_hit_mult", 1.0)), 3),
+        "acumulavel": bool(dr.get("stackable", True)),
+        "mult_dreno_stack": round(float(dr.get("stack_drain_mult", 2.0)), 3),
+    }
+
+    mst = src.get("mastery") if isinstance(src.get("mastery"), dict) else {}
+    maestria = {
+        "maestria_maxima": round(float(mst.get("max_mastery", 100.0)), 2),
+        "ganho_golpe_dado": round(float(mst.get("gain_per_hit_dealt", 0.025)), 4),
+        "ganho_dano_recebido": round(float(mst.get("gain_per_hit_received", 0.025)), 4),
+        "ganho_passivo_5s": round(float(mst.get("passive_gain_5s", 0.01)), 4),
+        "mult_custo_maestria_max": round(float(mst.get("max_mastery_cost_mult", 0.75)), 3),
+        "mult_status_maestria_max": round(float(mst.get("max_mastery_stat_mult", 1.0)), 3),
+        "maestria_transf_instantanea": round(float(mst.get("instant_transform_mastery", 40.0)), 2),
+        "compartilhar_com": list(mst.get("share_with") or []),
+        "mult_compartilhamento": round(float(mst.get("share_multiplier", 1.0)), 3),
+    }
+
+    req = src.get("requirements") if isinstance(src.get("requirements"), dict) else {}
+    requisitos = {
+        "nivel_dmz_minimo": int(req.get("min_dmz_level", 1)),
+        "nivel_requisito": int(req.get("tree_level", 0)),
+        "saga": req.get("saga"),
+        "forma_previa": req.get("previous_form"),
+        "tipo_requisito_forma": str(req.get("form_requisite_type") or "all"),
+        "incompativel_com": [str(x).strip() for x in (req.get("incompatible_with") or []) if str(x).strip()],
+        "maestria_desbloqueio": round(float(req.get("unlock_on_mastery", 0.0) or 0.0), 2),
+        "maestria_stack": round(float(req.get("stack_on_mastery", 0.0) or 0.0), 2),
+        "maestria_transf_gratis": round(float(req.get("free_transform_on_mastery", 0.0) or 0.0), 2),
+        "dreno_outro_mundo_maestria": round(float(req.get("otherworld_drain_mastered", 1.0) if req.get("otherworld_drain_mastered") is not None else 1.0), 3),
+    }
+
+    ic = src.get("item_costs") if isinstance(src.get("item_costs"), dict) else {}
+    custos_itens = {
+        "ativacao": copy.deepcopy(ic.get("trigger") or ic.get("ativacao") or []),
+        "duracao": copy.deepcopy(ic.get("duration") or ic.get("duracao") or []),
+    }
+
+    vis = src.get("visual") if isinstance(src.get("visual"), dict) else {}
+    lgt = vis.get("lightnings") if isinstance(vis.get("lightnings"), dict) else {}
+    clk = vis.get("cloak") if isinstance(vis.get("cloak"), dict) else {}
+    clk_style_raw = str(clk.get("style") or clk.get("estilo") or "boiling").strip().lower()
+    clk_style_internal = _CLOAK_STYLE_EN_TO_PT.get(clk_style_raw, clk_style_raw or "fervilhante")
+    scale_val = float(vis.get("scale", vis.get("escala", 1.0)) or 1.0)
+    ms_val = vis.get("model_scaling")
+    if not (isinstance(ms_val, list) and len(ms_val) >= 3):
+        ms_val = [scale_val, scale_val, scale_val]
+
+    visual_internal: dict[str, Any] = {
+        "cor_aura": normalize_hex_color(vis.get("aura_color", vis.get("cor_aura"))),
+        "estilo_aura": str(vis.get("aura_style") or vis.get("estilo_aura") or "dragonminez"),
+        "tipo_aura": str(vis.get("aura_type") or vis.get("tipo_aura") or "kakarot"),
+        "aura_3d_type": str(vis.get("aura_3d_type") or "userPreference"),
+        "aura_3d_style": copy.deepcopy(vis.get("aura_3d_style")),
+        "cor_cabelo": normalize_hex_color(vis.get("hair_color", vis.get("cor_cabelo"))),
+        "cor_cabelo_secundaria": normalize_hex_color(vis.get("secondary_hair_color", vis.get("cor_cabelo_secundaria"))),
+        "tipo_cabelo": str(vis.get("hair_type") or vis.get("tipo_cabelo") or "base"),
+        "tipo_modelo": str(vis.get("model_type") or vis.get("tipo_modelo") or "player"),
+        "modelo_custom": str(vis.get("custom_model") or vis.get("modelo_custom") or ""),
+        "brilho_emissivo": bool(vis.get("emissive", vis.get("brilho_emissivo", False))),
+        "cor_olho_1": normalize_hex_color(vis.get("eye1_color", vis.get("cor_olho_1"))),
+        "cor_olho_2": normalize_hex_color(vis.get("eye2_color", vis.get("cor_olho_2"))),
+        "cor_pele": normalize_hex_color(vis.get("body_color_1", vis.get("skin_color", vis.get("cor_pele")))),
+        "cor_pele_2": normalize_hex_color(vis.get("body_color_2", vis.get("cor_pele_2"))),
+        "cor_pele_3": normalize_hex_color(vis.get("body_color_3", vis.get("cor_pele_3"))),
+        "tipo_olhos": vis.get("eyes_type", vis.get("tipo_olhos")),
+        "tipo_nariz": vis.get("nose_type", vis.get("tipo_nariz")),
+        "tipo_boca": vis.get("mouth_type", vis.get("tipo_boca")),
+        "has_tail": vis.get("has_tail"),
+        "fur_uses_hair_color": bool(vis.get("fur_uses_hair_color", False)),
+        "hair_code_forcado": str(vis.get("forced_hair_code") or vis.get("hair_code_forcado") or ""),
+        "escala": scale_val,
+        "model_scaling": [float(ms_val[i]) for i in range(3)],
+        "raios": {
+            "ativo": bool(lgt.get("enabled", False)),
+            "cor": normalize_hex_color(lgt.get("color")) or "#00FFFF",
+            "intensidade": float(lgt.get("intensity", 1.0)),
+        },
+        "manto": {
+            "ativo": bool(clk.get("enabled", False)),
+            "estilo": clk_style_internal,
+            "cor_interna": normalize_hex_color(clk.get("inner_color")) or "#FF4500",
+            "cor_borda": normalize_hex_color(clk.get("edge_color")) or "#FFD700",
+            "opacidade": float(clk.get("opacity", 0.7)),
+            "velocidade_pulsacao": float(clk.get("pulse_speed", 1.0)),
+        },
+        "outline_shader": copy.deepcopy(vis.get("outline_shader"))
+        if isinstance(vis.get("outline_shader"), dict)
+        else {
+            "enabled": False,
+            "primaryColor": "#FFFFFF",
+            "secondaryColor": "#FFFFFF",
+            "outlineThickness": 1.0,
+            "fireIntensity": 0.0,
+            "colorMode": "pulse",
+            "bodyGlow": 0.0,
+        },
+    }
+
+    internal: dict[str, Any] = {
+        "id": fid,
+        "nome": display_name,
+        ("grupo" if is_universal else "arvore"): tree_id,
+        "tipo_habilidade": str(src.get("skill_type") or tree_id),
+        "nivel_habilidade": int(src.get("skill_level", 1)),
+        "custo_tp": format_tp_display(tp_num),
+        "custo_tp_numerico": tp_num,
+        "comprar_no_mestre": bool(src.get("buy_from_master", False)),
+        "mestre": str(src.get("master") or ""),
+        "mestre_nome": str(src.get("master_name") or ""),
+        "multiplicador_bp": format_bp_string(mults),
+        "multiplicador_numerico_base": mults["forca_str"],
+        "multiplicadores_detalhados": mults,
+        "drenos": drenos,
+        "maestria": maestria,
+        "requisitos": requisitos,
+        "efeitos_passivos": copy.deepcopy(src.get("passive_effects") or []),
+        "custos_itens": custos_itens,
+        "visual": visual_internal,
+        "addon_origem": str(src.get("source_addon") or detect_addon_origin(tree_id, fid)),
+        "_raw_payload": copy.deepcopy(src.get("raw_dmz_data") or src.get("_raw_payload") or {}),
+    }
+    if hint:
+        internal["origin_hint"] = copy.deepcopy(hint)
+    if isinstance(src.get("origin_race_meta"), dict):
+        internal["origin_race_meta"] = copy.deepcopy(src["origin_race_meta"])
+    return internal
+
+
 def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
     """Parse any supported JSON format into `{races, forms, universal_groups}` preserving race metadata."""
     parsed = items_or_json
@@ -2740,6 +3215,63 @@ def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
     universal_groups: dict[str, dict[str, Any]] = {}
     candidates: list[dict[str, Any]] = []
 
+    def _ingest_race_obj(r_key: str, r_obj: dict[str, Any]) -> None:
+        r_id = _sanitize_race_id(r_key)
+        trees_dict = (
+            r_obj.get("trees")
+            if isinstance(r_obj.get("trees"), dict)
+            else (r_obj.get("arvores_de_transformacao") or {})
+        )
+        en_name = str(
+            r_obj.get("display_name")
+            or r_obj.get("nome_exibicao_en")
+            or resolve_race_friendly_name(r_id, "en")
+        )
+        pt_name = str(
+            r_obj.get("nome_exibicao_pt")
+            or r_obj.get("nome_exibicao")
+            or resolve_race_friendly_name(r_id, "pt")
+        )
+        if r_id not in RACE_FRIENDLY_NAMES_BILINGUAL and r_obj.get("display_name"):
+            pt_name = en_name
+        r_meta = {
+            "id_raca": r_id,
+            "nome_exibicao": pt_name,
+            "nome_exibicao_pt": pt_name,
+            "nome_exibicao_en": en_name,
+            "defaults": _deserialize_race_defaults_from_export(r_obj.get("defaults")),
+            "stats": copy.deepcopy(r_obj.get("stats") or {}),
+            "trees": list(trees_dict.keys()),
+        }
+        races_meta[r_id] = r_meta
+        for t_key, t_obj in trees_dict.items():
+            if not isinstance(t_obj, dict):
+                continue
+            t_stem, _ = _sanitize_tree_filename(t_key, "customforms")
+            t_forms = t_obj.get("forms") if isinstance(t_obj.get("forms"), list) else (t_obj.get("formas") or [])
+            for f in t_forms:
+                if isinstance(f, dict):
+                    f_copy = copy.deepcopy(f)
+                    f_copy["origin_hint"] = {"race": r_id, "tree": t_stem}
+                    f_copy["origin_race_meta"] = copy.deepcopy(r_meta)
+                    candidates.append(f_copy)
+
+    def _ingest_universal_map(univ_dict: dict[str, Any]) -> None:
+        for g_key, g_obj in univ_dict.items():
+            if not isinstance(g_obj, dict):
+                continue
+            g_stem, g_file = _sanitize_tree_filename(g_key, "customforms")
+            universal_groups[g_stem] = {
+                "arquivo": str(g_obj.get("file") or g_obj.get("arquivo") or g_file),
+                "tipo": str(g_obj.get("type") or g_obj.get("tipo") or g_stem),
+            }
+            u_forms = g_obj.get("forms") if isinstance(g_obj.get("forms"), list) else (g_obj.get("formas") or [])
+            for f in u_forms:
+                if isinstance(f, dict):
+                    f_copy = copy.deepcopy(f)
+                    f_copy["origin_hint"] = {"race": "universal", "tree": g_stem}
+                    candidates.append(f_copy)
+
     if isinstance(parsed, dict):
         matched_container = False
         if isinstance(parsed.get("formas"), list):
@@ -2748,64 +3280,33 @@ def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
         if isinstance(parsed.get("racas"), dict):
             matched_container = True
             for r_key, r_obj in parsed.get("racas", {}).items():
-                if not isinstance(r_obj, dict):
-                    continue
-                r_id = _sanitize_race_id(r_key)
-                r_meta = {
-                    "id_raca": r_id,
-                    "nome_exibicao": str(r_obj.get("nome_exibicao") or resolve_race_friendly_name(r_id, "pt")),
-                    "nome_exibicao_pt": str(r_obj.get("nome_exibicao_pt") or r_obj.get("nome_exibicao") or resolve_race_friendly_name(r_id, "pt")),
-                    "nome_exibicao_en": str(r_obj.get("nome_exibicao_en") or resolve_race_friendly_name(r_id, "en")),
-                    "defaults": copy.deepcopy(r_obj.get("defaults") or {}),
-                    "stats": copy.deepcopy(r_obj.get("stats") or {}),
-                    "trees": list((r_obj.get("arvores_de_transformacao") or {}).keys()),
-                }
-                races_meta[r_id] = r_meta
-                for t_key, t_obj in (r_obj.get("arvores_de_transformacao") or {}).items():
-                    if not isinstance(t_obj, dict):
-                        continue
-                    t_stem, _ = _sanitize_tree_filename(t_key, "customforms")
-                    for f in t_obj.get("formas", []):
-                        if isinstance(f, dict):
-                            f_copy = copy.deepcopy(f)
-                            f_copy["origin_hint"] = {"race": r_id, "tree": t_stem}
-                            f_copy["origin_race_meta"] = copy.deepcopy(r_meta)
-                            candidates.append(f_copy)
+                if isinstance(r_obj, dict):
+                    _ingest_race_obj(r_key, r_obj)
+        if isinstance(parsed.get("races"), dict):
+            matched_container = True
+            for r_key, r_obj in parsed.get("races", {}).items():
+                if isinstance(r_obj, dict):
+                    _ingest_race_obj(r_key, r_obj)
         if isinstance(parsed.get("formas_universais_e_stack"), dict):
             matched_container = True
-            for g_key, g_obj in parsed.get("formas_universais_e_stack", {}).items():
-                if not isinstance(g_obj, dict):
-                    continue
-                g_stem, g_file = _sanitize_tree_filename(g_key, "customforms")
-                universal_groups[g_stem] = {"arquivo": g_file, "tipo": str(g_obj.get("tipo") or g_stem)}
-                for f in g_obj.get("formas", []):
-                    if isinstance(f, dict):
-                        f_copy = copy.deepcopy(f)
-                        f_copy["origin_hint"] = {"race": "universal", "tree": g_stem}
-                        candidates.append(f_copy)
-        # Single race JSON object (e.g. character.json or exported race block)
-        if not matched_container and ("arvores_de_transformacao" in parsed or "id_raca" in parsed or "racialSkill" in parsed or "defaultBodyColor" in parsed):
+            _ingest_universal_map(parsed["formas_universais_e_stack"])
+        if isinstance(parsed.get("universal_forms"), dict):
             matched_container = True
-            r_id = _sanitize_race_id(str(parsed.get("id_raca") or parsed.get("raceId") or parsed.get("name") or "custom_race"))
-            r_meta = {
-                "id_raca": r_id,
-                "nome_exibicao": str(parsed.get("nome_exibicao") or resolve_race_friendly_name(r_id, "pt")),
-                "nome_exibicao_pt": str(parsed.get("nome_exibicao_pt") or parsed.get("nome_exibicao") or resolve_race_friendly_name(r_id, "pt")),
-                "nome_exibicao_en": str(parsed.get("nome_exibicao_en") or resolve_race_friendly_name(r_id, "en")),
-                "defaults": copy.deepcopy(parsed.get("defaults") or {}),
-                "stats": copy.deepcopy(parsed.get("stats") or {}),
-                "trees": list((parsed.get("arvores_de_transformacao") or {}).keys()),
-            }
-            races_meta[r_id] = r_meta
-            for t_key, t_obj in (parsed.get("arvores_de_transformacao") or {}).items():
-                if isinstance(t_obj, dict):
-                    t_stem, _ = _sanitize_tree_filename(t_key, "customforms")
-                    for f in t_obj.get("formas", []):
-                        if isinstance(f, dict):
-                            f_copy = copy.deepcopy(f)
-                            f_copy["origin_hint"] = {"race": r_id, "tree": t_stem}
-                            f_copy["origin_race_meta"] = copy.deepcopy(r_meta)
-                            candidates.append(f_copy)
+            _ingest_universal_map(parsed["universal_forms"])
+        # Single race JSON object (e.g. character.json or exported race block in EN or PT)
+        if not matched_container and (
+            "arvores_de_transformacao" in parsed
+            or "trees" in parsed
+            or "id_raca" in parsed
+            or "race_id" in parsed
+            or "racialSkill" in parsed
+            or "defaultBodyColor" in parsed
+        ):
+            matched_container = True
+            r_id = _sanitize_race_id(
+                str(parsed.get("race_id") or parsed.get("id_raca") or parsed.get("raceId") or parsed.get("name") or "custom_race")
+            )
+            _ingest_race_obj(r_id, parsed)
         if isinstance(parsed.get("forms"), dict):
             matched_container = True
             grp_key, _ = _sanitize_tree_filename(str(parsed.get("groupName") or parsed.get("formType") or "customforms"))
@@ -2819,7 +3320,9 @@ def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
             f_type = str(parsed.get("formType") or grp_key).strip()
             for idx, fv in enumerate(parsed["forms"]):
                 if isinstance(fv, dict):
-                    if _is_raw_dmz_form_dict(fv):
+                    if _is_english_export_form_dict(fv):
+                        candidates.append(fv)
+                    elif _is_raw_dmz_form_dict(fv):
                         candidates.append(_convert_raw_dmz_form(str(fv.get("name") or f"form_{idx+1}"), fv, group_key=grp_key, form_type=f_type))
                     else:
                         candidates.append(fv)
@@ -2832,7 +3335,9 @@ def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
     elif isinstance(parsed, list):
         for idx, elem in enumerate(parsed):
             if isinstance(elem, dict):
-                if _is_raw_dmz_form_dict(elem):
+                if _is_english_export_form_dict(elem):
+                    candidates.append(elem)
+                elif _is_raw_dmz_form_dict(elem):
                     candidates.append(_convert_raw_dmz_form(str(elem.get("name") or f"form_{idx+1}"), elem, group_key="customforms"))
                 else:
                     candidates.append(elem)
@@ -2843,13 +3348,16 @@ def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
             continue
         origin_hint = copy.deepcopy(item.get("origin_hint") or {})
         origin_race_meta = copy.deepcopy(item.get("origin_race_meta")) if isinstance(item.get("origin_race_meta"), dict) else None
-        if _is_raw_dmz_form_dict(item):
+        is_univ = bool(origin_hint.get("race") == "universal")
+        if _is_english_export_form_dict(item):
+            item = _convert_english_export_form(item, is_universal=is_univ)
+        elif _is_raw_dmz_form_dict(item):
             item = _convert_raw_dmz_form(str(item.get("name") or item.get("id") or "imported_form"), item, group_key=str(origin_hint.get("tree") or "customforms"))
         if not item.get("id") and item.get("name"):
             item = dict(item)
             item["id"] = validate_form_key(str(item["name"]))
         if item.get("id"):
-            norm = _normalize_loaded_entry(item, is_universal=bool(origin_hint.get("race") == "universal"))
+            norm = _normalize_loaded_entry(item, is_universal=is_univ)
             if origin_hint:
                 norm["origin_hint"] = {
                     "race": str(origin_hint.get("race") or origin_hint.get("race_id") or ""),
@@ -3312,23 +3820,24 @@ def remove_from_staging(
 def export_selective_package(
     catalog: dict[str, Any], selected_items: list[dict[str, Any]]
 ) -> dict[str, Any]:
-    """Generate self-contained JSON package containing user-selected forms, trees, or races."""
+    """Generate a clean, 100% English self-contained JSON package of user-selected forms, trees, or races."""
     pkg: dict[str, Any] = {
-        "titulo": "Dragon Mine Z - Pacote de Transformações Exportado",
-        "versao_modpack": catalog.get("versao_modpack", "Dragon Mine Z RPG 1.20.1"),
-        "racas": {},
-        "formas_universais_e_stack": {},
-        "total_racas": 0,
-        "total_transformacoes": 0,
+        "title": "Capsule Studio - Dragon Mine Z Exported Package",
+        "format": "capsule_studio_v2",
+        "modpack_version": _sanitize_export_modpack_version(catalog.get("versao_modpack")),
+        "races": {},
+        "universal_forms": {},
+        "total_races": 0,
+        "total_forms": 0,
     }
 
     total_count = 0
     for sel in selected_items:
-        r_id = sel.get("race") or sel.get("race_id", "")
-        t_id = sel.get("tree") or sel.get("tree_id", "")
-        f_id = sel.get("form_id") or sel.get("form", "")
+        r_id = str(sel.get("race") or sel.get("race_id") or "").strip()
+        t_id = str(sel.get("tree") or sel.get("tree_id") or "").strip()
+        f_id = str(sel.get("form_id") or sel.get("form") or "").strip()
 
-        if r_id in ("universal", "formas_universais_e_stack"):
+        if r_id in ("universal", "formas_universais_e_stack", "universal_forms"):
             univ_sources = (
                 [(t_id, catalog.get("formas_universais_e_stack", {}).get(t_id))]
                 if t_id
@@ -3337,34 +3846,49 @@ def export_selective_package(
             for curr_tid, src_grp in univ_sources:
                 if not src_grp:
                     continue
-                dst_grp = pkg["formas_universais_e_stack"].setdefault(
+                dst_grp = pkg["universal_forms"].setdefault(
                     curr_tid,
                     {
-                        "arquivo": src_grp.get("arquivo", f"{curr_tid}.json"),
-                        "tipo": src_grp.get("tipo", curr_tid),
-                        "formas": [],
+                        "file": src_grp.get("arquivo", f"{curr_tid}.json"),
+                        "type": src_grp.get("tipo", curr_tid),
+                        "total_forms": 0,
+                        "forms": [],
                     },
                 )
                 for f in src_grp.get("formas", []):
                     if not f_id or f["id"] == f_id:
-                        if not any(x["id"] == f["id"] for x in dst_grp["formas"]):
-                            f_cloned = copy.deepcopy(f)
-                            f_cloned["origin_hint"] = {"race": "universal", "tree": curr_tid}
-                            dst_grp["formas"].append(f_cloned)
+                        if not any(x["id"] == f["id"] for x in dst_grp["forms"]):
+                            dst_grp["forms"].append(
+                                _serialize_form_for_export(
+                                    f,
+                                    race_id="universal",
+                                    tree_id=curr_tid,
+                                    is_universal=True,
+                                )
+                            )
                             total_count += 1
+                dst_grp["total_forms"] = len(dst_grp["forms"])
         else:
             src_race = catalog.get("racas", {}).get(r_id)
             if src_race:
-                dst_race = pkg["racas"].setdefault(
-                    r_id,
-                    {
-                        "id_raca": r_id,
-                        "nome_exibicao": src_race.get("nome_exibicao", r_id),
-                        "total_formas": 0,
-                        "total_arvores": 0,
-                        "arvores_de_transformacao": {},
-                    },
+                en_display = str(
+                    src_race.get("nome_exibicao_en")
+                    or resolve_race_friendly_name(r_id, "en")
                 )
+                race_entry_default: dict[str, Any] = {
+                    "race_id": r_id,
+                    "display_name": en_display,
+                    "total_forms": 0,
+                    "total_trees": 0,
+                    "trees": {},
+                }
+                en_defaults = _serialize_race_defaults_for_export(src_race.get("defaults"))
+                if en_defaults:
+                    race_entry_default["defaults"] = en_defaults
+                if isinstance(src_race.get("stats"), dict) and src_race.get("stats"):
+                    race_entry_default["stats"] = copy.deepcopy(src_race["stats"])
+
+                dst_race = pkg["races"].setdefault(r_id, race_entry_default)
                 tree_sources = (
                     [(t_id, src_race.get("arvores_de_transformacao", {}).get(t_id))]
                     if t_id
@@ -3373,30 +3897,35 @@ def export_selective_package(
                 for curr_tid, src_tree in tree_sources:
                     if not src_tree:
                         continue
-                    dst_tree = dst_race["arvores_de_transformacao"].setdefault(
+                    dst_tree = dst_race["trees"].setdefault(
                         curr_tid,
                         {
-                            "arquivo": src_tree.get("arquivo", f"{curr_tid}.json"),
-                            "tipo_habilidade": src_tree.get("tipo_habilidade", curr_tid),
-                            "total_formas": 0,
-                            "formas": [],
+                            "file": src_tree.get("arquivo", f"{curr_tid}.json"),
+                            "skill_type": src_tree.get("tipo_habilidade", curr_tid),
+                            "total_forms": 0,
+                            "forms": [],
                         },
                     )
                     for f in src_tree.get("formas", []):
                         if not f_id or f["id"] == f_id:
-                            if not any(x["id"] == f["id"] for x in dst_tree["formas"]):
-                                f_cloned = copy.deepcopy(f)
-                                f_cloned["origin_hint"] = {"race": r_id, "tree": curr_tid}
-                                dst_tree["formas"].append(f_cloned)
+                            if not any(x["id"] == f["id"] for x in dst_tree["forms"]):
+                                dst_tree["forms"].append(
+                                    _serialize_form_for_export(
+                                        f,
+                                        race_id=r_id,
+                                        tree_id=curr_tid,
+                                        is_universal=False,
+                                    )
+                                )
                                 total_count += 1
-                    dst_tree["total_formas"] = len(dst_tree["formas"])
-                dst_race["total_formas"] = sum(
-                    len(t["formas"]) for t in dst_race["arvores_de_transformacao"].values()
+                    dst_tree["total_forms"] = len(dst_tree["forms"])
+                dst_race["total_forms"] = sum(
+                    len(t["forms"]) for t in dst_race["trees"].values()
                 )
-                dst_race["total_arvores"] = len(dst_race["arvores_de_transformacao"])
+                dst_race["total_trees"] = len(dst_race["trees"])
 
-    pkg["total_racas"] = len(pkg["racas"])
-    pkg["total_transformacoes"] = total_count
+    pkg["total_races"] = len(pkg["races"])
+    pkg["total_forms"] = total_count
     return pkg
 
 

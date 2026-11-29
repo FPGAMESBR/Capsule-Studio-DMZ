@@ -4283,6 +4283,89 @@ function populateReorderList() {
 
   // ==================== GRANULAR 3-TIER EXPORT MODAL ====================
 
+  function _appendExportRaceSection(container, rKey, displayName, treesEntries, isUniversal) {
+    const rBox = document.createElement("div");
+    rBox.className = "export-race-node";
+    rBox.style.cssText = "margin-bottom:8px; border-bottom:1px solid #1E293B; padding-bottom:6px;";
+
+    let rFormCount = 0;
+    treesEntries.forEach(([, tObj]) => {
+      rFormCount += (tObj.formas || []).length;
+    });
+
+    const rHeader = document.createElement("div");
+    rHeader.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px;";
+    const accentColor = isUniversal ? "#38BDF8" : "#F8FAFC";
+    rHeader.innerHTML = `
+      <label style="display:flex; align-items:center; gap:6px; font-weight:700; color:${accentColor}; cursor:pointer;">
+        <input type="checkbox" class="export-chk export-race-chk" data-race="${escapeHtml(rKey)}" data-form-count="${rFormCount}" checked />
+        <span>${escapeHtml(displayName)}</span>
+        <span class="badge" style="background:#1E293B; font-size:9.5px;">${rFormCount}</span>
+      </label>
+      <button type="button" class="btn btn-xs export-toggle-btn" style="padding:1px 6px;">v</button>
+    `;
+
+    const treesContainer = document.createElement("div");
+    treesContainer.className = "export-trees-container";
+    treesContainer.style.cssText = "margin-left:20px; margin-top:4px;";
+
+    treesEntries.forEach(([tKey, tObj]) => {
+      const tBox = document.createElement("div");
+      tBox.style.cssText = "margin-bottom:4px;";
+
+      const forms = tObj.formas || [];
+      const tHeader = document.createElement("div");
+      tHeader.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px;";
+      tHeader.innerHTML = `
+        <label style="display:flex; align-items:center; gap:6px; font-weight:600; color:#94A3B8; font-size:11.5px; cursor:pointer;">
+          <input type="checkbox" class="export-chk export-tree-chk" data-race="${escapeHtml(rKey)}" data-tree="${escapeHtml(tKey)}" checked />
+          <span>${escapeHtml(tObj.arquivo || `${tKey}.json`)}</span>
+          <span class="badge" style="background:#0F172A; font-size:9px;">${forms.length}</span>
+        </label>
+        <button type="button" class="btn btn-xs export-toggle-btn" style="padding:1px 5px; font-size:9px;">v</button>
+      `;
+
+      const formsContainer = document.createElement("div");
+      formsContainer.className = "export-forms-container";
+      formsContainer.style.cssText = "margin-left:22px; margin-top:2px;";
+
+      forms.forEach((f) => {
+        const fBox = document.createElement("div");
+        fBox.style.cssText = "display:flex; align-items:center; gap:6px; font-size:11px; color:#CBD5E1; padding:2px 0;";
+        fBox.innerHTML = `
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" class="export-chk export-form-chk" data-race="${escapeHtml(rKey)}" data-tree="${escapeHtml(tKey)}" data-form="${escapeHtml(f.id)}" checked />
+            <span>${escapeHtml(f.nome || f.id)}</span>
+          </label>
+        `;
+        formsContainer.appendChild(fBox);
+      });
+
+      tHeader.querySelector(".export-toggle-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isHidden = formsContainer.style.display === "none";
+        formsContainer.style.display = isHidden ? "block" : "none";
+        e.target.textContent = isHidden ? "v" : ">";
+      });
+
+      tBox.appendChild(tHeader);
+      tBox.appendChild(formsContainer);
+      treesContainer.appendChild(tBox);
+    });
+
+    rHeader.querySelector(".export-toggle-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isHidden = treesContainer.style.display === "none";
+      treesContainer.style.display = isHidden ? "block" : "none";
+      e.target.textContent = isHidden ? "v" : ">";
+    });
+
+    rBox.appendChild(rHeader);
+    rBox.appendChild(treesContainer);
+    container.appendChild(rBox);
+    return rFormCount;
+  }
+
   function populateExportSelectionTree() {
     const container = el("exportSelectionTree");
     if (!container || !state.catalog) return;
@@ -4292,84 +4375,27 @@ function populateReorderList() {
     let totalFormCount = 0;
 
     Object.entries(racas).forEach(([rKey, rObj]) => {
-      const rBox = document.createElement("div");
-      rBox.className = "export-race-node";
-      rBox.style.cssText = "margin-bottom:8px; border-bottom:1px solid #1E293B; padding-bottom:6px;";
-
-      const trees = rObj.arvores_de_transformacao || {};
-      const rFormCount = rObj.total_formas || 0;
-      totalFormCount += rFormCount;
-
-      const rHeader = document.createElement("div");
-      rHeader.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px;";
-      rHeader.innerHTML = `
-        <label style="display:flex; align-items:center; gap:6px; font-weight:700; color:#F8FAFC; cursor:pointer;">
-          <input type="checkbox" class="export-chk export-race-chk" data-race="${rKey}" checked />
-          <span>${escapeHtml(getRaceDisplayName(rObj, rKey))}</span>
-          <span class="badge" style="background:#1E293B; font-size:9.5px;">${rFormCount}</span>
-        </label>
-        <button type="button" class="btn btn-xs export-toggle-btn" style="padding:1px 6px;">v</button>
-      `;
-
-      const treesContainer = document.createElement("div");
-      treesContainer.className = "export-trees-container";
-      treesContainer.style.cssText = "margin-left:20px; margin-top:4px;";
-
-      Object.entries(trees).forEach(([tKey, tObj]) => {
-        const tBox = document.createElement("div");
-        tBox.style.cssText = "margin-bottom:4px;";
-
-        const forms = tObj.formas || [];
-        const tHeader = document.createElement("div");
-        tHeader.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px;";
-        tHeader.innerHTML = `
-          <label style="display:flex; align-items:center; gap:6px; font-weight:600; color:#94A3B8; font-size:11.5px; cursor:pointer;">
-            <input type="checkbox" class="export-chk export-tree-chk" data-race="${rKey}" data-tree="${tKey}" checked />
-            <span>${escapeHtml(tObj.arquivo || `${tKey}.json`)}</span>
-            <span class="badge" style="background:#0F172A; font-size:9px;">${forms.length}</span>
-          </label>
-          <button type="button" class="btn btn-xs export-toggle-btn" style="padding:1px 5px; font-size:9px;">v</button>
-        `;
-
-        const formsContainer = document.createElement("div");
-        formsContainer.className = "export-forms-container";
-        formsContainer.style.cssText = "margin-left:22px; margin-top:2px;";
-
-        forms.forEach((f) => {
-          const fBox = document.createElement("div");
-          fBox.style.cssText = "display:flex; align-items:center; gap:6px; font-size:11px; color:#CBD5E1; padding:2px 0;";
-          fBox.innerHTML = `
-            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
-              <input type="checkbox" class="export-chk export-form-chk" data-race="${rKey}" data-tree="${tKey}" data-form="${f.id}" checked />
-              <span>${escapeHtml(f.nome || f.id)}</span>
-            </label>
-          `;
-          formsContainer.appendChild(fBox);
-        });
-
-        tHeader.querySelector(".export-toggle-btn").addEventListener("click", (e) => {
-          e.stopPropagation();
-          const isHidden = formsContainer.style.display === "none";
-          formsContainer.style.display = isHidden ? "block" : "none";
-          e.target.textContent = isHidden ? "v" : ">";
-        });
-
-        tBox.appendChild(tHeader);
-        tBox.appendChild(formsContainer);
-        treesContainer.appendChild(tBox);
-      });
-
-      rHeader.querySelector(".export-toggle-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        const isHidden = treesContainer.style.display === "none";
-        treesContainer.style.display = isHidden ? "block" : "none";
-        e.target.textContent = isHidden ? "v" : ">";
-      });
-
-      rBox.appendChild(rHeader);
-      rBox.appendChild(treesContainer);
-      container.appendChild(rBox);
+      const trees = Object.entries(rObj.arvores_de_transformacao || {});
+      totalFormCount += _appendExportRaceSection(
+        container,
+        rKey,
+        getRaceDisplayName(rObj, rKey),
+        trees,
+        false
+      );
     });
+
+    const univMap = state.catalog.formas_universais_e_stack || {};
+    const univEntries = Object.entries(univMap);
+    if (univEntries.length > 0) {
+      totalFormCount += _appendExportRaceSection(
+        container,
+        "universal",
+        tr("Universal & Stack Forms", "Formas Universais & Stack"),
+        univEntries,
+        true
+      );
+    }
 
     bindExportTreeEvents(totalFormCount);
   }
@@ -4411,35 +4437,59 @@ function populateReorderList() {
         container.querySelectorAll(`.export-form-chk[data-race="${race}"][data-tree="${tree}"]`).forEach((fChk) => {
           fChk.checked = checked;
         });
+        const allTrees = container.querySelectorAll(`.export-tree-chk[data-race="${race}"]`);
+        const anyTreeChecked = Array.from(allTrees).some((c) => c.checked);
+        const rChk = container.querySelector(`.export-race-chk[data-race="${race}"]`);
+        if (rChk) rChk.checked = anyTreeChecked;
         updateExportCount();
       });
     });
 
     container.querySelectorAll(".export-form-chk").forEach((fChk) => {
       fChk.addEventListener("change", () => {
+        const race = fChk.dataset.race;
+        const tree = fChk.dataset.tree;
+        const treeForms = container.querySelectorAll(`.export-form-chk[data-race="${race}"][data-tree="${tree}"]`);
+        const tChk = container.querySelector(`.export-tree-chk[data-race="${race}"][data-tree="${tree}"]`);
+        if (tChk) tChk.checked = Array.from(treeForms).some((c) => c.checked);
+        const raceForms = container.querySelectorAll(`.export-form-chk[data-race="${race}"]`);
+        const rChk = container.querySelector(`.export-race-chk[data-race="${race}"]`);
+        if (rChk) rChk.checked = Array.from(raceForms).some((c) => c.checked);
         updateExportCount();
       });
     });
 
-    el("btnExportSelectAll")?.addEventListener("click", () => {
-      container.querySelectorAll(".export-chk").forEach((c) => (c.checked = true));
-      updateExportCount();
-    });
+    const btnAll = el("btnExportSelectAll");
+    if (btnAll) {
+      btnAll.onclick = () => {
+        container.querySelectorAll(".export-chk").forEach((c) => (c.checked = true));
+        updateExportCount();
+      };
+    }
 
-    el("btnExportDeselectAll")?.addEventListener("click", () => {
-      container.querySelectorAll(".export-chk").forEach((c) => (c.checked = false));
-      updateExportCount();
-    });
+    const btnNone = el("btnExportDeselectAll");
+    if (btnNone) {
+      btnNone.onclick = () => {
+        container.querySelectorAll(".export-chk").forEach((c) => (c.checked = false));
+        updateExportCount();
+      };
+    }
 
-    el("btnExportExpandAll")?.addEventListener("click", () => {
-      container.querySelectorAll(".export-trees-container, .export-forms-container").forEach((c) => (c.style.display = "block"));
-      container.querySelectorAll(".export-toggle-btn").forEach((b) => (b.textContent = "v"));
-    });
+    const btnExp = el("btnExportExpandAll");
+    if (btnExp) {
+      btnExp.onclick = () => {
+        container.querySelectorAll(".export-trees-container, .export-forms-container").forEach((c) => (c.style.display = "block"));
+        container.querySelectorAll(".export-toggle-btn").forEach((b) => (b.textContent = "v"));
+      };
+    }
 
-    el("btnExportCollapseAll")?.addEventListener("click", () => {
-      container.querySelectorAll(".export-trees-container, .export-forms-container").forEach((c) => (c.style.display = "none"));
-      container.querySelectorAll(".export-toggle-btn").forEach((b) => (b.textContent = ">"));
-    });
+    const btnCol = el("btnExportCollapseAll");
+    if (btnCol) {
+      btnCol.onclick = () => {
+        container.querySelectorAll(".export-trees-container, .export-forms-container").forEach((c) => (c.style.display = "none"));
+        container.querySelectorAll(".export-toggle-btn").forEach((b) => (b.textContent = ">"));
+      };
+    }
 
     updateExportCount();
   }
@@ -4448,55 +4498,110 @@ function populateReorderList() {
     const container = el("exportSelectionTree");
     if (!container) return [];
     const selections = [];
+    const coveredRaces = new Set();
     container.querySelectorAll(".export-form-chk:checked").forEach((chk) => {
+      coveredRaces.add(chk.dataset.race);
       selections.push({
         race: chk.dataset.race,
         tree: chk.dataset.tree,
         form_id: chk.dataset.form,
       });
     });
+    // Include explicitly checked empty races (0 forms, e.g. Yardrat)
+    container.querySelectorAll(".export-race-chk:checked").forEach((rChk) => {
+      const rKey = rChk.dataset.race;
+      if (rKey && rKey !== "universal" && !coveredRaces.has(rKey) && Number(rChk.dataset.formCount || 0) === 0) {
+        selections.push({ race: rKey });
+      }
+    });
     return selections;
+  }
+
+  async function _copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch {
+        // Fallback below for restricted WebView contexts
+      }
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed; left:-9999px; top:-9999px;";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
   }
 
   async function handleCopyExport() {
     const selections = collectExportSelections();
     if (selections.length === 0) {
-      showToast("Selecione ao menos 1 forma para exportar!", true);
+      showToast(tr("Select at least 1 form or race to export!", "Selecione ao menos 1 forma ou raça para exportar!"), true);
       return;
     }
 
     try {
       const res = await apiPost("/api/export/selective", { selections });
       if (res.package_json) {
-        await navigator.clipboard.writeText(res.package_json);
-        showToast("Pacote JSON copiado para a Área de Transferência!");
+        await _copyTextToClipboard(res.package_json);
+        showToast(tr("Exported JSON copied to Clipboard!", "Pacote JSON copiado para a Área de Transferência!"));
         el("exportModal").style.display = "none";
       }
     } catch (err) {
-      showToast(`Erro ao exportar: ${err.message}`, true);
+      showToast(tr(`Export error: ${err.message}`, `Erro ao exportar: ${err.message}`), true);
     }
   }
 
   async function handleSaveExportFile() {
     const selections = collectExportSelections();
     if (selections.length === 0) {
-      showToast("Selecione ao menos 1 forma para exportar!", true);
+      showToast(tr("Select at least 1 form or race to export!", "Selecione ao menos 1 forma ou raça para exportar!"), true);
       return;
     }
 
+    const saveBtn = el("btnSaveExportJson");
+    const prevDisabled = saveBtn ? saveBtn.disabled : false;
+    if (saveBtn) saveBtn.disabled = true;
+
     try {
-      const res = await apiPost("/api/export/selective", { selections });
-      const blob = new Blob([res.package_json], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `capsule_studio_export_${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Arquivo JSON exportado!");
-      el("exportModal").style.display = "none";
+      const res = await apiPost("/api/export/selective", {
+        selections,
+        save_dialog: true,
+        default_filename: "capsule_studio_forms.json",
+      });
+
+      if (res.cancelled) {
+        return;
+      }
+
+      if (res.written_file) {
+        const shortName = String(res.written_file).split(/[\\/]/).pop() || "capsule_studio_forms.json";
+        showToast(tr(`Exported JSON saved to ${shortName}!`, `Arquivo JSON exportado em ${shortName}!`));
+        el("exportModal").style.display = "none";
+        return;
+      }
+
+      if (res.package_json) {
+        // Fallback for standard web browser without native desktop dialog
+        const blob = new Blob([res.package_json], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `capsule_studio_forms_${Date.now()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(tr("JSON file exported!", "Arquivo JSON exportado!"));
+        el("exportModal").style.display = "none";
+      }
     } catch (err) {
-      showToast(`Erro ao exportar arquivo: ${err.message}`, true);
+      showToast(tr(`Error exporting file: ${err.message}`, `Erro ao exportar arquivo: ${err.message}`), true);
+    } finally {
+      if (saveBtn) saveBtn.disabled = prevDisabled;
     }
   }
 
@@ -5554,7 +5659,7 @@ function populateReorderList() {
             let extraGroup = hairSel.querySelector('optgroup[data-dmz-extra="1"]');
             if (!extraGroup) {
               extraGroup = document.createElement("optgroup");
-              extraGroup.label = "Presets Extraídos (DMZ)";
+              extraGroup.label = tr("Extracted Presets (DMZ)", "Presets Extraídos (DMZ)");
               extraGroup.dataset.dmzExtra = "1";
               hairSel.appendChild(extraGroup);
             }
@@ -5583,7 +5688,7 @@ function populateReorderList() {
         const manifest = await window.DMZ3DEngine.loadBundledManifest();
         if (manifest && Array.isArray(manifest.bodies) && manifest.bodies.length > 0) {
           const bg = document.createElement("optgroup");
-          bg.label = "Corpos & Raças Extraídos (.geo.json)";
+          bg.label = tr("Extracted Bodies & Races (.geo.json)", "Corpos & Raças Extraídos (.geo.json)");
           const sortedBodies = [...manifest.bodies].sort((a, b) =>
             String(a.label || a.name || a.id || "").localeCompare(
               String(b.label || b.name || b.id || "")
@@ -5616,10 +5721,10 @@ function populateReorderList() {
     }
 
     const cats = {
-      body: "Corpos & Raças (Mods)",
-      horn: "Chifres & Acessórios",
-      tail: "Caudas (Mods)",
-      other: "Outros Modelos",
+      body: tr("Bodies & Races (Mods)", "Corpos & Raças (Mods)"),
+      horn: tr("Horns & Accessories", "Chifres & Acessórios"),
+      tail: tr("Tails (Mods)", "Caudas (Mods)"),
+      other: tr("Other Models", "Outros Modelos"),
     };
     const groups = {};
     models.forEach((m) => {
