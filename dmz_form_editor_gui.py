@@ -1415,6 +1415,15 @@ class EditorController:
         stack_active = bool(payload.get("stack_active", False))
         stack_drain_mult = float(payload.get("stack_drain_mult", 1.0))
         stack_multipliers = payload.get("stack_multipliers")
+        engine_cfg = (self._catalog or {}).get("dmz_engine_config", {}) if isinstance(self._catalog, dict) else {}
+        baseline_form_drain = float(payload.get("baseline_form_drain", engine_cfg.get("baseline_form_drain", 80.0)))
+        vit_curve_knee = float(payload.get("vit_curve_knee", engine_cfg.get("vit_curve_knee", 100000.0)))
+        def_curve_knee = float(payload.get("def_curve_knee", engine_cfg.get("def_curve_knee", 100000.0)))
+        multiply_stack = bool(engine_cfg.get("multiply_stack_multipliers", True))
+        class_stats = payload.get("class_stats")
+        if not class_stats and payload.get("class_id"):
+            classes_map = (self._catalog or {}).get("classes_personagem", {}) if isinstance(self._catalog, dict) else {}
+            class_stats = classes_map.get(str(payload.get("class_id")).strip().lower())
         stats_res = compute_stats_and_bars(
             race_stats,
             attributes,
@@ -1422,6 +1431,10 @@ class EditorController:
             mastery_pct=mastery_pct,
             max_stat_mult=max_stat_mult,
             stack_multipliers=stack_multipliers,
+            vit_curve_knee=vit_curve_knee,
+            def_curve_knee=def_curve_knee,
+            multiply_stack_multipliers=multiply_stack,
+            class_stats=class_stats,
         )
         drain_res = compute_drain_rates_and_autonomy(
             stats_res["max_hp"],
@@ -1432,6 +1445,9 @@ class EditorController:
             max_cost_mult=max_cost_mult,
             stack_active=stack_active,
             stack_drain_mult=stack_drain_mult,
+            baseline_form_drain=baseline_form_drain,
+            reduced_offense=stats_res.get("reduced_offense"),
+            passive_regen=stats_res.get("regen_passiva_segundo"),
         )
         return {"ok": True, "stats": stats_res, "autonomy": drain_res}
 

@@ -734,6 +734,73 @@ def load_catalog_from_modpack(
                     "formas": u_forms,
                 }
 
+    dmz_engine_config: dict[str, Any] = {
+        "baseline_form_drain": 80.0,
+        "vit_curve_knee": 100000.0,
+        "def_curve_knee": 100000.0,
+        "multiply_stack_multipliers": True,
+    }
+    combat_path = os.path.join(safe_dmz, "combat.json")
+    if os.path.isfile(combat_path):
+        try:
+            with open(combat_path, "r", encoding="utf-8") as fh:
+                combat_raw = json.load(fh)
+            if isinstance(combat_raw, dict) and combat_raw.get("baselineFormDrain") is not None:
+                dmz_engine_config["baseline_form_drain"] = max(1.0, float(combat_raw["baselineFormDrain"]))
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
+            pass
+    server_cfg_path = os.path.join(safe_dmz, "general-server.json")
+    if os.path.isfile(server_cfg_path):
+        try:
+            with open(server_cfg_path, "r", encoding="utf-8") as fh:
+                srv_raw = json.load(fh)
+            gp = srv_raw.get("gameplay", {}) if isinstance(srv_raw, dict) else {}
+            if isinstance(gp, dict):
+                if gp.get("vitCurveKnee") is not None:
+                    dmz_engine_config["vit_curve_knee"] = max(1.0, float(gp["vitCurveKnee"]))
+                if gp.get("defCurveKnee") is not None:
+                    dmz_engine_config["def_curve_knee"] = max(1.0, float(gp["defCurveKnee"]))
+                if gp.get("multiplicationInsteadOfAdditionForMultipliers") is not None:
+                    dmz_engine_config["multiply_stack_multipliers"] = bool(
+                        gp["multiplicationInsteadOfAdditionForMultipliers"]
+                    )
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
+            pass
+
+    classes_personagem: dict[str, Any] = {}
+    classes_dir = os.path.join(safe_dmz, "classes")
+    if os.path.isdir(classes_dir):
+        for cname in sorted(os.listdir(classes_dir)):
+            if not cname.lower().endswith(".json") or cname.startswith("."):
+                continue
+            c_id = cname[:-5].strip().lower()
+            c_path = os.path.join(classes_dir, cname)
+            try:
+                with open(c_path, "r", encoding="utf-8") as fh:
+                    c_raw = json.load(fh)
+                if isinstance(c_raw, dict) and isinstance(c_raw.get("statScaling"), dict):
+                    classes_personagem[c_id] = {
+                        "id": c_id,
+                        "displayName": str(c_raw.get("displayName") or c_id.title()),
+                        "displayColor": str(c_raw.get("displayColor") or "#E2E8F0"),
+                        "exclusiveRaces": [
+                            str(x).strip().lower()
+                            for x in (c_raw.get("exclusiveRaces") or [])
+                            if str(x).strip()
+                        ],
+                        "baseStats": c_raw.get("baseStats") if isinstance(c_raw.get("baseStats"), dict) else {},
+                        "statScaling": c_raw.get("statScaling"),
+                        "baseHp5": c_raw.get("baseHp5"),
+                        "hp5VitScaling": c_raw.get("hp5VitScaling"),
+                        "baseEp5": c_raw.get("baseEp5"),
+                        "ep5EneScaling": c_raw.get("ep5EneScaling"),
+                        "baseSp5": c_raw.get("baseSp5"),
+                        "sp5StmScaling": c_raw.get("sp5StmScaling"),
+                        "sp5ResScaling": c_raw.get("sp5ResScaling"),
+                    }
+            except (OSError, json.JSONDecodeError, TypeError, ValueError):
+                continue
+
     catalog: dict[str, Any] = {
         "titulo": "Capsule Studio - Dragon Mine Z Transformations Catalog",
         "versao_modpack": "Dragon Mine Z 1.20.1",
@@ -742,6 +809,8 @@ def load_catalog_from_modpack(
         "total_transformacoes": total_forms,
         "racas": racas_map,
         "formas_universais_e_stack": universal_map,
+        "classes_personagem": classes_personagem,
+        "dmz_engine_config": dmz_engine_config,
     }
     catalog["opcoes_sagas"] = extract_modpack_sagas(
         inferred_instance, translations, catalog

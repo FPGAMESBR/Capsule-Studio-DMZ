@@ -67,18 +67,33 @@ Portanto:
 
 ---
 
-## 3. Fórmulas de Dreno por Tick, Maestria e Combate
+## 3. Fórmulas Exatas de Escala Racial, Barras (HP/KI/STM), Dreno e Maestria
 
-Verificado em `DragonMineZ` (`StatsData` / lógica de servidor a 20 ticks/s):
-- **`ticks_per_second`**: `20`
-- **`baseline_form_drain`**: `80.0`
-- **`cost_factor`**: `1.0 - (mastery / maxMastery) * (1.0 - maxCostMultiplier)`
-- **`stat_factor`**: `1.0 + (mastery / maxMastery) * (maxStatsMultiplier - 1.0)`
-- **Multiplicador efetivo com maestria**: `m_efetivo = 1.0 + (m_base - 1.0) * stat_factor` (quando `m_base > 1.0`)
-- **Dreno por segundo / por tick**:
-  - `ki_per_tick = (maxKi / 80.0) * (energyDrain / 20.0) * cost_factor * stackDrainMultiplier`
-  - `stamina_per_tick = (maxStamina / 80.0) * (staminaDrain / 20.0) * cost_factor * stackDrainMultiplier`
-  - `health_per_tick = (maxHealth / 80.0) * (healthDrain / 20.0) * cost_factor * stackDrainMultiplier`
+Verificado diretamente no bytecode de `dragonminez-2.2.1.jar` (`StatsData.class` e `TickHandler.class`) + `combat.json` + `general-server.json` + `races/<raca>/stats.json`:
+
+- **Escalas raciais + classe (`races/<raca>/stats.json` + `classes/<classe>.json`):**
+  - `STR_scaling`, `SKP_scaling`, `STM_scaling`, `DEF_scaling`, `DEF_scaling_max`, `VIT_scaling`, `VIT_scaling_max`, `PWR_scaling`, `ENE_scaling`.
+  - No `dmzrevamp-2.2.4` (`DmzClassConfigManager.merge`), os scalings da **raça** e da **classe** escolhida (ex.: `Warrior`, `Martial Artist`, `Spiritualist`, `Berserker`, `Tank`...) são **somados** (ex.: Saiyan `VIT 0.95` + Warrior `VIT 1.15` = `2.10`; Saiyan `ENE 1.00` + Warrior `ENE 1.15` = `2.15`; Saiyan `STM 1.10` + Warrior `STM 0.90` = `2.00`).
+  - Curva cúbica `curveValue(x, s0, smax, knee)` (`vitCurveKnee = 100000`, `defCurveKnee = 100000`):
+    - Para $x \le \text{knee}$: $s_0 \cdot x + \frac{(s_{\max} - s_0) \cdot x^3}{3 \cdot \text{knee}^2}$
+    - Para $x > \text{knee}$: acumula $s_{\max} \cdot (x - \text{knee})$.
+- **Maestria (`StatsData.applyMasteryStatBonus` & `getMasteryCostFactor`):**
+  - `cost_factor = 1.0 + (mastery / maxMastery) * (maxCostMultiplier - 1.0)`
+  - `stat_factor = 1.0 + (mastery / maxMastery) * (maxStatsMultiplier - 1.0)`
+  - **Multiplicador efetivo**: `m_efetivo = m_base * stat_factor` **apenas quando `m_base > 1.0`** (se `m_base <= 1.0`, ex.: `vitMultiplier = 1.0` ou `eneMultiplier = 1.0`, a maestria **não** infla o atributo).
+- **Máximos reais das barras (`StatsData.getMaxHealth` / `getMaxEnergy` / `getMaxStamina`):**
+  - `maxHP  = 20 + curveValue(VIT, VIT_scaling, VIT_scaling_max, vitCurveKnee) * m_VIT`
+  - `maxKI  = 20 + ENE * ENE_scaling * m_ENE`
+  - `maxSTM = max(0, 20 + DEF(RES) * STM_scaling * m_STM)`
+- **Dreno efetivo por segundo (`TickHandler.handleActiveFormDrains` roda a cada 20 ticks = 1x/s, com `baselineFormDrain = 80`):**
+  - **Dreno ajustado (`getAdjusted*Drain`)**:
+    - Positivo: `adj = max(1.0, rawDrain * stackMult * cost_factor * powerRelease * baselineFormDrain)`
+    - Negativo (regeneração): `adj = min(-1.0, (rawDrain * stackMult / cost_factor) * powerRelease * baselineFormDrain)`
+  - **Dreno efetivo (`getEffective*Drain`)** com `reducedOffense = (1 + STR*STR_sc) + (1 + SKP*SKP_sc + 0.25*STR*STR_sc) + (PWR*PWR_sc)`:
+    - **Ki**: `effKi = adj * max(1.0, reducedOffense / max(1.0, maxKI * 5.0)) + maxKI * (energyDrain * 0.01) * 0.75 * cost_factor`
+    - **Stamina**: `effSTM = adj * max(1.0, reducedOffense / max(1.0, maxSTM * 1.5)) + maxSTM * 0.005 * cost_factor`
+    - **HP**: `effHP = adj * max(1.0, reducedOffense / max(1.0, maxHP * 1.5)) + maxHP * 0.005 * cost_factor`
+  - **Por tick (20 TPS)**: `rate_per_tick = eff_per_sec / 20.0`; **Autonomia**: `min(maxPool / effPool)` entre recursos com dreno positivo.
 
 ---
 

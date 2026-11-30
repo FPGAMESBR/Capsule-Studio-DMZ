@@ -802,6 +802,7 @@
     if (state.catalog) {
       updateTopbarStatusI18n();
       renderRaceDropdown();
+      renderSimClassDropdown();
       renderTreeAccordion();
       renderStagingDock();
       recalculateStatsAndBars();
@@ -1754,12 +1755,144 @@
 
   // ==================== REAL STATS & BARS CALCULATOR (20 TPS) ====================
 
+  function dmzCurveValue(statVal, baseScaling, maxScaling, knee = 100000.0) {
+    const x = Number(statVal) || 0;
+    const s0 = Number(baseScaling) || 0;
+    const smax = Number.isFinite(Number(maxScaling)) ? Number(maxScaling) : s0;
+    if (x <= 0) return x * s0;
+    const k = Math.max(1.0, Number(knee) || 100000.0);
+    const u = Math.min(x, k);
+    let val = s0 * u + ((smax - s0) * u * u * u) / (3.0 * k * k);
+    if (x > k) {
+      val += smax * (x - k);
+    }
+    return val;
+  }
+
+  function resolveActiveRaceStats(rKey) {
+    const racas = state.catalog?.racas || {};
+    const direct = racas[rKey];
+    if (direct && direct.stats && Object.keys(direct.stats).length > 0) {
+      return { raceId: rKey, raceObj: direct, raceStats: direct.stats };
+    }
+    const selKey = state.selectedRace && state.selectedRace !== "all" ? state.selectedRace : "saiyan";
+    const fallback = racas[selKey] || racas.saiyan || Object.values(racas)[0] || {};
+    return {
+      raceId: fallback.id_raca || selKey || "saiyan",
+      raceObj: fallback,
+      raceStats: fallback.stats || {},
+    };
+  }
+
+  function renderSimClassDropdown() {
+    const sel = el("simClassSelect");
+    if (!sel) return;
+    const classesMap = state.catalog?.classes_personagem || {};
+    const prevVal = sel.value;
+    sel.innerHTML = "";
+
+    const optNone = document.createElement("option");
+    optNone.value = "none";
+    optNone.textContent = tr("Race Only", "Só Raça");
+    sel.appendChild(optNone);
+
+    const entries = Object.values(classesMap).sort((a, b) =>
+      String(a.displayName || a.id).localeCompare(String(b.displayName || b.id))
+    );
+    entries.forEach((cls) => {
+      const opt = document.createElement("option");
+      opt.value = cls.id;
+      opt.textContent = cls.displayName || cls.id;
+      sel.appendChild(opt);
+    });
+
+    if (prevVal && (prevVal === "none" || classesMap[prevVal])) {
+      sel.value = prevVal;
+    } else if (classesMap.warrior) {
+      sel.value = "warrior";
+    } else if (entries.length > 0) {
+      sel.value = entries[0].id;
+    } else {
+      sel.value = "none";
+    }
+  }
+
+  function mergeRaceAndClassStats(raceClass, classObj) {
+    const rSc = raceClass?.statScaling || {};
+    if (!classObj || !classObj.statScaling) {
+      return {
+        statScaling: { ...rSc },
+        baseHp5: raceClass?.baseHp5,
+        hp5VitScaling: raceClass?.hp5VitScaling,
+        baseEp5: raceClass?.baseEp5,
+        ep5EneScaling: raceClass?.ep5EneScaling,
+        baseSp5: raceClass?.baseSp5,
+        sp5StmScaling: raceClass?.sp5StmScaling,
+        sp5ResScaling: raceClass?.sp5ResScaling,
+      };
+    }
+    const cSc = classObj.statScaling || {};
+    const sumOpt = (a, b, defVal) => {
+      if (a == null && b == null) return defVal;
+      return (Number(a) || 0) + (Number(b) || 0);
+    };
+    const resCurveMax = (baseVal, maxVal, ratio) => {
+      if (maxVal != null && Number.isFinite(Number(maxVal))) return Math.max(0, Number(maxVal));
+      return Math.max(0, (Number(baseVal) || 0) * ratio);
+    };
+    return {
+      statScaling: {
+        STR_scaling: sumOpt(rSc.STR_scaling, cSc.STR_scaling, 1.0),
+        SKP_scaling: sumOpt(rSc.SKP_scaling, cSc.SKP_scaling, 1.0),
+        STM_scaling: sumOpt(rSc.STM_scaling, cSc.STM_scaling, 1.0),
+        DEF_scaling: sumOpt(rSc.DEF_scaling, cSc.DEF_scaling, 1.0),
+        DEF_scaling_max:
+          resCurveMax(rSc.DEF_scaling, rSc.DEF_scaling_max, 2.0) +
+          resCurveMax(cSc.DEF_scaling, cSc.DEF_scaling_max, 2.0),
+        VIT_scaling: sumOpt(rSc.VIT_scaling, cSc.VIT_scaling, 1.0),
+        VIT_scaling_max:
+          resCurveMax(rSc.VIT_scaling, rSc.VIT_scaling_max, 4.0) +
+          resCurveMax(cSc.VIT_scaling, cSc.VIT_scaling_max, 4.0),
+        PWR_scaling: sumOpt(rSc.PWR_scaling, cSc.PWR_scaling, 1.0),
+        ENE_scaling: sumOpt(rSc.ENE_scaling, cSc.ENE_scaling, 1.0),
+      },
+      baseHp5: sumOpt(raceClass?.baseHp5, classObj?.baseHp5, 1.25),
+      hp5VitScaling: sumOpt(raceClass?.hp5VitScaling, classObj?.hp5VitScaling, 0.04),
+      baseEp5: sumOpt(raceClass?.baseEp5, classObj?.baseEp5, 4.75),
+      ep5EneScaling: sumOpt(raceClass?.ep5EneScaling, classObj?.ep5EneScaling, 0.095),
+      baseSp5: sumOpt(raceClass?.baseSp5, classObj?.baseSp5, 11.75),
+      sp5StmScaling: sumOpt(raceClass?.sp5StmScaling, classObj?.sp5StmScaling, 0.11),
+      sp5ResScaling: sumOpt(raceClass?.sp5ResScaling, classObj?.sp5ResScaling, 0.0),
+    };
+  }
+
   function recalculateStatsAndBars() {
     if (!state.activeForm || !state.catalog) return;
 
     const rKey = state.activeForm.raca || state.selectedRace;
-    const raceObj = state.catalog.racas?.[rKey] || {};
-    const raceStats = raceObj.stats || {};
+    const { raceId, raceObj, raceStats } = resolveActiveRaceStats(rKey);
+    const rawRaceClass = (raceStats.classes && raceStats.classes.race) || raceStats || {};
+    const selectedClassId = el("simClassSelect")?.value || "none";
+    const classObj =
+      selectedClassId && selectedClassId !== "none"
+        ? state.catalog.classes_personagem?.[selectedClassId] || null
+        : null;
+    const raceClass = mergeRaceAndClassStats(rawRaceClass, classObj);
+    const scaling = raceClass.statScaling || {};
+    const engineCfg = state.catalog.dmz_engine_config || {};
+    const baselineFormDrain = Math.max(1.0, parseFloat(engineCfg.baseline_form_drain ?? "80.0") || 80.0);
+    const vitCurveKnee = Math.max(1.0, parseFloat(engineCfg.vit_curve_knee ?? "100000.0") || 100000.0);
+    const defCurveKnee = Math.max(1.0, parseFloat(engineCfg.def_curve_knee ?? "100000.0") || 100000.0);
+
+    const strScaling = parseFloat(scaling.STR_scaling ?? "1.0");
+    const skpScaling = parseFloat(scaling.SKP_scaling ?? "1.0");
+    const stmScaling = parseFloat(scaling.STM_scaling ?? "1.0");
+    const defScaling = parseFloat(scaling.DEF_scaling ?? "1.0");
+    const defScalingMax = Math.max(0.0, parseFloat(scaling.DEF_scaling_max ?? defScaling));
+    const vitScaling = parseFloat(scaling.VIT_scaling ?? "1.0");
+    const vitScalingMax = Math.max(0.0, parseFloat(scaling.VIT_scaling_max ?? vitScaling));
+    const pwrScaling = parseFloat(scaling.PWR_scaling ?? "1.0");
+    const eneScaling = parseFloat(scaling.ENE_scaling ?? "1.0");
 
     const mults = {
       forca_str: parseFloat(el("mult_str")?.value || "1.0"),
@@ -1778,41 +1911,91 @@
     updateTierBadgesDOM(liveTier, liveSum6);
 
     const attrs = {
-      str: parseInt(el("attrStr")?.value || "100", 10),
-      spd: parseInt(el("attrSpd")?.value || "100", 10),
-      def: parseInt(el("attrDef")?.value || "100", 10),
-      vit: parseInt(el("attrVit")?.value || "100", 10),
-      pwr: parseInt(el("attrPwr")?.value || "100", 10),
-      ene: parseInt(el("attrEne")?.value || "100", 10),
+      str: Math.max(0, parseInt(el("attrStr")?.value || "100", 10) || 0),
+      spd: Math.max(0, parseInt(el("attrSpd")?.value || "100", 10) || 0),
+      def: Math.max(0, parseInt(el("attrDef")?.value || "100", 10) || 0),
+      vit: Math.max(0, parseInt(el("attrVit")?.value || "100", 10) || 0),
+      pwr: Math.max(0, parseInt(el("attrPwr")?.value || "100", 10) || 0),
+      ene: Math.max(0, parseInt(el("attrEne")?.value || "100", 10) || 0),
     };
 
-    // Mastery & Stack simulation controls
+    // Mastery & Stack simulation controls (exact StatsData.applyMasteryStatBonus & getMasteryCostFactor)
     const masteryPct = Math.max(0, Math.min(100, parseFloat(el("simMasterySlider")?.value || "0")));
     if (el("simMasteryVal")) el("simMasteryVal").textContent = `${Math.round(masteryPct)}%`;
     if (el("simMasteryPctVal")) el("simMasteryPctVal").textContent = `${Math.round(masteryPct)}%`;
 
-    const costMultMax = parseFloat(el("mst_cost_mult")?.value || "0.75");
-    const statMultMax = parseFloat(el("mst_stat_mult")?.value || "1.0");
-    const costFactor = Math.max(0.05, 1.0 - (1.0 - costMultMax) * (masteryPct / 100.0));
-    const statFactor = Math.max(0.1, 1.0 + (statMultMax - 1.0) * (masteryPct / 100.0));
+    const masteryRatio = masteryPct / 100.0;
+    const costMultMax = Math.max(0.05, Math.min(2.0, parseFloat(el("mst_cost_mult")?.value || "0.75")));
+    const statMultMax = Math.max(0.1, parseFloat(el("mst_stat_mult")?.value || "1.0"));
+    const costFactor = 1.0 + masteryRatio * (costMultMax - 1.0);
+    const statFactor = 1.0 + masteryRatio * (statMultMax - 1.0);
 
-    // Update final multiplied attribute values (the 6 base in-game attributes * mastery statFactor; SPD = skpMultiplier)
-    if (el("finalStrVal")) el("finalStrVal").textContent = (attrs.str * mults.forca_str * statFactor).toFixed(1);
-    if (el("finalSpdVal")) el("finalSpdVal").textContent = (attrs.spd * mults.golpe_skp * statFactor).toFixed(1);
-    if (el("finalDefVal")) el("finalDefVal").textContent = (attrs.def * mults.defesa_def * statFactor).toFixed(1);
-    if (el("finalVitVal")) el("finalVitVal").textContent = (attrs.vit * mults.vitalidade_vit * statFactor).toFixed(1);
-    if (el("finalPwrVal")) el("finalPwrVal").textContent = (attrs.pwr * mults.poder_ki_pwr * statFactor).toFixed(1);
-    if (el("finalEneVal")) el("finalEneVal").textContent = (attrs.ene * mults.energia_ene * statFactor).toFixed(1);
+    // Exact StatsData.applyMasteryStatBonus: if mult <= 1.0, mastery does NOT inflate it!
+    const effMult = (raw) => (raw > 1.0 ? raw * statFactor : raw);
+    const mStr = effMult(mults.forca_str);
+    const mSkp = effMult(mults.golpe_skp);
+    const mDef = effMult(mults.defesa_def);
+    const mStm = effMult(mults.estamina_stm);
+    const mVit = effMult(mults.vitalidade_vit);
+    const mPwr = effMult(mults.poder_ki_pwr);
+    const mEne = effMult(mults.energia_ene);
 
-    // Compute real max HP, KI, STM using StatsData formula:
-    const scaling = raceStats.statScaling || {};
-    const vitScaling = parseFloat(scaling.VIT_scaling || "1.0");
-    const eneScaling = parseFloat(scaling.ENE_scaling || "1.0");
-    const defScaling = parseFloat(scaling.DEF_scaling || scaling.STM_scaling || "1.0");
+    const curvedVit = dmzCurveValue(attrs.vit, vitScaling, vitScalingMax, vitCurveKnee);
+    const curvedDef = dmzCurveValue(attrs.def, defScaling, defScalingMax, defCurveKnee);
 
-    const maxHp = Math.max(100, Math.floor(100.0 + attrs.vit * vitScaling * mults.vitalidade_vit * statFactor * 30.0));
-    const maxKi = Math.max(100, Math.floor(100.0 + attrs.ene * eneScaling * mults.energia_ene * statFactor * 50.0));
-    const maxStm = Math.max(100, Math.floor(100.0 + (attrs.def * 0.5 + attrs.vit * 0.5) * defScaling * mults.defesa_def * mults.estamina_stm * statFactor * 20.0));
+    // Real in-game race-scaled combat attributes (StatsData.class + DmzRevampHelper)
+    const finalStr = attrs.str * strScaling * mStr;
+    const finalSpd = attrs.spd * skpScaling * mSkp;
+    const finalDef = curvedDef * mDef;
+    const finalVit = curvedVit * mVit;
+    const finalPwr = attrs.pwr * pwrScaling * mPwr;
+    const finalEne = attrs.ene * eneScaling * mEne;
+
+    if (el("finalStrVal")) {
+      el("finalStrVal").textContent = finalStr.toFixed(1);
+      el("finalStrVal").title = `${attrs.str} x ${strScaling} (${raceId} STR) x ${mStr.toFixed(2)}x`;
+    }
+    if (el("finalSpdVal")) {
+      el("finalSpdVal").textContent = finalSpd.toFixed(1);
+      el("finalSpdVal").title = `${attrs.spd} x ${skpScaling} (${raceId} SKP) x ${mSkp.toFixed(2)}x`;
+    }
+    if (el("finalDefVal")) {
+      el("finalDefVal").textContent = finalDef.toFixed(1);
+      el("finalDefVal").title = `curve(${attrs.def}, ${defScaling}..${defScalingMax}) x ${mDef.toFixed(2)}x`;
+    }
+    if (el("finalVitVal")) {
+      el("finalVitVal").textContent = finalVit.toFixed(1);
+      el("finalVitVal").title = `curve(${attrs.vit}, ${vitScaling}..${vitScalingMax}) x ${mVit.toFixed(2)}x`;
+    }
+    if (el("finalPwrVal")) {
+      el("finalPwrVal").textContent = finalPwr.toFixed(1);
+      el("finalPwrVal").title = `${attrs.pwr} x ${pwrScaling} (${raceId} PWR) x ${mPwr.toFixed(2)}x`;
+    }
+    if (el("finalEneVal")) {
+      el("finalEneVal").textContent = finalEne.toFixed(1);
+      el("finalEneVal").title = `${attrs.ene} x ${eneScaling} (${raceId} ENE) x ${mEne.toFixed(2)}x`;
+    }
+
+    // Update race + class scaling badge with real merged stats.json + classes/*.json scalings
+    const scalingBadge = el("statsRaceScalingBadge");
+    if (scalingBadge) {
+      const rName = getRaceDisplayName(raceObj, raceId);
+      const comboLabel = classObj ? `${rName} + ${classObj.displayName || classObj.id}` : rName;
+      scalingBadge.textContent = `${comboLabel} · VITx${vitScaling.toFixed(2)} ENEx${eneScaling.toFixed(2)} STMx${stmScaling.toFixed(2)}`;
+      scalingBadge.title =
+        `${comboLabel} (stats.json${classObj ? ` + classes/${classObj.id}.json` : ""})\n` +
+        `STRx${strScaling.toFixed(2)} | SKPx${skpScaling.toFixed(2)} | PWRx${pwrScaling.toFixed(2)}\n` +
+        `DEFx${defScaling.toFixed(2)} (max ${defScalingMax.toFixed(2)}) | VITx${vitScaling.toFixed(2)} (max ${vitScalingMax.toFixed(2)})\n` +
+        `ENEx${eneScaling.toFixed(2)} | STMx${stmScaling.toFixed(2)} | baselineFormDrain=${baselineFormDrain}`;
+    }
+
+    // Exact StatsData.getMaxHealth / getMaxEnergy / getMaxStamina (dragonminez-2.2.1):
+    //   maxHP  = 20 + curveValue(VIT) * mVit
+    //   maxKI  = 20 + ENE * ENE_scaling * mEne
+    //   maxSTM = max(0, 20 + DEF(RES) * STM_scaling * mStm)
+    const maxHp = Math.max(1, Math.round(20.0 + curvedVit * mVit));
+    const maxKi = Math.max(1, Math.round(20.0 + attrs.ene * eneScaling * mEne));
+    const maxStm = Math.max(0, Math.round(20.0 + attrs.def * stmScaling * mStm));
 
     state.simMaxHp = maxHp;
     state.simMaxKi = maxKi;
@@ -1826,7 +2009,13 @@
 
     updateBarsDOM();
 
-    // Exact 20 TPS Drains, Stack Penalty & Negative Drain Regeneration
+    // Exact StatsData.getReducedOffense() (no form multipliers, 100% power release)
+    const reducedOffense =
+      (1.0 + attrs.str * strScaling) +
+      (1.0 + attrs.spd * skpScaling + attrs.str * strScaling * 0.25) +
+      (attrs.pwr * pwrScaling);
+
+    // Exact StatsData.getAdjusted*Drain + getEffective*Drain (TickHandler.handleActiveFormDrains runs 1x/sec)
     const drKi = parseFloat(el("dr_ki")?.value || "0.0");
     const drStm = parseFloat(el("dr_stm")?.value || "0.0");
     const drHp = parseFloat(el("dr_hp")?.value || "0.0");
@@ -1834,9 +2023,44 @@
     const stackSimOn = Boolean(el("chkSimStackActive")?.checked);
     const stackMult = isStackable && stackSimOn ? Math.max(0.1, parseFloat(el("dr_stack_mult")?.value || "2.0")) : 1.0;
 
-    const effKiSec = drKi * costFactor * stackMult;
-    const effStmSec = drStm * costFactor * stackMult;
-    const effHpSec = drHp * costFactor * stackMult;
+    function calcEffectiveDrainSec(rawVal, maxPool, kind) {
+      if (!rawVal || rawVal === 0) return { rate: 0.0, offRatio: 1.0 };
+      const effRaw = rawVal * stackMult;
+      if (effRaw < 0) {
+        const scaled = (effRaw / costFactor) * baselineFormDrain;
+        return { rate: Math.min(-1.0, scaled), offRatio: 1.0 };
+      }
+      const adj = Math.max(1.0, effRaw * costFactor * baselineFormDrain);
+      const pool = Math.max(1.0, maxPool);
+      if (kind === "ki") {
+        const offRatio = Math.max(1.0, reducedOffense / Math.max(1.0, pool * 5.0));
+        const pctFloor = pool * (rawVal * 0.01) * 0.75 * costFactor;
+        return { rate: adj * offRatio + pctFloor, offRatio };
+      }
+      const offRatio = Math.max(1.0, reducedOffense / Math.max(1.0, pool * 1.5));
+      const pctFloor = pool * 0.005 * costFactor;
+      return { rate: adj * offRatio + pctFloor, offRatio };
+    }
+
+    const kiCalc = calcEffectiveDrainSec(drKi, maxKi, "ki");
+    const stmCalc = calcEffectiveDrainSec(drStm, maxStm, "stm");
+    const hpCalc = calcEffectiveDrainSec(drHp, maxHp, "hp");
+
+    const effKiSec = kiCalc.rate;
+    const effStmSec = stmCalc.rate;
+    const effHpSec = hpCalc.rate;
+
+    // Passive out-of-combat regen (for tooltip diagnostics)
+    const baseHp5 = parseFloat(raceClass.baseHp5 ?? "1.25");
+    const hp5VitSc = parseFloat(raceClass.hp5VitScaling ?? "0.04");
+    const baseEp5 = parseFloat(raceClass.baseEp5 ?? "4.75");
+    const ep5EneSc = parseFloat(raceClass.ep5EneScaling ?? "0.095");
+    const baseSp5 = parseFloat(raceClass.baseSp5 ?? "11.75");
+    const sp5StmSc = parseFloat(raceClass.sp5StmScaling ?? "0.11");
+    const sp5ResSc = parseFloat(raceClass.sp5ResScaling ?? "0.0");
+    const passiveHpRegen = (baseHp5 + attrs.vit * mVit * hp5VitSc) / 5.0;
+    const passiveKiRegen = (baseEp5 + attrs.ene * mEne * ep5EneSc) / 5.0;
+    const passiveStmRegen = (baseSp5 + attrs.vit * mVit * sp5StmSc + attrs.def * mStm * sp5ResSc) / 5.0;
 
     state.effDrainKiSec = effKiSec;
     state.effDrainStmSec = effStmSec;
@@ -1845,23 +2069,51 @@
     state.stmTick = effStmSec / 20.0;
     state.hpTick = effHpSec / 20.0;
 
+    const fmtRate = (v) => (Math.abs(v) > 0 && Math.abs(v) < 0.1 ? Math.abs(v).toFixed(2) : Math.abs(v).toFixed(1));
     const kiPart = effKiSec < 0
-      ? `${tr("REGEN", "REGENERA")} +${Math.abs(effKiSec).toFixed(1)} Ki/s (+${Math.abs(state.kiTick).toFixed(2)}/tick)`
-      : `-${effKiSec.toFixed(1)} Ki/s (-${state.kiTick.toFixed(2)}/tick)`;
+      ? `${tr("REGEN", "REGENERA")} +${fmtRate(effKiSec)} Ki/s (+${Math.abs(state.kiTick).toFixed(2)}/tick)`
+      : `-${fmtRate(effKiSec)} Ki/s (-${Math.abs(state.kiTick).toFixed(2)}/tick)`;
     const stmPart = effStmSec < 0
-      ? `${tr("REGEN", "REGENERA")} +${Math.abs(effStmSec).toFixed(1)} STM/s`
-      : `-${effStmSec.toFixed(1)} STM/s`;
+      ? `${tr("REGEN", "REGENERA")} +${fmtRate(effStmSec)} STM/s`
+      : `-${fmtRate(effStmSec)} STM/s`;
+    const hpPart = effHpSec !== 0
+      ? (effHpSec < 0
+        ? ` · ${tr("REGEN", "REGENERA")} +${fmtRate(effHpSec)} HP/s`
+        : ` · -${fmtRate(effHpSec)} HP/s`)
+      : "";
 
     const drainEl = el("drainRateInfo");
     if (drainEl) {
-      drainEl.textContent = `${kiPart} · ${stmPart}`;
+      drainEl.textContent = `${kiPart} · ${stmPart}${hpPart}`;
       drainEl.style.color = (effKiSec < 0 || effStmSec < 0 || effHpSec < 0) ? "#10B981" : "";
+      drainEl.title =
+        `DMZ StatsData Effective Drain (baseline=${baselineFormDrain}, costFactor=${costFactor.toFixed(2)}x, stack=${stackMult.toFixed(2)}x)\n` +
+        `Offense Ratio -> Ki: ${kiCalc.offRatio.toFixed(2)}x | STM: ${stmCalc.offRatio.toFixed(2)}x | HP: ${hpCalc.offRatio.toFixed(2)}x\n` +
+        `Passive Idle Regen -> Ki: +${passiveKiRegen.toFixed(1)}/s | STM: +${passiveStmRegen.toFixed(1)}/s | HP: +${passiveHpRegen.toFixed(1)}/s`;
     }
 
     let autonomySec = Infinity;
     if (effKiSec > 0) autonomySec = Math.min(autonomySec, maxKi / effKiSec);
-    if (effStmSec > 0) autonomySec = Math.min(autonomySec, maxStm / effStmSec);
+    if (effStmSec > 0 && maxStm > 0) autonomySec = Math.min(autonomySec, maxStm / effStmSec);
     if (effHpSec > 0) autonomySec = Math.min(autonomySec, maxHp / effHpSec);
+
+    const netKi = effKiSec - passiveKiRegen;
+    const netStm = effStmSec - passiveStmRegen;
+    const netHp = effHpSec - passiveHpRegen;
+    let netAutonomySec = Infinity;
+    if (netKi > 0) netAutonomySec = Math.min(netAutonomySec, maxKi / netKi);
+    if (netStm > 0 && maxStm > 0) netAutonomySec = Math.min(netAutonomySec, maxStm / netStm);
+    if (netHp > 0) netAutonomySec = Math.min(netAutonomySec, maxHp / netHp);
+
+    const fmtDuration = (sec) => {
+      if (!Number.isFinite(sec)) return tr("Infinite", "Infinita");
+      const totalSec = Math.max(0, Math.floor(sec));
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (hrs > 0) return `${hrs}h ${mins}m ${secs}s`;
+      return `${mins}m ${secs}s`;
+    };
 
     const autoBadge = el("autonomyBadge");
     if (autoBadge) {
@@ -1871,18 +2123,19 @@
           ? tr("Autonomy: Infinite (Regen)", "Autonomia: Infinita (Regen)")
           : tr("Autonomy: Infinite", "Autonomia: Infinita");
       } else {
-        const mins = Math.floor(autonomySec / 60);
-        const secs = Math.floor(autonomySec % 60);
-        autoBadge.textContent = `${tr("Autonomy", "Autonomia")}: ${mins}m ${secs}s`;
+        autoBadge.textContent = `${tr("Autonomy", "Autonomia")}: ${fmtDuration(autonomySec)}`;
       }
+      autoBadge.title =
+        `${tr("Combat Form Drain Autonomy", "Autonomia sob Dreno da Forma")}: ${fmtDuration(autonomySec)}\n` +
+        `${tr("Idle With Passive Regen", "Parado com Regen Passiva")}: ${fmtDuration(netAutonomySec)}`;
     }
   }
   window.recalculateStatsAndBars = recalculateStatsAndBars;
 
   function updateBarsDOM() {
-    const hpPct = Math.max(0, Math.min(100, (state.simCurrentHp / state.simMaxHp) * 100));
-    const kiPct = Math.max(0, Math.min(100, (state.simCurrentKi / state.simMaxKi) * 100));
-    const stmPct = Math.max(0, Math.min(100, (state.simCurrentStm / state.simMaxStm) * 100));
+    const hpPct = state.simMaxHp > 0 ? Math.max(0, Math.min(100, (state.simCurrentHp / state.simMaxHp) * 100)) : 0;
+    const kiPct = state.simMaxKi > 0 ? Math.max(0, Math.min(100, (state.simCurrentKi / state.simMaxKi) * 100)) : 0;
+    const stmPct = state.simMaxStm > 0 ? Math.max(0, Math.min(100, (state.simCurrentStm / state.simMaxStm) * 100)) : 0;
 
     el("barHpFill").style.width = `${hpPct}%`;
     el("barKiFill").style.width = `${kiPct}%`;
@@ -1909,9 +2162,9 @@
       btn.classList.add("active");
 
       state.drainSimTimer = setInterval(() => {
-        const kiTick = state.kiTick ?? (parseFloat(el("dr_ki")?.value || "0.0") / 20.0);
-        const stmTick = state.stmTick ?? (parseFloat(el("dr_stm")?.value || "0.0") / 20.0);
-        const hpTick = state.hpTick ?? (parseFloat(el("dr_hp")?.value || "0.0") / 20.0);
+        const kiTick = state.kiTick ?? 0;
+        const stmTick = state.stmTick ?? 0;
+        const hpTick = state.hpTick ?? 0;
 
         state.simCurrentKi = Math.max(0, Math.min(state.simMaxKi, state.simCurrentKi - kiTick));
         state.simCurrentStm = Math.max(0, Math.min(state.simMaxStm, state.simCurrentStm - stmTick));
@@ -1919,8 +2172,12 @@
 
         updateBarsDOM();
 
-        if (kiTick > 0 && stmTick > 0 && state.simCurrentKi <= 0 && state.simCurrentStm <= 0) {
-          toggleDrainSimulation(); // auto-pause when exhausted
+        const exhausted =
+          (kiTick > 0 && state.simCurrentKi <= 0) ||
+          (stmTick > 0 && state.simCurrentStm <= 0) ||
+          (hpTick > 0 && state.simCurrentHp <= 0);
+        if (exhausted) {
+          toggleDrainSimulation(); // auto-pause when any draining pool runs out (matching TickHandler revert)
         }
       }, 50);
     }
@@ -2800,7 +3057,7 @@ function renderTreeAccordion() {
     });
 
     // Base attributes & Mastery/Stack simulator inputs (Column 2)
-    ["attrStr", "attrDef", "attrSpd", "attrVit", "attrPwr", "attrEne", "simMasterySlider", "chkSimStackActive"].forEach((id) => {
+    ["attrStr", "attrDef", "attrSpd", "attrVit", "attrPwr", "attrEne", "simMasterySlider", "chkSimStackActive", "simClassSelect"].forEach((id) => {
       el(id)?.addEventListener("input", recalculateStatsAndBars);
       el(id)?.addEventListener("change", recalculateStatsAndBars);
     });
@@ -5606,6 +5863,7 @@ function populateReorderList() {
 
     // Render Components
     renderRaceDropdown();
+    renderSimClassDropdown();
     renderTreeAccordion();
     renderStagingDock();
 

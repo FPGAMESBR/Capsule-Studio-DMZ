@@ -1901,57 +1901,135 @@ def test_selective_package_export(mock_modpack: Path) -> None:
 
 
 def test_real_stats_and_bars_calculation() -> None:
-    """Verify compute_stats_and_bars and compute_drain_rates_and_autonomy calculate real numerical values (not fake 10,000)."""
-    race_stats = {
+    """Verify compute_stats_and_bars and compute_drain_rates_and_autonomy match exact decompiled
+    StatsData.class + TickHandler.class formulas (including per-race stats.json scalings, curveValue,
+    and applyMasteryStatBonus leaving <= 1.0 multipliers untouched)."""
+    saiyan_stats = {
         "classes": {
             "race": {
-                "baseStats": {"STR": 10, "SKP": 10, "RES": 10, "VIT": 10, "PWR": 10, "ENE": 10},
+                "baseStats": {"STR": 5, "SKP": 3, "RES": 2, "VIT": 1, "PWR": 1, "ENE": 1},
                 "statScaling": {
-                    "STR_scaling": 1.0,
-                    "SKP_scaling": 1.0,
-                    "STM_scaling": 1.0,
-                    "DEF_scaling": 1.0,
-                    "VIT_scaling": 1.0,
-                    "PWR_scaling": 1.0,
+                    "STR_scaling": 0.65,
+                    "SKP_scaling": 0.9,
+                    "STM_scaling": 1.1,
+                    "DEF_scaling": 0.6,
+                    "DEF_scaling_max": 1.2,
+                    "VIT_scaling": 0.95,
+                    "VIT_scaling_max": 3.8,
+                    "PWR_scaling": 0.6,
                     "ENE_scaling": 1.0,
+                },
+                "baseHp5": 1.25,
+                "hp5VitScaling": 0.04,
+                "baseEp5": 4.75,
+                "ep5EneScaling": 0.095,
+                "baseSp5": 11.75,
+                "sp5StmScaling": 0.11,
+            }
+        }
+    }
+    namekian_stats = {
+        "classes": {
+            "race": {
+                "statScaling": {
+                    "STR_scaling": 0.7,
+                    "SKP_scaling": 0.45,
+                    "STM_scaling": 1.2,
+                    "DEF_scaling": 0.9,
+                    "DEF_scaling_max": 1.8,
+                    "VIT_scaling": 1.5,
+                    "VIT_scaling_max": 6.0,
+                    "PWR_scaling": 0.5,
+                    "ENE_scaling": 1.4,
                 },
             }
         }
     }
-    user_attrs = {"STR": 100, "DEF": 80, "VIT": 90, "PWR": 110, "SKP": 70, "ENE": 120}
-    form_mults = {
-        "forca_str": 2.5,
-        "defesa_def": 2.0,
-        "vitalidade_vit": 1.5,
-        "poder_ki_pwr": 3.0,
-        "golpe_skp": 1.8,
-        "energia_ene": 2.2,
-        "velocidade_spd": 1.5,
+    # Match real in-game Saiyan SSJ values (HP ~2.13K, KI ~2.18K, STM ~2.09K)
+    ssj_mults = {
+        "forca_str": 5.88,
+        "defesa_def": 5.51,
+        "vitalidade_vit": 1.0,
+        "poder_ki_pwr": 5.69,
+        "golpe_skp": 5.78,
+        "energia_ene": 1.0,
+        "estamina_stm": 1.0,
+        "velocidade_spd": 1.1,
     }
+    user_attrs = {"STR": 2000, "DEF": 1880, "VIT": 2220, "PWR": 2000, "SKP": 2000, "ENE": 2160}
 
-    # 1. Real Stats and Bars computation
-    stats_out = compute_stats_and_bars(race_stats, user_attrs, form_mults)
-    assert "max_hp" in stats_out
-    assert "max_ki" in stats_out
-    assert "max_stm" in stats_out
+    # 1. Exact Saiyan SSJ bars at 100% mastery (max_stat_mult=1.18): VIT/ENE/STM mult=1.0 MUST NOT inflate!
+    saiyan_out = compute_stats_and_bars(
+        saiyan_stats, user_attrs, ssj_mults, mastery_pct=100.0, max_stat_mult=1.18
+    )
+    assert saiyan_out["max_hp"] == 2130
+    assert saiyan_out["max_ki"] == 2180
+    assert saiyan_out["max_stm"] == 2088
+    assert saiyan_out["multiplicadores_efetivos"]["vitalidade_vit"] == pytest.approx(1.0, abs=1e-4)
+    assert saiyan_out["multiplicadores_efetivos"]["energia_ene"] == pytest.approx(1.0, abs=1e-4)
+    assert saiyan_out["multiplicadores_efetivos"]["forca_str"] == pytest.approx(5.88 * 1.18, rel=1e-3)
+    assert saiyan_out["atributos_finais"]["STR"] == pytest.approx(2000 * 0.65 * (5.88 * 1.18), rel=1e-3)
 
-    hp_max = stats_out["max_hp"]
-    ki_max = stats_out["max_ki"]
-    stm_max = stats_out["max_stm"]
+    # 2. Different race statScaling (Namekian) produces distinctly higher HP/KI/STM pools
+    namek_out = compute_stats_and_bars(
+        namekian_stats, user_attrs, ssj_mults, mastery_pct=100.0, max_stat_mult=1.18
+    )
+    assert namek_out["max_hp"] > saiyan_out["max_hp"]
+    assert namek_out["max_ki"] > saiyan_out["max_ki"]
+    assert namek_out["max_stm"] > saiyan_out["max_stm"]
 
-    # Verify numbers are calculated dynamically from VIT, ENE, and DEF
-    assert isinstance(hp_max, int) and hp_max > 1000
-    assert isinstance(ki_max, int) and ki_max > 2000
-    assert isinstance(stm_max, int) and stm_max > 500
+    # 3. Race + Class additive merge (DmzClassConfigManager.merge: Saiyan + Warrior)
+    #    Matches real in-game LV 1006 Saiyan Warrior HUD: VIT=1006 -> 2,133 HP (2.13K), ENE=1006 -> 2,183 KI (2.18K)
+    warrior_class = {
+        "statScaling": {
+            "STR_scaling": 0.85,
+            "SKP_scaling": 0.7,
+            "STM_scaling": 0.9,
+            "DEF_scaling": 0.5,
+            "DEF_scaling_max": 1.0,
+            "VIT_scaling": 1.15,
+            "VIT_scaling_max": 4.6,
+            "PWR_scaling": 0.45,
+            "ENE_scaling": 1.15,
+        },
+        "baseHp5": 0.4,
+        "hp5VitScaling": 0.015,
+        "baseEp5": -1.55,
+        "ep5EneScaling": -0.035,
+        "baseSp5": 1.55,
+        "sp5StmScaling": 0.025,
+    }
+    lv1006_attrs = {"STR": 1006, "DEF": 1035, "VIT": 1006, "PWR": 1006, "SKP": 1006, "ENE": 1006}
+    saiyan_warrior = compute_stats_and_bars(
+        saiyan_stats,
+        lv1006_attrs,
+        ssj_mults,
+        mastery_pct=100.0,
+        max_stat_mult=1.18,
+        class_stats=warrior_class,
+    )
+    assert saiyan_warrior["race_scaling"]["VIT_scaling"] == pytest.approx(2.10, abs=1e-4)
+    assert saiyan_warrior["race_scaling"]["ENE_scaling"] == pytest.approx(2.15, abs=1e-4)
+    assert saiyan_warrior["race_scaling"]["STM_scaling"] == pytest.approx(2.00, abs=1e-4)
+    assert saiyan_warrior["max_hp"] == 2133
+    assert saiyan_warrior["max_ki"] == 2183
+    assert saiyan_warrior["max_stm"] == 2090
 
-    # 2. Drain and autonomy calculation
-    drains = {"energia_ki": 0.05, "estamina": 0.02, "vida": 0.0}
-    drain_out = compute_drain_rates_and_autonomy(hp_max, ki_max, stm_max, drains)
-    assert "autonomia_geral_segundos" in drain_out
-    assert "ki_dreno_segundo" in drain_out
-    assert drain_out["ki_dreno_segundo"] > 0
-    assert drain_out["autonomia_geral_segundos"] > 0
-    assert drain_out["autonomia_geral_segundos"] < 100000
+    # 4. Exact StatsData.getEffective*Drain & autonomy
+    drains = {"energia_ki": 0.4, "estamina": 0.045, "vida": 0.0}
+    drain_out = compute_drain_rates_and_autonomy(
+        saiyan_out["max_hp"],
+        saiyan_out["max_ki"],
+        saiyan_out["max_stm"],
+        drains,
+        mastery_pct=0.0,
+        max_cost_mult=0.58,
+        reduced_offense=saiyan_out["reduced_offense"],
+        passive_regen=saiyan_out["regen_passiva_segundo"],
+    )
+    assert drain_out["ki_dreno_segundo"] == pytest.approx(38.54, rel=1e-2)
+    assert drain_out["estamina_dreno_segundo"] == pytest.approx(15.76, rel=1e-2)
+    assert drain_out["autonomia_geral_segundos"] == pytest.approx(56.6, rel=2e-2)
 
 
 def test_duplicate_form_and_auto_scale(mock_modpack: Path) -> None:
@@ -2223,7 +2301,8 @@ def test_bundled_assets_cache_and_manifest() -> None:
 
 
 def test_20_tps_drain_mastery_stack_and_negative_regeneration() -> None:
-    """Verify 20 TPS tick drain math, mastery cost reduction, stack multiplier, and negative drain regeneration."""
+    """Verify exact DMZ 2.2.1 StatsData.getEffective*Drain math, mastery cost reduction,
+    stack multiplier, offense ratio penalty, and negative drain regeneration."""
     drains_pos = {
         "energia_ki": 0.1,
         "estamina": 0.05,
@@ -2232,36 +2311,55 @@ def test_20_tps_drain_mastery_stack_and_negative_regeneration() -> None:
         "mult_dreno_stack": 2.0,
     }
 
-    # Base 0% mastery, no stack (0.1 * 5000 = 500.0/s -> 25.0/tick)
+    # Base 0% mastery, no stack:
+    #   Ki: adj = max(1, 0.1 * 1.0 * 80) = 8.0; pct_floor = 5000 * 0.001 * 0.75 * 1.0 = 3.75 -> 11.75/s (0.5875/tick)
+    #   STM: adj = max(1, 0.05 * 1.0 * 80) = 4.0; pct_floor = 1500 * 0.005 * 1.0 = 7.50 -> 11.50/s
     d0 = compute_drain_rates_and_autonomy(
         3000, 5000, 1500, drains_pos, mastery_pct=0.0, max_cost_mult=0.5, stack_active=False, stack_drain_mult=2.0
     )
     assert d0["ticks_per_second"] == 20
-    assert d0["ki_dreno_segundo"] == pytest.approx(500.0, rel=1e-2)
-    assert d0["ki_dreno_tick"] == pytest.approx(25.0, rel=1e-2)
+    assert d0["ki_dreno_segundo"] == pytest.approx(11.75, rel=1e-2)
+    assert d0["ki_dreno_tick"] == pytest.approx(11.75 / 20.0, rel=1e-2)
+    assert d0["estamina_dreno_segundo"] == pytest.approx(11.50, rel=1e-2)
     assert d0["ki_regenerando"] is False
 
-    # 100% mastery halves drain (cost_factor = 0.5 -> 250.0/s -> 12.5/tick)
+    # 100% mastery halves drain (cost_factor = 0.5 -> 4.0 + 1.875 = 5.875 -> 5.88/s)
     d100 = compute_drain_rates_and_autonomy(
         3000, 5000, 1500, drains_pos, mastery_pct=100.0, max_cost_mult=0.5, stack_active=False, stack_drain_mult=2.0
     )
-    assert d100["ki_dreno_segundo"] == pytest.approx(250.0, rel=1e-2)
-    assert d100["ki_dreno_tick"] == pytest.approx(12.5, rel=1e-2)
+    assert d100["ki_dreno_segundo"] == pytest.approx(5.88, rel=1e-2)
+    assert d100["ki_dreno_tick"] == pytest.approx(5.88 / 20.0, rel=1e-2)
 
-    # Stack active doubles drain (1000.0/s)
+    # Stack active doubles adjusted baseline term (16.0 + 3.75 = 19.75/s)
     d_stack = compute_drain_rates_and_autonomy(
         3000, 5000, 1500, drains_pos, mastery_pct=0.0, max_cost_mult=0.5, stack_active=True, stack_drain_mult=2.0
     )
-    assert d_stack["ki_dreno_segundo"] == pytest.approx(1000.0, rel=1e-2)
+    assert d_stack["ki_dreno_segundo"] == pytest.approx(19.75, rel=1e-2)
+
+    # Glass-cannon offense ratio penalty (> 1.0x when reduced_offense > max_ki * 5.0)
+    d_glass = compute_drain_rates_and_autonomy(
+        3000, 500, 1500, drains_pos, mastery_pct=0.0, max_cost_mult=0.5, reduced_offense=10000.0
+    )
+    assert d_glass["offense_ratios"]["ki"] == pytest.approx(4.0, rel=1e-2)
+    assert d_glass["ki_dreno_segundo"] == pytest.approx(8.0 * 4.0 + 500 * 0.001 * 0.75, rel=1e-2)
 
     # Negative drain -> regeneration + infinite autonomy (None)
     drains_neg = {"energia_ki": -0.25, "estamina": -0.1, "vida": 0.0}
     d_neg = compute_drain_rates_and_autonomy(3000, 5000, 1500, drains_neg)
-    assert d_neg["ki_dreno_segundo"] < 0
+    assert d_neg["ki_dreno_segundo"] == pytest.approx(-20.0, rel=1e-2)
     assert d_neg["ki_dreno_tick"] < 0
     assert d_neg["ki_regenerando"] is True
     assert d_neg["estamina_regenerando"] is True
     assert d_neg["autonomia_geral_segundos"] is None
+
+    # Verify frontend JS mirrors exact StatsData curve, classes.race.statScaling, race+class merge, and baseline_form_drain
+    js_src = (Path(__file__).resolve().parent / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    assert "function dmzCurveValue(" in js_src
+    assert "function mergeRaceAndClassStats(" in js_src
+    assert "function renderSimClassDropdown(" in js_src
+    assert "raceStats.classes && raceStats.classes.race" in js_src
+    assert "baseline_form_drain" in js_src
+    assert "statsRaceScalingBadge" in js_src
 
 
 def test_aura_style_persistence_original_restore_and_zero_forbidden_symbols(

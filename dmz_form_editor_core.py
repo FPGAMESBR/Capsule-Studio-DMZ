@@ -2058,6 +2058,102 @@ def delete_form(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, A
     return new_cat
 
 
+def _dmz_curve_value(
+    stat_value: float,
+    base_scaling: float,
+    max_scaling: float,
+    knee: float = 100000.0,
+) -> float:
+    """Exact replica of StatsData.curveValue(double, double, double, double) in dragonminez-2.2.1."""
+    x = float(stat_value)
+    s0 = float(base_scaling)
+    smax = float(max_scaling)
+    if x <= 0.0:
+        return x * s0
+    k = max(1.0, float(knee or 100000.0))
+    u = min(x, k)
+    val = s0 * u + (smax - s0) * (u * u * u) / (3.0 * k * k)
+    if x > k:
+        val += smax * (x - k)
+    return val
+
+
+def _extract_race_class_config(race_stats: dict[str, Any] | None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Extract (race_class_cfg, base_stats, stat_scaling) cleanly from stats.json."""
+    stats_cfg = race_stats if isinstance(race_stats, dict) else {}
+    classes = stats_cfg.get("classes")
+    if isinstance(classes, dict) and isinstance(classes.get("race"), dict):
+        race_class = classes["race"]
+    else:
+        race_class = stats_cfg
+    base_stats = race_class.get("baseStats") if isinstance(race_class.get("baseStats"), dict) else {}
+    scaling = race_class.get("statScaling") if isinstance(race_class.get("statScaling"), dict) else {}
+    return race_class, base_stats, scaling
+
+
+def _resolved_curve_max(base_val: float | None, max_val: float | None, ratio: float) -> float:
+    """Exact replica of DmzClassConfigManager.resolvedCurveMax(base, max, ratio)."""
+    if max_val is not None:
+        return max(0.0, float(max_val))
+    b = float(base_val or 0.0)
+    return max(0.0, b * ratio)
+
+
+def merge_race_and_class_stats(
+    race_stats: dict[str, Any] | None,
+    class_stats: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Exact replica of DmzClassConfigManager.merge(raceDefaultStats, classStats) in dmzrevamp-2.2.4:
+    sums baseStats, statScaling (with DEF*2.0 / VIT*4.0 resolvedCurveMax fallback), and regen fields.
+    """
+    r_cls, r_base, r_sc = _extract_race_class_config(race_stats)
+    if not isinstance(class_stats, dict) or not class_stats:
+        return {"classes": {"race": dict(r_cls)}}
+    c_cls, c_base, c_sc = _extract_race_class_config(class_stats)
+
+    def _sum_num(a: Any, b: Any, default: float = 0.0) -> float:
+        if a is None and b is None:
+            return default
+        return float(a or 0.0) + float(b or 0.0)
+
+    merged_base = {
+        k: int(round(_sum_num(r_base.get(k), c_base.get(k), 0.0)))
+        for k in ("STR", "SKP", "RES", "VIT", "PWR", "ENE")
+    }
+    r_def = r_sc.get("DEF_scaling")
+    c_def = c_sc.get("DEF_scaling")
+    r_vit = r_sc.get("VIT_scaling")
+    c_vit = c_sc.get("VIT_scaling")
+    merged_sc = {
+        "STR_scaling": round(_sum_num(r_sc.get("STR_scaling"), c_sc.get("STR_scaling"), 1.0), 6),
+        "SKP_scaling": round(_sum_num(r_sc.get("SKP_scaling"), c_sc.get("SKP_scaling"), 1.0), 6),
+        "STM_scaling": round(_sum_num(r_sc.get("STM_scaling"), c_sc.get("STM_scaling"), 1.0), 6),
+        "DEF_scaling": round(_sum_num(r_def, c_def, 1.0), 6),
+        "DEF_scaling_max": round(
+            _resolved_curve_max(r_def, r_sc.get("DEF_scaling_max"), 2.0)
+            + _resolved_curve_max(c_def, c_sc.get("DEF_scaling_max"), 2.0),
+            6,
+        ),
+        "VIT_scaling": round(_sum_num(r_vit, c_vit, 1.0), 6),
+        "VIT_scaling_max": round(
+            _resolved_curve_max(r_vit, r_sc.get("VIT_scaling_max"), 4.0)
+            + _resolved_curve_max(c_vit, c_sc.get("VIT_scaling_max"), 4.0),
+            6,
+        ),
+        "PWR_scaling": round(_sum_num(r_sc.get("PWR_scaling"), c_sc.get("PWR_scaling"), 1.0), 6),
+        "ENE_scaling": round(_sum_num(r_sc.get("ENE_scaling"), c_sc.get("ENE_scaling"), 1.0), 6),
+    }
+
+    merged_cls: dict[str, Any] = {
+        "baseStats": merged_base,
+        "statScaling": merged_sc,
+    }
+    for fld in ("baseHp5", "hp5VitScaling", "baseEp5", "ep5EneScaling", "baseSp5", "sp5StmScaling", "sp5ResScaling"):
+        if r_cls.get(fld) is not None or c_cls.get(fld) is not None:
+            merged_cls[fld] = round(_sum_num(r_cls.get(fld), c_cls.get(fld), 0.0), 6)
+    return {"classes": {"race": merged_cls}}
+
+
 def compute_stats_and_bars(
     race_stats: dict[str, Any] | None,
     attributes: dict[str, Any] | None,
@@ -2065,37 +2161,43 @@ def compute_stats_and_bars(
     mastery_pct: float = 0.0,
     max_stat_mult: float = 1.0,
     stack_multipliers: dict[str, Any] | None = None,
+    vit_curve_knee: float = 100000.0,
+    def_curve_knee: float = 100000.0,
+    multiply_stack_multipliers: bool = True,
+    class_stats: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Calculate real maximums for HP, KI, and STM as well as scaled combat attributes
-    using the race's stats.json scaling factors, form multipliers, mastery stat bonus,
-    and optional Kaioken/stack multipliers (verified against StatsData.class).
+    """Calculate exact in-game maximums for HP, KI, and STM, scaled combat attributes,
+    reduced offense, and passive regeneration verified against StatsData.class (dragonminez-2.2.1)
+    and DmzClassConfigManager.merge (dmzrevamp-2.2.4, summing race + class statScaling).
     """
-    stats_cfg = race_stats or {}
-    race_class = stats_cfg.get("classes", {}).get("race", {})
-    base_stats = race_class.get("baseStats", {})
-    scaling = race_class.get("statScaling", {})
+    effective_stats = merge_race_and_class_stats(race_stats, class_stats) if class_stats else race_stats
+    race_class, base_stats, scaling = _extract_race_class_config(effective_stats)
 
-    # Default character attributes if not provided: 50.0 baseline or baseStats * 10
     attrs = dict(attributes or {})
     str_val = float(attrs.get("STR", attrs.get("forca", base_stats.get("STR", 5) * 10)))
     def_val = float(attrs.get("DEF", attrs.get("RES", attrs.get("defesa", base_stats.get("RES", 2) * 10))))
-    spd_val = float(attrs.get("SPD", attrs.get("velocidade", 50.0)))
+    skp_raw = attrs.get("SKP", attrs.get("golpe", attrs.get("SPD", attrs.get("velocidade", base_stats.get("SKP", 3) * 10))))
+    skp_val = float(skp_raw)
+    spd_val = float(attrs.get("SPD", attrs.get("velocidade", skp_val)))
     pwr_val = float(attrs.get("PWR", attrs.get("poder", base_stats.get("PWR", 1) * 10)))
-    skp_val = float(attrs.get("SKP", attrs.get("golpe", base_stats.get("SKP", 3) * 10)))
     ene_val = float(attrs.get("ENE", attrs.get("energia", base_stats.get("ENE", 1) * 10)))
     vit_val = float(attrs.get("VIT", attrs.get("vitalidade", base_stats.get("VIT", 1) * 10)))
 
     mastery_ratio = max(0.0, min(1.0, float(mastery_pct or 0.0) / 100.0))
-    stat_factor = 1.0 + mastery_ratio * (max(1.0, float(max_stat_mult or 1.0)) - 1.0)
+    stat_factor = 1.0 + mastery_ratio * (max(0.1, float(max_stat_mult if max_stat_mult is not None else 1.0)) - 1.0)
 
     mults = dict(multipliers or {})
     s_mults = dict(stack_multipliers or {})
 
+    # Exact StatsData.applyMasteryStatBonus: if base_m <= 1.0, mastery does NOT modify it;
+    # otherwise formMult = base_m * stat_factor.
     def _eff_mult(key: str, default: float = 1.0) -> float:
         base_m = float(mults.get(key, default))
-        scaled_m = 1.0 + (base_m - 1.0) * stat_factor if base_m > 1.0 else base_m
+        scaled_m = (base_m * stat_factor) if base_m > 1.0 else base_m
         stk_m = float(s_mults.get(key, 1.0)) if s_mults else 1.0
-        return scaled_m * stk_m
+        if multiply_stack_multipliers:
+            return scaled_m * stk_m
+        return 1.0 + (scaled_m - 1.0) + (stk_m - 1.0)
 
     m_str = _eff_mult("forca_str", 1.0)
     m_pwr = _eff_mult("poder_ki_pwr", 1.0)
@@ -2106,25 +2208,55 @@ def compute_stats_and_bars(
     m_ene = _eff_mult("energia_ene", 1.0)
     m_stm = _eff_mult("estamina_stm", 1.0)
 
-    vit_scaling = float(scaling.get("VIT_scaling", 0.95))
-    ene_scaling = float(scaling.get("ENE_scaling", 1.0))
-    stm_scaling = float(scaling.get("STM_scaling", 1.1))
+    str_scaling = float(scaling.get("STR_scaling", 1.0))
+    skp_scaling = float(scaling.get("SKP_scaling", 1.0))
+    stm_scaling = float(scaling.get("STM_scaling", 1.0))
     def_scaling = float(scaling.get("DEF_scaling", 1.0))
+    def_scaling_max = max(0.0, float(scaling.get("DEF_scaling_max", def_scaling)))
+    vit_scaling = float(scaling.get("VIT_scaling", 1.0))
+    vit_scaling_max = max(0.0, float(scaling.get("VIT_scaling_max", vit_scaling)))
+    pwr_scaling = float(scaling.get("PWR_scaling", 1.0))
+    ene_scaling = float(scaling.get("ENE_scaling", 1.0))
 
-    # Real combat attributes multiplied by form + mastery + stack
-    final_str = round(str_val * m_str, 1)
-    final_def = round(def_val * m_def, 1)
-    final_spd = round(spd_val * m_spd, 1)
-    final_pwr = round(pwr_val * m_pwr, 1)
-    final_skp = round(skp_val * m_skp, 1)
-    final_ene = round(ene_val * m_ene, 1)
-    final_vit = round(vit_val * m_vit, 1)
-    final_stm = round(def_val * m_stm, 1)
+    curved_vit = _dmz_curve_value(vit_val, vit_scaling, vit_scaling_max, vit_curve_knee)
+    curved_def = _dmz_curve_value(def_val, def_scaling, def_scaling_max, def_curve_knee)
 
-    # Real maximums calibrated to Dragon Mine Z RPG scale (StatsData.getMaxHealth/Energy/Stamina)
-    max_hp = int(round(20.0 + (vit_val * vit_scaling * m_vit * 20.0)))
-    max_ki = int(round(100.0 + (ene_val * ene_scaling * m_ene * 40.0)))
-    max_stm = int(round(100.0 + (vit_val * stm_scaling * m_vit * 15.0) + (def_val * def_scaling * m_stm * 5.0)))
+    # Exact StatsData / DmzRevamp scaled combat attributes
+    final_str = round(str_val * str_scaling * m_str, 1)
+    final_def = round(curved_def * m_def, 1)
+    final_skp = round(skp_val * skp_scaling * m_skp, 1)
+    final_spd = round(spd_val * skp_scaling * m_skp, 1)
+    final_pwr = round(pwr_val * pwr_scaling * m_pwr, 1)
+    final_vit = round(curved_vit * m_vit, 1)
+    final_ene = round(ene_val * ene_scaling * m_ene, 1)
+    final_stm = round(def_val * stm_scaling * m_stm, 1)
+
+    # Exact StatsData.getMaxHealth / getMaxEnergy / getMaxStamina (dragonminez-2.2.1):
+    #   maxHP  = 20.0 + curveValue(VIT, VIT_scaling, VIT_scaling_max, vitCurveKnee) * totalMult("VIT")
+    #   maxKI  = 20.0 + ENE * ENE_scaling * totalMult("ENE")
+    #   maxSTM = max(0.0, 20.0 + RES * STM_scaling * totalMult("STM"))
+    max_hp = max(1, int(round(20.0 + curved_vit * m_vit)))
+    max_ki = max(1, int(round(20.0 + ene_val * ene_scaling * m_ene)))
+    max_stm = max(0, int(round(20.0 + def_val * stm_scaling * m_stm)))
+
+    # Exact StatsData.getReducedOffense() at 100% powerRelease (no form multipliers)
+    melee_no_bonus = 1.0 + str_val * str_scaling
+    strike_no_bonus = 1.0 + (skp_val * skp_scaling + str_val * str_scaling * 0.25)
+    ki_no_bonus = pwr_val * pwr_scaling
+    reduced_offense = round(melee_no_bonus + strike_no_bonus + ki_no_bonus, 4)
+
+    # Exact passive regeneration per second (StatsData.getHealth/Energy/StaminaRegenPerSecond)
+    base_hp5 = float(race_class.get("baseHp5", 1.25))
+    hp5_vit_sc = float(race_class.get("hp5VitScaling", 0.04))
+    base_ep5 = float(race_class.get("baseEp5", 4.75))
+    ep5_ene_sc = float(race_class.get("ep5EneScaling", 0.095))
+    base_sp5 = float(race_class.get("baseSp5", 11.75))
+    sp5_stm_sc = float(race_class.get("sp5StmScaling", 0.11))
+    sp5_res_sc = float(race_class.get("sp5ResScaling", 0.0))
+
+    hp_regen_sec = round((base_hp5 + (vit_val * m_vit) * hp5_vit_sc) / 5.0, 2)
+    ki_regen_sec = round((base_ep5 + (ene_val * m_ene) * ep5_ene_sc) / 5.0, 2)
+    stm_regen_sec = round((base_sp5 + (vit_val * m_vit) * sp5_stm_sc + (def_val * m_stm) * sp5_res_sc) / 5.0, 2)
 
     return {
         "atributos_base": {
@@ -2146,6 +2278,17 @@ def compute_stats_and_bars(
             "VIT": final_vit,
             "STM": final_stm,
         },
+        "race_scaling": {
+            "STR_scaling": str_scaling,
+            "SKP_scaling": skp_scaling,
+            "STM_scaling": stm_scaling,
+            "DEF_scaling": def_scaling,
+            "DEF_scaling_max": def_scaling_max,
+            "VIT_scaling": vit_scaling,
+            "VIT_scaling_max": vit_scaling_max,
+            "PWR_scaling": pwr_scaling,
+            "ENE_scaling": ene_scaling,
+        },
         "multiplicadores_efetivos": {
             "forca_str": round(m_str, 4),
             "poder_ki_pwr": round(m_pwr, 4),
@@ -2157,6 +2300,12 @@ def compute_stats_and_bars(
             "estamina_stm": round(m_stm, 4),
         },
         "stat_factor": round(stat_factor, 4),
+        "reduced_offense": reduced_offense,
+        "regen_passiva_segundo": {
+            "hp": hp_regen_sec,
+            "ki": ki_regen_sec,
+            "stm": stm_regen_sec,
+        },
         "max_hp": max_hp,
         "max_ki": max_ki,
         "max_stm": max_stm,
@@ -2173,10 +2322,13 @@ def compute_drain_rates_and_autonomy(
     stack_active: bool = False,
     stack_drain_mult: float = 1.0,
     baseline_form_drain: float = 80.0,
+    reduced_offense: float | None = None,
+    passive_regen: dict[str, Any] | None = None,
+    power_release_pct: float = 100.0,
 ) -> dict[str, Any]:
-    """Calculate exact per-tick (20 TPS) and per-second drain numbers and autonomy duration
-    verified against TickHandler.class and combat.json (baselineFormDrain = 80.0).
-    Supports negative drains (regeneration) and mastery cost reduction.
+    """Calculate exact per-second and per-tick (20 TPS) form drain rates and autonomy
+    verified against StatsData.getAdjusted*Drain / getEffective*Drain and TickHandler.handleActiveFormDrains
+    in dragonminez-2.2.1 (with combat.json baselineFormDrain = 80).
     """
     dr = drains or {}
     ki_d = float(dr.get("energia_ki", 0.0))
@@ -2185,29 +2337,46 @@ def compute_drain_rates_and_autonomy(
 
     mastery_ratio = max(0.0, min(1.0, float(mastery_pct or 0.0) / 100.0))
     c_mult = max(0.05, min(2.0, float(max_cost_mult if max_cost_mult is not None else 0.75)))
-    cost_factor = 1.0 - mastery_ratio * (1.0 - c_mult)
-    stk_mult = float(stack_drain_mult if stack_active else 1.0)
+    # Exact StatsData.getMasteryCostFactor
+    cost_factor = 1.0 + mastery_ratio * (c_mult - 1.0)
+    stk_mult = max(0.1, float(stack_drain_mult if stack_active else 1.0))
     base_div = max(1.0, float(baseline_form_drain or 80.0))
+    release = max(0.0, min(1.0, float(power_release_pct if power_release_pct is not None else 100.0) / 100.0))
 
-    def _calc_pool_sec(raw_val: float, max_pool: float) -> float:
+    def _calc_effective_sec(raw_val: float, max_pool: float, kind: str) -> tuple[float, float]:
         if raw_val == 0.0:
-            return 0.0
-        # TickHandler: perTick = (maxPool / baselineFormDrain) * (rawDrain / 20.0) * costFactor * stackMult
-        # For small fractional config rates (<= 1.0), scale by maxPool; if > 1.0 use TickHandler baselineFormDrain formula
-        if abs(raw_val) <= 1.0:
-            base_sec = raw_val * float(max_pool)
-        else:
-            base_sec = (float(max_pool) / base_div) * raw_val
-        return round(base_sec * cost_factor * stk_mult, 2)
+            return 0.0, 1.0
+        eff_raw = raw_val * stk_mult
+        if eff_raw < 0.0:
+            scaled = (eff_raw / cost_factor) * release * base_div
+            return round(min(-1.0, scaled), 2), 1.0
+        adj = max(1.0, eff_raw * cost_factor * release * base_div)
+        pool = max(1.0, float(max_pool))
+        if kind == "ki":
+            off_ratio = (
+                max(1.0, float(reduced_offense) / max(1.0, pool * 5.0))
+                if reduced_offense is not None
+                else 1.0
+            )
+            pct_floor = pool * (raw_val * 0.01) * 0.75 * cost_factor
+            return round(adj * off_ratio + pct_floor, 2), round(off_ratio, 4)
+        off_ratio = (
+            max(1.0, float(reduced_offense) / max(1.0, pool * 1.5))
+            if reduced_offense is not None
+            else 1.0
+        )
+        pct_floor = pool * 0.005 * cost_factor
+        return round(adj * off_ratio + pct_floor, 2), round(off_ratio, 4)
 
-    ki_pts_sec = _calc_pool_sec(ki_d, float(max_ki))
-    stm_pts_sec = _calc_pool_sec(stm_d, float(max_stm))
-    hp_pts_sec = _calc_pool_sec(hp_d, float(max_hp))
+    ki_pts_sec, ki_off_ratio = _calc_effective_sec(ki_d, float(max_ki), "ki")
+    stm_pts_sec, stm_off_ratio = _calc_effective_sec(stm_d, float(max_stm), "stm")
+    hp_pts_sec, hp_off_ratio = _calc_effective_sec(hp_d, float(max_hp), "hp")
 
     ki_tick = round(ki_pts_sec / 20.0, 4)
     stm_tick = round(stm_pts_sec / 20.0, 4)
     hp_tick = round(hp_pts_sec / 20.0, 4)
 
+    # TickHandler.handleActiveFormDrains runs once every 20 ticks (1s) applying Math.round(effDrain)
     ki_autonomy = round(float(max_ki) / ki_pts_sec, 1) if ki_pts_sec > 0 else None
     stm_autonomy = round(float(max_stm) / stm_pts_sec, 1) if stm_pts_sec > 0 else None
     hp_autonomy = round(float(max_hp) / hp_pts_sec, 1) if hp_pts_sec > 0 else None
@@ -2215,17 +2384,45 @@ def compute_drain_rates_and_autonomy(
     valid_autonomies = [a for a in (ki_autonomy, stm_autonomy, hp_autonomy) if a is not None]
     overall_autonomy = min(valid_autonomies) if valid_autonomies else None
 
+    # Optional net drain accounting for passive out-of-combat regen
+    preg = passive_regen if isinstance(passive_regen, dict) else {}
+    ki_reg = float(preg.get("ki", 0.0))
+    stm_reg = float(preg.get("stm", 0.0))
+    hp_reg = float(preg.get("hp", 0.0))
+    net_ki_sec = round(ki_pts_sec - ki_reg, 2) if preg else ki_pts_sec
+    net_stm_sec = round(stm_pts_sec - stm_reg, 2) if preg else stm_pts_sec
+    net_hp_sec = round(hp_pts_sec - hp_reg, 2) if preg else hp_pts_sec
+
+    net_autos = []
+    if net_ki_sec > 0:
+        net_autos.append(round(float(max_ki) / net_ki_sec, 1))
+    if net_stm_sec > 0:
+        net_autos.append(round(float(max_stm) / net_stm_sec, 1))
+    if net_hp_sec > 0:
+        net_autos.append(round(float(max_hp) / net_hp_sec, 1))
+    net_overall_autonomy = min(net_autos) if net_autos else None
+
     return {
         "ticks_per_second": 20,
         "baseline_form_drain": base_div,
         "cost_factor": round(cost_factor, 4),
         "stack_factor": round(stk_mult, 4),
+        "offense_ratios": {
+            "ki": ki_off_ratio,
+            "stm": stm_off_ratio,
+            "hp": hp_off_ratio,
+        },
         "ki_dreno_tick": ki_tick,
         "estamina_dreno_tick": stm_tick,
         "vida_dreno_tick": hp_tick,
         "ki_dreno_segundo": ki_pts_sec,
         "estamina_dreno_segundo": stm_pts_sec,
         "vida_dreno_segundo": hp_pts_sec,
+        "dreno_liquido_segundo": {
+            "ki": net_ki_sec,
+            "stm": net_stm_sec,
+            "hp": net_hp_sec,
+        },
         "ki_regenerando": ki_pts_sec < 0,
         "estamina_regenerando": stm_pts_sec < 0,
         "vida_regenerando": hp_pts_sec < 0,
@@ -2233,6 +2430,7 @@ def compute_drain_rates_and_autonomy(
         "autonomia_estamina_segundos": stm_autonomy,
         "autonomia_vida_segundos": hp_autonomy,
         "autonomia_geral_segundos": overall_autonomy,
+        "autonomia_com_regen_segundos": net_overall_autonomy,
     }
 
 

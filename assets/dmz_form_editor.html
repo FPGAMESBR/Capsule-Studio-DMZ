@@ -140,9 +140,12 @@
       <div class="stats-calculator-card status-deck">
         <div class="stats-calc-header">
           <span class="stats-calc-title" data-i18n="stats_calc_title">STATUS</span>
-          <div style="display:flex; align-items:center; gap:6px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
             <span id="drainRateInfo" class="drain-rate-text">-0.0 Ki/s · -0.0 STM/s</span>
             <span id="autonomyBadge" class="autonomy-pill">Autonomy: ∞</span>
+            <select id="simClassSelect" class="sim-class-select" title="Character Class Scaling (classes/*.json)">
+              <option value="none">Race Only</option>
+            </select>
             <span id="statsRaceScalingBadge" class="badge badge-addon">Scaling: Base</span>
           </div>
         </div>
