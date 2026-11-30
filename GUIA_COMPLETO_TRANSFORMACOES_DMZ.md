@@ -89,20 +89,31 @@ O Tier `T1..T10` depende **exclusivamente** da soma dos 6 atributos principais:
 
 $$\text{Soma}_6 = \text{strMultiplier} + \text{skpMultiplier} + \text{defMultiplier} + \text{vitMultiplier} + \text{pwrMultiplier} + \text{eneMultiplier}$$
 
-| Tier | Faixa da Soma dos 6 Atributos | Categoria |
+| Tier | Faixa da Soma dos 6 Atributos | Categoria & Exemplos Reais (Balanceamento Hardmode) |
 |---|---|---|
-| **T1** | `< 10` | Inicial / Inato (ex.: `Gillian`, `Shikai`) |
-| **T2** | `10 <= soma < 20` | Progressão I (ex.: `SSJ God`, `Adjuchas`, `Bankai`, `Second`) |
-| **T3** | `20 <= soma < 30` | Progressão II (ex.: `Human Limit Breaker`: `5.82 + 5.82 + 5.03 + 1.0 + 5.82 + 1.0 = 24.49 -> T3`) |
-| **T4** | `30 <= soma < 40` | Super / Místico (ex.: `SSJ2`, `Full Power Frost`, `Ikari`) |
-| **T5** | `40 <= soma < 50` | Avançado (ex.: `Human Overdrive`) |
-| **T6** | `50 <= soma < 60` | Ascendente (ex.: `SSJ3`, `Fifth Form`) |
-| **T7** | `60 <= soma < 70` | Elite (ex.: `Golden Oozaru`, `SSJ Hybrid`) |
-| **T8** | `70 <= soma < 80` | Divino / Supremo (ex.: `SSJ4`, `Chou Shiyoken`) |
-| **T9** | `80 <= soma < 90` | Lendário / Apex (ex.: `SSJ Full Power`, `Metal Core`) |
-| **T10** | `>= 90` | Transcendental / Endgame |
+| **T1** | `< 10` | Inicial / Inato / Buffs Stackáveis (ex.: `Gillian` `9.3`, `Shikai` `9.5`, `Halo Awakening`, `Kaioken x2–x20`, `UI Sign/Mastered`, `Visored Mask`) |
+| **T2** | `10 <= soma < 20` | Progressão I (ex.: `Second Form` `15.9`, `Oozaru` `16.5`, `Adjuchas` `17.7`, `Bankai` `18.8`, `Android Base`) |
+| **T3** | `20 <= soma < 30` | Progressão II (ex.: `SSJ` `24.9`, `False SSJ` `26.8` *[non-stackable]*, `Third Form`, `Semi-Perfect`, `Kid Majin`, `Partial Fullbring`) |
+| **T4** | `30 <= soma < 40` | Super / Místico (ex.: `Ikari` `36.9`, `SSJ2` `39.4`, `Final Form`, `Perfect`, `Letzt Stil` *[non-stackable]*, `Giant Namekian Univ.`) |
+| **T5** | `40 <= soma < 50` | Avançado (ex.: `Human Overdrive` `48.8`, `Frost Full Power`, `Super Namekian` *[non-stackable]*, `SSJ Grade 3`, `Xeno`, `Mecha`) |
+| **T6** | `50 <= soma < 60` | Ascendente (ex.: `Fifth Form` `58.5`, `SSJ3` `59.9`, `Super Perfect`, `Super Majin`, `Fused Android`, `Shin Shiyoken`, `True Shikai`) |
+| **T7** | `60 <= soma < 70` | Elite (ex.: `SSJ Hybrid` `66.5`, `Golden Oozaru` `68.4`, `Metal`, `Xeno FP`, `Complete Hollow` *[non-stackable]*, `Vollstandig` *[non-stackable]*, `Ultimate` *[0-dreno, non-stackable]*) |
+| **T8** | `70 <= soma < 80` | Divino / Supremo (ex.: `Chou Shiyoken` `76.7`, `Super Fused Android` *[0-dreno]*, `SSJ4` `79.9`, `Ultra Perfect`, `Ultra Majin`, `Dark King`, `Kibito-Kai`) |
+| **T9** | `80 <= soma < 90` | Lendário / Apex (ex.: `Metal-Core` `87.1`, `SSJ Full Power` `89.5`, `SSJ God Ritual` *[non-stackable]*, `SSJ4 Full Power`, `Ultra Namekian`, `Horn of Salvation`) |
+| **T10** | `>= 90` | Transcendental / Endgame Hardmode (`<= 30x` por atributo; ex.: `Sklaverei` `105.3` *[non-stackable]*, `Mugetsu` `106.2` *[non-stackable]*, `Beast` `110.4` *[non-stackable]*, `SSJ5` `111.0`, `SSJ4 Ikari`, `Hyper Perfect`, `Fifth Full Power`, `Supernova`, `Primal Majin`, `Grand Radiance`, `Lawless Light`, `True Ultra Instinct`) |
 
-### 4.2 Por que Formas Mais Fortes Ficavam na Parte de Cima?
+### 4.2 Balanceamento Hardmode, Fator `formStackable` e Drenos
+O modpack **Definitive Edition** (e **Lite Definitive Edition**) utiliza uma curva unificada Hardmode de **T1 até T10** com teto máximo de **`29.8x`** por atributo individual (média endgame de **`22.6x–27.1x`** em todas as 21 raças jogáveis), garantindo paridade entre raças base do DragonMineZ e raças do DMZ Ultra / Bleach sem quebrar o desafio:
+
+1. **Compensação `formStackable` (`Kaioken` / `Ultra Instinct` / `Visored Mask`):**
+   - Formas **`formStackable: false`** (`bleach_quincy`, `Super Namekian`, `False SSJ`, `SSJ God Ritual`, `Complete Hollow`, `Mugetsu`, `Ultimate`, `Beast`, `True Ultra Instinct`, `Giant Namekian`) recebem **+14% a +20% de compensação** em atributos base e/ou eficiência energética por não poderem empilhar buffs universais.
+   - Formas **`formStackable: true`** aplicam **`stackDrainMultiplier` progressivo** (`1.75x` em T1–T3 → `2.00x` em T4–T6 → `2.25x` em T7–T8 → `2.45x–2.60x` em T9–T10), transformando o empilhamento com `Kaioken` / `UI Sign/Mastered` em burst tático de alto risco e não poder infinito.
+2. **Dreno & Maestria:**
+   - **Dreno zero (`energyDrain: 0.0`)** reservado para identidades táticas reais: linha **Android** (reator infinito, teto em T8), formas de contenção naturais (`Second/Third/Final`, `Mecha`, `Gillian`, `Kid Majin`) e **`Ultimate`** (T7 sustentável).
+   - **Dreno progressivo (`0.04` em T1 → `0.44–0.60` em T10)**, com dreno de Stamina (`0.02–0.09`) em formas berserk/velocistas/UI e dreno de HP (`0.028–0.16`) em `Kaioken` e burst extremo (`Mugetsu` `ki: 0.72, stm: 0.06, hp: 0.025`).
+   - **Maestria 100%** padronizada para recompensar o treino com **`maxStatsMultiplier: 1.15–1.22`** (+15% a +22% de bônus) e **`maxCostMultiplier: 0.52–0.68`** (redução de 32% a 48% no dreno).
+
+### 4.3 Por que Formas Mais Fortes Ficavam na Parte de Cima?
 A investigação em `TransformationsHelper.getOrderedFormsForRace` + `character.json` + `_read_race_entry` revelou duas causas:
 1. Em raças como `saiyan`, `human`, `frostdemon`, `namekian` e `majin`, o arquivo `character.json` lista as chaves de `formSkillsCosts` começando por **`legendaryforms`** e **`godforms`** antes de **`superforms`** — fazendo grupos `T4–T9` ficarem no topo da lista acima de `T1–T3`.
 2. Em `bleach_hollow` e `soulreaper`, os arquivos se chamam `hollowevolution.json` e `zanpakutoforms.json` (com `"formType": "superforms"` dentro do JSON), mas `_read_race_entry` antes comparava só o nome do arquivo (`stem`), perdendo o match com `formSkillsCosts`, caindo para posição `9999` e jogando `resurreccionforms` / `truezanpakutoforms` para o topo!
