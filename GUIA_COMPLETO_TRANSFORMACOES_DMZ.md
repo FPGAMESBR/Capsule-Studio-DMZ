@@ -92,8 +92,8 @@ $$\text{Soma}_6 = \text{strMultiplier} + \text{skpMultiplier} + \text{defMultipl
 | Tier | Faixa da Soma dos 6 Atributos | Categoria & Exemplos Reais (Balanceamento Hardmode) |
 |---|---|---|
 | **T1** | `< 10` | Inicial / Inato / Buffs Stackáveis (ex.: `Gillian` `9.3`, `Shikai` `9.5`, `Halo Awakening`, `Kaioken x2–x20`, `UI Sign/Mastered`, `Visored Mask`) |
-| **T2** | `10 <= soma < 20` | Progressão I (ex.: `Second Form` `15.9`, `Oozaru` `16.5`, `Adjuchas` `17.7`, `Bankai` `18.8`, `Android Base`) |
-| **T3** | `20 <= soma < 30` | Progressão II (ex.: `SSJ` `24.9`, `False SSJ` `26.8` *[non-stackable]*, `Third Form`, `Semi-Perfect`, `Kid Majin`, `Partial Fullbring`) |
+| **T2** | `10 <= soma < 20` | Progressão I (ex.: `False SSJ` `15.9`, `Second Form` `15.9`, `Oozaru` `16.5`, `Adjuchas` `17.7`, `Bankai` `18.8`, `Android Base`) |
+| **T3** | `20 <= soma < 30` | Progressão II (ex.: `SSJ` `24.9`, `Third Form`, `Semi-Perfect`, `Kid Majin`, `Partial Fullbring`) |
 | **T4** | `30 <= soma < 40` | Super / Místico (ex.: `Ikari` `36.9`, `SSJ2` `39.4`, `Final Form`, `Perfect`, `Letzt Stil` *[non-stackable]*, `Giant Namekian Univ.`) |
 | **T5** | `40 <= soma < 50` | Avançado (ex.: `Human Overdrive` `48.8`, `Frost Full Power`, `Super Namekian` *[non-stackable]*, `SSJ Grade 3`, `Xeno`, `Mecha`) |
 | **T6** | `50 <= soma < 60` | Ascendente (ex.: `Fifth Form` `58.5`, `SSJ3` `59.9`, `Super Perfect`, `Super Majin`, `Fused Android`, `Shin Shiyoken`, `True Shikai`) |

@@ -1021,7 +1021,11 @@ def _apply_entry_to_raw_form(
         new_stk = bool(drenos["acumulavel"])
         if new_stk != base["formStackable"] or "drenos.acumulavel" in dirty:
             out["formStackable"] = new_stk
-            if "stackOnMastery" in out:
+            if (
+                new_stk != base["formStackable"]
+                and "stackOnMastery" in out
+                and "requisitos.maestria_stack" not in dirty
+            ):
                 out["stackOnMastery"] = 0.0 if new_stk else 100.0
 
     # 4. Maestria
