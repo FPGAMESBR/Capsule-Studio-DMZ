@@ -2413,6 +2413,7 @@ def test_20_tps_drain_mastery_stack_and_negative_regeneration() -> None:
     assert "function renderSimClassDropdown(" in js_src
     assert 'classMode === "vanilla"' in js_src
     assert "state.simClassSelected" in js_src
+    assert "currentLang" not in js_src
     assert "baseline_form_drain" in js_src
     assert "statsRaceScalingBadge" in js_src
 

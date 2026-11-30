@@ -1852,7 +1852,7 @@
     const raceStats = forceRaceStats || resolveActiveRaceStats(rKey).raceStats;
     const { mode, allowNone, list } = getAvailableSimClasses(raceStats);
 
-    const sig = `${mode}:${allowNone}:${list.map((x) => x.id).join(",")}:${currentLang}`;
+    const sig = `${mode}:${allowNone}:${list.map((x) => x.id).join(",")}:${state.language || "en"}`;
     if (sel.dataset.classSig === sig && sel.options.length > 0) {
       return;
     }
