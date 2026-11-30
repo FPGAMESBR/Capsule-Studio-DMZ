@@ -2015,6 +2015,59 @@ def test_real_stats_and_bars_calculation() -> None:
     assert saiyan_warrior["max_ki"] == 2183
     assert saiyan_warrior["max_stm"] == 2090
 
+    # 3b. Vanilla DragonMineZ 2.2.1 mode (NO dmzrevamp: classes live directly inside races/<race>/stats.json)
+    vanilla_saiyan_stats = {
+        "configVersion": "2.2.0",
+        "classes": {
+            "warrior": {
+                "statScaling": {
+                    "STR_scaling": 1.4,
+                    "SKP_scaling": 1.0,
+                    "STM_scaling": 1.6,
+                    "DEF_scaling": 0.24,
+                    "DEF_scaling_max": 0.96,
+                    "VIT_scaling": 1.8,
+                    "VIT_scaling_max": 7.2,
+                    "PWR_scaling": 0.5,
+                    "ENE_scaling": 1.5,
+                },
+                "baseHp5": 1.75,
+                "hp5VitScaling": 0.06,
+                "baseEp5": 4.0,
+                "ep5EneScaling": 0.08,
+                "baseSp5": 12.0,
+                "sp5StmScaling": 0.045,
+                "sp5ResScaling": 0.06,
+            },
+            "spiritualist": {
+                "statScaling": {
+                    "STR_scaling": 0.3,
+                    "SKP_scaling": 0.5,
+                    "STM_scaling": 0.7,
+                    "DEF_scaling": 0.156,
+                    "DEF_scaling_max": 0.624,
+                    "VIT_scaling": 1.4,
+                    "VIT_scaling_max": 5.6,
+                    "PWR_scaling": 1.9,
+                    "ENE_scaling": 3.7,
+                },
+            },
+        },
+    }
+    van_attrs = {"STR": 1000, "DEF": 1000, "VIT": 1000, "PWR": 1000, "SKP": 1000, "ENE": 1000}
+    van_war = compute_stats_and_bars(vanilla_saiyan_stats, van_attrs, ssj_mults, class_id="warrior")
+    assert van_war["race_scaling"]["VIT_scaling"] == pytest.approx(1.8, abs=1e-4)
+    assert van_war["race_scaling"]["ENE_scaling"] == pytest.approx(1.5, abs=1e-4)
+    assert van_war["race_scaling"]["STM_scaling"] == pytest.approx(1.6, abs=1e-4)
+    assert van_war["max_hp"] == 1820
+    assert van_war["max_ki"] == 1520
+    assert van_war["max_stm"] == 1620
+
+    van_spi = compute_stats_and_bars(vanilla_saiyan_stats, van_attrs, ssj_mults, class_id="spiritualist")
+    assert van_spi["race_scaling"]["ENE_scaling"] == pytest.approx(3.7, abs=1e-4)
+    assert van_spi["max_ki"] == 3720
+    assert van_spi["max_hp"] == 1420
+
     # 4. Exact StatsData.getEffective*Drain & autonomy
     drains = {"energia_ki": 0.4, "estamina": 0.045, "vida": 0.0}
     drain_out = compute_drain_rates_and_autonomy(
@@ -2352,12 +2405,14 @@ def test_20_tps_drain_mastery_stack_and_negative_regeneration() -> None:
     assert d_neg["estamina_regenerando"] is True
     assert d_neg["autonomia_geral_segundos"] is None
 
-    # Verify frontend JS mirrors exact StatsData curve, classes.race.statScaling, race+class merge, and baseline_form_drain
+    # Verify frontend JS mirrors exact StatsData curve, Revamp race+class merge, Vanilla stats.json classes, and baseline_form_drain
     js_src = (Path(__file__).resolve().parent / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
     assert "function dmzCurveValue(" in js_src
+    assert "function getAvailableSimClasses(" in js_src
     assert "function mergeRaceAndClassStats(" in js_src
     assert "function renderSimClassDropdown(" in js_src
-    assert "raceStats.classes && raceStats.classes.race" in js_src
+    assert 'classMode === "vanilla"' in js_src
+    assert "state.simClassSelected" in js_src
     assert "baseline_form_drain" in js_src
     assert "statsRaceScalingBadge" in js_src
 

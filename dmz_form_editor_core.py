@@ -2078,14 +2078,30 @@ def _dmz_curve_value(
     return val
 
 
-def _extract_race_class_config(race_stats: dict[str, Any] | None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """Extract (race_class_cfg, base_stats, stat_scaling) cleanly from stats.json."""
+def _extract_race_class_config(
+    race_stats: dict[str, Any] | None,
+    class_id: str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Extract (class_cfg, base_stats, stat_scaling) cleanly from stats.json.
+    Supports BOTH:
+      - DMZ Revamp format: classes = {"race": {...}} (combined additively with classes/*.json)
+      - Vanilla DragonMineZ 2.2.1 format (no Revamp): classes = {"warrior": {...}, "martialartist": {...}, ...}
+    """
     stats_cfg = race_stats if isinstance(race_stats, dict) else {}
     classes = stats_cfg.get("classes")
-    if isinstance(classes, dict) and isinstance(classes.get("race"), dict):
-        race_class = classes["race"]
-    else:
-        race_class = stats_cfg
+    race_class: dict[str, Any] = stats_cfg
+    if isinstance(classes, dict) and classes:
+        cid = str(class_id or "").strip().lower()
+        if cid and cid != "none" and isinstance(classes.get(cid), dict):
+            race_class = classes[cid]
+        elif isinstance(classes.get("race"), dict):
+            race_class = classes["race"]
+        elif isinstance(classes.get("warrior"), dict):
+            race_class = classes["warrior"]
+        else:
+            first_dict = next((v for v in classes.values() if isinstance(v, dict)), None)
+            if first_dict is not None:
+                race_class = first_dict
     base_stats = race_class.get("baseStats") if isinstance(race_class.get("baseStats"), dict) else {}
     scaling = race_class.get("statScaling") if isinstance(race_class.get("statScaling"), dict) else {}
     return race_class, base_stats, scaling
@@ -2165,13 +2181,29 @@ def compute_stats_and_bars(
     def_curve_knee: float = 100000.0,
     multiply_stack_multipliers: bool = True,
     class_stats: dict[str, Any] | None = None,
+    class_id: str | None = None,
 ) -> dict[str, Any]:
     """Calculate exact in-game maximums for HP, KI, and STM, scaled combat attributes,
     reduced offense, and passive regeneration verified against StatsData.class (dragonminez-2.2.1)
-    and DmzClassConfigManager.merge (dmzrevamp-2.2.4, summing race + class statScaling).
+    and DmzClassConfigManager.merge (dmzrevamp-2.2.4).
+    Automatically handles:
+      - Revamp mode (stats.json has classes.race + external classes/*.json -> additive merge)
+      - Vanilla DMZ mode (no Revamp: stats.json has classes.warrior/martialartist/... -> direct lookup)
     """
-    effective_stats = merge_race_and_class_stats(race_stats, class_stats) if class_stats else race_stats
-    race_class, base_stats, scaling = _extract_race_class_config(effective_stats)
+    raw_classes = (race_stats or {}).get("classes") if isinstance(race_stats, dict) else None
+    has_revamp_race_entry = isinstance(raw_classes, dict) and isinstance(raw_classes.get("race"), dict)
+    cid = str(class_id or "").strip().lower() or None
+
+    if has_revamp_race_entry and isinstance(class_stats, dict) and class_stats:
+        effective_stats = merge_race_and_class_stats(race_stats, class_stats)
+        race_class, base_stats, scaling = _extract_race_class_config(effective_stats)
+    elif isinstance(raw_classes, dict) and cid and cid != "none" and isinstance(raw_classes.get(cid), dict):
+        race_class, base_stats, scaling = _extract_race_class_config(race_stats, class_id=cid)
+    elif not has_revamp_race_entry and isinstance(class_stats, dict) and class_stats and not isinstance(raw_classes, dict):
+        effective_stats = merge_race_and_class_stats(race_stats, class_stats)
+        race_class, base_stats, scaling = _extract_race_class_config(effective_stats)
+    else:
+        race_class, base_stats, scaling = _extract_race_class_config(race_stats, class_id=cid)
 
     attrs = dict(attributes or {})
     str_val = float(attrs.get("STR", attrs.get("forca", base_stats.get("STR", 5) * 10)))

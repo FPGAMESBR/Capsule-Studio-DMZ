@@ -1784,34 +1784,103 @@
     };
   }
 
-  function renderSimClassDropdown() {
+  function formatClassLabel(classId) {
+    const known = {
+      warrior: "Warrior",
+      martialartist: "Martial Artist",
+      spiritualist: "Spiritualist",
+      berserker: "Berserker",
+      cleric: "Cleric",
+      duelist: "Duelist",
+      kiassassin: "Ki Assassin",
+      paladin: "Paladin",
+      potentialist: "Potentialist",
+      speedster: "Speedster",
+      tank: "Tank",
+      unversed: "Unversed",
+    };
+    const low = String(classId || "").trim().toLowerCase();
+    if (known[low]) return known[low];
+    return low.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function getAvailableSimClasses(raceStats) {
+    const extClasses = state.catalog?.classes_personagem || {};
+    const raceClasses = (raceStats && raceStats.classes) || {};
+    const hasRevampRaceEntry = Boolean(raceClasses && raceClasses.race && typeof raceClasses.race === "object");
+    const hasExternalClasses = Object.keys(extClasses).length > 0;
+
+    // Mode A (DMZ Revamp): races/<race>/stats.json has classes.race + config/dragonminez/classes/*.json
+    if (hasRevampRaceEntry && hasExternalClasses) {
+      const list = Object.values(extClasses)
+        .map((c) => ({ id: c.id, displayName: c.displayName || formatClassLabel(c.id), mode: "revamp", data: c }))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName));
+      return { mode: "revamp", allowNone: true, list };
+    }
+
+    // Mode B (Vanilla DragonMineZ without Revamp): classes live directly inside races/<race>/stats.json["classes"]
+    const embeddedKeys = Object.keys(raceClasses).filter(
+      (k) => k && k.toLowerCase() !== "race" && raceClasses[k] && typeof raceClasses[k] === "object"
+    );
+    if (embeddedKeys.length > 0) {
+      const list = embeddedKeys
+        .map((k) => ({
+          id: k.toLowerCase(),
+          rawKey: k,
+          displayName: formatClassLabel(k),
+          mode: "vanilla",
+          data: raceClasses[k],
+        }))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName));
+      return { mode: "vanilla", allowNone: false, list };
+    }
+
+    // Fallback: external classes without classes.race, or race-only without classes
+    if (hasExternalClasses) {
+      const list = Object.values(extClasses)
+        .map((c) => ({ id: c.id, displayName: c.displayName || formatClassLabel(c.id), mode: "revamp", data: c }))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName));
+      return { mode: "revamp", allowNone: true, list };
+    }
+    return { mode: "race_only", allowNone: true, list: [] };
+  }
+
+  function renderSimClassDropdown(forceRaceStats = null) {
     const sel = el("simClassSelect");
     if (!sel) return;
-    const classesMap = state.catalog?.classes_personagem || {};
-    const prevVal = sel.value;
+    const rKey = state.activeForm?.raca || state.selectedRace || "saiyan";
+    const raceStats = forceRaceStats || resolveActiveRaceStats(rKey).raceStats;
+    const { mode, allowNone, list } = getAvailableSimClasses(raceStats);
+
+    const sig = `${mode}:${allowNone}:${list.map((x) => x.id).join(",")}:${currentLang}`;
+    if (sel.dataset.classSig === sig && sel.options.length > 0) {
+      return;
+    }
+    sel.dataset.classSig = sig;
     sel.innerHTML = "";
 
-    const optNone = document.createElement("option");
-    optNone.value = "none";
-    optNone.textContent = tr("Race Only", "Só Raça");
-    sel.appendChild(optNone);
+    if (allowNone) {
+      const optNone = document.createElement("option");
+      optNone.value = "none";
+      optNone.textContent = tr("Race Only", "Só Raça");
+      sel.appendChild(optNone);
+    }
 
-    const entries = Object.values(classesMap).sort((a, b) =>
-      String(a.displayName || a.id).localeCompare(String(b.displayName || b.id))
-    );
-    entries.forEach((cls) => {
+    list.forEach((cls) => {
       const opt = document.createElement("option");
       opt.value = cls.id;
-      opt.textContent = cls.displayName || cls.id;
+      opt.textContent = cls.displayName;
       sel.appendChild(opt);
     });
 
-    if (prevVal && (prevVal === "none" || classesMap[prevVal])) {
-      sel.value = prevVal;
-    } else if (classesMap.warrior) {
+    const validIds = new Set(list.map((x) => x.id));
+    const userChoice = state.simClassSelected || null;
+    if (userChoice && ((userChoice === "none" && allowNone) || validIds.has(userChoice))) {
+      sel.value = userChoice;
+    } else if (validIds.has("warrior")) {
       sel.value = "warrior";
-    } else if (entries.length > 0) {
-      sel.value = entries[0].id;
+    } else if (list.length > 0) {
+      sel.value = list[0].id;
     } else {
       sel.value = "none";
     }
@@ -1871,13 +1940,29 @@
 
     const rKey = state.activeForm.raca || state.selectedRace;
     const { raceId, raceObj, raceStats } = resolveActiveRaceStats(rKey);
-    const rawRaceClass = (raceStats.classes && raceStats.classes.race) || raceStats || {};
+    renderSimClassDropdown(raceStats);
+
+    const { mode: classMode, list: availClasses } = getAvailableSimClasses(raceStats);
     const selectedClassId = el("simClassSelect")?.value || "none";
-    const classObj =
-      selectedClassId && selectedClassId !== "none"
-        ? state.catalog.classes_personagem?.[selectedClassId] || null
-        : null;
-    const raceClass = mergeRaceAndClassStats(rawRaceClass, classObj);
+    const matchedClass = availClasses.find((c) => c.id === selectedClassId) || null;
+    const rawClasses = (raceStats && raceStats.classes) || {};
+
+    let raceClass;
+    let classObj = null;
+    let badgeSourceLabel = "stats.json";
+    if (classMode === "vanilla") {
+      // Vanilla DragonMineZ (no Revamp): stats.json already contains full Race+Class scaling per class
+      const chosen = matchedClass || availClasses.find((c) => c.id === "warrior") || availClasses[0] || null;
+      raceClass = (chosen && chosen.data) || rawClasses.warrior || raceStats || {};
+      classObj = chosen ? { id: chosen.id, displayName: chosen.displayName } : null;
+      badgeSourceLabel = `stats.json [${chosen ? chosen.id : "vanilla"}]`;
+    } else {
+      // DMZ Revamp: additive merge of races/<race>/stats.json (classes.race) + classes/<class>.json
+      const rawRaceClass = rawClasses.race || rawClasses.warrior || raceStats || {};
+      classObj = selectedClassId !== "none" && matchedClass ? matchedClass.data : null;
+      raceClass = mergeRaceAndClassStats(rawRaceClass, classObj);
+      badgeSourceLabel = classObj ? `stats.json + classes/${classObj.id}.json` : "stats.json (race)";
+    }
     const scaling = raceClass.statScaling || {};
     const engineCfg = state.catalog.dmz_engine_config || {};
     const baselineFormDrain = Math.max(1.0, parseFloat(engineCfg.baseline_form_drain ?? "80.0") || 80.0);
@@ -1976,14 +2061,14 @@
       el("finalEneVal").title = `${attrs.ene} x ${eneScaling} (${raceId} ENE) x ${mEne.toFixed(2)}x`;
     }
 
-    // Update race + class scaling badge with real merged stats.json + classes/*.json scalings
+    // Update race + class scaling badge with real stats.json (+ classes/*.json in Revamp mode)
     const scalingBadge = el("statsRaceScalingBadge");
     if (scalingBadge) {
       const rName = getRaceDisplayName(raceObj, raceId);
       const comboLabel = classObj ? `${rName} + ${classObj.displayName || classObj.id}` : rName;
       scalingBadge.textContent = `${comboLabel} · VITx${vitScaling.toFixed(2)} ENEx${eneScaling.toFixed(2)} STMx${stmScaling.toFixed(2)}`;
       scalingBadge.title =
-        `${comboLabel} (stats.json${classObj ? ` + classes/${classObj.id}.json` : ""})\n` +
+        `${comboLabel} (${badgeSourceLabel})\n` +
         `STRx${strScaling.toFixed(2)} | SKPx${skpScaling.toFixed(2)} | PWRx${pwrScaling.toFixed(2)}\n` +
         `DEFx${defScaling.toFixed(2)} (max ${defScalingMax.toFixed(2)}) | VITx${vitScaling.toFixed(2)} (max ${vitScalingMax.toFixed(2)})\n` +
         `ENEx${eneScaling.toFixed(2)} | STMx${stmScaling.toFixed(2)} | baselineFormDrain=${baselineFormDrain}`;
@@ -3057,9 +3142,13 @@ function renderTreeAccordion() {
     });
 
     // Base attributes & Mastery/Stack simulator inputs (Column 2)
-    ["attrStr", "attrDef", "attrSpd", "attrVit", "attrPwr", "attrEne", "simMasterySlider", "chkSimStackActive", "simClassSelect"].forEach((id) => {
+    ["attrStr", "attrDef", "attrSpd", "attrVit", "attrPwr", "attrEne", "simMasterySlider", "chkSimStackActive"].forEach((id) => {
       el(id)?.addEventListener("input", recalculateStatsAndBars);
       el(id)?.addEventListener("change", recalculateStatsAndBars);
+    });
+    el("simClassSelect")?.addEventListener("change", () => {
+      state.simClassSelected = el("simClassSelect")?.value || null;
+      recalculateStatsAndBars();
     });
 
     // Color Pickers <-> Hex Inputs 2-Way Sync

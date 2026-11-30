@@ -71,9 +71,10 @@ Portanto:
 
 Verificado diretamente no bytecode de `dragonminez-2.2.1.jar` (`StatsData.class` e `TickHandler.class`) + `combat.json` + `general-server.json` + `races/<raca>/stats.json`:
 
-- **Escalas raciais + classe (`races/<raca>/stats.json` + `classes/<classe>.json`):**
+- **Escalas raciais + classe (Modo DMZ Revamp e Modo DragonMineZ Vanilla sem Revamp):**
   - `STR_scaling`, `SKP_scaling`, `STM_scaling`, `DEF_scaling`, `DEF_scaling_max`, `VIT_scaling`, `VIT_scaling_max`, `PWR_scaling`, `ENE_scaling`.
-  - No `dmzrevamp-2.2.4` (`DmzClassConfigManager.merge`), os scalings da **raça** e da **classe** escolhida (ex.: `Warrior`, `Martial Artist`, `Spiritualist`, `Berserker`, `Tank`...) são **somados** (ex.: Saiyan `VIT 0.95` + Warrior `VIT 1.15` = `2.10`; Saiyan `ENE 1.00` + Warrior `ENE 1.15` = `2.15`; Saiyan `STM 1.10` + Warrior `STM 0.90` = `2.00`).
+  - **Com `dmzrevamp-2.2.4` (`DmzClassConfigManager.merge`)**: `races/<raca>/stats.json` contém `classes.race`, e o jogo **soma** os scalings da raça aos de `config/dragonminez/classes/<classe>.json` (ex.: Saiyan `VIT 0.95` + Warrior `VIT 1.15` = `2.10`; Saiyan `ENE 1.00` + Warrior `ENE 1.15` = `2.15`; Saiyan `STM 1.10` + Warrior `STM 0.90` = `2.00`).
+  - **Sem Revamp (DragonMineZ 2.2.1 Vanilla)**: `races/<raca>/stats.json` já embute as 8 classes diretamente em `classes` (`warrior`, `martialartist`, `spiritualist`, `berserker`, `cleric`, `tank`, `paladin`, `unversed`), com o scaling combinado completo pronto para uso direto — o Capsule Studio detecta automaticamente qual modo o modpack usa.
   - Curva cúbica `curveValue(x, s0, smax, knee)` (`vitCurveKnee = 100000`, `defCurveKnee = 100000`):
     - Para $x \le \text{knee}$: $s_0 \cdot x + \frac{(s_{\max} - s_0) \cdot x^3}{3 \cdot \text{knee}^2}$
     - Para $x > \text{knee}$: acumula $s_{\max} \cdot (x - \text{knee})$.

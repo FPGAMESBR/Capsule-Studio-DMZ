@@ -1420,10 +1420,11 @@ class EditorController:
         vit_curve_knee = float(payload.get("vit_curve_knee", engine_cfg.get("vit_curve_knee", 100000.0)))
         def_curve_knee = float(payload.get("def_curve_knee", engine_cfg.get("def_curve_knee", 100000.0)))
         multiply_stack = bool(engine_cfg.get("multiply_stack_multipliers", True))
+        class_id = str(payload.get("class_id") or "").strip().lower() or None
         class_stats = payload.get("class_stats")
-        if not class_stats and payload.get("class_id"):
+        if not class_stats and class_id and class_id != "none":
             classes_map = (self._catalog or {}).get("classes_personagem", {}) if isinstance(self._catalog, dict) else {}
-            class_stats = classes_map.get(str(payload.get("class_id")).strip().lower())
+            class_stats = classes_map.get(class_id)
         stats_res = compute_stats_and_bars(
             race_stats,
             attributes,
@@ -1435,6 +1436,7 @@ class EditorController:
             def_curve_knee=def_curve_knee,
             multiply_stack_multipliers=multiply_stack,
             class_stats=class_stats,
+            class_id=class_id,
         )
         drain_res = compute_drain_rates_and_autonomy(
             stats_res["max_hp"],
