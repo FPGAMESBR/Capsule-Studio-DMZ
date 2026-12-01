@@ -1880,7 +1880,8 @@ def _extract_fprops_from_payload(payload: dict[str, Any]) -> dict[str, Any]:
             sc = round(float(vis["escala"]), 4)
             fprops["modelScaling"] = [sc, sc, sc]
         raios = vis.get("raios", {}) if isinstance(vis.get("raios"), dict) else {}
-        fprops["hasLightnings"] = bool(raios.get("ativo", False))
+        raios_on = bool(raios.get("ativo", raios.get("ativado", False)))
+        fprops["hasLightnings"] = raios_on
         if raios.get("cor"):
             fprops["lightningColor"] = normalize_hex_color(raios.get("cor"))
 
@@ -1936,6 +1937,7 @@ def add_form(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]
         new_entry["addon_origem"] = payload.get("addon_origem") or detect_addon_origin(
             grupo, clean_id
         )
+        new_entry["origem_custom"] = True
         grp_obj["formas"].append(new_entry)
         new_cat["total_transformacoes"] = (
             new_cat.get("total_transformacoes", 0) + 1
@@ -1999,6 +2001,7 @@ def add_form(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]
     new_entry["addon_origem"] = payload.get("addon_origem") or detect_addon_origin(
         tree_key, clean_id
     )
+    new_entry["origem_custom"] = True
     tree_obj["formas"].append(new_entry)
     tree_obj["total_formas"] = len(tree_obj["formas"])
     race_obj["total_formas"] = sum(len(t["formas"]) for t in trees.values())
@@ -2756,6 +2759,8 @@ def duplicate_form(
     form_id: str,
     new_id: str = "",
     new_name: str = "",
+    custom_model: str = "",
+    new_level: int | None = None,
 ) -> dict[str, Any]:
     """Duplicate an existing transformation stage directly in its tree."""
     new_cat = copy.deepcopy(catalog)
@@ -2791,14 +2796,142 @@ def duplicate_form(
     clone_entry = copy.deepcopy(src)
     clone_entry["id"] = candidate_id
     clone_entry["nome"] = new_name.strip() if new_name else f"{src.get('nome', form_id)} (Cópia)"
-    clone_entry["nivel_habilidade"] = int(src.get("nivel_habilidade", 1)) + 1
+    clone_entry["origem_custom"] = True
+    clone_entry["nivel_habilidade"] = (
+        max(1, int(new_level))
+        if new_level is not None and str(new_level).strip() != ""
+        else int(src.get("nivel_habilidade", 1)) + 1
+    )
+    clean_cm = str(custom_model or "").strip()
+    if clean_cm:
+        vis = dict(clone_entry.get("visual") or {})
+        vis["modelo_custom"] = clean_cm
+        clone_entry["visual"] = vis
+        dirty = set(str(x) for x in clone_entry.get("_dirty_fields", []) if x)
+        dirty.add("visual.modelo_custom")
+        clone_entry["_dirty_fields"] = sorted(dirty)
     if "_raw_payload" in clone_entry and isinstance(clone_entry["_raw_payload"], dict):
+        clone_entry["_raw_payload"]["name"] = candidate_id
         clone_entry["_raw_payload"]["unlockOnSkillLevel"] = clone_entry["nivel_habilidade"]
+        if clean_cm:
+            clone_entry["_raw_payload"]["customModel"] = clean_cm
 
     forms_list.insert(src_idx + 1, clone_entry)
     target_container["formas"] = forms_list
     target_container["total_formas"] = len(forms_list)
+    if not is_univ and race_id in new_cat.get("racas", {}):
+        r_obj = new_cat["racas"][race_id]
+        r_obj["total_formas"] = sum(
+            len(t.get("formas", []))
+            for t in r_obj.get("arvores_de_transformacao", {}).values()
+        )
     new_cat["total_transformacoes"] = new_cat.get("total_transformacoes", 0) + 1
+    return new_cat
+
+
+def create_race(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+    """Immutably create a new custom playable race (compatible with DragonMineZ 2.2.1)."""
+    new_cat = copy.deepcopy(catalog)
+    raw_id = str(payload.get("id") or payload.get("race_id") or "").strip().lower()
+    if not raw_id:
+        raise ValueError("Race ID cannot be empty.")
+    clean_id = _sanitize_race_id(raw_id)
+    if not clean_id or clean_id in ("universal", "formas_universais_e_stack", "all"):
+        raise ValueError(f"Invalid race ID: '{raw_id}'.")
+
+    racas_map = new_cat.setdefault("racas", {})
+    if clean_id in racas_map:
+        raise ValueError(f"Race '{clean_id}' already exists in this catalog.")
+
+    display_name = str(payload.get("display_name") or payload.get("nome") or "").strip()
+    if not display_name:
+        display_name = clean_id.replace("_", " ").title()
+
+    custom_model = str(payload.get("custom_model") or payload.get("customModel") or "").strip()
+    use_vanilla_skin = bool(payload.get("use_vanilla_skin", payload.get("useVanillaSkin", False)))
+    has_gender = bool(payload.get("has_gender", payload.get("hasGender", True)))
+    has_saiyan_tail = bool(payload.get("has_saiyan_tail", payload.get("hasSaiyanTail", False)))
+    is_layered = bool(payload.get("is_layered", payload.get("isLayered", not use_vanilla_skin)))
+    scale = round(max(0.4, min(4.0, float(payload.get("model_scale", 0.9375) or 0.9375))), 4)
+
+    body_c1 = normalize_hex_color(payload.get("body_color_1") or "#FFE0BD") or "#FFE0BD"
+    body_c2 = normalize_hex_color(payload.get("body_color_2") or "#D4A373") or "#D4A373"
+    body_c3 = normalize_hex_color(payload.get("body_color_3") or "#C68642") or "#C68642"
+    hair_c = normalize_hex_color(payload.get("hair_color") or "#1A1A2E") or "#1A1A2E"
+    eye1_c = normalize_hex_color(payload.get("eye1_color") or "#00E5FF") or "#00E5FF"
+    eye2_c = normalize_hex_color(payload.get("eye2_color") or eye1_c) or eye1_c
+    aura_c = normalize_hex_color(payload.get("aura_color") or "#38BDF8") or "#38BDF8"
+    aura_type = str(payload.get("aura_type") or "kakarot").strip() or "kakarot"
+
+    # Copy base race stats from a reference race if chosen, else balanced DMZ 2.2.1 defaults
+    ref_race = str(payload.get("stats_preset_race") or "saiyan").strip().lower()
+    ref_stats = copy.deepcopy((racas_map.get(ref_race) or {}).get("stats") or {})
+    if not ref_stats:
+        ref_stats = {
+            "baseStats": {"STR": 5, "SKP": 3, "RES": 2, "VIT": 1, "PWR": 1, "ENE": 1},
+            "statScaling": {
+                "STR_scaling": 0.65,
+                "SKP_scaling": 0.9,
+                "STM_scaling": 1.1,
+                "DEF_scaling": 0.6,
+                "DEF_scaling_max": 1.2,
+                "VIT_scaling": 0.95,
+                "VIT_scaling_max": 3.8,
+                "PWR_scaling": 0.6,
+                "ENE_scaling": 1.0,
+            },
+            "baseHp5": 1.25,
+            "hp5VitScaling": 0.04,
+            "baseEp5": 4.75,
+            "ep5EneScaling": 0.095,
+            "baseSp5": 11.75,
+            "sp5StmScaling": 0.11,
+            "tpCostMultiplier": 1.0,
+            "tpGainMultiplier": 1.0,
+        }
+
+    race_entry: dict[str, Any] = {
+        "id_raca": clean_id,
+        "nome_exibicao": display_name,
+        "nome_exibicao_pt": display_name,
+        "nome_exibicao_en": display_name,
+        "origem_custom": True,
+        "total_formas": 0,
+        "total_arvores": 0,
+        "arvores_de_transformacao": {},
+        "stats": ref_stats,
+        "defaults": {
+            "custom_model": custom_model,
+            "use_vanilla_skin": use_vanilla_skin,
+            "has_gender": has_gender,
+            "is_layered": is_layered,
+            "has_saiyan_tail": has_saiyan_tail,
+            "aura_type": aura_type,
+            "default_model_scaling": [scale, scale, scale],
+            "default_body_color": body_c1,
+            "default_body_color_2": body_c2,
+            "default_body_color_3": body_c3,
+            "default_hair_color": hair_c,
+            "default_eye_1_color": eye1_c,
+            "default_eye_2_color": eye2_c,
+            "default_aura_color": aura_c,
+            "racial_skill": str(payload.get("racial_skill") or "").strip(),
+        },
+    }
+
+    init_tree = str(payload.get("initial_tree") or "superforms").strip().lower()
+    if init_tree:
+        t_stem, t_file = _sanitize_tree_filename(init_tree, "superforms")
+        race_entry["arvores_de_transformacao"][t_stem] = {
+            "arquivo": t_file,
+            "tipo_habilidade": t_stem,
+            "total_formas": 0,
+            "formas": [],
+        }
+        race_entry["total_arvores"] = 1
+
+    racas_map[clean_id] = race_entry
+    _recalculate_catalog_totals(new_cat)
     return new_cat
 
 
@@ -2964,6 +3097,48 @@ def _recalculate_catalog_totals(cat: dict[str, Any]) -> None:
     cat["total_transformacoes"] = total_forms
 
 
+def _prepare_overwrite_form(
+    existing_form: dict[str, Any],
+    incoming_form: dict[str, Any],
+    preserve_target_id: bool = False,
+) -> dict[str, Any]:
+    """Build an overwrite replacement that preserves target `_raw_payload` and marks `_force_full_sync`
+    so `_apply_entry_to_raw_form` writes every modified field cleanly to the modpack on Apply."""
+    replaced = copy.deepcopy(incoming_form)
+    if preserve_target_id and existing_form.get("id"):
+        replaced["id"] = existing_form["id"]
+    if isinstance(existing_form.get("_raw_payload"), dict) and existing_form["_raw_payload"]:
+        replaced["_raw_payload"] = copy.deepcopy(existing_form["_raw_payload"])
+    replaced["_force_full_sync"] = True
+
+    dirty: set[str] = {
+        "nome",
+        "custo_tp_numerico",
+        "nivel_habilidade",
+        "comprar_no_mestre",
+        "mestre",
+        "mestre_nome",
+        "efeitos_passivos",
+        "custos_itens",
+    }
+    for mk in (replaced.get("multiplicadores_detalhados") or {}):
+        dirty.add(f"multiplicadores_detalhados.{mk}")
+    for dk in (replaced.get("drenos") or {}):
+        dirty.add(f"drenos.{dk}")
+    for mk in (replaced.get("maestria") or {}):
+        dirty.add(f"maestria.{mk}")
+    for rk in (replaced.get("requisitos") or {}):
+        dirty.add(f"requisitos.{rk}")
+    vis = replaced.get("visual") or {}
+    for vk, vv in vis.items():
+        dirty.add(f"visual.{vk}")
+        if isinstance(vv, dict):
+            for sk in vv:
+                dirty.add(f"visual.{vk}.{sk}")
+    replaced["_dirty_fields"] = sorted(dirty)
+    return replaced
+
+
 def _merge_form_by_sections(
     existing_form: dict[str, Any],
     incoming_form: dict[str, Any],
@@ -3013,8 +3188,11 @@ def _merge_form_by_sections(
     if sec["visual"]:
         if isinstance(incoming_form.get("visual"), dict):
             merged["visual"] = copy.deepcopy(incoming_form["visual"])
-            for vk in incoming_form["visual"]:
+            for vk, vv in incoming_form["visual"].items():
                 dirty.add(f"visual.{vk}")
+                if isinstance(vv, dict):
+                    for sk in vv:
+                        dirty.add(f"visual.{vk}.{sk}")
 
     if sec["passives"]:
         if "efeitos_passivos" in incoming_form:
@@ -3794,7 +3972,7 @@ def execute_smart_import(
             if conflict_mode == "skip":
                 summary["forms_skipped"] += 1
             elif conflict_mode == "overwrite":
-                forms_list[ex_idx] = f_copy
+                forms_list[ex_idx] = _prepare_overwrite_form(forms_list[ex_idx], f_copy)
                 summary["forms_overwritten"] += 1
             elif conflict_mode == "merge":
                 forms_list[ex_idx] = _merge_form_by_sections(forms_list[ex_idx], f_copy, merge_sections)
@@ -3844,8 +4022,9 @@ def allocate_from_staging(
     merge_sections: dict[str, bool] | None = None,
     new_race_name: str = "",
     tree_filename: str = "",
+    target_form_id: str = "",
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
-    """Allocate an item from staging dock into the active working tree (with optional new race, custom .json, and granular merge)."""
+    """Allocate an item from staging dock into the active working tree (with optional new race, custom .json, targeted drop, and granular merge)."""
     new_cat = copy.deepcopy(catalog)
     new_dock = list(staging_dock)
 
@@ -3892,18 +4071,29 @@ def allocate_from_staging(
             }
         forms_list = trees[t_stem]["formas"]
 
-    existing_idx = next((i for i, f in enumerate(forms_list) if f["id"] == form_id), None)
+    clean_target_fid = str(target_form_id or "").strip()
+    if clean_target_fid:
+        existing_idx = next((i for i, f in enumerate(forms_list) if f["id"] == clean_target_fid), None)
+    else:
+        existing_idx = next((i for i, f in enumerate(forms_list) if f["id"] == form_id), None)
+
     if existing_idx is not None:
         if clean_strategy == "skip":
             pass
         elif clean_strategy == "overwrite":
-            forms_list[existing_idx] = item
+            forms_list[existing_idx] = _prepare_overwrite_form(
+                forms_list[existing_idx],
+                item,
+                preserve_target_id=bool(clean_target_fid),
+            )
+            item = forms_list[existing_idx]
         elif clean_strategy == "merge":
             forms_list[existing_idx] = (
                 _merge_form_by_sections(forms_list[existing_idx], item, merge_sections)
                 if merge_sections is not None
                 else _merge_single_form_changes(forms_list[existing_idx], item)
             )
+            item = forms_list[existing_idx]
         elif clean_strategy == "rename":
             candidate = f"{form_id}_custom"
             ctr = 1
@@ -3913,11 +4103,18 @@ def allocate_from_staging(
                 ctr += 1
             item["id"] = candidate
             item["nome"] = f"{item.get('nome', form_id)} (Custom)"
-            if target_index is not None and 0 <= target_index <= len(forms_list):
-                forms_list.insert(target_index, item)
+            item["origem_custom"] = True
+            insert_at = (
+                existing_idx + 1
+                if clean_target_fid and target_index is None
+                else target_index
+            )
+            if insert_at is not None and 0 <= insert_at <= len(forms_list):
+                forms_list.insert(insert_at, item)
             else:
                 forms_list.append(item)
     else:
+        item.setdefault("origem_custom", True)
         if target_index is not None and 0 <= target_index <= len(forms_list):
             forms_list.insert(target_index, item)
         else:
@@ -4008,7 +4205,7 @@ def allocate_all_from_staging(
             if conflict_strategy == "skip":
                 summary["skipped"] += 1
             elif conflict_strategy == "overwrite":
-                forms_list[ex_idx] = item
+                forms_list[ex_idx] = _prepare_overwrite_form(forms_list[ex_idx], item)
                 summary["overwritten"] += 1
             elif conflict_strategy == "merge":
                 forms_list[ex_idx] = _merge_form_by_sections(forms_list[ex_idx], item, merge_sections)
@@ -4159,87 +4356,333 @@ def export_selective_package(
     return pkg
 
 
+def _compare_two_forms(
+    base_f: dict[str, Any], curr_f: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Compare two normalized form dicts across all gameplay & visual fields."""
+    diffs: list[dict[str, Any]] = []
+
+    def _add(field_name: str, old_v: Any, new_v: Any) -> None:
+        if isinstance(old_v, float) or isinstance(new_v, float):
+            try:
+                if abs(float(old_v or 0.0) - float(new_v or 0.0)) <= 1e-5:
+                    return
+            except (TypeError, ValueError):
+                pass
+        if old_v != new_v:
+            diffs.append({
+                "field": field_name,
+                "old_value": old_v,
+                "new_value": new_v,
+                "campo": field_name,
+                "antes": old_v,
+                "depois": new_v,
+            })
+
+    for field in ("nome", "custo_tp_numerico", "nivel_habilidade", "comprar_no_mestre", "mestre"):
+        _add(field, base_f.get(field), curr_f.get(field))
+
+    b_m = base_f.get("multiplicadores_detalhados") or {}
+    c_m = curr_f.get("multiplicadores_detalhados") or {}
+    for m_key in (
+        "forca_str",
+        "poder_ki_pwr",
+        "defesa_def",
+        "golpe_skp",
+        "velocidade_spd",
+        "vitalidade_vit",
+        "energia_ene",
+        "estamina_stm",
+        "velocidade_ataque",
+    ):
+        _add(f"mult.{m_key}", b_m.get(m_key), c_m.get(m_key))
+
+    b_d = base_f.get("drenos") or {}
+    c_d = curr_f.get("drenos") or {}
+    for d_key in (
+        "energia_ki",
+        "estamina",
+        "vida",
+        "mult_estamina_golpe",
+        "acumulavel",
+        "mult_dreno_stack",
+    ):
+        _add(f"drain.{d_key}", b_d.get(d_key), c_d.get(d_key))
+
+    b_mst = base_f.get("maestria") or {}
+    c_mst = curr_f.get("maestria") or {}
+    for mk in (
+        "maestria_maxima",
+        "ganho_golpe_dado",
+        "ganho_dano_recebido",
+        "ganho_passivo_5s",
+        "mult_custo_maestria_max",
+        "mult_status_maestria_max",
+        "maestria_transf_instantanea",
+        "compartilhar_com",
+        "mult_compartilhamento",
+    ):
+        _add(f"mastery.{mk}", b_mst.get(mk), c_mst.get(mk))
+
+    b_req = base_f.get("requisitos") or {}
+    c_req = curr_f.get("requisitos") or {}
+    for rk in (
+        "nivel_dmz_minimo",
+        "nivel_requisito",
+        "saga",
+        "forma_previa",
+        "tipo_requisito_forma",
+        "incompativel_com",
+        "maestria_desbloqueio",
+        "maestria_stack",
+        "maestria_transf_gratis",
+        "dreno_outro_mundo_maestria",
+    ):
+        _add(f"req.{rk}", b_req.get(rk), c_req.get(rk))
+
+    if (base_f.get("efeitos_passivos") or []) != (curr_f.get("efeitos_passivos") or []):
+        _add(
+            "passives.mobEffects",
+            len(base_f.get("efeitos_passivos") or []),
+            len(curr_f.get("efeitos_passivos") or []),
+        )
+    if (base_f.get("custos_itens") or {}) != (curr_f.get("custos_itens") or {}):
+        _add("passives.itemCosts", base_f.get("custos_itens"), curr_f.get("custos_itens"))
+
+    b_v = base_f.get("visual") or {}
+    c_v = curr_f.get("visual") or {}
+    for v_key in (
+        "cor_aura",
+        "cor_cabelo",
+        "tipo_cabelo",
+        "tipo_modelo",
+        "modelo_custom",
+        "escala",
+        "model_scaling",
+        "estilo_aura",
+        "cor_pele",
+        "cor_pele_2",
+        "cor_pele_3",
+        "cor_olho_1",
+        "cor_olho_2",
+        "has_tail",
+        "hair_code_forcado",
+    ):
+        _add(f"visual.{v_key}", b_v.get(v_key), c_v.get(v_key))
+
+    b_raios = b_v.get("raios") or {}
+    c_raios = c_v.get("raios") or {}
+    _add("visual.raios.ativo", bool(b_raios.get("ativo", False)), bool(c_raios.get("ativo", False)))
+    if bool(b_raios.get("ativo", False)) or bool(c_raios.get("ativo", False)):
+        _add("visual.raios.cor", b_raios.get("cor"), c_raios.get("cor"))
+
+    b_ol = b_v.get("outline_shader") or {}
+    c_ol = c_v.get("outline_shader") or {}
+    if bool(b_ol.get("enabled", False)) != bool(c_ol.get("enabled", False)) or (
+        bool(c_ol.get("enabled", False)) and b_ol != c_ol
+    ):
+        _add("visual.outline_shader", b_ol, c_ol)
+
+    return diffs
+
+
+def classify_catalog_forms_against_modpack(
+    imported_catalog: dict[str, Any] | None,
+    modpack_catalog: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Classify all forms from an imported/working catalog against a target modpack catalog
+    into `new`, `modified`, or `identical` so they can be staged cleanly into the Staging Dock."""
+    def _index_cat(cat: dict[str, Any] | None) -> dict[tuple[str, str, str], dict[str, Any]]:
+        idx: dict[tuple[str, str, str], dict[str, Any]] = {}
+        if not isinstance(cat, dict):
+            return idx
+        for r_id, r_obj in (cat.get("racas") or {}).items():
+            for t_id, t_obj in (r_obj.get("arvores_de_transformacao") or {}).items():
+                for f in (t_obj.get("formas") or []):
+                    idx[(r_id, t_id, str(f.get("id") or ""))] = f
+        for g_id, g_obj in (cat.get("formas_universais_e_stack") or {}).items():
+            for f in (g_obj.get("formas") or []):
+                idx[("universal", g_id, str(f.get("id") or ""))] = f
+        return idx
+
+    mp_idx = _index_cat(modpack_catalog)
+    diff_forms: list[dict[str, Any]] = []
+    identical_forms: list[dict[str, Any]] = []
+    all_forms: list[dict[str, Any]] = []
+
+    if not isinstance(imported_catalog, dict):
+        return {
+            "diff_forms": [],
+            "identical_forms": [],
+            "all_forms": [],
+            "total_imported": 0,
+            "total_diff": 0,
+            "total_new": 0,
+            "total_modified": 0,
+            "total_identical": 0,
+        }
+
+    total_new = 0
+    total_modified = 0
+
+    def _process_entry(
+        r_id: str,
+        t_id: str,
+        f_obj: dict[str, Any],
+        is_univ: bool,
+        race_meta: dict[str, Any] | None = None,
+    ) -> None:
+        nonlocal total_new, total_modified
+        fid = str(f_obj.get("id") or "")
+        mp_match = mp_idx.get((r_id, t_id, fid))
+        if mp_match is None:
+            status = "new"
+            total_new += 1
+        else:
+            changes = _compare_two_forms(mp_match, f_obj)
+            if changes:
+                status = "modified"
+                total_modified += 1
+            else:
+                status = "identical"
+
+        staged = copy.deepcopy(f_obj)
+        staged["staging_id"] = f"stg_{secrets.token_hex(4)}"
+        staged["origin_hint"] = {
+            "race": "universal" if is_univ else r_id,
+            "tree": t_id,
+            "is_universal": is_univ,
+            "diff_status": status,
+        }
+        if race_meta and not is_univ:
+            staged["origin_race_meta"] = copy.deepcopy(race_meta)
+
+        all_forms.append(staged)
+        if status == "identical":
+            identical_forms.append(staged)
+        else:
+            diff_forms.append(staged)
+
+    for r_id, r_obj in (imported_catalog.get("racas") or {}).items():
+        rmeta = {
+            "display_name": r_obj.get("nome_exibicao_en") or r_obj.get("nome_exibicao") or r_id,
+            "defaults": copy.deepcopy(r_obj.get("defaults") or {}),
+            "stats": copy.deepcopy(r_obj.get("stats") or {}),
+        }
+        for t_id, t_obj in (r_obj.get("arvores_de_transformacao") or {}).items():
+            for f in (t_obj.get("formas") or []):
+                _process_entry(r_id, t_id, f, is_univ=False, race_meta=rmeta)
+
+    for g_id, g_obj in (imported_catalog.get("formas_universais_e_stack") or {}).items():
+        for f in (g_obj.get("formas") or []):
+            _process_entry("universal", g_id, f, is_univ=True)
+
+    return {
+        "diff_forms": diff_forms,
+        "identical_forms": identical_forms,
+        "all_forms": all_forms,
+        "total_imported": len(all_forms),
+        "total_diff": len(diff_forms),
+        "total_new": total_new,
+        "total_modified": total_modified,
+        "total_identical": len(identical_forms),
+    }
+
+
 def compute_state_diff(
     baseline_catalog: dict[str, Any] | None, current_catalog: dict[str, Any] | None
 ) -> dict[str, Any]:
-    """Compute detailed visual diff between baseline disk state and working state in RAM."""
-    def _flatten_catalog(cat: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
-        out = {}
+    """Compute detailed visual diff between baseline disk state and working state in RAM.
+    Returns both English keys (consumed by frontend `renderDiffTable`) and Portuguese legacy keys."""
+    def _flatten_catalog(cat: dict[str, Any] | None) -> dict[str, tuple[str, str, dict[str, Any]]]:
+        out: dict[str, tuple[str, str, dict[str, Any]]] = {}
         if not cat:
             return out
         for r_id, r_obj in cat.get("racas", {}).items():
             for t_id, t_obj in r_obj.get("arvores_de_transformacao", {}).items():
                 for f in t_obj.get("formas", []):
                     key = f"{r_id}:{t_id}:{f['id']}"
-                    out[key] = f
+                    out[key] = (r_id, t_id, f)
         for g_id, g_obj in cat.get("formas_universais_e_stack", {}).items():
             for f in g_obj.get("formas", []):
                 key = f"universal:{g_id}:{f['id']}"
-                out[key] = f
+                out[key] = ("universal", g_id, f)
         return out
 
     base_forms = _flatten_catalog(baseline_catalog)
     curr_forms = _flatten_catalog(current_catalog)
 
-    added = []
-    deleted = []
-    modified = []
+    added: list[dict[str, Any]] = []
+    deleted: list[dict[str, Any]] = []
+    modified: list[dict[str, Any]] = []
+    modified_keys: list[str] = []
 
-    for k, curr_f in curr_forms.items():
+    for k, (r_id, t_id, curr_f) in curr_forms.items():
         if k not in base_forms:
+            item_key_ui = f"{r_id}::{t_id}::{curr_f['id']}"
+            modified_keys.append(item_key_ui)
             added.append({
                 "key": k,
+                "ui_key": item_key_ui,
+                "race": r_id,
+                "tree": t_id,
+                "form_id": curr_f["id"],
+                "form_name": curr_f.get("nome", curr_f["id"]),
                 "id": curr_f["id"],
                 "nome": curr_f.get("nome", curr_f["id"]),
-                "arvore": curr_f.get("arvore", curr_f.get("grupo", "")),
+                "arvore": t_id,
                 "custo_tp": curr_f.get("custo_tp", 0),
                 "multiplicador_bp": curr_f.get("multiplicador_bp", "1.0x"),
             })
         else:
-            base_f = base_forms[k]
-            diffs = []
-            for field in ("nome", "custo_tp_numerico", "nivel_habilidade", "comprar_no_mestre", "mestre"):
-                if base_f.get(field) != curr_f.get(field):
-                    diffs.append({"campo": field, "antes": base_f.get(field), "depois": curr_f.get(field)})
-            b_m = base_f.get("multiplicadores_detalhados", {})
-            c_m = curr_f.get("multiplicadores_detalhados", {})
-            for m_key in ("forca_str", "poder_ki_pwr", "defesa_def", "golpe_skp", "velocidade_spd", "vitalidade_vit", "energia_ene", "estamina_stm"):
-                if b_m.get(m_key) != c_m.get(m_key):
-                    diffs.append({"campo": f"mult_{m_key}", "antes": b_m.get(m_key), "depois": c_m.get(m_key)})
-            b_d = base_f.get("drenos", {})
-            c_d = curr_f.get("drenos", {})
-            for d_key in ("energia_ki", "estamina", "vida"):
-                if b_d.get(d_key) != c_d.get(d_key):
-                    diffs.append({"campo": f"dreno_{d_key}", "antes": b_d.get(d_key), "depois": c_d.get(d_key)})
-            b_v = base_f.get("visual", {})
-            c_v = curr_f.get("visual", {})
-            for v_key in ("cor_aura", "cor_cabelo", "tipo_cabelo", "tipo_modelo", "escala", "estilo_aura"):
-                if b_v.get(v_key) != c_v.get(v_key):
-                    diffs.append({"campo": f"visual_{v_key}", "antes": b_v.get(v_key), "depois": c_v.get(v_key)})
-
+            _, _, base_f = base_forms[k]
+            diffs = _compare_two_forms(base_f, curr_f)
             if diffs:
+                item_key_ui = f"{r_id}::{t_id}::{curr_f['id']}"
+                modified_keys.append(item_key_ui)
                 modified.append({
                     "key": k,
+                    "ui_key": item_key_ui,
+                    "race": r_id,
+                    "tree": t_id,
+                    "form_id": curr_f["id"],
+                    "form_name": curr_f.get("nome", curr_f["id"]),
                     "id": curr_f["id"],
                     "nome": curr_f.get("nome", curr_f["id"]),
-                    "arvore": curr_f.get("arvore", curr_f.get("grupo", "")),
+                    "arvore": t_id,
+                    "changes": diffs,
                     "alteracoes": diffs,
                 })
 
-    for k, base_f in base_forms.items():
+    for k, (r_id, t_id, base_f) in base_forms.items():
         if k not in curr_forms:
             deleted.append({
                 "key": k,
+                "race": r_id,
+                "tree": t_id,
+                "form_id": base_f["id"],
+                "form_name": base_f.get("nome", base_f["id"]),
                 "id": base_f["id"],
                 "nome": base_f.get("nome", base_f["id"]),
-                "arvore": base_f.get("arvore", base_f.get("grupo", "")),
+                "arvore": t_id,
             })
 
+    total_changes = len(added) + len(deleted) + len(modified)
     return {
+        # Modern EN keys (frontend renderDiffTable)
+        "total_added": len(added),
+        "total_deleted": len(deleted),
+        "total_modified": len(modified),
+        "total_changes": total_changes,
+        "added": added,
+        "deleted": deleted,
+        "modified": modified,
+        "modified_keys": modified_keys,
+        # Legacy PT keys (backward compatibility)
         "total_adicionadas": len(added),
         "total_removidas": len(deleted),
         "total_modificadas": len(modified),
-        "total_alteracoes": len(added) + len(deleted) + len(modified),
+        "total_alteracoes": total_changes,
         "adicionadas": added,
         "removidas": deleted,
         "modificadas": modified,

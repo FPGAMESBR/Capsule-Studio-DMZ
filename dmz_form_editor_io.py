@@ -923,7 +923,7 @@ def load_catalog_from_json(
 
 
 def _strip_internal_catalog_fields(catalog: dict[str, Any]) -> dict[str, Any]:
-    """Remove metadados internos de rastreamento de diff (`_dirty_fields`, `_groups_reordered`) antes de exportar."""
+    """Remove metadados internos de rastreamento de diff (`_dirty_fields`, `_groups_reordered`, `_force_full_sync`) antes de exportar."""
     cleaned = copy.deepcopy(catalog)
     cleaned["caminho_modpack"] = ""
     for r_obj in cleaned.get("racas", {}).values():
@@ -931,9 +931,11 @@ def _strip_internal_catalog_fields(catalog: dict[str, Any]) -> dict[str, Any]:
         for t_obj in r_obj.get("arvores_de_transformacao", {}).values():
             for f in t_obj.get("formas", []):
                 f.pop("_dirty_fields", None)
+                f.pop("_force_full_sync", None)
     for g_obj in cleaned.get("formas_universais_e_stack", {}).values():
         for f in g_obj.get("formas", []):
             f.pop("_dirty_fields", None)
+            f.pop("_force_full_sync", None)
     return cleaned
 
 
@@ -941,15 +943,23 @@ def save_catalog_to_json(
     catalog: dict[str, Any],
     json_paths: list[str],
     allowed_roots: list[str] | None = None,
+    export_format: str = "pt",
 ) -> list[str]:
-    """Persist catalog JSON to one or more whitelisted file paths."""
-    sanitized = _strip_internal_catalog_fields(catalog)
+    """Persist catalog JSON to one or more whitelisted file paths.
+    When `export_format` is `'en'` or `'capsule_studio_v2'`, serializes using the English `capsule_studio_v2` schema."""
+    fmt = str(export_format or "pt").strip().lower()
+    if fmt in ("en", "capsule_studio_v2"):
+        from dmz_form_editor_core import export_selective_package
+
+        payload_to_write: Any = export_selective_package(catalog, selection=None)
+    else:
+        payload_to_write = _strip_internal_catalog_fields(catalog)
     written: list[str] = []
     for path in json_paths:
         if not path or not str(path).strip():
             continue
         safe_path = validate_allowed_path(path, allowed_roots=allowed_roots)
-        atomic_save_json(safe_path, sanitized)
+        atomic_save_json(safe_path, payload_to_write)
         written.append(safe_path)
     return written
 
@@ -1039,7 +1049,16 @@ def _apply_entry_to_raw_form(
     """Atualização cirúrgica (diff-only): altera EXCLUSIVAMENTE os campos que realmente mudaram,
     preservando integralmente todas as propriedades originais da transformação no modpack."""
     out = copy.deepcopy(raw_form)
-    base_raw = entry.get("_raw_payload") if isinstance(entry.get("_raw_payload"), dict) and entry.get("_raw_payload") else raw_form
+    force_sync = bool(entry.get("_force_full_sync", False))
+    base_raw = (
+        raw_form
+        if force_sync
+        else (
+            entry.get("_raw_payload")
+            if isinstance(entry.get("_raw_payload"), dict) and entry.get("_raw_payload")
+            else raw_form
+        )
+    )
     base = _baseline_visual_and_stats(base_raw)
     dirty = set(str(x) for x in entry.get("_dirty_fields", []) if x)
 
@@ -1276,22 +1295,39 @@ def _apply_entry_to_raw_form(
                 out["lightningColor"] = new_r_col
 
         outline = vis.get("outline_shader")
-        if isinstance(outline, dict) and (
-            "visual.outline_shader" in dirty
-            or any(d.startswith("visual.outline_shader.") for d in dirty)
-        ):
-            cur_ol = dict(out.get("outlineShader") or {})
-            cur_ol["enabled"] = bool(outline.get("enabled", False))
-            cur_ol["primaryColor"] = _normalize_hex_str(outline.get("primaryColor")) or "#FFFFFF"
-            cur_ol["secondaryColor"] = _normalize_hex_str(outline.get("secondaryColor")) or "#FFFFFF"
-            cur_ol["outlineThickness"] = round(float(outline.get("outlineThickness", 1.0) or 1.0), 3)
-            if "fireIntensity" in outline:
-                cur_ol["fireIntensity"] = round(float(outline.get("fireIntensity", 0.0) or 0.0), 3)
-            if "colorMode" in outline:
-                cur_ol["colorMode"] = str(outline.get("colorMode") or "pulse")
-            if "bodyGlow" in outline:
-                cur_ol["bodyGlow"] = round(float(outline.get("bodyGlow", 0.0) or 0.0), 3)
-            out["outlineShader"] = cur_ol
+        if isinstance(outline, dict):
+            base_ol = base_raw.get("outlineShader") if isinstance(base_raw.get("outlineShader"), dict) else {}
+            new_ol_enabled = bool(outline.get("enabled", False))
+            old_ol_enabled = bool(base_ol.get("enabled", False))
+            new_ol_p = _normalize_hex_str(outline.get("primaryColor")) or "#FFFFFF"
+            old_ol_p = _normalize_hex_str(base_ol.get("primaryColor")) or "#FFFFFF"
+            new_ol_s = _normalize_hex_str(outline.get("secondaryColor")) or "#FFFFFF"
+            old_ol_s = _normalize_hex_str(base_ol.get("secondaryColor")) or "#FFFFFF"
+            new_ol_t = round(float(outline.get("outlineThickness", 1.0) or 1.0), 3)
+            old_ol_t = round(float(base_ol.get("outlineThickness", 1.0) or 1.0), 3)
+            ol_changed = (
+                force_sync
+                or "visual.outline_shader" in dirty
+                or any(d.startswith("visual.outline_shader.") for d in dirty)
+                or new_ol_enabled != old_ol_enabled
+                or (
+                    new_ol_enabled
+                    and (new_ol_p != old_ol_p or new_ol_s != old_ol_s or abs(new_ol_t - old_ol_t) > 1e-4)
+                )
+            )
+            if ol_changed:
+                cur_ol = dict(out.get("outlineShader") or {})
+                cur_ol["enabled"] = new_ol_enabled
+                cur_ol["primaryColor"] = new_ol_p
+                cur_ol["secondaryColor"] = new_ol_s
+                cur_ol["outlineThickness"] = new_ol_t
+                if "fireIntensity" in outline:
+                    cur_ol["fireIntensity"] = round(float(outline.get("fireIntensity", 0.0) or 0.0), 3)
+                if "colorMode" in outline:
+                    cur_ol["colorMode"] = str(outline.get("colorMode") or "pulse")
+                if "bodyGlow" in outline:
+                    cur_ol["bodyGlow"] = round(float(outline.get("bodyGlow", 0.0) or 0.0), 3)
+                out["outlineShader"] = cur_ol
 
         if isinstance(vis.get("aura_3d_style"), dict) and (
             "visual.aura_3d_style" in dirty
@@ -1410,22 +1446,110 @@ def _create_raw_form_scaffold(entry: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _build_new_race_character_scaffold(r_obj: dict[str, Any]) -> dict[str, Any]:
+    """Create a DragonMineZ 2.2.1-compatible `character.json` scaffold for a brand-new custom race."""
+    defs = r_obj.get("defaults") if isinstance(r_obj.get("defaults"), dict) else {}
+    ms = defs.get("default_model_scaling")
+    if not (isinstance(ms, (list, tuple)) and len(ms) >= 3):
+        ms = [0.9375, 0.9375, 0.9375]
+    return {
+        "configVersion": "2.2.1",
+        "hasGender": bool(defs.get("has_gender", True)),
+        "useVanillaSkin": bool(defs.get("use_vanilla_skin", False)),
+        "customModel": str(defs.get("custom_model") or "").strip(),
+        "isLayered": bool(defs.get("is_layered", not bool(defs.get("use_vanilla_skin", False)))),
+        "headBones": ["hair"],
+        "racialSkill": str(defs.get("racial_skill") or "").strip(),
+        "hasSaiyanTail": bool(defs.get("has_saiyan_tail", False)),
+        "auraType": str(defs.get("aura_type") or "kakarot").strip() or "kakarot",
+        "defaultModelScaling": [round(float(ms[i]), 4) for i in range(3)],
+        "defaultBodyType": int(defs.get("default_body_type", 0) or 0),
+        "defaultHairType": int(defs.get("default_hair_type", 0) or 0),
+        "defaultEyesType": int(defs.get("default_eyes_type", 0) or 0),
+        "defaultNoseType": int(defs.get("default_nose_type", 0) or 0),
+        "defaultMouthType": int(defs.get("default_mouth_type", 0) or 0),
+        "defaultTattooType": int(defs.get("default_tattoo_type", 0) or 0),
+        "defaultBodyColor": _normalize_hex_str(defs.get("default_body_color")) or "#FFE0BD",
+        "defaultBodyColor2": _normalize_hex_str(defs.get("default_body_color_2")) or "#D4A373",
+        "defaultBodyColor3": _normalize_hex_str(defs.get("default_body_color_3")) or "#C68642",
+        "defaultHairColor": _normalize_hex_str(defs.get("default_hair_color")) or "#1A1A2E",
+        "defaultEye1Color": _normalize_hex_str(defs.get("default_eye_1_color")) or "#00E5FF",
+        "defaultEye2Color": _normalize_hex_str(defs.get("default_eye_2_color")) or "#00E5FF",
+        "defaultAuraColor": _normalize_hex_str(defs.get("default_aura_color")) or "#38BDF8",
+        "formSkillsCosts": {},
+    }
+
+
+def _build_new_race_stats_scaffold(r_obj: dict[str, Any]) -> dict[str, Any]:
+    """Create a DragonMineZ 2.2.1-compatible `stats.json` scaffold for a brand-new custom race."""
+    st = r_obj.get("stats") if isinstance(r_obj.get("stats"), dict) else {}
+    race_cls = st.get("classes", {}).get("race") if isinstance(st.get("classes"), dict) else st
+    if not isinstance(race_cls, dict):
+        race_cls = {}
+    base_stats = race_cls.get("baseStats") if isinstance(race_cls.get("baseStats"), dict) else {
+        "STR": 5, "SKP": 3, "RES": 2, "VIT": 1, "PWR": 1, "ENE": 1,
+    }
+    stat_scaling = race_cls.get("statScaling") if isinstance(race_cls.get("statScaling"), dict) else {
+        "STR_scaling": 0.65,
+        "SKP_scaling": 0.9,
+        "STM_scaling": 1.1,
+        "DEF_scaling": 0.6,
+        "DEF_scaling_max": 1.2,
+        "VIT_scaling": 0.95,
+        "VIT_scaling_max": 3.8,
+        "PWR_scaling": 0.6,
+        "ENE_scaling": 1.0,
+    }
+    return {
+        "configVersion": "2.2.1",
+        "classes": {
+            "race": {
+                "baseStats": copy.deepcopy(base_stats),
+                "statScaling": copy.deepcopy(stat_scaling),
+                "baseHp5": float(race_cls.get("baseHp5", 1.25)),
+                "hp5VitScaling": float(race_cls.get("hp5VitScaling", 0.04)),
+                "baseEp5": float(race_cls.get("baseEp5", 4.75)),
+                "ep5EneScaling": float(race_cls.get("ep5EneScaling", 0.095)),
+                "baseSp5": float(race_cls.get("baseSp5", 11.75)),
+                "sp5StmScaling": float(race_cls.get("sp5StmScaling", 0.11)),
+                "tpCostMultiplier": float(race_cls.get("tpCostMultiplier", 1.0)),
+                "tpGainMultiplier": float(race_cls.get("tpGainMultiplier", 1.0)),
+                "passive": copy.deepcopy(race_cls.get("passive")) if isinstance(race_cls.get("passive"), dict) else {
+                    "enabled": True,
+                    "values": {},
+                },
+            }
+        },
+    }
+
+
 def _sync_race_files(
     safe_dmz: str,
     r_key: str,
     r_obj: dict[str, Any],
 ) -> int:
-    race_dir = os.path.join(safe_dmz, "races", r_key)
-    if not os.path.isdir(race_dir):
-        return 0
-
+    race_dir = validate_allowed_path(
+        os.path.join(safe_dmz, "races", r_key), allowed_roots=[safe_dmz]
+    )
     updated = 0
+    is_new_race_dir = not os.path.isdir(race_dir)
+    if is_new_race_dir:
+        os.makedirs(os.path.join(race_dir, "forms"), exist_ok=True)
+
     char_path = os.path.join(race_dir, "character.json")
+    stats_path = os.path.join(race_dir, "stats.json")
     char_doc: dict[str, Any] | None = None
+    char_modified = False
     if os.path.isfile(char_path):
         with open(char_path, "r", encoding="utf-8") as fh:
             char_doc = json.load(fh)
-    char_modified = False
+    else:
+        char_doc = _build_new_race_character_scaffold(r_obj)
+        char_modified = True
+
+    if not os.path.isfile(stats_path):
+        atomic_save_json(stats_path, _build_new_race_stats_scaffold(r_obj))
+        updated += 1
 
     for t_key, t_obj in r_obj.get("arvores_de_transformacao", {}).items():
         fname = t_obj.get("arquivo") or f"{t_key}.json"

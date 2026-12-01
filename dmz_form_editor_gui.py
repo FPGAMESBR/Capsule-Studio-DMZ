@@ -44,10 +44,12 @@ from dmz_form_editor_core import (  # noqa: E402
     apply_batch_scale,
     apply_form_update,
     auto_scale_tree,
+    classify_catalog_forms_against_modpack,
     clear_staging_dock,
     compute_drain_rates_and_autonomy,
     compute_state_diff,
     compute_stats_and_bars,
+    create_race,
     default_allowed_roots,
     delete_form,
     detect_environment_paths,
@@ -96,9 +98,42 @@ _APP_DIR = (
     else _PROJECT_ROOT
 )
 ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
+APP_VERSION = "2.4.1"
+GITHUB_REPO = "FPGAMESBR/Capsule-Studio-DMZ"
 DEFAULT_SETTINGS_PATH = os.path.join(
     _APP_DIR, "capsule_studio_settings.json"
 )
+
+
+def _parse_semver(tag: str) -> tuple[int, ...]:
+    cleaned = str(tag or "").strip().lstrip("vV")
+    nums: list[int] = []
+    for part in cleaned.split("."):
+        digits = "".join(ch for ch in part if ch.isdigit())
+        if digits:
+            nums.append(int(digits))
+        else:
+            break
+    return tuple(nums) if nums else (0,)
+
+
+def _detect_json_format(path_or_data: Any) -> str:
+    """Return `'en'` for `capsule_studio_v2` English schema, else `'pt'`."""
+    data = path_or_data
+    if isinstance(path_or_data, str):
+        if not path_or_data or not os.path.isfile(path_or_data):
+            return "pt"
+        try:
+            with open(path_or_data, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+        except Exception:
+            return "pt"
+    if isinstance(data, dict):
+        if data.get("format") == "capsule_studio_v2" or (
+            ("races" in data or "universal_forms" in data) and "racas" not in data
+        ):
+            return "en"
+    return "pt"
 LEGACY_SETTINGS_PATH = os.path.join(
     _APP_DIR, "dmz_editor_settings.json"
 )
@@ -305,6 +340,8 @@ class EditorController:
         self._dirty = False
         self._source = "unconfigured"
         self._language = "en"
+        self._desktop_json_format = _detect_json_format(self._desktop_json_path)
+        self._update_cache: dict[str, Any] | None = None
         if self._settings_path:
             try:
                 saved_lang = load_editor_settings(self._settings_path).get("language", "en")
@@ -327,22 +364,47 @@ class EditorController:
                 self._allowed_roots = [*self._allowed_roots, candidate]
 
     def _initial_load(self) -> dict[str, Any]:
-        for jpath in (self._desktop_json_path, self._instance_json_path):
-            if jpath and os.path.isfile(jpath):
-                try:
-                    loaded = load_catalog_from_json(jpath, allowed_roots=self._allowed_roots)
-                    if loaded and loaded.get("racas"):
-                        self._source = "json"
-                        return loaded
-                except Exception:
-                    pass
+        # 1. Explicit user-linked working JSON takes priority if present.
+        if self._desktop_json_path and os.path.isfile(self._desktop_json_path):
+            try:
+                loaded = load_catalog_from_json(
+                    self._desktop_json_path, allowed_roots=self._allowed_roots
+                )
+                if loaded and loaded.get("racas"):
+                    self._source = "json"
+                    self._desktop_json_format = _detect_json_format(self._desktop_json_path)
+                    return loaded
+            except Exception:
+                pass
+        # 2. Live modpack directory ALWAYS takes priority over the internal
+        #    `todas_as_transformacoes.json` cache so external modpack updates are never masked.
         if self._dmz_config_dir and os.path.isdir(self._dmz_config_dir):
             self._source = "modpack"
             return load_catalog_from_modpack(
                 self._dmz_config_dir, allowed_roots=self._allowed_roots
             )
+        # 3. Fallback to instance JSON only when modpack directory is unavailable.
+        if self._instance_json_path and os.path.isfile(self._instance_json_path):
+            try:
+                loaded = load_catalog_from_json(
+                    self._instance_json_path, allowed_roots=self._allowed_roots
+                )
+                if loaded and loaded.get("racas"):
+                    self._source = "json"
+                    return loaded
+            except Exception:
+                pass
         self._source = "unconfigured"
         return _empty_catalog()
+
+    def _compute_modified_form_keys_unlocked(self) -> list[str]:
+        if not self._dirty:
+            return []
+        try:
+            diff = compute_state_diff(self._baseline_catalog, self._catalog)
+            return list(diff.get("modified_keys") or [])
+        except Exception:
+            return []
 
     def _build_state_unlocked(
         self, extra: dict[str, Any] | None = None
@@ -354,15 +416,18 @@ class EditorController:
         )
         base: dict[str, Any] = {
             "ok": True,
+            "app_version": APP_VERSION,
             "catalog": self._catalog,
             "staging_dock": list(self._staging_dock),
             "source": self._source,
-            "needs_setup": not modpack_ok and not json_ok,
+            "needs_setup": not modpack_ok and not json_ok and not bool((self._catalog or {}).get("racas")),
             "dirty": self._dirty,
+            "modified_form_keys": self._compute_modified_form_keys_unlocked(),
             "can_undo": len(self._undo_stack) > 0,
             "can_redo": len(self._redo_stack) > 0,
             "modpack_available": modpack_ok,
             "desktop_json": self._desktop_json_path,
+            "desktop_json_format": self._desktop_json_format,
             "instance_json": self._instance_json_path,
             "dmz_config_dir": self._dmz_config_dir,
             "default_dmz_config_dir": DEFAULT_DMZ_CONFIG_DIR,
@@ -543,6 +608,59 @@ class EditorController:
             addons = scan_dmz_addons(inst_dir)
             return {"ok": True, "res": res, "addons": addons}
 
+    def preview_connect_modpack(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Inspect a target modpack folder before connecting so UI can offer
+        staging options (`diff_only` vs `all` vs `discard`) if the user already has imported/edited forms."""
+        raw_dmz = str(payload.get("dmz_config_dir") or "").strip()
+        if not raw_dmz:
+            return {"ok": True, "needs_prompt": False}
+        resolved_dmz = resolve_modpack_config_dir(raw_dmz)
+        with self._lock:
+            if self._strict_roots:
+                validate_allowed_path(resolved_dmz, allowed_roots=self._allowed_roots)
+            else:
+                self._authorize_modpack_root(resolved_dmz)
+            mp_catalog = load_catalog_from_modpack(
+                resolved_dmz, allowed_roots=self._allowed_roots
+            )
+            has_working = bool(
+                (self._catalog or {}).get("racas")
+                or (self._catalog or {}).get("formas_universais_e_stack")
+            )
+            is_changing_or_from_json = (
+                self._source == "json"
+                or self._dirty
+                or (not self._dmz_config_dir and has_working)
+                or (
+                    bool(self._dmz_config_dir)
+                    and os.path.normcase(os.path.realpath(self._dmz_config_dir))
+                    != os.path.normcase(os.path.realpath(resolved_dmz))
+                    and self._dirty
+                )
+            )
+            if not has_working or not is_changing_or_from_json:
+                return {
+                    "ok": True,
+                    "resolved_dmz": resolved_dmz,
+                    "needs_prompt": False,
+                    "total_imported": 0,
+                    "total_diff": 0,
+                    "total_new": 0,
+                    "total_modified": 0,
+                    "total_identical": 0,
+                }
+            cls = classify_catalog_forms_against_modpack(self._catalog, mp_catalog)
+            return {
+                "ok": True,
+                "resolved_dmz": resolved_dmz,
+                "needs_prompt": cls["total_imported"] > 0,
+                "total_imported": cls["total_imported"],
+                "total_diff": cls["total_diff"],
+                "total_new": cls["total_new"],
+                "total_modified": cls["total_modified"],
+                "total_identical": cls["total_identical"],
+            }
+
     def update_paths(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
             raise ValueError("Payload de configuração inválido.")
@@ -551,9 +669,11 @@ class EditorController:
             with self._lock:
                 self._dmz_config_dir = ""
                 self._desktop_json_path = ""
+                self._desktop_json_format = "pt"
                 self._instance_json_path = ""
                 self._source = "unconfigured"
                 self._catalog = _empty_catalog()
+                self._baseline_catalog = copy.deepcopy(self._catalog)
                 self._dirty = False
                 if self._settings_path:
                     save_editor_settings(
@@ -562,16 +682,40 @@ class EditorController:
                     )
                 return self._build_state_unlocked()
 
+        unlink_json = bool(payload.get("unlink_json", False))
+        stage_mode = str(payload.get("stage_mode") or "none").strip().lower()
         raw_dmz = (
             DEFAULT_DMZ_CONFIG_DIR
             if payload.get("reset_default")
-            else str(payload.get("dmz_config_dir") or "").strip()
+            else str(
+                payload.get("dmz_config_dir")
+                if "dmz_config_dir" in payload
+                else (self._dmz_config_dir if unlink_json else "")
+            ).strip()
         )
-        raw_json = str(
-            payload.get("desktop_json_path")
-            if "desktop_json_path" in payload
-            else self._desktop_json_path
-        ).strip()
+        raw_json = (
+            ""
+            if unlink_json
+            else str(
+                payload.get("desktop_json_path")
+                if "desktop_json_path" in payload
+                else self._desktop_json_path
+            ).strip()
+        )
+
+        if unlink_json and not raw_dmz:
+            with self._lock:
+                self._desktop_json_path = ""
+                self._desktop_json_format = "pt"
+                if self._settings_path:
+                    save_editor_settings(
+                        self._settings_path,
+                        {
+                            "dmz_config_dir": self._dmz_config_dir,
+                            "desktop_json_path": "",
+                        },
+                    )
+                return self._build_state_unlocked()
 
         if not raw_dmz and not raw_json:
             raise ValueError(
@@ -579,6 +723,7 @@ class EditorController:
             )
 
         with self._lock:
+            staged_from_import = 0
             if raw_dmz:
                 resolved_dmz = resolve_modpack_config_dir(raw_dmz)
                 if self._strict_roots:
@@ -599,24 +744,36 @@ class EditorController:
                         if json_dir and json_dir not in self._allowed_roots:
                             self._allowed_roots = [*self._allowed_roots, json_dir]
 
-                if new_desktop_json and os.path.isfile(new_desktop_json):
-                    fresh_catalog = load_catalog_from_json(
-                        new_desktop_json, allowed_roots=self._allowed_roots
+                # Always load the live modpack cleanly onto the main table
+                fresh_catalog = load_catalog_from_modpack(
+                    resolved_dmz, allowed_roots=self._allowed_roots
+                )
+
+                # Move previously imported/edited catalog forms into Staging Dock per user's choice
+                if stage_mode in ("diff_only", "all") and (
+                    (self._catalog or {}).get("racas")
+                    or (self._catalog or {}).get("formas_universais_e_stack")
+                ):
+                    cls = classify_catalog_forms_against_modpack(
+                        self._catalog, fresh_catalog
                     )
-                    self._source = "json"
-                else:
-                    fresh_catalog = load_catalog_from_modpack(
-                        resolved_dmz, allowed_roots=self._allowed_roots
+                    to_stage = (
+                        cls["diff_forms"] if stage_mode == "diff_only" else cls["all_forms"]
                     )
-                    self._source = "modpack"
+                    if to_stage:
+                        self._staging_dock = [*self._staging_dock, *to_stage]
+                        staged_from_import = len(to_stage)
+
                 self._push_undo_unlocked()
                 self._dmz_config_dir = resolved_dmz
                 self._desktop_json_path = new_desktop_json
+                self._desktop_json_format = _detect_json_format(new_desktop_json) if new_desktop_json else "pt"
                 self._instance_json_path = os.path.join(
                     resolved_dmz, "todas_as_transformacoes.json"
                 )
                 self._catalog = fresh_catalog
                 self._baseline_catalog = copy.deepcopy(fresh_catalog)
+                self._source = "modpack"
                 self._dirty = False
             else:
                 expanded_json = os.path.realpath(
@@ -642,6 +799,7 @@ class EditorController:
                 self._dmz_config_dir = ""
                 self._instance_json_path = ""
                 self._desktop_json_path = expanded_json
+                self._desktop_json_format = _detect_json_format(expanded_json)
                 self._catalog = fresh_catalog
                 self._baseline_catalog = copy.deepcopy(fresh_catalog)
                 self._source = "json"
@@ -655,7 +813,9 @@ class EditorController:
                         "desktop_json_path": self._desktop_json_path,
                     },
                 )
-            return self._build_state_unlocked()
+            return self._build_state_unlocked(
+                {"staged_from_import_count": staged_from_import}
+            )
 
     def browse_folder(self) -> dict[str, Any]:
         start_dir = (
@@ -972,15 +1132,106 @@ class EditorController:
             targets.append(desktop_path)
         return targets
 
-    def save_json_only(self) -> dict[str, Any]:
+    def save_json_only(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        opts = payload if isinstance(payload, dict) else {}
+        save_dialog = bool(opts.get("save_dialog", False))
+        save_as = bool(opts.get("save_as", False))
+        explicit_path = str(opts.get("save_path") or "").strip()
+
+        need_dialog = save_as or (
+            save_dialog and not explicit_path and not (self._desktop_json_path and self._desktop_json_path.strip())
+        )
+        if need_dialog:
+            dlg_res = self.browse_save_json_file(default_filename="capsule_studio_catalog.json")
+            if dlg_res.get("dialog_available", False):
+                if dlg_res.get("cancelled") or not dlg_res.get("path"):
+                    return {"ok": True, "cancelled": True, "json_salvos": []}
+                explicit_path = str(dlg_res["path"]).strip()
+
         with self._lock:
-            saved = save_catalog_to_json(
-                self._catalog,
-                self._target_json_paths(),
-                allowed_roots=self._allowed_roots,
-            )
+            if explicit_path:
+                if not explicit_path.lower().endswith(".json"):
+                    explicit_path = f"{explicit_path}.json"
+                if not self._strict_roots:
+                    d_dir = os.path.dirname(os.path.realpath(explicit_path))
+                    if d_dir and d_dir not in self._allowed_roots:
+                        self._allowed_roots = [*self._allowed_roots, d_dir]
+                self._desktop_json_path = explicit_path
+                if self._settings_path:
+                    save_editor_settings(
+                        self._settings_path,
+                        {
+                            "dmz_config_dir": self._dmz_config_dir,
+                            "desktop_json_path": self._desktop_json_path,
+                        },
+                    )
+
+            if self._desktop_json_path and self._desktop_json_path.strip():
+                saved = save_catalog_to_json(
+                    self._catalog,
+                    [self._desktop_json_path],
+                    allowed_roots=self._allowed_roots,
+                    export_format=self._desktop_json_format,
+                )
+            else:
+                saved = save_catalog_to_json(
+                    self._catalog,
+                    self._target_json_paths(),
+                    allowed_roots=self._allowed_roots,
+                )
+
+            if self._source == "json" or not self._dmz_config_dir:
+                self._baseline_catalog = copy.deepcopy(self._catalog)
             self._dirty = False
-            return self._build_state_unlocked({"json_salvos": saved})
+            return self._build_state_unlocked({"cancelled": False, "json_salvos": saved})
+
+    def _clear_catalog_dirty_flags_unlocked(self) -> None:
+        if not isinstance(self._catalog, dict):
+            return
+        for r_obj in (self._catalog.get("racas") or {}).values():
+            r_obj.pop("_groups_reordered", None)
+            for t_obj in (r_obj.get("arvores_de_transformacao") or {}).values():
+                for f in (t_obj.get("formas") or []):
+                    f.pop("_dirty_fields", None)
+                    f.pop("_force_full_sync", None)
+        for g_obj in (self._catalog.get("formas_universais_e_stack") or {}).values():
+            for f in (g_obj.get("formas") or []):
+                f.pop("_dirty_fields", None)
+                f.pop("_force_full_sync", None)
+
+    def _sync_raw_payloads_from_modpack_unlocked(self) -> None:
+        """Refresh `_raw_payload` snapshots in memory from the freshly written modpack
+        while preserving UI flags such as `origem_custom`."""
+        if not (self._dmz_config_dir and os.path.isdir(self._dmz_config_dir)):
+            return
+        try:
+            disk_cat = load_catalog_from_modpack(
+                self._dmz_config_dir, allowed_roots=self._allowed_roots
+            )
+            disk_raw: dict[tuple[str, str, str], dict[str, Any]] = {}
+            for r_id, r_obj in (disk_cat.get("racas") or {}).items():
+                for t_id, t_obj in (r_obj.get("arvores_de_transformacao") or {}).items():
+                    for f in (t_obj.get("formas") or []):
+                        if isinstance(f.get("_raw_payload"), dict):
+                            disk_raw[(r_id, t_id, str(f.get("id") or ""))] = f["_raw_payload"]
+            for g_id, g_obj in (disk_cat.get("formas_universais_e_stack") or {}).items():
+                for f in (g_obj.get("formas") or []):
+                    if isinstance(f.get("_raw_payload"), dict):
+                        disk_raw[("universal", g_id, str(f.get("id") or ""))] = f["_raw_payload"]
+
+            for r_id, r_obj in (self._catalog.get("racas") or {}).items():
+                for t_id, t_obj in (r_obj.get("arvores_de_transformacao") or {}).items():
+                    for f in (t_obj.get("formas") or []):
+                        key = (r_id, t_id, str(f.get("id") or ""))
+                        if key in disk_raw:
+                            f["_raw_payload"] = copy.deepcopy(disk_raw[key])
+            for g_id, g_obj in (self._catalog.get("formas_universais_e_stack") or {}).items():
+                for f in (g_obj.get("formas") or []):
+                    key = ("universal", g_id, str(f.get("id") or ""))
+                    if key in disk_raw:
+                        f["_raw_payload"] = copy.deepcopy(disk_raw[key])
+        except Exception:
+            pass
 
     def apply_to_modpack_and_json(self) -> dict[str, Any]:
         with self._lock:
@@ -991,30 +1242,32 @@ class EditorController:
                 create_backup=True,
             )
 
-            # Auto-sync to companion modpack folders (Client, Server, CurseForge) if detected
-            if not self._strict_roots:
-                detected_packs = self.detect_known_locations().get("detected_modpacks", [])
-                companion_dirs = [
-                    cdir for cdir in detected_packs
-                    if os.path.isdir(cdir) and self._dmz_config_dir and os.path.realpath(cdir) != os.path.realpath(self._dmz_config_dir)
-                ]
-                for cdir in companion_dirs:
-                    try:
-                        c_roots = [*self._allowed_roots, cdir, os.path.realpath(cdir)]
-                        apply_catalog_to_modpack(
+            # Never auto-overwrite other detected modpack instances (`companion_dirs`).
+            # Only persist configured working JSON targets if explicitly set.
+            saved: list[str] = []
+            if self._desktop_json_path and self._desktop_json_path.strip():
+                saved.extend(
+                    save_catalog_to_json(
+                        self._catalog,
+                        [self._desktop_json_path],
+                        allowed_roots=self._allowed_roots,
+                        export_format=self._desktop_json_format,
+                    )
+                )
+            if self._instance_json_path and self._instance_json_path.strip():
+                inst_parent = os.path.dirname(self._instance_json_path)
+                if inst_parent and os.path.isdir(inst_parent):
+                    saved.extend(
+                        save_catalog_to_json(
                             self._catalog,
-                            cdir,
-                            allowed_roots=c_roots,
-                            create_backup=False,
+                            [self._instance_json_path],
+                            allowed_roots=self._allowed_roots,
                         )
-                    except Exception:
-                        pass
+                    )
 
-            saved = save_catalog_to_json(
-                self._catalog,
-                self._target_json_paths(),
-                allowed_roots=self._allowed_roots,
-            )
+            self._clear_catalog_dirty_flags_unlocked()
+            self._sync_raw_payloads_from_modpack_unlocked()
+            self._baseline_catalog = copy.deepcopy(self._catalog)
             self._dirty = False
             return self._build_state_unlocked(
                 {
@@ -1046,10 +1299,44 @@ class EditorController:
             data = self._extract_raw_import_data(payload)
             return analyze_import_payload(self._catalog, data)
 
+    def browse_and_read_import_json(self) -> dict[str, Any]:
+        """Open native file dialog to pick a .json file, preserving its full disk path
+        so Save JSON can write back to the imported file."""
+        dlg = self.browse_json_file()
+        chosen = str(dlg.get("path") or "").strip()
+        if not chosen:
+            return {"ok": True, "cancelled": True}
+        if not os.path.isfile(chosen):
+            raise ValueError(f"File not found: {chosen}")
+        with self._lock:
+            if self._strict_roots:
+                validate_allowed_path(chosen, allowed_roots=self._allowed_roots)
+            else:
+                jdir = os.path.dirname(os.path.realpath(chosen))
+                if jdir and jdir not in self._allowed_roots:
+                    self._allowed_roots = [*self._allowed_roots, jdir]
+            with open(chosen, "r", encoding="utf-8-sig") as fh:
+                raw_text = fh.read()
+            parsed = json.loads(raw_text)
+            analysis = analyze_import_payload(self._catalog, parsed)
+            fmt = _detect_json_format(parsed)
+        return {
+            "ok": True,
+            "cancelled": False,
+            "path": chosen,
+            "filename": os.path.basename(chosen),
+            "raw_text": raw_text,
+            "format": fmt,
+            "analysis": analysis,
+        }
+
     def execute_smart_import(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             data = self._extract_raw_import_data(payload)
             options = payload.get("options") if isinstance(payload.get("options"), dict) else payload
+            source_path = str(payload.get("source_path") or options.get("source_path") or "").strip()
+            link_source_json = bool(payload.get("link_source_json", options.get("link_source_json", False)))
+
             new_catalog, new_dock, summary = execute_smart_import(
                 self._catalog,
                 self._staging_dock,
@@ -1067,7 +1354,24 @@ class EditorController:
             if changed_catalog:
                 self._push_undo_unlocked()
                 self._catalog = new_catalog
+                if not self._dmz_config_dir:
+                    self._source = "json"
                 self._dirty = True
+            if source_path and link_source_json and os.path.isfile(source_path):
+                if not self._strict_roots:
+                    jdir = os.path.dirname(os.path.realpath(source_path))
+                    if jdir and jdir not in self._allowed_roots:
+                        self._allowed_roots = [*self._allowed_roots, jdir]
+                self._desktop_json_path = source_path
+                self._desktop_json_format = _detect_json_format(data)
+                if self._settings_path:
+                    save_editor_settings(
+                        self._settings_path,
+                        {
+                            "dmz_config_dir": self._dmz_config_dir,
+                            "desktop_json_path": self._desktop_json_path,
+                        },
+                    )
             self._staging_dock = new_dock
             return self._build_state_unlocked(
                 {
@@ -1112,6 +1416,7 @@ class EditorController:
                 except (ValueError, TypeError):
                     target_index = None
             conflict_strategy = str(payload.get("conflict_strategy") or payload.get("collision_policy", "replace"))
+            target_form_id = str(payload.get("target_form_id") or "").strip()
             new_catalog, new_dock, allocated = allocate_from_staging(
                 self._catalog,
                 self._staging_dock,
@@ -1123,6 +1428,7 @@ class EditorController:
                 merge_sections=merge_sections,
                 new_race_name=new_race_name,
                 tree_filename=tree_filename,
+                target_form_id=target_form_id,
             )
             self._push_undo_unlocked()
             self._catalog = new_catalog
@@ -1350,23 +1656,119 @@ class EditorController:
 
     def duplicate_form(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
-            race = payload.get("race")
-            tree = payload.get("tree")
-            form_id = payload.get("form_id")
-            new_id = payload.get("new_id")
-            new_name = payload.get("new_name")
+            race = str(payload.get("race") or payload.get("race_id") or "")
+            tree = str(payload.get("tree") or payload.get("tree_id") or "")
+            form_id = str(payload.get("form_id") or "")
+            new_id = str(payload.get("new_id") or "")
+            new_name = str(payload.get("new_name") or "")
+            custom_model = str(payload.get("custom_model") or "")
+            raw_level = payload.get("new_level")
+            new_level = int(raw_level) if raw_level is not None and str(raw_level).strip() != "" else None
+            before_ids: set[str] = set()
+            is_univ = race in ("universal", "formas_universais_e_stack")
+            src_container = (
+                (self._catalog.get("formas_universais_e_stack") or {}).get(tree, {})
+                if is_univ
+                else (self._catalog.get("racas") or {}).get(race, {}).get("arvores_de_transformacao", {}).get(tree, {})
+            )
+            before_ids = {str(f.get("id") or "") for f in src_container.get("formas", [])}
+
             new_catalog = duplicate_form(
                 self._catalog,
-                race=race,
-                tree=tree,
+                race_id=race,
+                tree_id=tree,
                 form_id=form_id,
                 new_id=new_id,
                 new_name=new_name,
+                custom_model=custom_model,
+                new_level=new_level,
+            )
+            dst_container = (
+                (new_catalog.get("formas_universais_e_stack") or {}).get(tree, {})
+                if is_univ
+                else (new_catalog.get("racas") or {}).get(race, {}).get("arvores_de_transformacao", {}).get(tree, {})
+            )
+            created_id = next(
+                (str(f.get("id") or "") for f in dst_container.get("formas", []) if str(f.get("id") or "") not in before_ids),
+                new_id or f"{form_id}_clone",
             )
             self._push_undo_unlocked()
             self._catalog = new_catalog
             self._dirty = True
-            return self._build_state_unlocked()
+            return self._build_state_unlocked({"created_form_id": created_id})
+
+    def create_race(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            before_races = set((self._catalog.get("racas") or {}).keys())
+            new_catalog = create_race(self._catalog, payload)
+            created_id = next(
+                (k for k in (new_catalog.get("racas") or {}).keys() if k not in before_races),
+                str(payload.get("id") or "").strip().lower(),
+            )
+            self._push_undo_unlocked()
+            self._catalog = new_catalog
+            self._dirty = True
+            return self._build_state_unlocked({"created_race_id": created_id})
+
+    def check_github_update(self, force: bool = False) -> dict[str, Any]:
+        """Query GitHub latest release with a short 3s timeout; always fails silently if offline."""
+        with self._lock:
+            if self._update_cache is not None and not force:
+                return dict(self._update_cache)
+
+        import urllib.request
+
+        api_url = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+        fallback_url = f"https://github.com/{GITHUB_REPO}/releases"
+        try:
+            req = urllib.request.Request(
+                api_url,
+                headers={
+                    "Accept": "application/vnd.github+json",
+                    "User-Agent": f"Capsule-Studio/{APP_VERSION}",
+                },
+            )
+            with urllib.request.urlopen(req, timeout=3.0) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            latest_tag = str(data.get("tag_name") or "").strip()
+            latest_ver = latest_tag.lstrip("vV")
+            update_avail = bool(latest_ver) and (_parse_semver(latest_ver) > _parse_semver(APP_VERSION))
+            result = {
+                "ok": True,
+                "offline": False,
+                "current_version": APP_VERSION,
+                "latest_version": latest_ver or APP_VERSION,
+                "latest_tag": latest_tag or f"v{APP_VERSION}",
+                "update_available": update_avail,
+                "release_name": str(data.get("name") or latest_tag or ""),
+                "release_notes": str(data.get("body") or "")[:1500],
+                "release_url": str(data.get("html_url") or fallback_url),
+                "published_at": str(data.get("published_at") or ""),
+            }
+        except Exception:
+            result = {
+                "ok": True,
+                "offline": True,
+                "current_version": APP_VERSION,
+                "latest_version": APP_VERSION,
+                "latest_tag": f"v{APP_VERSION}",
+                "update_available": False,
+                "release_name": "",
+                "release_notes": "",
+                "release_url": fallback_url,
+                "published_at": "",
+            }
+        with self._lock:
+            self._update_cache = dict(result)
+        return result
+
+    def open_release_url(self, payload: dict[str, Any]) -> dict[str, Any]:
+        url = str(payload.get("url") or f"https://github.com/{GITHUB_REPO}/releases").strip()
+        allowed_prefix = f"https://github.com/{GITHUB_REPO}"
+        if not url.startswith(allowed_prefix):
+            raise ValueError("URL externa não autorizada.")
+        webbrowser.open(url)
+        return {"ok": True, "opened": url}
 
     def auto_scale_tree(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -1624,6 +2026,11 @@ def create_http_server(
                 self._send_json(200, {"ok": True, "staging_dock": controller.get_staging_dock()})
                 return
 
+            if path == "/api/check-update":
+                force = "force=1" in self.path
+                self._send_json(200, controller.check_github_update(force=force))
+                return
+
             if path == "/api/diff":
                 self._send_json(200, controller.get_diff())
                 return
@@ -1699,10 +2106,14 @@ def create_http_server(
                     self._send_json(200, controller.save_passives_state(body))
                 elif path == "/api/race/racial-skill":
                     self._send_json(200, controller.set_race_racial_skill(body))
+                elif path == "/api/race/create":
+                    self._send_json(200, controller.create_race(body))
                 elif path == "/api/form/duplicate":
                     self._send_json(200, controller.duplicate_form(body))
                 elif path == "/api/form/auto-scale":
                     self._send_json(200, controller.auto_scale_tree(body))
+                elif path == "/api/import/browse-and-read":
+                    self._send_json(200, controller.browse_and_read_import_json())
                 elif path == "/api/import/analyze":
                     self._send_json(200, controller.analyze_import(body))
                 elif path == "/api/import/execute":
@@ -1745,6 +2156,8 @@ def create_http_server(
                 elif path == "/api/reload":
                     src = str(body.get("source", "modpack"))
                     self._send_json(200, controller.reload_catalog(src))
+                elif path == "/api/settings/preview-connect":
+                    self._send_json(200, controller.preview_connect_modpack(body))
                 elif path == "/api/settings":
                     self._send_json(200, controller.update_paths(body))
                 elif path == "/api/detect-locations":
@@ -1754,9 +2167,11 @@ def create_http_server(
                 elif path == "/api/browse-json":
                     self._send_json(200, controller.browse_json_file())
                 elif path == "/api/save-json":
-                    self._send_json(200, controller.save_json_only())
+                    self._send_json(200, controller.save_json_only(body))
                 elif path == "/api/apply-modpack":
                     self._send_json(200, controller.apply_to_modpack_and_json())
+                elif path == "/api/open-url":
+                    self._send_json(200, controller.open_release_url(body))
                 else:
                     self._send_json(404, {"ok": False, "error": "Endpoint inexistente."})
             except (ValueError, KeyError, SecurityPathError, json.JSONDecodeError) as exc:
