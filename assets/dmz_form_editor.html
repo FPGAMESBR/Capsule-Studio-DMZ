@@ -16,7 +16,10 @@
       <div class="brand-row-compact">
         <img src="/assets/capsule_logo.png" class="brand-logo-img" alt="Capsule Studio Logo" />
         <div class="brand-title">
-          <h1 data-i18n="app_title">Capsule Studio</h1>
+          <div class="brand-title-line">
+            <h1 data-i18n="app_title">Capsule Studio</h1>
+            <button id="btnUpdateBadge" type="button" class="update-pill" title="Check GitHub for Capsule Studio updates">v2.4.1</button>
+          </div>
           <div class="brand-meta">
             <span id="statusSourcePill" class="status-pill modpack">Loading...</span>
             <span id="statusCounts">0 races · 0 forms</span>
@@ -94,7 +97,10 @@
           <button id="btnChooseFolderSidebar" data-alias="chooseConfigQuickBtn" class="btn btn-xs btn-cyan" data-i18n="btn_choose_folder" title="Choose modpack folder">Choose Folder</button>
         </div>
         <div class="field-group" style="margin-bottom:4px;">
-          <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700;" data-i18n="race_scope_label">Race:</label>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:2px;">
+            <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700; margin:0;" data-i18n="race_scope_label">Race:</label>
+            <button id="btnOpenNewRace" type="button" class="btn btn-xs btn-emerald-outline" data-i18n="btn_new_race" title="Create a new custom playable race (DMZ 2.2.1)">+ Race</button>
+          </div>
           <select id="raceSelectDropdown" class="select-field">
             <!-- Populated 100% dynamically from scanned race directories -->
           </select>
@@ -218,17 +224,24 @@
           </div>
         </div>
 
-        <!-- Faixa Compacta de Maestria & Stack -->
+        <!-- Faixa Compacta de Maestria & Stack (Modern Switch + Stack Picker Modal) -->
         <div class="drain-simulator-bar">
           <div class="sim-mastery-box">
             <span class="text-xs text-muted" data-i18n="lbl_sim_mastery">Maestria:</span>
             <input id="simMasterySlider" type="range" min="0" max="100" step="5" value="0" style="width:76px; accent-color:#38BDF8;" />
             <span id="simMasteryPctVal" class="text-xs" style="color:#38BDF8; font-weight:700; min-width:30px;">0%</span>
           </div>
-          <label class="sim-stack-label">
-            <input id="chkSimStackActive" type="checkbox" style="accent-color:#F59E0B;" />
-            <span data-i18n="lbl_sim_stack">Stack (Kaioken)</span>
-          </label>
+          <div class="sim-stack-controls">
+            <label class="ios-switch-wrap" title="Toggle Stack Form simulation ON/OFF">
+              <input id="chkSimStackActive" type="checkbox" class="ios-switch-input" />
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+              <span class="ios-switch-label" data-i18n="lbl_sim_stack_short">Stack</span>
+            </label>
+            <button id="btnOpenSimStackModal" type="button" class="btn-stack-picker" title="Choose which Stack form to test alongside this transformation">
+              <span id="simStackSelectedLabel">Kaioken (Auto)</span>
+              <span class="btn-stack-caret">&#9662;</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -245,10 +258,11 @@
         <div class="inspector-header">
           <div class="inspector-title-row">
             <div>
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <h2 id="inspTitle">Form Name</h2>
                 <span id="inspTierBadge" class="tier-badge tier-1">T1</span>
                 <span id="inspAddonBadge" class="badge badge-addon">Core</span>
+                <span id="inspOriginBadge" class="badge badge-origin-original">Original</span>
               </div>
               <div id="inspSub" class="inspector-sub">raca · arvore · id</div>
             </div>
@@ -289,171 +303,264 @@
           <!-- ABA 1: Multiplicadores, Drenos & Maestria -->
           <div id="tabPanelStats" class="tab-panel active">
             <!-- Custo TP & Slot -->
-            <div class="card">
+            <div class="card card-modern">
               <div class="card-title">
-                <span data-i18n="sec_tp_title">1. Custo de TP &amp; Desbloqueio</span>
-                <span id="inspTpPreview" class="badge badge-tp">0 TP</span>
-                <span class="card-chevron">v</span>
+                <span data-i18n="sec_tp_title">1. Progression &amp; Training Points (TP)</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span id="inspTpPreview" class="badge badge-tp">0 TP</span>
+                  <span class="card-chevron">v</span>
+                </div>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="inpTp" data-i18n="lbl_tp_cost">TP Cost (-1 = Shenron/Priceless, 0 = Innate)</label>
-                  <input id="inpTp" type="number" step="1" min="-1" class="input-field" />
+                  <label for="inpTp" class="label-with-tip">
+                    <span data-i18n="lbl_tp_cost_clean">TP Cost</span>
+                    <span class="help-tip" tabindex="0" data-tip="TP needed to unlock this stage. 0 = Free. -1 = Cannot be bought with TP (quest/command/custom wish only — setting -1 does NOT auto-add a Shenron wish).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="inpTp" type="number" step="1" min="-1" class="input-field input-modern" />
+                    <span class="input-unit">TP</span>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="inpSkillLvl" data-i18n="lbl_skill_lvl">Skill Level (Slot)</label>
-                  <input id="inpSkillLvl" type="number" step="1" min="0" class="input-field" />
+                  <label for="inpSkillLvl" class="label-with-tip">
+                    <span data-i18n="lbl_skill_lvl">Skill Level (Slot)</span>
+                    <span class="help-tip" tabindex="0" data-tip="Position/tier in the skill tree required to unlock this form (Slot 1 = first level, Slot 2 = second, etc.).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="inpSkillLvl" type="number" step="1" min="0" class="input-field input-modern" />
+                    <span class="input-unit">LVL</span>
+                  </div>
                 </div>
               </div>
-              <div class="quick-btns">
-                <button type="button" class="btn btn-xs" data-tp-preset="0" data-i18n="btn_free_0">Free (0)</button>
-                <button type="button" class="btn btn-xs btn-violet" data-tp-preset="-1">Priceless (-1)</button>
-                <button type="button" class="btn btn-xs" data-tp-mult="0.5">÷2</button>
-                <button type="button" class="btn btn-xs" data-tp-mult="1.5">×1.5</button>
-                <button type="button" class="btn btn-xs" data-tp-mult="2">×2</button>
-                <button type="button" class="btn btn-xs" data-tp-mult="5">×5</button>
-              </div>
-              <label class="toggle-row" style="margin-top:8px;">
+              <label class="toggle-row toggle-switch-row" style="margin-top:10px;">
                 <span data-i18n="lbl_buy_master">Require Master Purchase (buyFromMaster)</span>
-                <input id="chkBuyMaster" type="checkbox" />
+                <span class="ios-switch-wrap">
+                  <input id="chkBuyMaster" type="checkbox" class="ios-switch-input" />
+                  <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                </span>
               </label>
-              <div id="masterInfoBox" class="field-group" style="margin-top:6px;">
+              <div id="masterInfoBox" class="field-group" style="margin-top:8px;">
                 <label data-i18n="lbl_master_teaches">Teaching Master:</label>
-                <select id="inpMasterSelect" class="select-field">
+                <select id="inpMasterSelect" class="select-field select-modern">
                   <option value="" data-i18n="opt_no_master">— No master linked —</option>
                 </select>
               </div>
             </div>
 
             <!-- Multiplicadores de Status (BP) -->
-            <div class="card">
+            <div class="card card-modern">
               <div class="card-title">
-                <span data-i18n="sec_mult_title">2. Multiplicadores de Status (BP)</span>
+                <span data-i18n="sec_mult_title">2. Status Multipliers (BP)</span>
                 <div style="display:flex; align-items:center; gap:6px;">
                   <span id="inspTierDetail" class="tier-badge tier-1">Tier 1</span>
                   <span id="inspBpPreview" class="badge badge-bp">1.0x</span>
                 </div>
               </div>
-              <!-- 6 Atributos Principais (Padrão / Branco) -->
-              <div class="grid-2">
-                <div class="field-group">
-                  <label for="mult_str" data-i18n="lbl_str">Força Física (STR)</label>
-                  <input id="mult_str" type="number" step="0.05" min="0" class="input-field" />
+              <!-- 6 Atributos Principais com acento visual -->
+              <div class="grid-2 stat-inputs-grid">
+                <div class="field-group stat-field stat-str">
+                  <label for="mult_str" data-i18n="lbl_str">Strength (STR)</label>
+                  <div class="input-unit-wrap">
+                    <input id="mult_str" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
-                <div class="field-group">
-                  <label for="mult_spd" data-i18n="lbl_spd">Golpe / SPD no Jogo (SKP)</label>
-                  <input id="mult_spd" type="number" step="0.05" min="0" class="input-field" />
+                <div class="field-group stat-field stat-skp">
+                  <label for="mult_spd" class="label-with-tip">
+                    <span data-i18n="lbl_spd">Strike Power / SPD (SKP)</span>
+                    <span class="help-tip" tabindex="0" data-tip="In DragonMineZ this is the SPD combat stat (Strike Power / skpMultiplier), NOT walking speed. Walking speed is Movement Speed below.">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="mult_spd" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
-                <div class="field-group">
-                  <label for="mult_def" data-i18n="lbl_def">Resistência / Defesa (RES / DEF)</label>
-                  <input id="mult_def" type="number" step="0.05" min="0" class="input-field" />
+                <div class="field-group stat-field stat-def">
+                  <label for="mult_def" data-i18n="lbl_def">Defense (RES / DEF)</label>
+                  <div class="input-unit-wrap">
+                    <input id="mult_def" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
-                <div class="field-group">
-                  <label for="mult_vit" data-i18n="lbl_vit">Vitalidade (VIT)</label>
-                  <input id="mult_vit" type="number" step="0.05" min="0" class="input-field" />
+                <div class="field-group stat-field stat-vit">
+                  <label for="mult_vit" data-i18n="lbl_vit">Vitality (VIT)</label>
+                  <div class="input-unit-wrap">
+                    <input id="mult_vit" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
-                <div class="field-group">
-                  <label for="mult_pwr" data-i18n="lbl_pwr">Poder de Ki (PWR)</label>
-                  <input id="mult_pwr" type="number" step="0.05" min="0" class="input-field" />
+                <div class="field-group stat-field stat-pwr">
+                  <label for="mult_pwr" data-i18n="lbl_pwr">Ki Power (PWR)</label>
+                  <div class="input-unit-wrap">
+                    <input id="mult_pwr" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
-                <div class="field-group">
-                  <label for="mult_ene" data-i18n="lbl_ene">Energia / Ki (ENE)</label>
-                  <input id="mult_ene" type="number" step="0.05" min="0" class="input-field" />
+                <div class="field-group stat-field stat-ene">
+                  <label for="mult_ene" data-i18n="lbl_ene">Energy / Ki (ENE)</label>
+                  <div class="input-unit-wrap">
+                    <input id="mult_ene" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
               </div>
 
-              <!-- 3 Parâmetros Internos de Combate (Destacados em Amarelo) -->
-              <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #334155;">
-                <span class="text-xs" style="color:#FBBF24; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;" data-i18n="sec_internal_combat">Internal Combat Parameters (Advanced)</span>
+              <!-- 3 Parâmetros Internos de Combate -->
+              <div class="subcard-advanced">
+                <span class="subcard-advanced-title" data-i18n="sec_internal_combat">Internal Combat Parameters (Advanced)</span>
                 <div class="grid-3" style="margin-top:6px;">
                   <div class="field-group field-yellow">
-                    <label for="mult_skp" data-i18n="lbl_skp">Move Speed (speedMultiplier)</label>
-                    <input id="mult_skp" type="number" step="0.01" min="0" class="input-field" />
+                    <label for="mult_skp" class="label-with-tip">
+                      <span data-i18n="lbl_skp">Move Speed</span>
+                      <span class="help-tip" tabindex="0" data-tip="speedMultiplier: player walking and flying movement speed multiplier while transformed.">?</span>
+                    </label>
+                    <div class="input-unit-wrap">
+                      <input id="mult_skp" type="number" step="0.01" min="0" class="input-field input-modern" />
+                      <span class="input-unit">&times;</span>
+                    </div>
                   </div>
                   <div class="field-group field-yellow">
-                    <label for="mult_stm" data-i18n="lbl_stm">Stamina Mult (STM)</label>
-                    <input id="mult_stm" type="number" step="0.05" min="0" class="input-field" />
+                    <label for="mult_stm" data-i18n="lbl_stm">Stamina (STM)</label>
+                    <div class="input-unit-wrap">
+                      <input id="mult_stm" type="number" step="0.05" min="0" class="input-field input-modern" />
+                      <span class="input-unit">&times;</span>
+                    </div>
                   </div>
                   <div class="field-group field-yellow">
-                    <label for="mult_atk_spd" data-i18n="lbl_atk_spd">Attack Speed (ATK SPD)</label>
-                    <input id="mult_atk_spd" type="number" step="0.01" min="0" class="input-field" />
+                    <label for="mult_atk_spd" data-i18n="lbl_atk_spd">Attack Speed</label>
+                    <div class="input-unit-wrap">
+                      <input id="mult_atk_spd" type="number" step="0.01" min="0" class="input-field input-modern" />
+                      <span class="input-unit">&times;</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Drenos & Stack -->
-            <div class="card">
+            <div class="card card-modern">
               <div class="card-title">
                 <span data-i18n="sec_drains_title">3. Drains (/s) &amp; Stacking</span>
               </div>
               <div class="grid-3">
                 <div class="field-group">
-                  <label for="dr_ki" data-i18n="lbl_dr_ki">Dreno Ki (/s)</label>
-                  <input id="dr_ki" type="number" step="0.01" min="-100" class="input-field" />
+                  <label for="dr_ki" data-i18n="lbl_dr_ki">Ki Drain</label>
+                  <div class="input-unit-wrap">
+                    <input id="dr_ki" type="number" step="0.01" min="-100" class="input-field input-modern" />
+                    <span class="input-unit">/s</span>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="dr_stm" data-i18n="lbl_dr_stm">Dreno Estamina (/s)</label>
-                  <input id="dr_stm" type="number" step="0.01" min="-100" class="input-field" />
+                  <label for="dr_stm" data-i18n="lbl_dr_stm">Stamina Drain</label>
+                  <div class="input-unit-wrap">
+                    <input id="dr_stm" type="number" step="0.01" min="-100" class="input-field input-modern" />
+                    <span class="input-unit">/s</span>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="dr_hp" data-i18n="lbl_dr_hp">Dreno Vida (/s)</label>
-                  <input id="dr_hp" type="number" step="0.01" min="-100" class="input-field" />
+                  <label for="dr_hp" data-i18n="lbl_dr_hp">Health Drain</label>
+                  <div class="input-unit-wrap">
+                    <input id="dr_hp" type="number" step="0.01" min="-100" class="input-field input-modern" />
+                    <span class="input-unit">/s</span>
+                  </div>
                 </div>
               </div>
-              <div class="grid-2">
+              <div class="grid-2" style="margin-top:6px;">
                 <div class="field-group">
-                  <label for="dr_stm_hit" data-i18n="lbl_dr_stm_hit">Mult. Estamina por Golpe</label>
-                  <input id="dr_stm_hit" type="number" step="0.05" min="0" class="input-field" />
+                  <label for="dr_stm_hit" class="label-with-tip">
+                    <span data-i18n="lbl_dr_stm_hit">Stamina Mult. per Hit</span>
+                    <span class="help-tip" tabindex="0" data-tip="staminaDrainMultiplier: multiplies stamina spent on every melee attack while in this form.">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="dr_stm_hit" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="dr_stack_mult" data-i18n="lbl_dr_stack_mult">Mult. Dreno ao Empilhar</label>
-                  <input id="dr_stack_mult" type="number" step="0.1" min="1" class="input-field" />
+                  <label for="dr_stack_mult" class="label-with-tip">
+                    <span data-i18n="lbl_dr_stack_mult">Stack Drain Multiplier</span>
+                    <span class="help-tip" tabindex="0" data-tip="stackDrainMultiplier: multiplies this form's drain when stacked with Kaioken, Ultra Instinct, or other stack forms.">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="dr_stack_mult" type="number" step="0.1" min="1" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
               </div>
-              <label class="toggle-row">
-                <span data-i18n="lbl_stackable">Permitir Empilhar com Kaioken/Buffs (formStackable)</span>
-                <input id="chkStackable" type="checkbox" />
+              <label class="toggle-row toggle-switch-row" style="margin-top:8px;">
+                <span class="label-with-tip">
+                  <span data-i18n="lbl_stackable">Allow Stacking with Kaioken/Buffs (formStackable)</span>
+                  <span class="help-tip" tabindex="0" data-tip="When enabled, players can activate a Stack form (like Kaioken) on top of this transformation.">?</span>
+                </span>
+                <span class="ios-switch-wrap">
+                  <input id="chkStackable" type="checkbox" class="ios-switch-input" />
+                  <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                </span>
               </label>
             </div>
 
             <!-- Maestria -->
-            <div class="card">
+            <div class="card card-modern">
               <div class="card-title">
-                <span data-i18n="sec_mastery_title">4. Maestria da Forma</span>
+                <span data-i18n="sec_mastery_title">4. Form Mastery</span>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="mst_max" data-i18n="lbl_mst_max">Maestria Máxima</label>
-                  <input id="mst_max" type="number" step="1" min="1" class="input-field" />
+                  <label for="mst_max" data-i18n="lbl_mst_max">Max Mastery</label>
+                  <div class="input-unit-wrap">
+                    <input id="mst_max" type="number" step="1" min="1" class="input-field input-modern" />
+                    <span class="input-unit">%</span>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="mst_instant" data-i18n="lbl_mst_instant">Nível p/ Transf. Instantânea</label>
-                  <input id="mst_instant" type="number" step="1" min="0" class="input-field" />
-                </div>
-              </div>
-              <div class="grid-3">
-                <div class="field-group">
-                  <label for="mst_hit_dealt" data-i18n="lbl_mst_dealt">Ganho Golpe Dado</label>
-                  <input id="mst_hit_dealt" type="number" step="0.005" min="0" class="input-field" />
-                </div>
-                <div class="field-group">
-                  <label for="mst_hit_rcv" data-i18n="lbl_mst_rcv">Ganho Dano Recebido</label>
-                  <input id="mst_hit_rcv" type="number" step="0.005" min="0" class="input-field" />
-                </div>
-                <div class="field-group">
-                  <label for="mst_passive" data-i18n="lbl_mst_passive">Ganho Passivo 5s</label>
-                  <input id="mst_passive" type="number" step="0.005" min="0" class="input-field" />
+                  <label for="mst_instant" class="label-with-tip">
+                    <span data-i18n="lbl_mst_instant">Instant Transform Mastery</span>
+                    <span class="help-tip" tabindex="0" data-tip="Mastery value at which transforming into this form becomes instant (no charge delay).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="mst_instant" type="number" step="1" min="0" class="input-field input-modern" />
+                    <span class="input-unit">%</span>
+                  </div>
                 </div>
               </div>
-              <div class="grid-2">
+              <div class="grid-3" style="margin-top:6px;">
                 <div class="field-group">
-                  <label for="mst_cost_mult" data-i18n="lbl_mst_cost_mult">Mult. Custo Ki Maestria Máx</label>
-                  <input id="mst_cost_mult" type="number" step="0.05" min="0" class="input-field" />
+                  <label for="mst_hit_dealt" data-i18n="lbl_mst_dealt">Gain / Hit Dealt</label>
+                  <input id="mst_hit_dealt" type="number" step="0.005" min="0" class="input-field input-modern" />
                 </div>
                 <div class="field-group">
-                  <label for="mst_stat_mult" data-i18n="lbl_mst_stat_mult">Mult. Status Maestria Máx</label>
-                  <input id="mst_stat_mult" type="number" step="0.05" min="0" class="input-field" />
+                  <label for="mst_hit_rcv" data-i18n="lbl_mst_rcv">Gain / Damage Taken</label>
+                  <input id="mst_hit_rcv" type="number" step="0.005" min="0" class="input-field input-modern" />
+                </div>
+                <div class="field-group">
+                  <label for="mst_passive" class="label-with-tip">
+                    <span data-i18n="lbl_mst_passive">Passive Gain (5s)</span>
+                    <span class="help-tip" tabindex="0" data-tip="Mastery gained automatically every 5 seconds while staying transformed.">?</span>
+                  </label>
+                  <input id="mst_passive" type="number" step="0.005" min="0" class="input-field input-modern" />
+                </div>
+              </div>
+              <div class="grid-2" style="margin-top:6px;">
+                <div class="field-group">
+                  <label for="mst_cost_mult" class="label-with-tip">
+                    <span data-i18n="lbl_mst_cost_mult">Cost Mult @ Max Mastery</span>
+                    <span class="help-tip" tabindex="0" data-tip="Drain multiplier at 100% mastery (e.g. 0.5 = 50% lower drain when mastered; 0.75 = 25% reduction).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="mst_cost_mult" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="mst_stat_mult" class="label-with-tip">
+                    <span data-i18n="lbl_mst_stat_mult">Stat Mult @ Max Mastery</span>
+                    <span class="help-tip" tabindex="0" data-tip="Bonus multiplier applied to form stats at 100% mastery (1.0 = no extra boost; 1.25 = +25% bonus stats at max mastery).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="mst_stat_mult" type="number" step="0.05" min="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -534,33 +641,47 @@
                 </div>
               </div>
 
-              <div class="grid-3" style="margin-top:6px;">
-                <div class="field-group">
-                  <label for="visCustomModel">customModel (DMZ JSON)</label>
-                  <input id="visCustomModel" type="text" placeholder="e.g. buffed, slim, oozaru" class="input-field" />
-                </div>
-                <div class="field-group">
-                  <label for="visModelScale" data-i18n="lbl_model_scale">Model Scale</label>
-                  <input id="visModelScale" type="number" step="0.05" min="0.5" max="4.5" value="1.0" class="input-field" />
-                </div>
-                <label class="toggle-row" style="margin-top:22px;">
-                  <span data-i18n="lbl_emissive">Emissive Glow (emissive)</span>
-                  <input id="visEmissiveToggle" type="checkbox" />
-                </label>
-              </div>
-
               <div class="grid-2" style="margin-top:8px;">
                 <div class="field-group">
-                  <label for="visModModelSelect" data-i18n="lbl_mod_geo">Real Mod 3D Model (.geo.json GeckoLib)</label>
-                  <select id="visModModelSelect" class="select-field">
-                    <option value="" data-i18n="opt_auto_geo">(Auto Race / Real .geo.json Model)</option>
-                  </select>
+                  <label for="visModelScale" data-i18n="lbl_model_scale">Model Scale</label>
+                  <div class="input-unit-wrap">
+                    <input id="visModelScale" type="number" step="0.05" min="0.5" max="4.5" value="1.0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
                 <div class="field-group">
                   <label for="visSkinVariantSelect" data-i18n="lbl_skin_variant">Race Skin / Texture (.png)</label>
-                  <select id="visSkinVariantSelect" class="select-field">
+                  <select id="visSkinVariantSelect" class="select-field select-modern">
                     <option value="" data-i18n="opt_auto_skin">(Official Race Skin + Eyes .png)</option>
                   </select>
+                </div>
+              </div>
+
+              <label class="toggle-row toggle-switch-row" style="margin-top:8px;">
+                <span data-i18n="lbl_emissive">Emissive Glow (emissive)</span>
+                <span class="ios-switch-wrap">
+                  <input id="visEmissiveToggle" type="checkbox" class="ios-switch-input" />
+                  <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                </span>
+              </label>
+
+              <!-- Custom 3D Model Override (Hidden on original forms; unlocked automatically on custom / cloned forms) -->
+              <div id="visCustomModelSection" class="custom-model-unlocked-box" style="display:none; margin-top:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                  <span class="text-xs" style="font-weight:700; color:#38BDF8;" data-i18n="sec_custom_model_title">Custom 3D Character Model (In-Game customModel)</span>
+                  <button id="btnOpenVisualModelPicker" type="button" class="btn btn-xs btn-cyan" data-i18n="btn_browse_models">Browse 3D Models...</button>
+                </div>
+                <div class="grid-2" style="gap:8px;">
+                  <div class="field-group">
+                    <label for="visCustomModel">customModel (DMZ JSON)</label>
+                    <input id="visCustomModel" type="text" placeholder="e.g. buffed, oozaru, frostdemon_fifth" class="input-field input-modern" />
+                  </div>
+                  <div class="field-group">
+                    <label for="visModModelSelect" data-i18n="lbl_mod_geo">Real Mod 3D Model (.geo.json)</label>
+                    <select id="visModModelSelect" class="select-field select-modern">
+                      <option value="" data-i18n="opt_auto_geo">(Auto Race / Real .geo.json Model)</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
@@ -849,83 +970,135 @@
             </div>
           </div>
 
-          <!-- ABA 4: Sagas & Requisitos -->
+          <!-- ABA 4: Sagas & Requisitos (Redesigned Clean 3-Card Layout) -->
           <div id="tabPanelReqs" class="tab-panel">
-            <div class="card">
+            <!-- Bloco 1: Nível & Saga -->
+            <div class="card card-modern">
               <div class="card-title">
-                <span data-i18n="sec_reqs_title">Unlock &amp; Ascension Requirements</span>
+                <span data-i18n="sec_reqs_level_saga">1. Level &amp; Story Saga Gate</span>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="req_dmz_lvl" data-i18n="lbl_req_dmz_lvl">Min DMZ Level (requiredDMZLevel)</label>
-                  <input id="req_dmz_lvl" type="number" step="1" min="0" class="input-field" />
+                  <label for="req_dmz_lvl" class="label-with-tip">
+                    <span data-i18n="lbl_req_dmz_lvl">Min DMZ Level</span>
+                    <span class="help-tip" tabindex="0" data-tip="requiredDMZLevel: minimum character DMZ level required to unlock or transform into this form.">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="req_dmz_lvl" type="number" step="1" min="0" class="input-field input-modern" />
+                    <span class="input-unit">LVL</span>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="req_lvl_req" data-i18n="lbl_req_tree_lvl">Tree Level Req (levelRequisite)</label>
-                  <input id="req_lvl_req" type="number" step="1" min="0" class="input-field" />
+                  <label for="req_lvl_req" class="label-with-tip">
+                    <span data-i18n="lbl_req_tree_lvl">Tree Level Req</span>
+                    <span class="help-tip" tabindex="0" data-tip="levelRequisite: minimum skill tree level needed before this form can be unlocked.">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="req_lvl_req" type="number" step="1" min="0" class="input-field input-modern" />
+                    <span class="input-unit">SLOT</span>
+                  </div>
                 </div>
               </div>
 
-              <!-- Saga Obrigatória -->
-              <div class="field-group" style="margin-top:8px;">
-                <label for="req_saga_select" data-i18n="lbl_req_saga">Required Saga to Unlock</label>
-                <select id="req_saga_select" class="select-field" style="margin-bottom:4px;">
+              <div class="req-subblock" style="margin-top:10px;">
+                <label for="req_saga_select" class="label-with-tip">
+                  <span data-i18n="lbl_req_saga">Required Saga Quest</span>
+                  <span class="help-tip" tabindex="0" data-tip="Story saga/quest ID the player must finish before unlocking this transformation (e.g. frieza_saga:10).">?</span>
+                </label>
+                <select id="req_saga_select" class="select-field select-modern">
                   <option value="" data-i18n="opt_no_saga">— No saga required —</option>
                 </select>
-                <input id="req_saga" type="text" class="input-field input-sm" placeholder="Technical saga:quest ID (e.g. frieza_saga:10)" data-i18n-ph="ph_req_saga" />
-              </div>
-
-              <!-- Forma Prévia -->
-              <div class="field-group" style="margin-top:8px;">
-                <label for="req_prev_form_select" data-i18n="lbl_req_prev">Required Prior Form</label>
-                <select id="req_prev_form_select" class="select-field" style="margin-bottom:4px;">
-                  <option value="" data-i18n="opt_no_prev">— No prior form required —</option>
-                </select>
-                <div class="grid-2" style="gap:6px;">
-                  <input id="req_prev_form" type="text" class="input-field input-sm" placeholder="e.g. supersaiyan.supersaiyan" data-i18n-ph="ph_req_prev" />
-                  <select id="req_form_req_type" class="select-field input-sm" title="formRequisiteType">
-                    <option value="all" data-i18n="opt_req_type_all">Match All (all)</option>
-                    <option value="any" data-i18n="opt_req_type_any">Match Any (any)</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Incompatibilidades -->
-              <div class="field-group" style="margin-top:8px;">
-                <label for="req_incompatible_select" data-i18n="lbl_req_incompat">Incompatible Forms (Mutual Lock)</label>
-                <div id="incompatibleTagsContainer" class="incompatible-tags-box"></div>
-                <div style="display:flex; gap:6px; margin-top:4px;">
-                  <select id="req_incompatible_select" class="select-field" style="flex:1;">
-                    <option value="" data-i18n="opt_add_incompat">Add form to mutual lock...</option>
-                  </select>
-                  <button type="button" class="btn btn-xs btn-incompat-quick" data-incompat-quick="ultimate.ultimate">Ultimate</button>
+                <div class="req-inline-tech">
+                  <span class="req-tech-label">ID</span>
+                  <input id="req_saga" type="text" class="input-field input-sm input-mono" placeholder="e.g. frieza_saga:10" data-i18n-ph="ph_req_saga" />
                 </div>
               </div>
             </div>
 
-            <!-- DMZ 2.2.1 Mastery & Otherworld Requirements -->
-            <div class="card">
+            <!-- Bloco 2: Pré-requisito de Forma & Incompatibilidades -->
+            <div class="card card-modern">
               <div class="card-title">
-                <span data-i18n="sec_reqs_mastery_title">Mastery Unlocks &amp; Otherworld (DMZ 2.2.1)</span>
+                <span data-i18n="sec_reqs_forms_title">2. Prior Form &amp; Mutual Locks</span>
+              </div>
+              <div class="req-subblock">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                  <label for="req_prev_form_select" class="label-with-tip" style="margin:0;">
+                    <span data-i18n="lbl_req_prev">Required Prior Form</span>
+                    <span class="help-tip" tabindex="0" data-tip="Transformation(s) the player must already own to unlock this one. Match All requires every listed form; Match Any requires at least one.">?</span>
+                  </label>
+                  <select id="req_form_req_type" class="select-field select-xs" style="width:auto; min-width:125px;" title="formRequisiteType">
+                    <option value="all" data-i18n="opt_req_type_all">Match All (all)</option>
+                    <option value="any" data-i18n="opt_req_type_any">Match Any (any)</option>
+                  </select>
+                </div>
+                <select id="req_prev_form_select" class="select-field select-modern">
+                  <option value="" data-i18n="opt_no_prev">— No prior form required —</option>
+                </select>
+                <div class="req-inline-tech">
+                  <span class="req-tech-label">ID</span>
+                  <input id="req_prev_form" type="text" class="input-field input-sm input-mono" placeholder="e.g. supersaiyan.supersaiyan" data-i18n-ph="ph_req_prev" />
+                </div>
+              </div>
+
+              <div class="req-subblock" style="margin-top:10px;">
+                <label for="req_incompatible_select" class="label-with-tip">
+                  <span data-i18n="lbl_req_incompat">Incompatible Forms (Mutual Lock)</span>
+                  <span class="help-tip" tabindex="0" data-tip="Forms that cannot be active at the same time as this transformation (incompatibleWith).">?</span>
+                </label>
+                <div id="incompatibleTagsContainer" class="incompatible-tags-box req-chips-box"></div>
+                <select id="req_incompatible_select" class="select-field select-modern" style="margin-top:6px;">
+                  <option value="" data-i18n="opt_add_incompat">+ Add incompatible form...</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Bloco 3: Maestria & Outro Mundo (DMZ 2.2.1) -->
+            <div class="card card-modern">
+              <div class="card-title">
+                <span data-i18n="sec_reqs_mastery_title">3. Mastery Gates &amp; Otherworld (DMZ 2.2.1)</span>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="req_unlock_mastery" data-i18n="lbl_req_unlock_mastery">Unlock on Mastery (unlockOnMastery)</label>
-                  <input id="req_unlock_mastery" type="number" step="1" min="0" max="1000" value="0" class="input-field" />
+                  <label for="req_unlock_mastery" class="label-with-tip">
+                    <span data-i18n="lbl_req_unlock_mastery">Unlock on Mastery</span>
+                    <span class="help-tip" tabindex="0" data-tip="unlockOnMastery: mastery % required on the prior form before this next form becomes available (0 = disabled).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="req_unlock_mastery" type="number" step="1" min="0" max="1000" value="0" class="input-field input-modern" />
+                    <span class="input-unit">%</span>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="req_stack_mastery" data-i18n="lbl_req_stack_mastery">Stack on Mastery (stackOnMastery)</label>
-                  <input id="req_stack_mastery" type="number" step="1" min="0" max="1000" value="0" class="input-field" />
+                  <label for="req_stack_mastery" class="label-with-tip">
+                    <span data-i18n="lbl_req_stack_mastery">Stack on Mastery</span>
+                    <span class="help-tip" tabindex="0" data-tip="stackOnMastery: minimum mastery % on this form before stacking (Kaioken/UI) is allowed (0 = always if stackable).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="req_stack_mastery" type="number" step="1" min="0" max="1000" value="0" class="input-field input-modern" />
+                    <span class="input-unit">%</span>
+                  </div>
                 </div>
               </div>
-              <div class="grid-2" style="margin-top:6px;">
+              <div class="grid-2" style="margin-top:8px;">
                 <div class="field-group">
-                  <label for="req_otherworld_drain" data-i18n="lbl_req_otherworld_drain">Otherworld Drain Mastered</label>
-                  <input id="req_otherworld_drain" type="number" step="0.05" min="0" max="10" value="1.0" class="input-field" />
+                  <label for="req_otherworld_drain" class="label-with-tip">
+                    <span data-i18n="lbl_req_otherworld_drain">Otherworld Drain Mastered</span>
+                    <span class="help-tip" tabindex="0" data-tip="otherworldTimeDrainMastered: multiplier for Otherworld timer drain when this form is fully mastered (1.0 = normal).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="req_otherworld_drain" type="number" step="0.05" min="0" max="10" value="1.0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="req_free_mastery" data-i18n="lbl_req_free_mastery">Free Transform Mastery (allowFreeTransformOnMastery)</label>
-                  <input id="req_free_mastery" type="number" step="1" min="0" max="100000" value="0" class="input-field" />
+                  <label for="req_free_mastery" class="label-with-tip">
+                    <span data-i18n="lbl_req_free_mastery">Free Transform Mastery</span>
+                    <span class="help-tip" tabindex="0" data-tip="allowFreeTransformOnMastery: mastery threshold where activating this form costs zero energy (0 = disabled).">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="req_free_mastery" type="number" step="1" min="0" max="100000" value="0" class="input-field input-modern" />
+                    <span class="input-unit">%</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1076,10 +1249,22 @@
               <label for="wzHairColor" data-i18n="lbl_wz_hair_hex">Hair Color (Hex)</label>
               <input id="wzHairColor" type="text" class="input-field" value="#FFE600" />
             </div>
-            <label class="toggle-row" style="margin-top:22px;">
+            <label class="toggle-row toggle-switch-row" style="margin-top:20px;">
               <span data-i18n="lbl_sparks_fx">Enable Electric Sparks FX</span>
-              <input id="wzSparks" type="checkbox" />
+              <span class="ios-switch-wrap">
+                <input id="wzSparks" type="checkbox" class="ios-switch-input" />
+                <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+              </span>
             </label>
+          </div>
+          <div class="field-group" style="margin-top:10px; padding:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.28); border-radius:8px;">
+            <label for="wzCustomModel" style="color:#38BDF8; font-weight:700;" data-i18n="lbl_wz_custom_model">3D Character Model (Optional — customModel)</label>
+            <div style="display:flex; gap:8px; align-items:center; margin-top:4px;">
+              <input id="wzCustomModel" type="text" class="input-field input-modern" style="flex:1;" placeholder="(Auto — Race Default Model)" />
+              <button id="btnWzPickModel" type="button" class="btn btn-sm btn-cyan" data-i18n="btn_choose_model">Choose 3D Model...</button>
+              <button id="btnWzClearModel" type="button" class="btn btn-sm" title="Reset to Race Default">&times;</button>
+            </div>
+            <span class="text-xs text-muted" style="margin-top:4px;" data-i18n="hint_wz_custom_model">Opens categorized models filtered automatically for the target race, with freedom to pick any other model.</span>
           </div>
         </div>
 
@@ -1172,13 +1357,22 @@
 
       <div class="modal-body import-modal-scroll" style="padding:14px; display:flex; flex-direction:column; gap:10px;">
         <input type="file" id="importFileInput" accept=".json" style="display:none;" />
-        <!-- Seletor de Arquivo com Drag & Drop Zone -->
+        <!-- Native File Picker (preserves full disk path for Save JSON) + Drag & Drop Zone -->
         <div id="importDropZone" class="import-drop-zone" style="border:2px dashed #38BDF8; border-radius:8px; padding:14px; text-align:center; background:rgba(56,189,248,0.05); cursor:pointer; transition:all 0.2s ease;">
-          <div style="font-size:14px; margin-bottom:4px; font-weight:700; color:var(--accent-cyan);" data-i18n="import_file_badge">JSON FILE</div>
-          <div style="font-weight:600; color:#F8FAFC; font-size:12.5px;" data-i18n="import_click_select">Click to select a .json file</div>
+          <div style="font-size:13px; margin-bottom:4px; font-weight:700; color:var(--accent-cyan);" data-i18n="import_file_badge">JSON FILE</div>
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:6px 0;">
+            <button id="btnImportNativeBrowse" type="button" class="btn btn-sm btn-cyan" data-i18n="btn_import_browse_link">Choose .JSON File (Link for Save JSON)</button>
+          </div>
           <div class="text-xs text-muted" style="margin-top:3px;" data-i18n="import_drag_drop">or drag and drop the .json file here</div>
           <div id="importFileNameDisplay" class="badge badge-cyan" style="display:none; margin-top:6px;"></div>
         </div>
+        <label id="importLinkSourceWrap" class="toggle-row toggle-switch-row" style="display:none;">
+          <span class="text-xs" data-i18n="lbl_link_import_json">Link this .json file so Save JSON (Ctrl+S) saves directly back to it</span>
+          <span class="ios-switch-wrap">
+            <input id="chkImportLinkSourceJson" type="checkbox" class="ios-switch-input" checked />
+            <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+          </span>
+        </label>
 
         <div style="display:flex; align-items:center; gap:8px;">
           <div style="flex:1; height:1px; background:#1E293B;"></div>
@@ -1214,8 +1408,8 @@
             <div class="field-group">
               <label for="importDestSelect" data-i18n="lbl_import_dest">Destination</label>
               <select id="importDestSelect" class="select-field select-sm">
-                <option value="staging" data-i18n="opt_import_staging">Staging Dock (inspect &amp; allocate individually or all at once)</option>
-                <option value="direct" data-i18n="opt_import_direct">Apply / Merge Directly into Catalog</option>
+                <option value="direct" selected data-i18n="opt_import_direct">Main Table (Apply / Merge Directly into Catalog)</option>
+                <option value="staging" data-i18n="opt_import_staging">Staging Dock (inspect &amp; allocate individually or drag &amp; drop)</option>
               </select>
             </div>
           </div>
@@ -1500,12 +1694,13 @@
         </div>
       </div>
 
-      <!-- Mantido oculto apenas para retrocompatibilidade interna; o sistema opera diretamente sobre a pasta do Modpack -->
-      <div class="field-group" style="display:none;">
-        <label for="inpJsonPath" data-i18n="lbl_json_path">Transformations .JSON File</label>
+      <!-- Working JSON file path (linked for Ctrl+S / Save JSON) -->
+      <div class="field-group">
+        <label for="inpJsonPath" data-i18n="lbl_json_path">Linked Working .JSON File (Save JSON / Ctrl+S)</label>
         <div class="filter-row">
-          <input id="inpJsonPath" type="text" class="input-field" style="flex:1;" placeholder="Blank — click Browse JSON..." data-i18n-ph="ph_json_path" />
+          <input id="inpJsonPath" type="text" class="input-field" style="flex:1;" placeholder="Optional — linked automatically when importing a .json..." data-i18n-ph="ph_json_path" />
           <button id="btnBrowseJson" type="button" class="btn btn-cyan" data-i18n="btn_browse_json">Browse JSON...</button>
+          <button id="btnUnlinkJson" type="button" class="btn btn-sm" title="Unlink JSON file">Unlink</button>
         </div>
       </div>
 
@@ -1710,6 +1905,261 @@
       </div>
     </div>
   </dialog>
+
+  <!-- Modal 9: Categorized 3D Character Model Picker (Auto-filtered by Race) -->
+  <div id="modelPickerModal" class="modal-backdrop">
+    <div class="modal-card modal-model-picker">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#38BDF8;" data-i18n="model_picker_title">3D Character Model Picker (DMZ customModel)</h3>
+          <p id="modelPickerSubtitle" class="text-xs text-muted" style="margin:2px 0 0 0;">Models filtered for the current race — switch categories anytime to pick any model in the game.</p>
+        </div>
+        <button id="btnCloseModelPickerHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <div class="model-picker-toolbar">
+        <input id="modelPickerSearch" type="text" class="input-field input-modern" style="flex:1;" placeholder="Search models (e.g. oozaru, frostdemon, angel, bioandroid, buffed)..." />
+        <button id="btnModelPickerAuto" type="button" class="btn btn-xs" title="Reset to Race Default (empty customModel)">Race Default (Auto)</button>
+      </div>
+      <div id="modelPickerCategoryTabs" class="model-picker-cats"></div>
+      <div id="modelPickerGrid" class="model-picker-grid"></div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+        <span id="modelPickerSelectedPreview" class="text-xs text-muted">Selected: (Race Default)</span>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCancelModelPicker" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
+          <button id="btnConfirmModelPicker" type="button" class="btn btn-primary" data-i18n="btn_select_model">Select Model</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 10: Quick Clone Form Customization (Option B) -->
+  <div id="cloneFormModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:500px; width:92%;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#38BDF8;" data-i18n="clone_modal_title">Clone Transformation</h3>
+          <p id="cloneModalSourceInfo" class="text-xs text-muted" style="margin:2px 0 0 0;">Customize name, ID, and 3D character model for the copied form without modifying the original.</p>
+        </div>
+        <button id="btnCloseCloneModalHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; padding:12px 0;">
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="cloneFormName">New Form Name</label>
+            <input id="cloneFormName" type="text" class="input-field input-modern" />
+          </div>
+          <div class="field-group">
+            <label for="cloneFormId">Technical ID (slug)</label>
+            <input id="cloneFormId" type="text" class="input-field input-modern input-mono" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="cloneFormLevel">Skill Level (Slot)</label>
+            <input id="cloneFormLevel" type="number" min="1" class="input-field input-modern" />
+          </div>
+          <div class="field-group">
+            <label for="cloneCustomModel">3D Model (customModel)</label>
+            <div style="display:flex; gap:6px;">
+              <input id="cloneCustomModel" type="text" class="input-field input-modern" style="flex:1;" placeholder="(Keep Original)" />
+              <button id="btnClonePickModel" type="button" class="btn btn-xs btn-cyan">Choose...</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="btnCancelCloneModal" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
+        <button id="btnConfirmCloneModal" type="button" class="btn btn-primary">Create Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 11: Create New Playable Custom Race (DMZ 2.2.1) -->
+  <div id="newRaceModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:620px; width:94%;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#34D399;" data-i18n="new_race_title">Create Custom Race (DragonMineZ 2.2.1)</h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;">Generates character.json, stats.json and forms/ on Apply so the new race is playable in-game.</p>
+        </div>
+        <button id="btnCloseNewRaceHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0; max-height:66vh; overflow-y:auto;">
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="nrRaceId">Race Technical ID (folder slug)</label>
+            <input id="nrRaceId" type="text" class="input-field input-modern input-mono" placeholder="e.g. shadow_saiyan" />
+          </div>
+          <div class="field-group">
+            <label for="nrRaceName">Display Name</label>
+            <input id="nrRaceName" type="text" class="input-field input-modern" placeholder="e.g. Shadow Saiyan" />
+          </div>
+        </div>
+        <div class="field-group" style="padding:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.28); border-radius:8px;">
+          <label for="nrCustomModel" style="color:#38BDF8; font-weight:700;">Base 3D Model (customModel)</label>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <input id="nrCustomModel" type="text" class="input-field input-modern" style="flex:1;" placeholder="e.g. human, saiyan, frostdemon_fifth, angel_attendant" />
+            <button id="btnNrPickModel" type="button" class="btn btn-sm btn-cyan">Choose Model...</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field-group">
+            <label for="nrStatsPreset">Base Stats Preset</label>
+            <select id="nrStatsPreset" class="select-field select-modern"></select>
+          </div>
+          <div class="field-group">
+            <label for="nrInitialTree">Initial Forms File</label>
+            <input id="nrInitialTree" type="text" class="input-field input-modern input-mono" value="superforms" placeholder="superforms" />
+          </div>
+          <div class="field-group">
+            <label for="nrModelScale">Default Scale</label>
+            <input id="nrModelScale" type="number" step="0.05" min="0.5" max="3.0" value="0.94" class="input-field input-modern" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <label class="toggle-row toggle-switch-row">
+            <span class="text-xs">Use Vanilla Skin</span>
+            <span class="ios-switch-wrap">
+              <input id="nrUseVanillaSkin" type="checkbox" class="ios-switch-input" />
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+            </span>
+          </label>
+          <label class="toggle-row toggle-switch-row">
+            <span class="text-xs">Has Gender</span>
+            <span class="ios-switch-wrap">
+              <input id="nrHasGender" type="checkbox" class="ios-switch-input" checked />
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+            </span>
+          </label>
+          <label class="toggle-row toggle-switch-row">
+            <span class="text-xs">Saiyan Tail</span>
+            <span class="ios-switch-wrap">
+              <input id="nrHasTail" type="checkbox" class="ios-switch-input" />
+              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+            </span>
+          </label>
+        </div>
+        <div class="grid-3">
+          <div class="field-group">
+            <label for="nrBodyColor1">Body Color 1</label>
+            <input id="nrBodyColor1" type="color" value="#FFE0BD" class="color-picker-native" style="width:100%; height:32px;" />
+          </div>
+          <div class="field-group">
+            <label for="nrHairColor">Hair Color</label>
+            <input id="nrHairColor" type="color" value="#1A1A2E" class="color-picker-native" style="width:100%; height:32px;" />
+          </div>
+          <div class="field-group">
+            <label for="nrAuraColor">Aura Color</label>
+            <input id="nrAuraColor" type="color" value="#38BDF8" class="color-picker-native" style="width:100%; height:32px;" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="btnCancelNewRace" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
+        <button id="btnConfirmNewRace" type="button" class="btn btn-emerald">Create Race</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 12: Simulator Stack Form Picker -->
+  <div id="simStackModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:600px; width:92%;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#F59E0B;" data-i18n="sim_stack_modal_title">Select Stack Form for Simulation</h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;">Test any universal/stack form (Kaioken, Ultra Instinct, Potential Unleashed, etc.) combined with the current transformation.</p>
+        </div>
+        <button id="btnCloseSimStackHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <div style="margin:8px 0;">
+        <input id="simStackSearch" type="text" class="input-field input-modern" placeholder="Filter stack forms..." />
+      </div>
+      <div id="simStackList" class="sim-stack-list"></div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+        <button id="btnSimStackClear" type="button" class="btn btn-sm">Disable Stack</button>
+        <button id="btnCloseSimStack" type="button" class="btn" data-i18n="btn_close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 13: Connect Modpack After JSON Import (Move Import to Staging Dock Choice) -->
+  <div id="connectModpackModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:560px; width:92%;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#38BDF8;">Modpack Connected — Imported Forms Detected</h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;">Your live Modpack will load on the main table. Choose what to send to the Staging Dock from your previous JSON import:</p>
+        </div>
+        <button id="btnCloseConnectModalHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <div id="connectModpackSummary" class="connect-modpack-summary"></div>
+      <div class="connect-modpack-choices">
+        <button id="btnConnectStageDiffOnly" type="button" class="btn btn-primary connect-choice-btn">
+          <strong>Send Only New &amp; Different Forms to Staging Dock</strong>
+          <span id="connectDiffOnlyHint" class="text-xs">Recommended — skips identical forms so your dock stays clean.</span>
+        </button>
+        <button id="btnConnectStageAll" type="button" class="btn btn-cyan connect-choice-btn">
+          <strong>Send ALL Imported Forms to Staging Dock (Including Identical)</strong>
+          <span id="connectAllHint" class="text-xs">Keep every form from your JSON in the dock to inspect or allocate manually.</span>
+        </button>
+        <button id="btnConnectDiscard" type="button" class="btn connect-choice-btn">
+          <strong>Discard Import &amp; Open Modpack Clean</strong>
+          <span class="text-xs">Do not move previous forms to the Staging Dock.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 14: Visual Drag & Drop Allocation Choice (Staging Dock -> Existing Form) -->
+  <div id="visualDropModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:480px; width:92%;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#38BDF8;">Visual Drop — Allocate Form</h3>
+          <p id="visualDropDesc" class="text-xs text-muted" style="margin:2px 0 0 0;"></p>
+        </div>
+        <button id="btnCloseVisualDropHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <div id="visualDropMergeSections" class="merge-sections-box" style="margin:10px 0;">
+        <div class="text-xs" style="font-weight:700; color:#38BDF8; margin-bottom:6px;">Sections to copy when using Merge:</div>
+        <div class="merge-checkbox-grid">
+          <label class="merge-chk-item"><input type="checkbox" class="vdrop-merge-chk" data-section="stats" checked /> <span>Stats &amp; Multipliers</span></label>
+          <label class="merge-chk-item"><input type="checkbox" class="vdrop-merge-chk" data-section="progression" checked /> <span>TP &amp; Skill Level</span></label>
+          <label class="merge-chk-item"><input type="checkbox" class="vdrop-merge-chk" data-section="drains_mastery" checked /> <span>Drains &amp; Mastery</span></label>
+          <label class="merge-chk-item"><input type="checkbox" class="vdrop-merge-chk" data-section="visual" checked /> <span>Visual &amp; 3D</span></label>
+          <label class="merge-chk-item"><input type="checkbox" class="vdrop-merge-chk" data-section="passives" checked /> <span>Passives &amp; Items</span></label>
+          <label class="merge-chk-item"><input type="checkbox" class="vdrop-merge-chk" data-section="requirements" checked /> <span>Requirements</span></label>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button id="btnVisualDropMerge" type="button" class="btn btn-primary">Merge Selected Sections into Target Form</button>
+        <button id="btnVisualDropOverwrite" type="button" class="btn btn-amber">Overwrite Target Form Completely</button>
+        <button id="btnVisualDropInsert" type="button" class="btn btn-cyan">Insert Below as New Form (Rename)</button>
+        <button id="btnVisualDropCancel" type="button" class="btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 15: GitHub Update Checker Info -->
+  <div id="updateInfoModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:500px; width:92%;">
+      <div class="modal-header">
+        <div>
+          <h3 id="updateInfoTitle" style="margin:0; color:#34D399;">Capsule Studio Updates</h3>
+          <p id="updateInfoSubtitle" class="text-xs text-muted" style="margin:2px 0 0 0;"></p>
+        </div>
+        <button id="btnCloseUpdateInfoHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <pre id="updateInfoNotes" class="update-notes-box"></pre>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+        <button id="btnRecheckUpdate" type="button" class="btn btn-sm">Check Again</button>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCloseUpdateInfo" type="button" class="btn">Close</button>
+          <button id="btnOpenUpdateGithub" type="button" class="btn btn-emerald">Open on GitHub &#8599;</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container"></div>
