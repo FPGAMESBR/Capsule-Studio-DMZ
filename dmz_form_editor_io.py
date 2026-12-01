@@ -951,7 +951,12 @@ def save_catalog_to_json(
     if fmt in ("en", "capsule_studio_v2"):
         from dmz_form_editor_core import export_selective_package
 
-        payload_to_write: Any = export_selective_package(catalog, selection=None)
+        all_items: list[dict[str, Any]] = [
+            {"race": r_id} for r_id in (catalog.get("racas") or {}).keys()
+        ]
+        if catalog.get("formas_universais_e_stack"):
+            all_items.append({"race": "universal"})
+        payload_to_write: Any = export_selective_package(catalog, all_items)
     else:
         payload_to_write = _strip_internal_catalog_fields(catalog)
     written: list[str] = []

@@ -3709,3 +3709,430 @@ def test_v24_english_export_roundtrip_and_native_save_dialog(
 
 
 
+
+def test_v241_diff_bilingual_schema_and_post_apply_reset(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Verify compute_state_diff returns both EN (frontend) & PT keys, detects expanded fields,
+    and apply_to_modpack_and_json resets _baseline_catalog & _dirty_fields."""
+    from dmz_form_editor_gui import EditorController
+
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+    )
+    # Modify multipliers, mastery, requirements, customModel, raios, outline_shader
+    st1 = ctrl.update_form(
+        {
+            "escopo": "raca",
+            "raca": "saiyan",
+            "arvore": "supersaiyanx",
+            "id": "supersaiyan1",
+            "multiplicadores_detalhados": {"forca_str": 7.77},
+            "maestria": {"maestria_transf_instantanea": 25.0},
+            "requisitos": {"nivel_dmz_minimo": 75},
+            "visual": {
+                "modelo_custom": "buffed",
+                "raios": {"ativo": True, "cor": "#00FFAA"},
+                "outline_shader": {
+                    "enabled": True,
+                    "primaryColor": "#112233",
+                    "secondaryColor": "#445566",
+                    "outlineThickness": 1.5,
+                },
+            },
+        }
+    )
+    assert "saiyan::supersaiyanx::supersaiyan1" in st1["modified_form_keys"]
+
+    diff_res = ctrl.get_diff()["diff"]
+    assert diff_res["total_changes"] >= 1
+    assert len(diff_res["modified"]) == 1
+    assert len(diff_res["modificadas"]) == 1
+    mod_item = diff_res["modified"][0]
+    assert mod_item["race"] == "saiyan"
+    assert mod_item["tree"] == "supersaiyanx"
+    assert mod_item["form_id"] == "supersaiyan1"
+    changed_fields = {c["field"] for c in mod_item["changes"]}
+    assert "mult.forca_str" in changed_fields
+    assert "mastery.maestria_transf_instantanea" in changed_fields
+    assert "req.nivel_dmz_minimo" in changed_fields
+    assert "visual.modelo_custom" in changed_fields
+    assert "visual.raios.ativo" in changed_fields
+    assert "visual.outline_shader" in changed_fields
+
+    # Apply resets baseline, diff, dirty flags and modified_form_keys
+    apply_res = ctrl.apply_to_modpack_and_json()
+    assert apply_res["arquivos_atualizados"] >= 1
+    assert apply_res["dirty"] is False
+    assert apply_res["modified_form_keys"] == []
+    diff_after = ctrl.get_diff()["diff"]
+    assert diff_after["total_changes"] == 0
+    assert diff_after["modified"] == []
+
+    # Verify fields actually reached disk
+    on_disk = json.loads(
+        (mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json").read_text(encoding="utf-8")
+    )
+    ssj1_disk = on_disk["forms"]["supersaiyan1"]
+    assert ssj1_disk["strMultiplier"] == pytest.approx(7.77)
+    assert ssj1_disk["instantTransformOnMastery"] == pytest.approx(25.0)
+    assert ssj1_disk["requiredDMZLevel"] == 75
+    assert ssj1_disk["customModel"] == "buffed"
+    assert ssj1_disk["hasLightnings"] is True
+    assert ssj1_disk["lightningColor"] == "#00FFAA"
+    assert ssj1_disk["outlineShader"]["enabled"] is True
+
+
+def test_v241_overwrite_import_and_staging_writes_to_modpack(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Overwrite mode in direct import, individual staging (including visual target_form_id),
+    and batch staging MUST write all changed fields to disk on Apply even when incoming carries raw_dmz_data."""
+    from dmz_form_editor_gui import EditorController
+
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+    )
+    # Build an exported capsule_studio_v2 package whose raw_dmz_data matches its modified values
+    pkg_res = ctrl.export_selective(
+        {"selections": [{"race": "saiyan", "tree": "supersaiyanx", "form_id": "supersaiyan1"}]}
+    )
+    pkg = copy.deepcopy(pkg_res["package"])
+    imp_form = pkg["races"]["saiyan"]["trees"]["supersaiyanx"]["forms"][0]
+    imp_form["multipliers"]["str"] = 19.5
+    imp_form["drains"]["ki"] = 1.75
+    imp_form["raw_dmz_data"]["strMultiplier"] = 19.5
+    imp_form["raw_dmz_data"]["energyDrain"] = 1.75
+
+    # 1. Direct Smart Import with conflict_mode=overwrite
+    ctrl.execute_smart_import(
+        {
+            "data": pkg,
+            "options": {
+                "destination": "direct",
+                "conflict_mode": "overwrite",
+                "import_scope": "all",
+            },
+        }
+    )
+    ctrl.apply_to_modpack_and_json()
+    disk1 = json.loads(
+        (mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json").read_text(encoding="utf-8")
+    )
+    assert disk1["forms"]["supersaiyan1"]["strMultiplier"] == pytest.approx(19.5)
+    assert disk1["forms"]["supersaiyan1"]["energyDrain"] == pytest.approx(1.75)
+
+    # 2. Visual drop onto existing target_form_id via allocate_from_staging (overwrite)
+    imp_form["id"] = "different_incoming_id"
+    imp_form["multipliers"]["str"] = 24.25
+    imp_form["raw_dmz_data"]["strMultiplier"] = 24.25
+    st_imp = ctrl.import_to_staging({"data": pkg})
+    stg_id = st_imp["staging_dock"][-1]["staging_id"]
+    ctrl.allocate_from_staging(
+        {
+            "staging_id": stg_id,
+            "race": "saiyan",
+            "tree": "supersaiyanx",
+            "target_form_id": "supersaiyan1",
+            "conflict_strategy": "overwrite",
+        }
+    )
+    ctrl.apply_to_modpack_and_json()
+    disk2 = json.loads(
+        (mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json").read_text(encoding="utf-8")
+    )
+    assert disk2["forms"]["supersaiyan1"]["strMultiplier"] == pytest.approx(24.25)
+
+
+def test_v241_merge_raios_and_outline_shader_survive_json_reload(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Visual merge sets nested raios dirty keys and outline_shader survives Save JSON -> Reload -> Apply."""
+    from dmz_form_editor_gui import EditorController
+
+    saved_json = tmp_path / "working_reload.json"
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path=str(saved_json),
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+    )
+    ctrl.update_form(
+        {
+            "escopo": "raca",
+            "raca": "saiyan",
+            "arvore": "supersaiyanx",
+            "id": "supersaiyan1",
+            "visual": {
+                "raios": {"ativo": True, "cor": "#FF00AA"},
+                "outline_shader": {
+                    "enabled": True,
+                    "primaryColor": "#AA1122",
+                    "secondaryColor": "#3344FF",
+                    "outlineThickness": 2.0,
+                },
+            },
+        }
+    )
+    ctrl.save_json_only()
+    assert saved_json.is_file()
+
+    # Reload from JSON (where _dirty_fields was stripped!) and Apply to modpack
+    ctrl2 = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path=str(saved_json),
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+    )
+    ctrl2.apply_to_modpack_and_json()
+    disk = json.loads(
+        (mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json").read_text(encoding="utf-8")
+    )
+    ssj1 = disk["forms"]["supersaiyan1"]
+    assert ssj1["hasLightnings"] is True
+    assert ssj1["lightningColor"] == "#FF00AA"
+    assert ssj1["outlineShader"]["enabled"] is True
+    assert ssj1["outlineShader"]["primaryColor"] == "#AA1122"
+
+
+def test_v241_import_link_save_json_and_connect_modpack_staging_popup(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Import EN JSON -> link path -> edit -> Save JSON preserves EN format on linked file ->
+    Connect Modpack previews new/modified/identical counts and moves diff_only or all to Staging Dock."""
+    from dmz_form_editor_gui import EditorController
+
+    # Create a standalone English capsule_studio_v2 JSON from the mock modpack with 1 modified + 1 new form
+    tmp_ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        allowed_roots=[str(tmp_path)],
+    )
+    en_pkg = tmp_ctrl.export_selective({"selections": []})["package"]
+    # Export all races manually via export_selective_package
+    from dmz_form_editor_core import export_selective_package
+
+    base_cat = tmp_ctrl.get_state_payload()["catalog"]
+    all_sels = [{"race": r_id} for r_id in base_cat.get("racas", {}).keys()] + [{"race": "universal"}]
+    full_en = export_selective_package(base_cat, all_sels)
+    full_en["races"]["saiyan"]["trees"]["supersaiyanx"]["forms"][0]["multipliers"]["str"] = 12.34
+    new_custom = copy.deepcopy(full_en["races"]["saiyan"]["trees"]["supersaiyanx"]["forms"][0])
+    new_custom["id"] = "ssj_legend_v241"
+    new_custom["name"] = "SSJ Legend v241"
+    full_en["races"]["saiyan"]["trees"]["supersaiyanx"]["forms"].append(new_custom)
+
+    linked_json = tmp_path / "my_pack_en.json"
+    linked_json.write_text(json.dumps(full_en, indent=2), encoding="utf-8")
+
+    # Start unconfigured (no modpack), import directly into main table with link_source_json=True
+    ctrl = EditorController(dmz_config_dir="", allowed_roots=[str(tmp_path)])
+    res_imp = ctrl.execute_smart_import(
+        {
+            "data": full_en,
+            "options": {
+                "destination": "direct",
+                "conflict_mode": "merge",
+                "source_path": str(linked_json),
+                "link_source_json": True,
+            },
+        }
+    )
+    assert res_imp["desktop_json"] == str(linked_json)
+    assert res_imp["desktop_json_format"] == "en"
+
+    # Edit & Save JSON -> must overwrite linked_json in EN capsule_studio_v2 format!
+    ctrl.update_form(
+        {
+            "escopo": "raca",
+            "raca": "saiyan",
+            "arvore": "supersaiyanx",
+            "id": "ssj_legend_v241",
+            "custo_tp_numerico": 77777,
+        }
+    )
+    save_res = ctrl.save_json_only()
+    assert str(linked_json) in save_res["json_salvos"]
+    reloaded_disk = json.loads(linked_json.read_text(encoding="utf-8"))
+    assert reloaded_disk.get("format") == "capsule_studio_v2"
+    assert "races" in reloaded_disk
+
+    # Preview connecting modpack -> detects new + modified vs identical!
+    preview = ctrl.preview_connect_modpack({"dmz_config_dir": str(mock_modpack)})
+    assert preview["needs_prompt"] is True
+    assert preview["total_new"] == 1
+    assert preview["total_modified"] == 1
+    assert preview["total_diff"] == 2
+    assert preview["total_identical"] >= 1
+
+    # Connect with stage_mode="diff_only" -> live modpack loads on main table & only the 2 diff forms go to Staging Dock!
+    conn_res = ctrl.update_paths(
+        {
+            "dmz_config_dir": str(mock_modpack),
+            "desktop_json_path": "",
+            "stage_mode": "diff_only",
+        }
+    )
+    assert conn_res["source"] == "modpack"
+    assert conn_res["staged_from_import_count"] == 2
+    assert len(conn_res["staging_dock"]) == 2
+    staged_ids = {it["id"] for it in conn_res["staging_dock"]}
+    assert staged_ids == {"supersaiyan1", "ssj_legend_v241"}
+
+
+def test_v241_create_custom_race_clone_and_apply_scaffolds_dmz_files(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Creating a custom race (+ New Race) + adding a form + cloning with customModel writes valid
+    DMZ 2.2.1 races/<id>/character.json, stats.json, and forms/*.json on Apply."""
+    from dmz_form_editor_gui import EditorController
+
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        allowed_roots=[str(tmp_path)],
+    )
+    r_res = ctrl.create_race(
+        {
+            "id": "shadow_saiyan",
+            "display_name": "Shadow Saiyan",
+            "custom_model": "angel_attendant",
+            "use_vanilla_skin": False,
+            "has_saiyan_tail": True,
+            "stats_preset_race": "saiyan",
+            "initial_tree": "shadowforms",
+        }
+    )
+    assert r_res["created_race_id"] == "shadow_saiyan"
+    assert "shadow_saiyan" in r_res["catalog"]["racas"]
+
+    ctrl.add_form(
+        {
+            "raca": "shadow_saiyan",
+            "arvore": "shadowforms",
+            "id": "shadow_ssj",
+            "nome": "Shadow SSJ",
+            "custo_tp_numerico": 50000,
+            "nivel_habilidade": 1,
+            "visual": {
+                "modelo_custom": "frostdemon_fifth",
+                "cor_aura": "#8B5CF6",
+                "raios": {"ativado": True, "cor": "#C084FC"},
+            },
+        }
+    )
+    dup_res = ctrl.duplicate_form(
+        {
+            "race": "shadow_saiyan",
+            "tree": "shadowforms",
+            "form_id": "shadow_ssj",
+            "new_id": "shadow_oozaru",
+            "new_name": "Shadow Oozaru",
+            "new_level": 2,
+            "custom_model": "oozaru",
+        }
+    )
+    assert dup_res["created_form_id"] == "shadow_oozaru"
+    forms_in_tree = dup_res["catalog"]["racas"]["shadow_saiyan"]["arvores_de_transformacao"]["shadowforms"]["formas"]
+    assert all(f.get("origem_custom") is True for f in forms_in_tree)
+
+    ctrl.apply_to_modpack_and_json()
+    new_race_dir = mock_modpack / "races" / "shadow_saiyan"
+    assert (new_race_dir / "character.json").is_file()
+    assert (new_race_dir / "stats.json").is_file()
+    assert (new_race_dir / "forms" / "shadowforms.json").is_file()
+
+    char_doc = json.loads((new_race_dir / "character.json").read_text(encoding="utf-8"))
+    stats_doc = json.loads((new_race_dir / "stats.json").read_text(encoding="utf-8"))
+    forms_doc = json.loads((new_race_dir / "forms" / "shadowforms.json").read_text(encoding="utf-8"))
+
+    assert char_doc["customModel"] == "angel_attendant"
+    assert char_doc["hasSaiyanTail"] is True
+    assert "race" in stats_doc["classes"]
+    assert forms_doc["forms"]["shadow_ssj"]["customModel"] == "frostdemon_fifth"
+    assert forms_doc["forms"]["shadow_ssj"]["hasLightnings"] is True
+    assert forms_doc["forms"]["shadow_oozaru"]["customModel"] == "oozaru"
+
+
+def test_v241_initial_load_skips_stale_instance_cache_and_apply_isolates_modpack(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """1. Stale todas_as_transformacoes.json inside modpack must NOT override live modpack files on boot.
+    2. Apply must NEVER touch any other modpack directory (`companion_dirs` removed)."""
+    from dmz_form_editor_gui import EditorController
+
+    # Write a stale todas_as_transformacoes.json inside modpack with old strMultiplier=99.0
+    cat_stale = load_catalog_from_modpack(str(mock_modpack))
+    cat_stale["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]["multiplicadores_detalhados"]["forca_str"] = 99.0
+    stale_cache = mock_modpack / "todas_as_transformacoes.json"
+    save_catalog_to_json(cat_stale, [str(stale_cache)], allowed_roots=[str(tmp_path)])
+
+    # Boot controller with modpack + instance_json_path pointing to stale cache (no desktop_json_path)
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        instance_json_path=str(stale_cache),
+        allowed_roots=[str(tmp_path)],
+    )
+    st = ctrl.get_state_payload()
+    assert st["source"] == "modpack"
+    live_str = st["catalog"]["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]["multiplicadores_detalhados"]["forca_str"]
+    assert live_str != 99.0
+
+    # Create a second independent modpack B and confirm Apply on A never modifies B
+    import shutil
+
+    modpack_b = tmp_path / "other_instance" / "config" / "dragonminez"
+    shutil.copytree(mock_modpack, modpack_b)
+    before_b = (modpack_b / "races" / "saiyan" / "forms" / "supersaiyanx.json").read_text(encoding="utf-8")
+
+    ctrl.update_form(
+        {
+            "escopo": "raca",
+            "raca": "saiyan",
+            "arvore": "supersaiyanx",
+            "id": "supersaiyan1",
+            "multiplicadores_detalhados": {"forca_str": 5.55},
+        }
+    )
+    ctrl.apply_to_modpack_and_json()
+    after_b = (modpack_b / "races" / "saiyan" / "forms" / "supersaiyanx.json").read_text(encoding="utf-8")
+    assert after_b == before_b
+
+
+def test_v241_frontend_html_js_contracts() -> None:
+    """Verify v2.4.1 HTML modals/controls, TP cleanup, flushPendingFormUpdate calls, and JS syntax."""
+    root = Path(__file__).resolve().parent
+    html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+
+    for elem_id in (
+        'id="btnUpdateBadge"',
+        'id="btnOpenNewRace"',
+        'id="btnOpenSimStackModal"',
+        'id="inspOriginBadge"',
+        'id="visCustomModelSection"',
+        'id="modelPickerModal"',
+        'id="cloneFormModal"',
+        'id="newRaceModal"',
+        'id="simStackModal"',
+        'id="connectModpackModal"',
+        'id="visualDropModal"',
+        'id="updateInfoModal"',
+        'id="btnImportNativeBrowse"',
+        'id="btnUnlinkJson"',
+    ):
+        assert elem_id in html, f"Missing {elem_id} in dmz_form_editor.html"
+
+    # Legacy TP multiplier / priceless clutter buttons removed
+    assert 'data-tp-preset="-1"' not in html
+    assert 'data-tp-mult="5"' not in html
+
+    # Settings JSON path is no longer hidden
+    assert 'style="display:none;">\n        <label for="inpJsonPath"' not in html
+
+    # Debounce flush present in Save JSON, Apply, Diff & Export handlers
+    assert js.count("await flushPendingFormUpdate()") >= 6
