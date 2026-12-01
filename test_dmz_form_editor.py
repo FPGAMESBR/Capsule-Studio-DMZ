@@ -4136,3 +4136,62 @@ def test_v241_frontend_html_js_contracts() -> None:
 
     # Debounce flush present in Save JSON, Apply, Diff & Export handlers
     assert js.count("await flushPendingFormUpdate()") >= 6
+
+
+def test_v241_export_import_reconnect_zero_false_positives(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Round-tripping an unmodified exported package (including PT<->EN names like 'Gigante' vs 'Giant')
+    must report 0 new and 0 modified forms when reconnecting the modpack."""
+    from dmz_form_editor_core import (
+        classify_catalog_forms_against_modpack,
+        execute_smart_import,
+        export_selective_package,
+    )
+
+    cat = load_catalog_from_modpack(str(mock_modpack))
+    # Inject a Giant Namekian form with PT display name 'Gigante' to verify alias equivalence
+    cat["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]["nome"] = "Gigante"
+    sels = [{"race": r} for r in cat["racas"]] + ([{"race": "universal"}] if cat.get("formas_universais_e_stack") else [])
+    pkg = export_selective_package(cat, sels)
+    assert pkg["races"]["saiyan"]["trees"]["supersaiyanx"]["forms"][0]["name"] == "Giant"
+
+    empty = {"racas": {}, "formas_universais_e_stack": {}, "total_racas": 0, "total_transformacoes": 0}
+    imp_cat, _, _ = execute_smart_import(empty, [], pkg, {"destination": "direct", "conflict_mode": "merge"})
+    cls = classify_catalog_forms_against_modpack(imp_cat, cat)
+    assert cls["total_new"] == 0
+    assert cls["total_modified"] == 0
+    assert cls["total_identical"] == cls["total_imported"]
+
+
+def test_v241_sagas_bundled_catalog_and_ui_polish_contracts() -> None:
+    """Verify bundled sagas_catalog.json has full quests offline, Auto-Bal button removed,
+    floating tooltips, global loading overlay, dark confirm modal, 2-step sagas & Batch Studio wired."""
+    from dmz_form_editor_sagas import extract_modpack_sagas
+
+    root = Path(__file__).resolve().parent
+    all_sagas = extract_modpack_sagas("", {})
+    classic = next((s for s in all_sagas if s.get("id") == "classic_saga"), None)
+    assert classic is not None
+    assert len(classic.get("quests") or []) >= 40
+
+    html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    css = (root / "assets" / "dmz_form_editor.css").read_text(encoding="utf-8")
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+
+    # Broken Auto-Bal button removed; prominent + New Form / + New Race / Batch Balance present
+    assert 'id="btnCanonicalBalance"' not in html
+    assert 'id="btnOpenNewRaceTop"' in html
+    assert 'id="req_saga_group_select"' in html
+    assert 'id="req_saga_num"' in html
+    assert 'id="floatingHelpTooltip"' in html
+    assert 'id="globalLoadingOverlay"' in html
+    assert 'id="confirmModal"' in html
+    assert 'id="statusSyncPill"' in html
+
+    # Native spinners removed and zero browser confirm() calls left
+    assert "-webkit-inner-spin-button" in css
+    assert "if (!confirm(" not in js
+    assert "initBatchBalanceModal()" in js
+    assert "initFloatingHelpTooltips()" in js
+    assert "initSagaTwoStepControls()" in js

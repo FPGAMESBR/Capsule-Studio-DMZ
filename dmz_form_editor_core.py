@@ -1650,27 +1650,34 @@ def _apply_rule_to_entry(
 
     elif regra == "especializacao":
         papel = str(payload.get("papel", "berserker"))
+        intens = max(0.25, min(2.0, float(payload.get("intensidade", 1.0) or 1.0)))
+        _adj = lambda base_f: 1.0 + (base_f - 1.0) * intens
         if papel == "berserker":
-            mults["forca_str"] = round(mults["forca_str"] * 1.4, 3)
-            mults["poder_ki_pwr"] = round(mults["poder_ki_pwr"] * 1.2, 3)
-            mults["defesa_def"] = round(mults["defesa_def"] * 0.8, 3)
-            mults["velocidade_spd"] = round(mults["velocidade_spd"] * 0.9, 3)
+            mults["forca_str"] = round(mults["forca_str"] * _adj(1.4), 3)
+            mults["poder_ki_pwr"] = round(mults["poder_ki_pwr"] * _adj(1.2), 3)
+            mults["defesa_def"] = round(mults["defesa_def"] * _adj(0.8), 3)
+            mults["velocidade_spd"] = round(mults["velocidade_spd"] * _adj(0.9), 3)
         elif papel == "ki_blaster":
-            mults["poder_ki_pwr"] = round(mults["poder_ki_pwr"] * 1.5, 3)
-            mults["golpe_skp"] = round(mults["golpe_skp"] * 1.25, 3)
-            mults["forca_str"] = round(mults["forca_str"] * 0.8, 3)
+            mults["poder_ki_pwr"] = round(mults["poder_ki_pwr"] * _adj(1.5), 3)
+            mults["golpe_skp"] = round(mults["golpe_skp"] * _adj(1.25), 3)
+            mults["forca_str"] = round(mults["forca_str"] * _adj(0.8), 3)
             drenos["energia_ki"] = round(
-                max(0.1, float(drenos.get("energia_ki", 0.0)) * 1.2), 4
+                max(0.1, float(drenos.get("energia_ki", 0.0)) * _adj(1.2)), 4
             )
         elif papel == "tanque":
-            mults["defesa_def"] = round(mults["defesa_def"] * 1.6, 3)
-            mults["vitalidade_vit"] = round(mults["vitalidade_vit"] * 1.4, 3)
-            mults["velocidade_spd"] = round(mults["velocidade_spd"] * 0.75, 3)
-            mults["forca_str"] = round(mults["forca_str"] * 0.85, 3)
+            mults["defesa_def"] = round(mults["defesa_def"] * _adj(1.6), 3)
+            mults["vitalidade_vit"] = round(mults["vitalidade_vit"] * _adj(1.4), 3)
+            mults["velocidade_spd"] = round(mults["velocidade_spd"] * _adj(0.75), 3)
+            mults["forca_str"] = round(mults["forca_str"] * _adj(0.85), 3)
         elif papel == "speedster":
-            mults["velocidade_spd"] = round(mults["velocidade_spd"] * 1.5, 3)
-            mults["velocidade_ataque"] = round(mults["velocidade_ataque"] * 1.4, 3)
-            mults["defesa_def"] = round(mults["defesa_def"] * 0.8, 3)
+            mults["velocidade_spd"] = round(mults["velocidade_spd"] * _adj(1.5), 3)
+            mults["velocidade_ataque"] = round(mults["velocidade_ataque"] * _adj(1.4), 3)
+            mults["defesa_def"] = round(mults["defesa_def"] * _adj(0.8), 3)
+        elif papel == "equilibrado":
+            avg = (mults["forca_str"] + mults["poder_ki_pwr"] + mults["defesa_def"] + mults["golpe_skp"]) / 4.0
+            blend = min(1.0, 0.5 * intens)
+            for k_eq in ("forca_str", "poder_ki_pwr", "defesa_def", "golpe_skp"):
+                mults[k_eq] = round(mults[k_eq] * (1.0 - blend) + avg * blend, 3)
 
     cloned["multiplicadores_detalhados"] = mults
     cloned["multiplicador_numerico_base"] = mults["forca_str"]
@@ -4356,8 +4363,20 @@ def export_selective_package(
     return pkg
 
 
+def _canonicalize_form_display_name(raw_name: Any) -> str:
+    """Normalize known PT<->EN display aliases so round-tripping an unmodified export
+    does not report false-positive diffs (e.g. 'Gigante' vs 'Giant')."""
+    txt = str(raw_name or "").strip()
+    low = txt.lower()
+    if low in _PT_FORM_DISPLAY_TO_EN:
+        return _PT_FORM_DISPLAY_TO_EN[low].lower()
+    return low
+
+
 def _compare_two_forms(
-    base_f: dict[str, Any], curr_f: dict[str, Any]
+    base_f: dict[str, Any],
+    curr_f: dict[str, Any],
+    ignore_display_name: bool = False,
 ) -> list[dict[str, Any]]:
     """Compare two normalized form dicts across all gameplay & visual fields."""
     diffs: list[dict[str, Any]] = []
@@ -4379,7 +4398,11 @@ def _compare_two_forms(
                 "depois": new_v,
             })
 
-    for field in ("nome", "custo_tp_numerico", "nivel_habilidade", "comprar_no_mestre", "mestre"):
+    if not ignore_display_name:
+        if _canonicalize_form_display_name(base_f.get("nome")) != _canonicalize_form_display_name(curr_f.get("nome")):
+            _add("nome", base_f.get("nome"), curr_f.get("nome"))
+
+    for field in ("custo_tp_numerico", "nivel_habilidade", "comprar_no_mestre", "mestre"):
         _add(field, base_f.get(field), curr_f.get(field))
 
     b_m = base_f.get("multiplicadores_detalhados") or {}
@@ -4539,7 +4562,7 @@ def classify_catalog_forms_against_modpack(
             status = "new"
             total_new += 1
         else:
-            changes = _compare_two_forms(mp_match, f_obj)
+            changes = _compare_two_forms(mp_match, f_obj, ignore_display_name=True)
             if changes:
                 status = "modified"
                 total_modified += 1

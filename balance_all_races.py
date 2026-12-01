@@ -1640,21 +1640,27 @@ def _balance_stackability_rules(cat: dict[str, Any]) -> None:
 
 def balance_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(catalog)
-    _clean_saiyan_secondary_stats_and_priceless(out)
-    _sync_racial_ui_and_ue(out)
-    _balance_half_saiyan(out)
-    _balance_human(out)
-    _balance_namekian(out)
-    _balance_frostdemon(out)
-    _balance_bioandroid(out)
-    _balance_majin(out)
-    _balance_soulreaper(out)
-    _balance_custom_six_races(out)
-    _balance_eight_expanded_races(out)
-    _balance_universal_forms(out)
-    _balance_stackability_rules(out)
+    for fn in (
+        _clean_saiyan_secondary_stats_and_priceless,
+        _sync_racial_ui_and_ue,
+        _balance_half_saiyan,
+        _balance_human,
+        _balance_namekian,
+        _balance_frostdemon,
+        _balance_bioandroid,
+        _balance_majin,
+        _balance_soulreaper,
+        _balance_custom_six_races,
+        _balance_eight_expanded_races,
+        _balance_universal_forms,
+        _balance_stackability_rules,
+    ):
+        try:
+            fn(out)
+        except KeyError:
+            continue
 
-    for r_obj in out["racas"].values():
+    for r_obj in out.get("racas", {}).values():
         _sync_race_slot_prices(r_obj)
     return out
 

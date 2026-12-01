@@ -222,6 +222,8 @@ def _scan_jar_sagas(
                     except (OSError, json.JSONDecodeError):
                         continue
                     qid = qdoc.get("id")
+                    if isinstance(qid, str) and qid.strip().isdigit():
+                        qid = int(qid.strip())
                     if not isinstance(qid, int):
                         continue
                     raw_title = str(qdoc.get("title") or qdoc.get("name") or "").strip()
@@ -267,13 +269,28 @@ def extract_modpack_sagas(
                 bundled_list = json.load(fh)
             if isinstance(bundled_list, list):
                 for item in bundled_list:
+                    if not isinstance(item, dict):
+                        continue
                     sid_raw = str(item.get("id") or "").strip()
                     if not sid_raw:
                         continue
-                    if ":" in sid_raw:
+                    bundled_quests = item.get("quests")
+                    if isinstance(bundled_quests, list) and bundled_quests:
+                        qbucket = quests_by_saga.setdefault(sid_raw, {})
+                        for bq in bundled_quests:
+                            if not isinstance(bq, dict):
+                                continue
+                            bnum = bq.get("numero")
+                            if isinstance(bnum, str) and bnum.isdigit():
+                                bnum = int(bnum)
+                            if isinstance(bnum, int):
+                                btitle = str(bq.get("titulo") or f"Missão {bnum}").strip()
+                                qbucket.setdefault(bnum, btitle)
+                    elif ":" in sid_raw:
                         s_base, qpart = sid_raw.split(":", 1)
                         if qpart.isdigit():
-                            quests_by_saga.setdefault(s_base, {}).setdefault(int(qpart), f"Missão {qpart}")
+                            lbl = str(item.get("label") or f"Missão {qpart}").strip()
+                            quests_by_saga.setdefault(s_base, {}).setdefault(int(qpart), lbl)
                     else:
                         quests_by_saga.setdefault(sid_raw, {}).setdefault(1, "Missão 1")
         except (OSError, json.JSONDecodeError):

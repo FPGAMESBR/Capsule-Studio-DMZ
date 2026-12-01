@@ -3515,7 +3515,7 @@ dialog.native-modal-dialog::backdrop {
   letter-spacing: 0.5px;
 }
 
-/* Contextual Help Tooltips (?) */
+/* Contextual Help Tooltips (?) — rendered via viewport-clamped #floatingHelpTooltip (zero clipping) */
 .label-with-tip {
   display: inline-flex;
   align-items: center;
@@ -3529,36 +3529,231 @@ dialog.native-modal-dialog::backdrop {
   height: 15px;
   border-radius: 50%;
   background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  border: 1px solid rgba(56, 189, 248, 0.42);
   color: #38BDF8;
   font-size: 10px;
   font-weight: 800;
   cursor: help;
-  position: relative;
   flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
 }
-.help-tip:hover::after,
-.help-tip:focus::after {
-  content: attr(data-tip);
-  position: absolute;
-  bottom: calc(100% + 7px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: 230px;
-  padding: 7px 9px;
-  border-radius: 7px;
+.help-tip:hover,
+.help-tip:focus {
+  background: rgba(56, 189, 248, 0.28);
+  color: #F0F9FF;
+  outline: none;
+}
+.floating-help-tooltip {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  max-width: 280px;
+  padding: 8px 11px;
+  border-radius: 8px;
   background: #0F172A;
   border: 1px solid #38BDF8;
   color: #E2E8F0;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 400;
-  line-height: 1.4;
-  white-space: normal;
-  text-transform: none;
-  letter-spacing: 0;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-  z-index: 9999;
+  line-height: 1.45;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  z-index: 99999;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.floating-help-tooltip.visible {
+  opacity: 1;
+}
+
+/* Remove ugly native white browser up/down spinners on all numeric inputs */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Prominent + New Form & + New Race Creation Buttons */
+.btn-create-form {
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+  border: 1px solid #34D399 !important;
+  color: #ECFDF5 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.22);
+}
+.btn-create-form:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.42);
+}
+.btn-create-race {
+  background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%) !important;
+  border: 1px solid #38BDF8 !important;
+  color: #F0F9FF !important;
+  font-weight: 700 !important;
+  box-shadow: 0 0 10px rgba(14, 165, 233, 0.22);
+}
+.btn-create-race:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.42);
+}
+
+/* Live Sync Pill & Global Loading Overlay */
+.status-pill.syncing {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7DD3FC;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mini-spin {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid rgba(125, 211, 252, 0.25);
+  border-top-color: #38BDF8;
+  display: inline-block;
+  animation: capsuleSpin 0.7s linear infinite;
+}
+.global-loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 19, 0.76);
+  backdrop-filter: blur(4px);
+  z-index: 99990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.global-loading-card {
+  background: #0F172A;
+  border: 1px solid #38BDF8;
+  border-radius: 12px;
+  padding: 22px 28px;
+  min-width: 280px;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.global-loading-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(56, 189, 248, 0.2);
+  border-top-color: #38BDF8;
+  animation: capsuleSpin 0.75s linear infinite;
+}
+.global-loading-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+.global-loading-sub {
+  font-size: 11.5px;
+  color: #94A3B8;
+}
+@keyframes capsuleSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* 2-Step Saga + Mission Selector */
+.saga-two-step-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.saga-mission-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Batch Balancing Studio Polished Rows & Params */
+.batch-form-list {
+  max-height: 210px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  background: #060912;
+  border: 1px solid #1E293B;
+  border-radius: 8px;
+}
+.batch-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 11.5px;
+  color: #E2E8F0;
+}
+.batch-form-row:hover {
+  border-color: rgba(167, 139, 250, 0.45);
+  background: rgba(167, 139, 250, 0.08);
+}
+.batch-form-row-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.batch-form-row-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.batch-param-card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(7, 11, 20, 0.85);
+  border: 1px solid #243247;
+}
+.batch-rule-hint {
+  font-size: 11px;
+  color: #94A3B8;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+/* Clean Markdown inside Update Info Modal */
+.update-notes-box h1,
+.update-notes-box h2,
+.update-notes-box h3 {
+  margin: 8px 0 4px 0;
+  color: #38BDF8;
+  font-size: 13px;
+}
+.update-notes-box h1 { font-size: 14px; color: #34D399; }
+.update-notes-box p { margin: 4px 0; }
+.update-notes-box ul { margin: 4px 0 6px 18px; padding: 0; }
+.update-notes-box li { margin: 2px 0; }
+.update-notes-box code {
+  background: #1E293B;
+  color: #7DD3FC;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.update-notes-box hr {
+  border: none;
+  border-top: 1px solid #1E293B;
+  margin: 8px 0;
 }
 
 /* Redesigned Reqs & Sagas Subblocks */

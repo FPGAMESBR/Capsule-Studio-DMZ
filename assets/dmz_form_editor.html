@@ -24,6 +24,7 @@
             <span id="statusSourcePill" class="status-pill modpack">Loading...</span>
             <span id="statusCounts">0 races · 0 forms</span>
             <span id="statusPathInfo" class="preset-id-hint" title=""></span>
+            <span id="statusSyncPill" class="status-pill syncing" style="display:none;"><span class="mini-spin"></span> <span data-i18n="syncing_state">Syncing...</span></span>
             <span id="statusDirtyPill" class="status-pill dirty" style="display:none;" data-i18n="unsaved_changes">Unsaved</span>
           </div>
         </div>
@@ -73,9 +74,9 @@
     <div class="topbar-zone topbar-zone-right">
       <div class="topbar-actions-row">
         <button id="btnOpenPassives" class="btn btn-xs btn-emerald-outline" data-i18n="btn_passives" title="Configure Racial Passives (DMZPassives+, DMZRevamp) & LinePassives (DMZUltra)">Passives</button>
-        <button id="btnOpenAddForm" data-alias="newFormBtn" class="btn btn-xs btn-emerald" data-i18n="btn_add_form" title="Add new transformation (Wizard)">+ Form</button>
-        <button id="btnOpenBatch" data-alias="scaleGroupBtn" class="btn btn-xs btn-violet" data-i18n="btn_batch" title="Advanced Batch Balancing">Batch</button>
-        <button id="btnCanonicalBalance" class="btn btn-xs btn-violet" data-i18n="btn_canonical" title="Apply canonical balancing across all races">Auto-Bal.</button>
+        <button id="btnOpenAddForm" data-alias="newFormBtn" class="btn btn-xs btn-create-form" data-i18n="btn_add_form" title="Create a new transformation (Wizard)">+ New Form</button>
+        <button id="btnOpenNewRaceTop" type="button" class="btn btn-xs btn-create-race" data-i18n="btn_new_race_clear" title="Create a new custom playable race (DMZ 2.2.1)">+ New Race</button>
+        <button id="btnOpenBatch" data-alias="scaleGroupBtn" class="btn btn-xs btn-violet" data-i18n="btn_batch" title="Advanced Batch Balancing Studio (filter by race, tier & rules)">Batch Balance</button>
         <button id="btnLangToggle" class="btn btn-xs btn-lang" title="Toggle Language / Alternar Idioma">EN / PT (EN)</button>
       </div>
       <div class="topbar-actions-row">
@@ -97,9 +98,9 @@
           <button id="btnChooseFolderSidebar" data-alias="chooseConfigQuickBtn" class="btn btn-xs btn-cyan" data-i18n="btn_choose_folder" title="Choose modpack folder">Choose Folder</button>
         </div>
         <div class="field-group" style="margin-bottom:4px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:2px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
             <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700; margin:0;" data-i18n="race_scope_label">Race:</label>
-            <button id="btnOpenNewRace" type="button" class="btn btn-xs btn-emerald-outline" data-i18n="btn_new_race" title="Create a new custom playable race (DMZ 2.2.1)">+ Race</button>
+            <button id="btnOpenNewRace" type="button" class="btn btn-xs btn-create-race" data-i18n="btn_new_race_clear" title="Create a new custom playable race (DMZ 2.2.1)">+ New Race</button>
           </div>
           <select id="raceSelectDropdown" class="select-field">
             <!-- Populated 100% dynamically from scanned race directories -->
@@ -117,9 +118,9 @@
 
       <!-- Column Footer Actions -->
       <div class="col-left-footer">
-        <button id="btnWizardNewForm" data-alias="newFormBtnBottom" class="btn btn-xs btn-emerald" style="flex:1;" data-i18n="btn_add_form">+ Form</button>
-        <button id="btnOpenReorderModal" data-alias="reorgOrderBtn reorgStageBtn" class="btn btn-xs btn-violet" style="flex:1;" data-i18n="btn_reorder" title="Reorder stages and levels">Order</button>
-        <button id="btnOrganizeTiers" data-alias="organizeTiersBtn" class="btn btn-xs btn-cyan" style="flex:1;" data-i18n="btn_organize_tiers" title="Auto-sort groups and stages by Tier T1-T10 (sum of 6 main attributes)">T1-T10</button>
+        <button id="btnWizardNewForm" data-alias="newFormBtnBottom" class="btn btn-xs btn-create-form" style="flex:1.4;" data-i18n="btn_add_form">+ New Form</button>
+        <button id="btnOpenReorderModal" data-alias="reorgOrderBtn reorgStageBtn" class="btn btn-xs btn-violet" style="flex:0.8;" data-i18n="btn_reorder" title="Reorder stages and levels">Order</button>
+        <button id="btnOrganizeTiers" data-alias="organizeTiersBtn" class="btn btn-xs btn-cyan" style="flex:0.8;" data-i18n="btn_organize_tiers" title="Auto-sort groups and stages by Tier T1-T10 (sum of 6 main attributes)">T1-T10</button>
       </div>
     </aside>
 
@@ -1001,13 +1002,24 @@
               </div>
 
               <div class="req-subblock" style="margin-top:10px;">
-                <label for="req_saga_select" class="label-with-tip">
+                <label for="req_saga_group_select" class="label-with-tip">
                   <span data-i18n="lbl_req_saga">Required Saga Quest</span>
-                  <span class="help-tip" tabindex="0" data-tip="Story saga/quest ID the player must finish before unlocking this transformation (e.g. frieza_saga:10).">?</span>
+                  <span class="help-tip" tabindex="0" data-tip="Pick the Saga first, then pick the mission or type its quest number (e.g. classic_saga:12).">?</span>
                 </label>
-                <select id="req_saga_select" class="select-field select-modern">
-                  <option value="" data-i18n="opt_no_saga">— No saga required —</option>
-                </select>
+                <div class="saga-two-step-grid">
+                  <select id="req_saga_group_select" class="select-field select-modern" title="Choose Saga">
+                    <option value="" data-i18n="opt_no_saga">— No saga required —</option>
+                  </select>
+                  <div class="saga-mission-row">
+                    <select id="req_saga_select" class="select-field select-modern" style="flex:1;" title="Choose Mission in Selected Saga">
+                      <option value="" data-i18n="opt_no_mission">— Mission —</option>
+                    </select>
+                    <div class="input-unit-wrap" style="width:90px; flex-shrink:0;">
+                      <input id="req_saga_num" type="number" min="1" step="1" class="input-field input-modern" placeholder="#" title="Mission number" />
+                      <span class="input-unit">#</span>
+                    </div>
+                  </div>
+                </div>
                 <div class="req-inline-tech">
                   <span class="req-tech-label">ID</span>
                   <input id="req_saga" type="text" class="input-field input-sm input-mono" placeholder="e.g. frieza_saga:10" data-i18n-ph="ph_req_saga" />
@@ -2151,7 +2163,7 @@
         </div>
         <button id="btnCloseUpdateInfoHeader" type="button" class="btn-close-modal">&times;</button>
       </div>
-      <pre id="updateInfoNotes" class="update-notes-box"></pre>
+      <div id="updateInfoNotes" class="update-notes-box"></div>
       <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
         <button id="btnRecheckUpdate" type="button" class="btn btn-sm">Check Again</button>
         <div style="display:flex; gap:8px;">
@@ -2161,6 +2173,33 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal 16: Sleek Dark Confirm Dialog (replaces ugly native browser 127.0.0.1 confirm) -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:440px; width:90%;">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle" style="margin:0; color:#F8FAFC;">Confirm Action</h3>
+        <button id="btnCloseConfirmModalHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <p id="confirmModalMessage" style="margin:12px 0 16px 0; font-size:13px; color:#CBD5E1; line-height:1.5;"></p>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="btnConfirmModalCancel" type="button" class="btn">Cancel</button>
+        <button id="btnConfirmModalOk" type="button" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Async Loading Overlay -->
+  <div id="globalLoadingOverlay" class="global-loading-overlay" style="display:none;">
+    <div class="global-loading-card">
+      <div class="global-loading-spinner"></div>
+      <div id="globalLoadingTitle" class="global-loading-title">Processing...</div>
+      <div id="globalLoadingSub" class="global-loading-sub">Please wait — do not close Capsule Studio.</div>
+    </div>
+  </div>
+
+  <!-- Floating Viewport-Clamped Tooltip (never clipped by scroll containers) -->
+  <div id="floatingHelpTooltip" class="floating-help-tooltip" role="tooltip"></div>
 
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container"></div>

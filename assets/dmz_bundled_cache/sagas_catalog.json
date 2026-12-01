@@ -4,92 +4,460 @@
     "label": "Android21 Saga"
   },
   {
+    "id": "android21_saga:1",
+    "label": "The Strange Wave"
+  },
+  {
+    "id": "android21_saga:10",
+    "label": "The Emperor's Echo"
+  },
+  {
+    "id": "android21_saga:11",
+    "label": "The Red Ribbon Base"
+  },
+  {
+    "id": "android21_saga:12",
+    "label": "Sixteen's Stand"
+  },
+  {
+    "id": "android21_saga:13",
+    "label": "Her Final Form"
+  },
+  {
+    "id": "android21_saga:14",
+    "label": "What Remains"
+  },
+  {
+    "id": "android21_saga:2",
+    "label": "Faces From the Past"
+  },
+  {
+    "id": "android21_saga:3",
+    "label": "Gero's Old Lab"
+  },
+  {
+    "id": "android21_saga:4",
+    "label": "Sixteen, Rebuilt"
+  },
+  {
+    "id": "android21_saga:5",
+    "label": "The Clone Army"
+  },
+  {
+    "id": "android21_saga:6",
+    "label": "A Perfect Copy"
+  },
+  {
+    "id": "android21_saga:7",
+    "label": "The Scientist's Hunger"
+  },
+  {
+    "id": "android21_saga:8",
+    "label": "Sweet Tooth"
+  },
+  {
+    "id": "android21_saga:9",
+    "label": "Two Halves"
+  },
+  {
     "id": "android_saga",
     "label": "Android Saga"
   },
   {
+    "id": "android_saga:1",
+    "label": "Mecha Frieza"
+  },
+  {
     "id": "android_saga:10",
-    "label": "Android Saga (Quest #10)"
+    "label": "Cell Emerges"
+  },
+  {
+    "id": "android_saga:101",
+    "label": "The Three Years Begin"
+  },
+  {
+    "id": "android_saga:102",
+    "label": "The Medicine From the Future"
+  },
+  {
+    "id": "android_saga:103",
+    "label": "Sharpen Your Edge"
+  },
+  {
+    "id": "android_saga:104",
+    "label": "They Are Here"
+  },
+  {
+    "id": "android_saga:105",
+    "label": "The Gathering"
+  },
+  {
+    "id": "android_saga:106",
+    "label": "Seventeen and Eighteen"
+  },
+  {
+    "id": "android_saga:107",
+    "label": "Gero's Hidden Lab"
+  },
+  {
+    "id": "android_saga:108",
+    "label": "One Again"
+  },
+  {
+    "id": "android_saga:109",
+    "label": "The Door Mr. Popo Guards"
+  },
+  {
+    "id": "android_saga:11",
+    "label": "Semi-Perfect Cell"
+  },
+  {
+    "id": "android_saga:110",
+    "label": "The Prince Goes First"
+  },
+  {
+    "id": "android_saga:111",
+    "label": "A Year in a Day"
+  },
+  {
+    "id": "android_saga:112",
+    "label": "The Cell Games"
+  },
+  {
+    "id": "android_saga:113",
+    "label": "The New Guardian"
+  },
+  {
+    "id": "android_saga:114",
+    "label": "Ten Days to Watch"
+  },
+  {
+    "id": "android_saga:115",
+    "label": "A Father's Last Lesson"
+  },
+  {
+    "id": "android_saga:12",
+    "label": "Beyond Super Saiyan"
   },
   {
     "id": "android_saga:13",
-    "label": "Android Saga (Quest #13)"
+    "label": "Perfect Cell"
+  },
+  {
+    "id": "android_saga:14",
+    "label": "Cell Juniors"
   },
   {
     "id": "android_saga:15",
-    "label": "Android Saga (Quest #15)"
+    "label": "Super Perfect Cell"
+  },
+  {
+    "id": "android_saga:19",
+    "label": "The Gentle Giant"
+  },
+  {
+    "id": "android_saga:2",
+    "label": "King Cold"
+  },
+  {
+    "id": "android_saga:22",
+    "label": "Father and Son"
+  },
+  {
+    "id": "android_saga:3",
+    "label": "Warning from the Future"
+  },
+  {
+    "id": "android_saga:4",
+    "label": "Three Years of Preparation"
   },
   {
     "id": "android_saga:5",
-    "label": "Android Saga (Quest #5)"
+    "label": "Android 19"
+  },
+  {
+    "id": "android_saga:6",
+    "label": "Dr. Gero"
+  },
+  {
+    "id": "android_saga:7",
+    "label": "Track the Androids"
+  },
+  {
+    "id": "android_saga:8",
+    "label": "Android 18"
+  },
+  {
+    "id": "android_saga:9",
+    "label": "Android 17"
   },
   {
     "id": "bardock_saga",
     "label": "Bardock Saga"
   },
   {
+    "id": "bardock_saga:1",
+    "label": "A Saiyan Squad"
+  },
+  {
+    "id": "bardock_saga:10",
+    "label": "The Last Stand"
+  },
+  {
+    "id": "bardock_saga:11",
+    "label": "Kakarot"
+  },
+  {
+    "id": "bardock_saga:2",
+    "label": "The Raid on Kanassa"
+  },
+  {
+    "id": "bardock_saga:3",
+    "label": "Under the Full Moon"
+  },
+  {
+    "id": "bardock_saga:4",
+    "label": "Toolo's Gift"
+  },
+  {
+    "id": "bardock_saga:5",
+    "label": "Visions of the End"
+  },
+  {
+    "id": "bardock_saga:6",
+    "label": "Planet Meat"
+  },
+  {
+    "id": "bardock_saga:7",
+    "label": "Dodoria"
+  },
+  {
+    "id": "bardock_saga:8",
+    "label": "Tora's Band"
+  },
+  {
+    "id": "bardock_saga:9",
+    "label": "Nobody Believes Him"
+  },
+  {
     "id": "beerus_saga",
     "label": "Beerus Saga"
+  },
+  {
+    "id": "beerus_saga:1",
+    "label": "The Oracle's Prophecy"
+  },
+  {
+    "id": "beerus_saga:2",
+    "label": "The God of Destruction"
+  },
+  {
+    "id": "beerus_saga:3",
+    "label": "The Party Ends"
+  },
+  {
+    "id": "beerus_saga:4",
+    "label": "Six Righteous Hearts"
+  },
+  {
+    "id": "beerus_saga:5",
+    "label": "God Against God"
+  },
+  {
+    "id": "beerus_saga:6",
+    "label": "The Long Way to His World"
+  },
+  {
+    "id": "beerus_saga:7",
+    "label": "The Attendant's Lesson"
   },
   {
     "id": "bl_arc_arrancar",
     "label": "Bleach: Arrancar"
   },
   {
+    "id": "bl_arc_arrancar:1",
+    "label": "Two Came Through"
+  },
+  {
+    "id": "bl_arc_arrancar:2",
+    "label": "The Visored"
+  },
+  {
+    "id": "bl_arc_arrancar:3",
+    "label": "The Advance Team"
+  },
+  {
     "id": "bl_arc_arrancar:4",
-    "label": "Bleach: Arrancar (Quest #4)"
+    "label": "Grimmjow, Round One"
   },
   {
     "id": "bl_arc_arrancar:5",
-    "label": "Bleach: Arrancar (Quest #5)"
+    "label": "Hiyori's Drill"
   },
   {
     "id": "bl_arc_arrancar:6",
-    "label": "Bleach: Arrancar (Quest #6)"
+    "label": "The Second Invasion"
+  },
+  {
+    "id": "bl_arc_arrancar:7",
+    "label": "The Garganta Opens"
+  },
+  {
+    "id": "bl_arc_arrancar:8",
+    "label": "Preparations"
   },
   {
     "id": "bl_arc_arrancar:9",
-    "label": "Bleach: Arrancar (Quest #9)"
+    "label": "Into the Garganta"
   },
   {
     "id": "bl_arc_fake_karakura",
     "label": "Bleach: Fake Karakura"
   },
   {
+    "id": "bl_arc_fake_karakura:1",
+    "label": "The Four Pillars"
+  },
+  {
+    "id": "bl_arc_fake_karakura:10",
+    "label": "The Final Getsuga"
+  },
+  {
+    "id": "bl_arc_fake_karakura:11",
+    "label": "Sealed"
+  },
+  {
+    "id": "bl_arc_fake_karakura:2",
+    "label": "Barragan"
+  },
+  {
+    "id": "bl_arc_fake_karakura:3",
+    "label": "Halibel"
+  },
+  {
+    "id": "bl_arc_fake_karakura:4",
+    "label": "Starrk and Lilynette"
+  },
+  {
+    "id": "bl_arc_fake_karakura:5",
+    "label": "Wonderweiss and Fura"
+  },
+  {
     "id": "bl_arc_fake_karakura:6",
-    "label": "Bleach: Fake Karakura (Quest #6)"
+    "label": "The Visored Descend"
+  },
+  {
+    "id": "bl_arc_fake_karakura:7",
+    "label": "Tosen's Resurreccion"
+  },
+  {
+    "id": "bl_arc_fake_karakura:8",
+    "label": "Gin's Last Move"
   },
   {
     "id": "bl_arc_fake_karakura:9",
-    "label": "Bleach: Fake Karakura (Quest #9)"
+    "label": "Inside the Dangai"
   },
   {
     "id": "bl_arc_hueco_mundo",
     "label": "Bleach: Hueco Mundo"
   },
   {
+    "id": "bl_arc_hueco_mundo:1",
+    "label": "The White Desert"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:10",
+    "label": "Aizen Leaves for Karakura"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:2",
+    "label": "Dordoni"
+  },
+  {
     "id": "bl_arc_hueco_mundo:3",
-    "label": "Bleach: Hueco Mundo (Quest #3)"
+    "label": "The Privaron Espada"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:4",
+    "label": "Aaroniero"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:5",
+    "label": "The 8th Espada"
   },
   {
     "id": "bl_arc_hueco_mundo:6",
-    "label": "Bleach: Hueco Mundo (Quest #6)"
+    "label": "Grimmjow, Round Two"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:7",
+    "label": "Nnoitra"
+  },
+  {
+    "id": "bl_arc_hueco_mundo:8",
+    "label": "Yammy's Rage"
   },
   {
     "id": "bl_arc_hueco_mundo:9",
-    "label": "Bleach: Hueco Mundo (Quest #9)"
+    "label": "The Dome of Las Noches"
   },
   {
     "id": "bl_arc_lost_agent",
     "label": "Bleach: Lost Agent"
   },
   {
+    "id": "bl_arc_lost_agent:1",
+    "label": "Seventeen Months"
+  },
+  {
+    "id": "bl_arc_lost_agent:2",
+    "label": "Xcution"
+  },
+  {
+    "id": "bl_arc_lost_agent:3",
+    "label": "Riruka's Dollhouse"
+  },
+  {
+    "id": "bl_arc_lost_agent:4",
+    "label": "Invaders Must Die"
+  },
+  {
+    "id": "bl_arc_lost_agent:5",
+    "label": "Book of the End"
+  },
+  {
+    "id": "bl_arc_lost_agent:6",
+    "label": "The Betrayal"
+  },
+  {
+    "id": "bl_arc_lost_agent:7",
+    "label": "Rukia's Blade"
+  },
+  {
     "id": "bl_arc_lost_agent:8",
-    "label": "Bleach: Lost Agent (Quest #8)"
+    "label": "Cross of Scaffold"
   },
   {
     "id": "bl_arc_pendulum",
     "label": "Bleach: Pendulum"
+  },
+  {
+    "id": "bl_arc_pendulum:1",
+    "label": "The Lieutenant Who Smiles"
+  },
+  {
+    "id": "bl_arc_pendulum:2",
+    "label": "Disappearances in the Rukongai"
+  },
+  {
+    "id": "bl_arc_pendulum:3",
+    "label": "The Night of the Masks"
+  },
+  {
+    "id": "bl_arc_pendulum:4",
+    "label": "The Exile"
   },
   {
     "id": "bl_arc_soul_society",
@@ -97,147 +465,543 @@
   },
   {
     "id": "bl_arc_soul_society:1",
-    "label": "Bleach: Soul Society (Quest #1)"
+    "label": "The West Gate"
+  },
+  {
+    "id": "bl_arc_soul_society:10",
+    "label": "Tosen and Komamura"
+  },
+  {
+    "id": "bl_arc_soul_society:11",
+    "label": "Gin and Hitsugaya"
+  },
+  {
+    "id": "bl_arc_soul_society:12",
+    "label": "The Betrayal"
+  },
+  {
+    "id": "bl_arc_soul_society:2",
+    "label": "Kukaku's Cannon"
+  },
+  {
+    "id": "bl_arc_soul_society:3",
+    "label": "Ikkaku Madarame"
+  },
+  {
+    "id": "bl_arc_soul_society:4",
+    "label": "Renji's Resolve"
+  },
+  {
+    "id": "bl_arc_soul_society:5",
+    "label": "Kenpachi Zaraki"
   },
   {
     "id": "bl_arc_soul_society:6",
-    "label": "Bleach: Soul Society (Quest #6)"
+    "label": "The Senzaikyu"
+  },
+  {
+    "id": "bl_arc_soul_society:7",
+    "label": "The Sokyoku Is Raised"
   },
   {
     "id": "bl_arc_soul_society:8",
-    "label": "Bleach: Soul Society (Quest #8)"
+    "label": "Bankai in Three Days"
+  },
+  {
+    "id": "bl_arc_soul_society:9",
+    "label": "Byakuya on Sokyoku Hill"
   },
   {
     "id": "bl_arc_substitute",
     "label": "Bleach: Substitute"
   },
   {
+    "id": "bl_arc_substitute:1",
+    "label": "The Night the Hollow Came"
+  },
+  {
+    "id": "bl_arc_substitute:10",
+    "label": "Through the Senkaimon"
+  },
+  {
+    "id": "bl_arc_substitute:2",
+    "label": "Konso"
+  },
+  {
+    "id": "bl_arc_substitute:3",
+    "label": "The Brother"
+  },
+  {
+    "id": "bl_arc_substitute:4",
+    "label": "The Parakeet"
+  },
+  {
+    "id": "bl_arc_substitute:5",
+    "label": "The Grand Fisher"
+  },
+  {
     "id": "bl_arc_substitute:6",
-    "label": "Bleach: Substitute (Quest #6)"
+    "label": "Menos Bait"
+  },
+  {
+    "id": "bl_arc_substitute:7",
+    "label": "Rukia Is Taken"
   },
   {
     "id": "bl_arc_substitute:8",
-    "label": "Bleach: Substitute (Quest #8)"
+    "label": "The Shattered Shaft"
+  },
+  {
+    "id": "bl_arc_substitute:9",
+    "label": "Urahara's Test"
   },
   {
     "id": "bl_arc_tybw_1",
     "label": "Bleach: Tybw 1"
   },
   {
+    "id": "bl_arc_tybw_1:1",
+    "label": "Hueco Mundo Burns"
+  },
+  {
     "id": "bl_arc_tybw_1:2",
-    "label": "Bleach: Tybw 1 (Quest #2)"
+    "label": "Quilge Opie"
+  },
+  {
+    "id": "bl_arc_tybw_1:3",
+    "label": "The Declaration"
+  },
+  {
+    "id": "bl_arc_tybw_1:4",
+    "label": "Medallions"
+  },
+  {
+    "id": "bl_arc_tybw_1:5",
+    "label": "Bambietta"
+  },
+  {
+    "id": "bl_arc_tybw_1:6",
+    "label": "The Captain-Commander"
+  },
+  {
+    "id": "bl_arc_tybw_1:7",
+    "label": "Yhwach"
+  },
+  {
+    "id": "bl_arc_tybw_1:8",
+    "label": "The Wandenreich Withdraws"
   },
   {
     "id": "bl_arc_tybw_2",
     "label": "Bleach: Tybw 2"
   },
   {
+    "id": "bl_arc_tybw_2:1",
+    "label": "Squad Zero"
+  },
+  {
+    "id": "bl_arc_tybw_2:10",
+    "label": "The Separation"
+  },
+  {
+    "id": "bl_arc_tybw_2:2",
+    "label": "The Palace of the Soul King"
+  },
+  {
+    "id": "bl_arc_tybw_2:3",
+    "label": "Hikifune's Table"
+  },
+  {
+    "id": "bl_arc_tybw_2:4",
+    "label": "Zangetsu's Truth"
+  },
+  {
     "id": "bl_arc_tybw_2:5",
-    "label": "Bleach: Tybw 2 (Quest #5)"
+    "label": "Oetsu's Forge"
   },
   {
     "id": "bl_arc_tybw_2:6",
-    "label": "Bleach: Tybw 2 (Quest #6)"
+    "label": "The True Zangetsu"
+  },
+  {
+    "id": "bl_arc_tybw_2:7",
+    "label": "Silbern"
+  },
+  {
+    "id": "bl_arc_tybw_2:8",
+    "label": "Mask De Masculine"
+  },
+  {
+    "id": "bl_arc_tybw_2:9",
+    "label": "Bankai Returned"
   },
   {
     "id": "bl_arc_tybw_3",
     "label": "Bleach: Tybw 3"
   },
   {
+    "id": "bl_arc_tybw_3:1",
+    "label": "The Gate in the Sky"
+  },
+  {
+    "id": "bl_arc_tybw_3:10",
+    "label": "Askin Nakk Le Vaar"
+  },
+  {
+    "id": "bl_arc_tybw_3:2",
+    "label": "The Schutzstaffel"
+  },
+  {
+    "id": "bl_arc_tybw_3:3",
+    "label": "Ichibei"
+  },
+  {
+    "id": "bl_arc_tybw_3:4",
+    "label": "The Soul King"
+  },
+  {
+    "id": "bl_arc_tybw_3:5",
+    "label": "Wahrwelt"
+  },
+  {
+    "id": "bl_arc_tybw_3:6",
+    "label": "Pernida"
+  },
+  {
+    "id": "bl_arc_tybw_3:7",
+    "label": "Lille Barro"
+  },
+  {
     "id": "bl_arc_tybw_3:8",
-    "label": "Bleach: Tybw 3 (Quest #8)"
+    "label": "Gerard Valkyrie"
+  },
+  {
+    "id": "bl_arc_tybw_3:9",
+    "label": "Auswahlen"
   },
   {
     "id": "bl_arc_tybw_4",
     "label": "Bleach: Tybw 4"
   },
   {
+    "id": "bl_arc_tybw_4:1",
+    "label": "The Stair"
+  },
+  {
     "id": "bl_arc_tybw_4:10",
-    "label": "Bleach: Tybw 4 (Quest #10)"
+    "label": "Ten Years Later"
+  },
+  {
+    "id": "bl_arc_tybw_4:2",
+    "label": "Haschwalth"
+  },
+  {
+    "id": "bl_arc_tybw_4:3",
+    "label": "Aizen Unchained"
+  },
+  {
+    "id": "bl_arc_tybw_4:4",
+    "label": "The Almighty"
+  },
+  {
+    "id": "bl_arc_tybw_4:5",
+    "label": "The Silver Arrow"
+  },
+  {
+    "id": "bl_arc_tybw_4:6",
+    "label": "Yhwach"
+  },
+  {
+    "id": "bl_arc_tybw_4:7",
+    "label": "The Last Cut"
+  },
+  {
+    "id": "bl_arc_tybw_4:8",
+    "label": "The Morning After"
+  },
+  {
+    "id": "bl_arc_tybw_4:9",
+    "label": "Aizen Returns to the Dark"
   },
   {
     "id": "black_saga",
     "label": "Black Saga"
   },
   {
+    "id": "black_saga:1",
+    "label": "A Stranger from the Future"
+  },
+  {
+    "id": "black_saga:10",
+    "label": "The Flaw in Perfection"
+  },
+  {
+    "id": "black_saga:11",
+    "label": "The King Erases a Future"
+  },
+  {
+    "id": "black_saga:12",
+    "label": "A New Timeline"
+  },
+  {
+    "id": "black_saga:2",
+    "label": "The Machine Rebuilt"
+  },
+  {
+    "id": "black_saga:3",
+    "label": "A World in Ashes"
+  },
+  {
+    "id": "black_saga:4",
+    "label": "The Last Resistance"
+  },
+  {
+    "id": "black_saga:5",
+    "label": "Super Saiyan Rose"
+  },
+  {
+    "id": "black_saga:6",
+    "label": "The Immortal"
+  },
+  {
+    "id": "black_saga:7",
+    "label": "The Truth of the Rings"
+  },
+  {
+    "id": "black_saga:8",
+    "label": "Two of Them"
+  },
+  {
+    "id": "black_saga:9",
+    "label": "The Potara Fusion"
+  },
+  {
     "id": "bleach_awakening",
     "label": "Bleach Awakening"
+  },
+  {
+    "id": "bleach_awakening:1",
+    "label": "Survive"
+  },
+  {
+    "id": "bleach_awakening:2",
+    "label": "Purify"
+  },
+  {
+    "id": "bleach_awakening:3",
+    "label": "Her Answer"
   },
   {
     "id": "bleach_lost_agent",
     "label": "Bleach Lost Agent"
   },
   {
+    "id": "bleach_lost_agent:1",
+    "label": "After the Final Getsuga"
+  },
+  {
+    "id": "bleach_lost_agent:2",
+    "label": "What You Carry"
+  },
+  {
     "id": "bloodline_angel_saga:1",
-    "label": "Bloodline Angel Saga (Quest #1)"
+    "label": "Outside the Order"
   },
   {
     "id": "bloodline_angel_saga:2",
-    "label": "Bloodline Angel Saga (Quest #2)"
+    "label": "The Staff Remembers"
   },
   {
     "id": "bloodline_angel_saga:3",
-    "label": "Bloodline Angel Saga (Quest #3)"
+    "label": "Unbound"
   },
   {
     "id": "bloodline_makaijin_saga:1",
-    "label": "Bloodline Makaijin Saga (Quest #1)"
+    "label": "Blood of the Pit"
   },
   {
     "id": "bloodline_makaijin_saga:2",
-    "label": "Bloodline Makaijin Saga (Quest #2)"
+    "label": "Realm Trial"
   },
   {
     "id": "bloodline_makaijin_saga:3",
-    "label": "Bloodline Makaijin Saga (Quest #3)"
+    "label": "Lord of the Pit"
   },
   {
     "id": "bloodline_seiunjin_saga:1",
-    "label": "Bloodline Seiunjin Saga (Quest #1)"
+    "label": "Star Nursery"
   },
   {
     "id": "bloodline_seiunjin_saga:2",
-    "label": "Bloodline Seiunjin Saga (Quest #2)"
+    "label": "Collapse"
   },
   {
     "id": "bloodline_seiunjin_saga:3",
-    "label": "Bloodline Seiunjin Saga (Quest #3)"
+    "label": "Ignition"
   },
   {
     "id": "bloodline_sekhari_saga:1",
-    "label": "Bloodline Sekhari Saga (Quest #1)"
+    "label": "The First Riddle"
   },
   {
     "id": "bloodline_sekhari_saga:2",
-    "label": "Bloodline Sekhari Saga (Quest #2)"
+    "label": "Pride Unchained"
   },
   {
     "id": "bloodline_sekhari_saga:3",
-    "label": "Bloodline Sekhari Saga (Quest #3)"
+    "label": "Eat the Sun"
   },
   {
     "id": "bloodline_soulreaper_saga:1",
-    "label": "Bloodline Soulreaper Saga (Quest #1)"
+    "label": "Hollow in the Blood"
   },
   {
     "id": "bloodline_taimujin_saga:1",
-    "label": "Bloodline Taimujin Saga (Quest #1)"
+    "label": "The Hour That Broke"
   },
   {
     "id": "bloodline_taimujin_saga:2",
-    "label": "Bloodline Taimujin Saga (Quest #2)"
+    "label": "Duel Your Echo"
   },
   {
     "id": "bloodline_taimujin_saga:3",
-    "label": "Bloodline Taimujin Saga (Quest #3)"
+    "label": "Hit's Last Lesson"
   },
   {
     "id": "bridge",
     "label": "Bridge"
   },
   {
+    "id": "bridge:1",
+    "label": "Início da Saga"
+  },
+  {
     "id": "broly_saga",
     "label": "Broly Saga"
+  },
+  {
+    "id": "broly_saga:1",
+    "label": "Forty-One Years Ago"
+  },
+  {
+    "id": "broly_saga:10",
+    "label": "Ba"
+  },
+  {
+    "id": "broly_saga:11",
+    "label": "The Control Collar"
+  },
+  {
+    "id": "broly_saga:12",
+    "label": "The Dragon Balls Go Missing"
+  },
+  {
+    "id": "broly_saga:13",
+    "label": "Cheelai and Lemo"
+  },
+  {
+    "id": "broly_saga:14",
+    "label": "Kikono's Readings"
+  },
+  {
+    "id": "broly_saga:15",
+    "label": "A Radar of Our Own"
+  },
+  {
+    "id": "broly_saga:16",
+    "label": "Frieza Lands in the Ice"
+  },
+  {
+    "id": "broly_saga:17",
+    "label": "The Warrior from Vampa"
+  },
+  {
+    "id": "broly_saga:18",
+    "label": "He Learns While He Fights"
+  },
+  {
+    "id": "broly_saga:19",
+    "label": "Super Saiyan God"
+  },
+  {
+    "id": "broly_saga:2",
+    "label": "The New Emperor"
+  },
+  {
+    "id": "broly_saga:20",
+    "label": "The Wrath State"
+  },
+  {
+    "id": "broly_saga:21",
+    "label": "Kakarot Steps In"
+  },
+  {
+    "id": "broly_saga:22",
+    "label": "The Price of a Father"
+  },
+  {
+    "id": "broly_saga:23",
+    "label": "The Legendary Super Saiyan"
+  },
+  {
+    "id": "broly_saga:24",
+    "label": "Instant Transmission"
+  },
+  {
+    "id": "broly_saga:25",
+    "label": "Frieza Buys Time"
+  },
+  {
+    "id": "broly_saga:26",
+    "label": "The Fusion Dance"
+  },
+  {
+    "id": "broly_saga:27",
+    "label": "Gogeta"
+  },
+  {
+    "id": "broly_saga:28",
+    "label": "Super Saiyan Blue Gogeta"
+  },
+  {
+    "id": "broly_saga:29",
+    "label": "Cheelai's Wish"
+  },
+  {
+    "id": "broly_saga:3",
+    "label": "Ten Thousand"
+  },
+  {
+    "id": "broly_saga:30",
+    "label": "Supplies for Vampa"
+  },
+  {
+    "id": "broly_saga:31",
+    "label": "A Rival for the Future"
+  },
+  {
+    "id": "broly_saga:4",
+    "label": "Exiled to Vampa"
+  },
+  {
+    "id": "broly_saga:5",
+    "label": "The Recall Order"
+  },
+  {
+    "id": "broly_saga:6",
+    "label": "A Pod for Kakarot"
+  },
+  {
+    "id": "broly_saga:7",
+    "label": "The Last Day of Planet Vegeta"
+  },
+  {
+    "id": "broly_saga:8",
+    "label": "The Planet Called Vampa"
+  },
+  {
+    "id": "broly_saga:9",
+    "label": "What There Is to Eat"
   },
   {
     "id": "buu_saga",
@@ -245,162 +1009,2394 @@
   },
   {
     "id": "buu_saga:1",
-    "label": "Buu Saga (Quest #1)"
+    "label": "Train with Goten and Gohan"
+  },
+  {
+    "id": "buu_saga:10",
+    "label": "Find Babidi's Ship"
+  },
+  {
+    "id": "buu_saga:101",
+    "label": "Tournament: Videl"
+  },
+  {
+    "id": "buu_saga:102",
+    "label": "The Energy Thieves"
+  },
+  {
+    "id": "buu_saga:103",
+    "label": "Full Power"
+  },
+  {
+    "id": "buu_saga:104",
+    "label": "The Proud Sacrifice"
+  },
+  {
+    "id": "buu_saga:105",
+    "label": "The Fusion Dance"
+  },
+  {
+    "id": "buu_saga:106",
+    "label": "The Birth of Super Buu"
+  },
+  {
+    "id": "buu_saga:107",
+    "label": "Twenty Hours on a Rock"
+  },
+  {
+    "id": "buu_saga:108",
+    "label": "Unlocked"
+  },
+  {
+    "id": "buu_saga:109",
+    "label": "What the Fusion Left Behind"
+  },
+  {
+    "id": "buu_saga:11",
+    "label": "Babidi's Guard: Pui Pui"
+  },
+  {
+    "id": "buu_saga:110",
+    "label": "The Last Resort"
+  },
+  {
+    "id": "buu_saga:111",
+    "label": "The Wish That Erased Fear"
+  },
+  {
+    "id": "buu_saga:112",
+    "label": "The World's Energy"
+  },
+  {
+    "id": "buu_saga:113",
+    "label": "Ten Years Later"
+  },
+  {
+    "id": "buu_saga:12",
+    "label": "Babidi's Guard: Yakon"
+  },
+  {
+    "id": "buu_saga:13",
+    "label": "Dabura, King of Demons"
+  },
+  {
+    "id": "buu_saga:14",
+    "label": "Majin Buu Awakens"
+  },
+  {
+    "id": "buu_saga:15",
+    "label": "Goku and Vegeta Clash"
+  },
+  {
+    "id": "buu_saga:16",
+    "label": "Buu's Second Rampage"
+  },
+  {
+    "id": "buu_saga:17",
+    "label": "Stop Babidi"
+  },
+  {
+    "id": "buu_saga:18",
+    "label": "Super Saiyan 3"
+  },
+  {
+    "id": "buu_saga:19",
+    "label": "Beach Training with Gotenks"
+  },
+  {
+    "id": "buu_saga:2",
+    "label": "Gravity Device Components"
+  },
+  {
+    "id": "buu_saga:20",
+    "label": "Evil Buu"
+  },
+  {
+    "id": "buu_saga:21",
+    "label": "Krillin and Android 18"
+  },
+  {
+    "id": "buu_saga:22",
+    "label": "Super Buu in the Time Chamber"
+  },
+  {
+    "id": "buu_saga:23",
+    "label": "Gotenks at Full Power"
+  },
+  {
+    "id": "buu_saga:24",
+    "label": "The Z Sword and Ultimate Power"
+  },
+  {
+    "id": "buu_saga:25",
+    "label": "Super Buu Returns"
+  },
+  {
+    "id": "buu_saga:26",
+    "label": "Super Buu Gotenks"
+  },
+  {
+    "id": "buu_saga:27",
+    "label": "Super Buu Gohan"
+  },
+  {
+    "id": "buu_saga:28",
+    "label": "Face Vegetto"
+  },
+  {
+    "id": "buu_saga:29",
+    "label": "Return to the Sacred World"
+  },
+  {
+    "id": "buu_saga:3",
+    "label": "Trunks and Vegeta Training"
+  },
+  {
+    "id": "buu_saga:30",
+    "label": "Kid Buu"
+  },
+  {
+    "id": "buu_saga:31",
+    "label": "Goku's Final Stand"
+  },
+  {
+    "id": "buu_saga:32",
+    "label": "Vegeta's Final Stand"
+  },
+  {
+    "id": "buu_saga:33",
+    "label": "Satan and Majin Buu"
+  },
+  {
+    "id": "buu_saga:34",
+    "label": "Destroy Kid Buu"
   },
   {
     "id": "buu_saga:35",
-    "label": "Buu Saga (Quest #35)"
+    "label": "Return to Earth"
+  },
+  {
+    "id": "buu_saga:37",
+    "label": "Tournament Preliminaries"
+  },
+  {
+    "id": "buu_saga:39",
+    "label": "Fusion Dance Practice"
   },
   {
     "id": "buu_saga:4",
-    "label": "Buu Saga (Quest #4)"
+    "label": "Enter the World Tournament"
+  },
+  {
+    "id": "buu_saga:40",
+    "label": "Ultimate Gohan"
+  },
+  {
+    "id": "buu_saga:41",
+    "label": "Vegetto Unleashed"
+  },
+  {
+    "id": "buu_saga:5",
+    "label": "Tournament: Goten"
+  },
+  {
+    "id": "buu_saga:6",
+    "label": "Tournament: Trunks"
+  },
+  {
+    "id": "buu_saga:7",
+    "label": "Tournament: Krillin"
+  },
+  {
+    "id": "buu_saga:8",
+    "label": "Tournament: Shin"
+  },
+  {
+    "id": "buu_saga:9",
+    "label": "Tournament: Spopovich"
+  },
+  {
+    "id": "cerealian_lessons:1",
+    "label": "The Sniper's Eye"
+  },
+  {
+    "id": "cerealian_lessons:2",
+    "label": "A Hail of Fingers"
+  },
+  {
+    "id": "cerealian_lessons:3",
+    "label": "Through the Guard"
   },
   {
     "id": "classic_films_saga",
     "label": "Classic Films Saga"
   },
   {
+    "id": "classic_films_saga:1",
+    "label": "The Blood Rubies"
+  },
+  {
+    "id": "classic_films_saga:10",
+    "label": "Tien of the Crane School"
+  },
+  {
+    "id": "classic_films_saga:11",
+    "label": "General Tao"
+  },
+  {
+    "id": "classic_films_saga:12",
+    "label": "Tien's Choice"
+  },
+  {
+    "id": "classic_films_saga:2",
+    "label": "The Gold Coin"
+  },
+  {
+    "id": "classic_films_saga:3",
+    "label": "Max Power"
+  },
+  {
+    "id": "classic_films_saga:4",
+    "label": "King Gurumes"
+  },
+  {
+    "id": "classic_films_saga:5",
+    "label": "Roshi's Errand"
+  },
+  {
+    "id": "classic_films_saga:6",
+    "label": "The Devil's Hand"
+  },
+  {
+    "id": "classic_films_saga:7",
+    "label": "Full Moon over the Castle"
+  },
+  {
+    "id": "classic_films_saga:8",
+    "label": "Lucifer"
+  },
+  {
+    "id": "classic_films_saga:9",
+    "label": "The Mifan Tournament"
+  },
+  {
     "id": "classic_saga",
     "label": "Classic Saga"
+  },
+  {
+    "id": "classic_saga:1",
+    "label": "A Fishy Welcome"
+  },
+  {
+    "id": "classic_saga:10",
+    "label": "Tournament: Nam"
+  },
+  {
+    "id": "classic_saga:11",
+    "label": "The Mysterious Jackie Chun"
+  },
+  {
+    "id": "classic_saga:12",
+    "label": "Jackie Chun at 100%"
+  },
+  {
+    "id": "classic_saga:13",
+    "label": "The Red Ribbon Army"
+  },
+  {
+    "id": "classic_saga:14",
+    "label": "Muscle Tower: Sergeant Metallic"
+  },
+  {
+    "id": "classic_saga:15",
+    "label": "Muscle Tower: Ninja Murasaki"
+  },
+  {
+    "id": "classic_saga:16",
+    "label": "Muscle Tower: Android 8"
+  },
+  {
+    "id": "classic_saga:17",
+    "label": "General Blue"
+  },
+  {
+    "id": "classic_saga:18",
+    "label": "The World's Greatest Assassin"
+  },
+  {
+    "id": "classic_saga:2",
+    "label": "The Monster of the Village"
+  },
+  {
+    "id": "classic_saga:20",
+    "label": "Tao Pai Pai's Rematch"
+  },
+  {
+    "id": "classic_saga:21",
+    "label": "Red Ribbon Headquarters"
+  },
+  {
+    "id": "classic_saga:22",
+    "label": "Officer Black's Battle Robot"
+  },
+  {
+    "id": "classic_saga:24",
+    "label": "Baba's Fighters: Fangs"
+  },
+  {
+    "id": "classic_saga:25",
+    "label": "Baba's Fighters: Invisible Man"
+  },
+  {
+    "id": "classic_saga:26",
+    "label": "Baba's Fighters: The Mummy"
+  },
+  {
+    "id": "classic_saga:27",
+    "label": "Baba's Fighters: Akkuman"
+  },
+  {
+    "id": "classic_saga:28",
+    "label": "Baba's Fighters: The Masked Warrior"
+  },
+  {
+    "id": "classic_saga:29",
+    "label": "Baba's Fighters: Kid Goku"
+  },
+  {
+    "id": "classic_saga:3",
+    "label": "Oolong Unmasked"
+  },
+  {
+    "id": "classic_saga:32",
+    "label": "Tournament: Yamcha"
+  },
+  {
+    "id": "classic_saga:33",
+    "label": "Tournament: Chiaotzu"
+  },
+  {
+    "id": "classic_saga:34",
+    "label": "Tournament: Krillin"
+  },
+  {
+    "id": "classic_saga:35",
+    "label": "Tournament: Tien Shinhan"
+  },
+  {
+    "id": "classic_saga:36",
+    "label": "Tournament: Kid Goku"
+  },
+  {
+    "id": "classic_saga:37",
+    "label": "A Demon Strikes"
+  },
+  {
+    "id": "classic_saga:38",
+    "label": "Yajirobe"
+  },
+  {
+    "id": "classic_saga:39",
+    "label": "Tambourine"
+  },
+  {
+    "id": "classic_saga:4",
+    "label": "The Desert Bandit"
+  },
+  {
+    "id": "classic_saga:40",
+    "label": "King Piccolo"
+  },
+  {
+    "id": "classic_saga:41",
+    "label": "Goku Strikes Back"
+  },
+  {
+    "id": "classic_saga:42",
+    "label": "The Pilaf Gang's Robots"
+  },
+  {
+    "id": "classic_saga:43",
+    "label": "Pilaf Machine Fusion"
+  },
+  {
+    "id": "classic_saga:44",
+    "label": "Drum"
+  },
+  {
+    "id": "classic_saga:45",
+    "label": "King Piccolo Reborn"
   },
   {
     "id": "classic_saga:46",
     "label": "Classic Saga (Quest #46)"
   },
   {
+    "id": "classic_saga:47",
+    "label": "Tournament: Cyborg Tao"
+  },
+  {
+    "id": "classic_saga:48",
+    "label": "Tournament: Chi-Chi"
+  },
+  {
+    "id": "classic_saga:49",
+    "label": "Tournament: Tien Shinhan"
+  },
+  {
+    "id": "classic_saga:5",
+    "label": "Beneath the Full Moon"
+  },
+  {
+    "id": "classic_saga:50",
+    "label": "Tournament: Piccolo"
+  },
+  {
+    "id": "classic_saga:51",
+    "label": "Giant Piccolo"
+  },
+  {
+    "id": "classic_saga:8",
+    "label": "Sparring on the Island"
+  },
+  {
+    "id": "classic_saga:9",
+    "label": "Tournament: Giran"
+  },
+  {
     "id": "daima_saga",
     "label": "Daima Saga"
+  },
+  {
+    "id": "daima_saga:1",
+    "label": "Vegeta's Training"
+  },
+  {
+    "id": "daima_saga:10",
+    "label": "Tamagami Number 2"
+  },
+  {
+    "id": "daima_saga:101",
+    "label": "The Gendarmerie"
+  },
+  {
+    "id": "daima_saga:102",
+    "label": "Kadan Castle"
+  },
+  {
+    "id": "daima_saga:103",
+    "label": "Ocean"
+  },
+  {
+    "id": "daima_saga:104",
+    "label": "Legend"
+  },
+  {
+    "id": "daima_saga:105",
+    "label": "Degesu"
+  },
+  {
+    "id": "daima_saga:106",
+    "label": "Arinsu's Majin"
+  },
+  {
+    "id": "daima_saga:107",
+    "label": "Awakening"
+  },
+  {
+    "id": "daima_saga:108",
+    "label": "Super Saiyan 4"
+  },
+  {
+    "id": "daima_saga:109",
+    "label": "Betrayal"
+  },
+  {
+    "id": "daima_saga:11",
+    "label": "Majin Duu Appears"
+  },
+  {
+    "id": "daima_saga:110",
+    "label": "Maximum"
+  },
+  {
+    "id": "daima_saga:111",
+    "label": "Ninety-Nine Years"
+  },
+  {
+    "id": "daima_saga:13",
+    "label": "Tamagami Number 1"
+  },
+  {
+    "id": "daima_saga:14",
+    "label": "Ultra Vegeta 1"
+  },
+  {
+    "id": "daima_saga:16",
+    "label": "King Gomah"
+  },
+  {
+    "id": "daima_saga:17",
+    "label": "The Demon Eye"
+  },
+  {
+    "id": "daima_saga:5",
+    "label": "Demon Bandits"
+  },
+  {
+    "id": "daima_saga:6",
+    "label": "Glorio's Test"
+  },
+  {
+    "id": "daima_saga:7",
+    "label": "Tamagami Number 3"
+  },
+  {
+    "id": "daima_saga:8",
+    "label": "A New Majin Is Born"
   },
   {
     "id": "films",
     "label": "Films"
   },
   {
+    "id": "films:1",
+    "label": "Início da Saga"
+  },
+  {
     "id": "frieza_saga",
     "label": "Frieza Saga"
   },
   {
+    "id": "frieza_saga:1",
+    "label": "Landing on Namek"
+  },
+  {
     "id": "frieza_saga:10",
-    "label": "Frieza Saga (Quest #10)"
+    "label": "Captain Ginyu"
+  },
+  {
+    "id": "frieza_saga:101",
+    "label": "Eyes in the Sky"
+  },
+  {
+    "id": "frieza_saga:102",
+    "label": "Down in the Rocks"
+  },
+  {
+    "id": "frieza_saga:103",
+    "label": "Moori's Gate"
+  },
+  {
+    "id": "frieza_saga:104",
+    "label": "The Face Beneath"
+  },
+  {
+    "id": "frieza_saga:105",
+    "label": "The Elder's Hand"
+  },
+  {
+    "id": "frieza_saga:106",
+    "label": "Guards on the Plain"
+  },
+  {
+    "id": "frieza_saga:107",
+    "label": "Words for the Dragon"
+  },
+  {
+    "id": "frieza_saga:108",
+    "label": "Three Wishes, Black Sky"
+  },
+  {
+    "id": "frieza_saga:109",
+    "label": "Two Namekians, One Will"
+  },
+  {
+    "id": "frieza_saga:11",
+    "label": "Body Change Chaos"
+  },
+  {
+    "id": "frieza_saga:110",
+    "label": "The Last Five Minutes"
+  },
+  {
+    "id": "frieza_saga:12",
+    "label": "Frieza, First Form"
   },
   {
     "id": "frieza_saga:13",
-    "label": "Frieza Saga (Quest #13)"
+    "label": "Frieza's Rising Horror"
+  },
+  {
+    "id": "frieza_saga:14",
+    "label": "Final Form Frieza"
+  },
+  {
+    "id": "frieza_saga:15",
+    "label": "100% Full Power"
+  },
+  {
+    "id": "frieza_saga:16",
+    "label": "Escape the Collapsing World"
+  },
+  {
+    "id": "frieza_saga:19",
+    "label": "Raid Frieza's Ship"
+  },
+  {
+    "id": "frieza_saga:2",
+    "label": "Cui's Pursuit"
+  },
+  {
+    "id": "frieza_saga:21",
+    "label": "Nail's Resolve"
+  },
+  {
+    "id": "frieza_saga:3",
+    "label": "Defend the Namekians"
+  },
+  {
+    "id": "frieza_saga:4",
+    "label": "The Cruel Dodoria"
   },
   {
     "id": "frieza_saga:5",
-    "label": "Frieza Saga (Quest #5)"
+    "label": "Zarbon's True Form"
+  },
+  {
+    "id": "frieza_saga:6",
+    "label": "The Saiyan Prince"
+  },
+  {
+    "id": "frieza_saga:7",
+    "label": "Ginyu Force: Guldo"
+  },
+  {
+    "id": "frieza_saga:8",
+    "label": "Recoome's Rampage"
+  },
+  {
+    "id": "frieza_saga:9",
+    "label": "Burter and Jeice"
   },
   {
     "id": "fullbring_trials",
     "label": "Fullbring Trials"
   },
   {
+    "id": "fullbring_trials:1",
+    "label": "The Needle"
+  },
+  {
+    "id": "fullbring_trials:2",
+    "label": "Bonded"
+  },
+  {
+    "id": "fullbring_trials:3",
+    "label": "Soul of Things"
+  },
+  {
+    "id": "fullbring_trials:4",
+    "label": "Draw It Out"
+  },
+  {
+    "id": "fullbring_trials:5",
+    "label": "All of Me"
+  },
+  {
     "id": "future_saga",
     "label": "Future Saga"
+  },
+  {
+    "id": "future_saga:1",
+    "label": "A Future in Ruins"
+  },
+  {
+    "id": "future_saga:101",
+    "label": "A World of Ashes"
+  },
+  {
+    "id": "future_saga:102",
+    "label": "The Amusement Park"
+  },
+  {
+    "id": "future_saga:103",
+    "label": "The Arm He Lost"
+  },
+  {
+    "id": "future_saga:104",
+    "label": "Rage in the Rain"
+  },
+  {
+    "id": "future_saga:105",
+    "label": "Cities in Ruin"
+  },
+  {
+    "id": "future_saga:106",
+    "label": "The Time Machine"
+  },
+  {
+    "id": "future_saga:107",
+    "label": "One More Year"
+  },
+  {
+    "id": "future_saga:108",
+    "label": "The Promise"
+  },
+  {
+    "id": "future_saga:2",
+    "label": "Resistance Training"
+  },
+  {
+    "id": "future_saga:3",
+    "label": "Androids of the Future"
+  },
+  {
+    "id": "future_saga:4",
+    "label": "Future Gohan's Last Stand"
+  },
+  {
+    "id": "future_saga:5",
+    "label": "Mountain Ambush"
+  },
+  {
+    "id": "future_saga:6",
+    "label": "Imperfect Cell of the Future"
+  },
+  {
+    "id": "future_saga:7",
+    "label": "Future Restored"
   },
   {
     "id": "godfall_saga",
     "label": "Godfall Saga"
   },
   {
+    "id": "godfall_saga:1",
+    "label": "Whispers of Erasure"
+  },
+  {
+    "id": "godfall_saga:10",
+    "label": "Footprints in the Void"
+  },
+  {
+    "id": "godfall_saga:11",
+    "label": "An Archer's Courtesy"
+  },
+  {
+    "id": "godfall_saga:12",
+    "label": "Threading Comets"
+  },
+  {
+    "id": "godfall_saga:13",
+    "label": "Beauty Is Lethal"
+  },
+  {
+    "id": "godfall_saga:14",
+    "label": "The Gilded Warning"
+  },
+  {
+    "id": "godfall_saga:15",
+    "label": "The Ground Remembers"
+  },
+  {
+    "id": "godfall_saga:16",
+    "label": "Against the Avalanche"
+  },
+  {
+    "id": "godfall_saga:17",
+    "label": "Wrath of the Tenth"
+  },
+  {
+    "id": "godfall_saga:18",
+    "label": "Silence Between Gods"
+  },
+  {
+    "id": "godfall_saga:19",
+    "label": "The Silence After"
+  },
+  {
+    "id": "godfall_saga:2",
+    "label": "The Hollow Colony"
+  },
+  {
+    "id": "godfall_saga:20",
+    "label": "The Thief of Residue"
+  },
+  {
+    "id": "godfall_saga:21",
+    "label": "Vados Unveiled"
+  },
+  {
+    "id": "godfall_saga:22",
+    "label": "The Attendants Stir"
+  },
+  {
+    "id": "godfall_saga:23",
+    "label": "Gentle Awamo"
+  },
+  {
+    "id": "godfall_saga:24",
+    "label": "Sour Precision"
+  },
+  {
+    "id": "godfall_saga:25",
+    "label": "The Holding Back Ends"
+  },
+  {
+    "id": "godfall_saga:26",
+    "label": "Camparri's Walls"
+  },
+  {
+    "id": "godfall_saga:27",
+    "label": "Cognac's Vintage"
+  },
+  {
+    "id": "godfall_saga:28",
+    "label": "Half the Sky"
+  },
+  {
+    "id": "godfall_saga:29",
+    "label": "Cukatail's Vanishing"
+  },
+  {
+    "id": "godfall_saga:3",
+    "label": "Counsel of Princes"
+  },
+  {
+    "id": "godfall_saga:30",
+    "label": "Korn's Weight"
+  },
+  {
+    "id": "godfall_saga:31",
+    "label": "Mohito's Mirage"
+  },
+  {
+    "id": "godfall_saga:32",
+    "label": "Kusu's Measure"
+  },
+  {
+    "id": "godfall_saga:33",
+    "label": "The Still Sky"
+  },
+  {
+    "id": "godfall_saga:34",
+    "label": "Marcarita's Perfection"
+  },
+  {
+    "id": "godfall_saga:35",
+    "label": "Martinu's Verdict"
+  },
+  {
+    "id": "godfall_saga:36",
+    "label": "The Attendant's Duty"
+  },
+  {
+    "id": "godfall_saga:37",
+    "label": "Whis Himself"
+  },
+  {
+    "id": "godfall_saga:38",
+    "label": "The Calm Zenith"
+  },
+  {
+    "id": "godfall_saga:39",
+    "label": "The Zenoguard"
+  },
+  {
+    "id": "godfall_saga:4",
+    "label": "The Destroyer Stirs"
+  },
+  {
+    "id": "godfall_saga:40",
+    "label": "Godfall"
+  },
+  {
+    "id": "godfall_saga:5",
+    "label": "Hakai Unleashed"
+  },
+  {
+    "id": "godfall_saga:6",
+    "label": "What the God Feared"
+  },
+  {
+    "id": "godfall_saga:7",
+    "label": "Faster Than Rumor"
+  },
+  {
+    "id": "godfall_saga:8",
+    "label": "Catching Starlight"
+  },
+  {
+    "id": "godfall_saga:9",
+    "label": "The Eighth Destroys"
+  },
+  {
     "id": "granolah_saga",
     "label": "Granolah Saga"
+  },
+  {
+    "id": "granolah_saga:1",
+    "label": "A Bounty Hunter Among the Stars"
+  },
+  {
+    "id": "granolah_saga:10",
+    "label": "The Smallest One"
+  },
+  {
+    "id": "granolah_saga:11",
+    "label": "Monaito Will Not Leave"
+  },
+  {
+    "id": "granolah_saga:12",
+    "label": "Provisions for the Ruins"
+  },
+  {
+    "id": "granolah_saga:13",
+    "label": "The Wish"
+  },
+  {
+    "id": "granolah_saga:14",
+    "label": "A Survivor's Strength"
+  },
+  {
+    "id": "granolah_saga:15",
+    "label": "Elec's Scheme"
+  },
+  {
+    "id": "granolah_saga:16",
+    "label": "Air Raid"
+  },
+  {
+    "id": "granolah_saga:17",
+    "label": "Gas Reaches Higher"
+  },
+  {
+    "id": "granolah_saga:18",
+    "label": "The Puppeteer"
+  },
+  {
+    "id": "granolah_saga:19",
+    "label": "Elec's Wish"
+  },
+  {
+    "id": "granolah_saga:2",
+    "label": "The Last Cerealian"
+  },
+  {
+    "id": "granolah_saga:20",
+    "label": "The Strongest Mortal"
+  },
+  {
+    "id": "granolah_saga:21",
+    "label": "Vegeta's Ego"
+  },
+  {
+    "id": "granolah_saga:22",
+    "label": "Instinct"
+  },
+  {
+    "id": "granolah_saga:23",
+    "label": "What Monaito Saw"
+  },
+  {
+    "id": "granolah_saga:24",
+    "label": "The Scouter Recording"
+  },
+  {
+    "id": "granolah_saga:25",
+    "label": "The Berserker"
+  },
+  {
+    "id": "granolah_saga:26",
+    "label": "Everything Together"
+  },
+  {
+    "id": "granolah_saga:27",
+    "label": "An Emperor Returns"
+  },
+  {
+    "id": "granolah_saga:28",
+    "label": "What Is Left of Cereal"
+  },
+  {
+    "id": "granolah_saga:3",
+    "label": "Heeter Scouts"
+  },
+  {
+    "id": "granolah_saga:4",
+    "label": "Ashes of Cereal"
+  },
+  {
+    "id": "granolah_saga:5",
+    "label": "The Wrong Enemy"
+  },
+  {
+    "id": "granolah_saga:6",
+    "label": "Vegeta Does Not Apologise"
+  },
+  {
+    "id": "granolah_saga:7",
+    "label": "Family Business"
+  },
+  {
+    "id": "granolah_saga:8",
+    "label": "The Big One"
+  },
+  {
+    "id": "granolah_saga:9",
+    "label": "Macki's Trap"
   },
   {
     "id": "gt_black_star_saga",
     "label": "Gt Black Star Saga"
   },
   {
+    "id": "gt_black_star_saga:1",
+    "label": "One Year to Live"
+  },
+  {
+    "id": "gt_black_star_saga:10",
+    "label": "The Last Star"
+  },
+  {
+    "id": "gt_black_star_saga:11",
+    "label": "Two Doctors in Hell"
+  },
+  {
+    "id": "gt_black_star_saga:12",
+    "label": "Rage Recharged"
+  },
+  {
+    "id": "gt_black_star_saga:13",
+    "label": "Oceanus Unmasked"
+  },
+  {
+    "id": "gt_black_star_saga:14",
+    "label": "Naturon's Hostage"
+  },
+  {
+    "id": "gt_black_star_saga:15",
+    "label": "Nuova's Honour"
+  },
+  {
+    "id": "gt_black_star_saga:2",
+    "label": "The Tyrant of Imecka"
+  },
+  {
+    "id": "gt_black_star_saga:3",
+    "label": "Giru"
+  },
+  {
+    "id": "gt_black_star_saga:4",
+    "label": "Stars in the Dark"
+  },
+  {
+    "id": "gt_black_star_saga:5",
+    "label": "Machine Planet M2"
+  },
+  {
+    "id": "gt_black_star_saga:6",
+    "label": "Dr. Myuu"
+  },
+  {
+    "id": "gt_black_star_saga:7",
+    "label": "Baby's Incubator"
+  },
+  {
+    "id": "gt_black_star_saga:8",
+    "label": "The First Super Baby"
+  },
+  {
+    "id": "gt_black_star_saga:9",
+    "label": "The Golden Great Ape"
+  },
+  {
     "id": "gt_saga",
     "label": "Gt Saga"
+  },
+  {
+    "id": "gt_saga:1",
+    "label": "A New Pupil"
+  },
+  {
+    "id": "gt_saga:10",
+    "label": "Goten Under Control"
+  },
+  {
+    "id": "gt_saga:11",
+    "label": "Gohan Under Control"
+  },
+  {
+    "id": "gt_saga:12",
+    "label": "Piccolo's Test"
+  },
+  {
+    "id": "gt_saga:13",
+    "label": "Vegeta's Pride"
+  },
+  {
+    "id": "gt_saga:14",
+    "label": "Baby's Army"
+  },
+  {
+    "id": "gt_saga:15",
+    "label": "Uub Steps In"
+  },
+  {
+    "id": "gt_saga:16",
+    "label": "Super Baby Vegeta 2"
+  },
+  {
+    "id": "gt_saga:17",
+    "label": "Majuub"
+  },
+  {
+    "id": "gt_saga:19",
+    "label": "The Tail Returns"
+  },
+  {
+    "id": "gt_saga:20",
+    "label": "The Golden Great Ape"
+  },
+  {
+    "id": "gt_saga:21",
+    "label": "The Last Tuffle"
+  },
+  {
+    "id": "gt_saga:22",
+    "label": "Trunks Falls"
+  },
+  {
+    "id": "gt_saga:23",
+    "label": "Trapped in Hell"
+  },
+  {
+    "id": "gt_saga:24",
+    "label": "Saibamen Breakout"
+  },
+  {
+    "id": "gt_saga:25",
+    "label": "Hell's Escapees"
+  },
+  {
+    "id": "gt_saga:26",
+    "label": "The Z Fighters Fall"
+  },
+  {
+    "id": "gt_saga:27",
+    "label": "Super 17"
+  },
+  {
+    "id": "gt_saga:28",
+    "label": "Super Saiyan 4"
+  },
+  {
+    "id": "gt_saga:29",
+    "label": "Android 18's Resolve"
+  },
+  {
+    "id": "gt_saga:3",
+    "label": "The Hired Blade"
+  },
+  {
+    "id": "gt_saga:30",
+    "label": "Super 17 Returns"
+  },
+  {
+    "id": "gt_saga:32",
+    "label": "The Two-Star Dragon"
+  },
+  {
+    "id": "gt_saga:33",
+    "label": "The Five-Star Dragon"
+  },
+  {
+    "id": "gt_saga:34",
+    "label": "The Six-Star Dragon"
+  },
+  {
+    "id": "gt_saga:35",
+    "label": "The Seven-Star Dragon"
+  },
+  {
+    "id": "gt_saga:36",
+    "label": "The Four-Star Dragon"
+  },
+  {
+    "id": "gt_saga:37",
+    "label": "The Three-Star Dragon"
+  },
+  {
+    "id": "gt_saga:38",
+    "label": "The One-Star Dragon"
+  },
+  {
+    "id": "gt_saga:39",
+    "label": "Omega Shenron"
+  },
+  {
+    "id": "gt_saga:4",
+    "label": "The Para Para Brothers"
+  },
+  {
+    "id": "gt_saga:40",
+    "label": "Super Saiyan 4 Returns"
+  },
+  {
+    "id": "gt_saga:41",
+    "label": "Friends at Full Power"
+  },
+  {
+    "id": "gt_saga:42",
+    "label": "Two Super Saiyan 4s"
+  },
+  {
+    "id": "gt_saga:43",
+    "label": "Omega Strikes Back"
+  },
+  {
+    "id": "gt_saga:44",
+    "label": "Gogeta"
+  },
+  {
+    "id": "gt_saga:45",
+    "label": "Lend Me Your Energy"
+  },
+  {
+    "id": "gt_saga:46",
+    "label": "Omega Shenron's End"
+  },
+  {
+    "id": "gt_saga:5",
+    "label": "Lord Luud"
+  },
+  {
+    "id": "gt_saga:6",
+    "label": "General Rilldo"
+  },
+  {
+    "id": "gt_saga:7",
+    "label": "Meta-Rilldo"
+  },
+  {
+    "id": "gt_saga:8",
+    "label": "Hyper Meta-Rilldo"
+  },
+  {
+    "id": "heeter_trials:1",
+    "label": "Bounty Board"
+  },
+  {
+    "id": "heeter_trials:2",
+    "label": "Elec's Ledger"
+  },
+  {
+    "id": "heeter_trials:3",
+    "label": "Burning Life"
+  },
+  {
+    "id": "heritage_frostdemon_golden_saga:1",
+    "label": "The Shape Is Only the Beginning"
+  },
+  {
+    "id": "heritage_frostdemon_golden_saga:2",
+    "label": "A Power You Can Keep"
+  },
+  {
+    "id": "heritage_frostdemon_golden_saga:3",
+    "label": "Five Minutes under Pressure"
+  },
+  {
+    "id": "heritage_frostdemon_golden_saga:4",
+    "label": "Golden Discipline"
+  },
+  {
+    "id": "heritage_saiyan_saga:1",
+    "label": "A Prince's Question"
+  },
+  {
+    "id": "heritage_saiyan_saga:2",
+    "label": "Hold the Line"
+  },
+  {
+    "id": "heritage_saiyan_saga:3",
+    "label": "The Empty Throne"
+  },
+  {
+    "id": "heritage_saiyan_saga:4",
+    "label": "The Prince's Measure"
+  },
+  {
+    "id": "heritage_saiyan_saga:5",
+    "label": "Pride of the Warrior Race"
   },
   {
     "id": "heroes_saga",
     "label": "Heroes Saga"
   },
   {
+    "id": "heroes_saga:1",
+    "label": "Taken"
+  },
+  {
+    "id": "heroes_saga:10",
+    "label": "Gogeta"
+  },
+  {
+    "id": "heroes_saga:11",
+    "label": "The Universe Seed"
+  },
+  {
+    "id": "heroes_saga:12",
+    "label": "Oren"
+  },
+  {
+    "id": "heroes_saga:13",
+    "label": "Kamin"
+  },
+  {
+    "id": "heroes_saga:14",
+    "label": "Kamioren"
+  },
+  {
+    "id": "heroes_saga:15",
+    "label": "Lagss"
+  },
+  {
+    "id": "heroes_saga:16",
+    "label": "Zamasu Returns"
+  },
+  {
+    "id": "heroes_saga:17",
+    "label": "Hearts"
+  },
+  {
+    "id": "heroes_saga:18",
+    "label": "Limit Breaker"
+  },
+  {
+    "id": "heroes_saga:19",
+    "label": "Super Hearts"
+  },
+  {
+    "id": "heroes_saga:2",
+    "label": "Fu's Game"
+  },
+  {
+    "id": "heroes_saga:20",
+    "label": "The Universe Holds"
+  },
+  {
+    "id": "heroes_saga:3",
+    "label": "The Other Goku"
+  },
+  {
+    "id": "heroes_saga:4",
+    "label": "The First Ball-Keeper"
+  },
+  {
+    "id": "heroes_saga:5",
+    "label": "The Prince from Another Time"
+  },
+  {
+    "id": "heroes_saga:6",
+    "label": "Seven Balls"
+  },
+  {
+    "id": "heroes_saga:7",
+    "label": "The Evil Saiyan"
+  },
+  {
+    "id": "heroes_saga:8",
+    "label": "Hold the Line"
+  },
+  {
+    "id": "heroes_saga:9",
+    "label": "Full Power"
+  },
+  {
     "id": "hit_contract_saga",
     "label": "Hit Contract Saga"
+  },
+  {
+    "id": "hit_contract_saga:1",
+    "label": "Someone Is Watching"
+  },
+  {
+    "id": "hit_contract_saga:2",
+    "label": "Far From Everyone"
+  },
+  {
+    "id": "hit_contract_saga:3",
+    "label": "The First Strike"
+  },
+  {
+    "id": "hit_contract_saga:4",
+    "label": "A Blast From the Sky"
+  },
+  {
+    "id": "hit_contract_saga:5",
+    "label": "Decoys in the Forest"
+  },
+  {
+    "id": "hit_contract_saga:6",
+    "label": "The Unseen Killing Technique"
+  },
+  {
+    "id": "hit_contract_saga:7",
+    "label": "Who Hired the Assassin?"
   },
   {
     "id": "hollow_evolution",
     "label": "Hollow Evolution"
   },
   {
+    "id": "hollow_evolution:1",
+    "label": "The Many Voices"
+  },
+  {
+    "id": "hollow_evolution:2",
+    "label": "One Voice"
+  },
+  {
+    "id": "hollow_evolution:3",
+    "label": "The Armoured Soul"
+  },
+  {
+    "id": "hollow_evolution:4",
+    "label": "Breaking the Limit"
+  },
+  {
+    "id": "hollow_evolution:5",
+    "label": "The Mask Rite"
+  },
+  {
+    "id": "hollow_evolution:6",
+    "label": "Release Command"
+  },
+  {
     "id": "moro_saga",
     "label": "Moro Saga"
+  },
+  {
+    "id": "moro_saga:1",
+    "label": "The Patrol Comes for Buu"
+  },
+  {
+    "id": "moro_saga:10",
+    "label": "Lessons in Stillness"
+  },
+  {
+    "id": "moro_saga:11",
+    "label": "The Body Moves First"
+  },
+  {
+    "id": "moro_saga:12",
+    "label": "Moro's Second Feast"
+  },
+  {
+    "id": "moro_saga:13",
+    "label": "Bandits from the Void"
+  },
+  {
+    "id": "moro_saga:14",
+    "label": "Gohan Steps Up"
+  },
+  {
+    "id": "moro_saga:15",
+    "label": "Seven-Three"
+  },
+  {
+    "id": "moro_saga:16",
+    "label": "Yardrat Calls"
+  },
+  {
+    "id": "moro_saga:17",
+    "label": "Forced Spirit Fission"
+  },
+  {
+    "id": "moro_saga:18",
+    "label": "Senzu for the Wounded"
+  },
+  {
+    "id": "moro_saga:19",
+    "label": "The Namekian Wish"
+  },
+  {
+    "id": "moro_saga:2",
+    "label": "Special Members"
+  },
+  {
+    "id": "moro_saga:20",
+    "label": "The Cloak Comes Off"
+  },
+  {
+    "id": "moro_saga:21",
+    "label": "The Sign"
+  },
+  {
+    "id": "moro_saga:22",
+    "label": "Merus's Last Lesson"
+  },
+  {
+    "id": "moro_saga:23",
+    "label": "Rules Broken for a Student"
+  },
+  {
+    "id": "moro_saga:24",
+    "label": "Vegeta Reborn"
+  },
+  {
+    "id": "moro_saga:25",
+    "label": "The Planet-Eater Feeds"
+  },
+  {
+    "id": "moro_saga:26",
+    "label": "Nothing Left to Consume"
+  },
+  {
+    "id": "moro_saga:27",
+    "label": "A Galactic Patrolman"
+  },
+  {
+    "id": "moro_saga:3",
+    "label": "Ten Million Years"
+  },
+  {
+    "id": "moro_saga:4",
+    "label": "What Piccolo Remembers"
+  },
+  {
+    "id": "moro_saga:5",
+    "label": "The Escaped"
+  },
+  {
+    "id": "moro_saga:6",
+    "label": "New Planet Namek"
+  },
+  {
+    "id": "moro_saga:7",
+    "label": "The Planet-Eater"
+  },
+  {
+    "id": "moro_saga:8",
+    "label": "A Magic That Drinks Power"
+  },
+  {
+    "id": "moro_saga:9",
+    "label": "Merus Answers a Call"
   },
   {
     "id": "movies_saga",
     "label": "Movies Saga"
   },
   {
+    "id": "movies_saga:1",
+    "label": "Kami's Lookout Warning"
+  },
+  {
+    "id": "movies_saga:10",
+    "label": "Turles"
+  },
+  {
+    "id": "movies_saga:101",
+    "label": "The Last of Vampa"
+  },
+  {
+    "id": "movies_saga:102",
+    "label": "The Son"
+  },
+  {
+    "id": "movies_saga:103",
+    "label": "Wrath"
+  },
+  {
+    "id": "movies_saga:104",
+    "label": "The Super Saiyan"
+  },
+  {
+    "id": "movies_saga:105",
+    "label": "Legendary"
+  },
+  {
+    "id": "movies_saga:11",
+    "label": "Slug's Soldiers"
+  },
+  {
+    "id": "movies_saga:12",
+    "label": "Lord Slug"
+  },
+  {
+    "id": "movies_saga:13",
+    "label": "Giant Lord Slug"
+  },
+  {
+    "id": "movies_saga:14",
+    "label": "Cooler's Armored Squadron"
+  },
+  {
+    "id": "movies_saga:15",
+    "label": "Cooler"
+  },
+  {
+    "id": "movies_saga:16",
+    "label": "Cooler's Fifth Form"
+  },
+  {
+    "id": "movies_saga:17",
+    "label": "Big Gete Star"
+  },
+  {
+    "id": "movies_saga:18",
+    "label": "Metal Cooler"
+  },
+  {
+    "id": "movies_saga:19",
+    "label": "Metal Cooler Core"
+  },
+  {
+    "id": "movies_saga:2",
+    "label": "Garlic Jr. in the Wasteland"
+  },
+  {
+    "id": "movies_saga:20",
+    "label": "Androids in the Ice"
+  },
+  {
+    "id": "movies_saga:21",
+    "label": "Android 13"
+  },
+  {
+    "id": "movies_saga:22",
+    "label": "Super Android 13"
+  },
+  {
+    "id": "movies_saga:23",
+    "label": "Broly Base"
+  },
+  {
+    "id": "movies_saga:24",
+    "label": "Paragus"
+  },
+  {
+    "id": "movies_saga:25",
+    "label": "Legendary Broly"
+  },
+  {
+    "id": "movies_saga:26",
+    "label": "Bojack's Allies"
+  },
+  {
+    "id": "movies_saga:27",
+    "label": "Gokua"
+  },
+  {
+    "id": "movies_saga:28",
+    "label": "Bojack"
+  },
+  {
+    "id": "movies_saga:29",
+    "label": "Full Power Bojack"
+  },
+  {
+    "id": "movies_saga:3",
+    "label": "Garlic Jr. Transformed"
+  },
+  {
+    "id": "movies_saga:30",
+    "label": "Broly's Second Coming"
+  },
+  {
+    "id": "movies_saga:31",
+    "label": "Goten and Trunks"
+  },
+  {
+    "id": "movies_saga:32",
+    "label": "Legendary Broly Returns"
+  },
+  {
+    "id": "movies_saga:33",
+    "label": "Bio-Broly"
+  },
+  {
+    "id": "movies_saga:34",
+    "label": "Giant Bio-Broly"
+  },
+  {
+    "id": "movies_saga:35",
+    "label": "Otherworld Tournament"
+  },
+  {
+    "id": "movies_saga:36",
+    "label": "Janemba"
+  },
+  {
+    "id": "movies_saga:37",
+    "label": "Super Janemba"
+  },
+  {
+    "id": "movies_saga:38",
+    "label": "Hildegarn's Upper Half"
+  },
+  {
+    "id": "movies_saga:39",
+    "label": "Complete Hildegarn"
+  },
+  {
+    "id": "movies_saga:4",
+    "label": "Frozen Biome Signal"
+  },
+  {
+    "id": "movies_saga:40",
+    "label": "Super Hildegarn"
+  },
+  {
+    "id": "movies_saga:5",
+    "label": "Controlled Allies"
+  },
+  {
+    "id": "movies_saga:6",
+    "label": "Dr. Wheelo"
+  },
+  {
+    "id": "movies_saga:7",
+    "label": "Tree of Might Wasteland"
+  },
+  {
+    "id": "movies_saga:8",
+    "label": "Turles' Goku"
+  },
+  {
+    "id": "movies_saga:9",
+    "label": "Oozaru Gohan"
+  },
+  {
     "id": "plan_saiyans_saga",
     "label": "Plan Saiyans Saga"
+  },
+  {
+    "id": "plan_saiyans_saga:1",
+    "label": "A Poisoned Sky"
+  },
+  {
+    "id": "plan_saiyans_saga:2",
+    "label": "The Gas Machines"
+  },
+  {
+    "id": "plan_saiyans_saga:3",
+    "label": "King Kai's Warning"
+  },
+  {
+    "id": "plan_saiyans_saga:4",
+    "label": "Ghosts over West City"
+  },
+  {
+    "id": "plan_saiyans_saga:5",
+    "label": "The Brothers Return"
+  },
+  {
+    "id": "plan_saiyans_saga:6",
+    "label": "The Dark Planet"
+  },
+  {
+    "id": "plan_saiyans_saga:7",
+    "label": "Dr. Lychee"
+  },
+  {
+    "id": "plan_saiyans_saga:8",
+    "label": "Hatchiyack"
+  },
+  {
+    "id": "prestige_saga:1",
+    "label": "Path to greater power"
+  },
+  {
+    "id": "prestige_saga:2",
+    "label": "Breaking your Limits"
+  },
+  {
+    "id": "prestige_saga:3",
+    "label": "May Your Power Reborn"
   },
   {
     "id": "quincy_trials",
     "label": "Quincy Trials"
   },
   {
+    "id": "quincy_trials:1",
+    "label": "The Bow"
+  },
+  {
+    "id": "quincy_trials:2",
+    "label": "Ride the Current"
+  },
+  {
+    "id": "quincy_trials:3",
+    "label": "The Hunt"
+  },
+  {
+    "id": "quincy_trials:4",
+    "label": "The Elder's Test"
+  },
+  {
+    "id": "quincy_trials:5",
+    "label": "Veins of Reishi"
+  },
+  {
+    "id": "quincy_trials:6",
+    "label": "Light in the Dark"
+  },
+  {
+    "id": "quincy_trials:7",
+    "label": "Kirchenlied"
+  },
+  {
+    "id": "quincy_trials:8",
+    "label": "The Holy Letter"
+  },
+  {
     "id": "rof_saga",
     "label": "Rof Saga"
+  },
+  {
+    "id": "rof_saga:1",
+    "label": "The Missing Dragon Balls"
+  },
+  {
+    "id": "rof_saga:2",
+    "label": "Shisami"
+  },
+  {
+    "id": "rof_saga:3",
+    "label": "Tagoma"
+  },
+  {
+    "id": "rof_saga:4",
+    "label": "The Wish"
+  },
+  {
+    "id": "rof_saga:5",
+    "label": "Frieza's Elite"
+  },
+  {
+    "id": "rof_saga:6",
+    "label": "Frieza Restored"
+  },
+  {
+    "id": "rof_saga:7",
+    "label": "Golden Frieza"
+  },
+  {
+    "id": "rof_saga:8",
+    "label": "The Shot and the Rewind"
   },
   {
     "id": "saiyan_saga",
     "label": "Saiyan Saga"
   },
   {
+    "id": "saiyan_saga:1",
+    "label": "Defeat Raditz"
+  },
+  {
+    "id": "saiyan_saga:11",
+    "label": "Face Vegeta"
+  },
+  {
     "id": "saiyan_saga:12",
-    "label": "Saiyan Saga (Quest #12)"
+    "label": "Defeat Oozaru Vegeta"
+  },
+  {
+    "id": "saiyan_saga:2",
+    "label": "Piccolo Takes Gohan"
+  },
+  {
+    "id": "saiyan_saga:3",
+    "label": "Wilderness Training"
+  },
+  {
+    "id": "saiyan_saga:4",
+    "label": "Gohan's Hidden Power"
+  },
+  {
+    "id": "saiyan_saga:5",
+    "label": "Sparring with Gohan"
+  },
+  {
+    "id": "saiyan_saga:6",
+    "label": "Provisions for the Lookout"
+  },
+  {
+    "id": "saiyan_saga:7",
+    "label": "Sparring at the Lookout"
+  },
+  {
+    "id": "saiyan_saga:8",
+    "label": "Kill the Saibamen"
+  },
+  {
+    "id": "saiyan_saga:9",
+    "label": "Hold Against Nappa"
   },
   {
     "id": "shadow_saga",
     "label": "Shadow Saga"
   },
   {
+    "id": "shadow_saga:1",
+    "label": "The Whisper"
+  },
+  {
     "id": "shadow_saga:2",
-    "label": "Shadow Saga (Quest #2)"
+    "label": "A Master's Pride"
+  },
+  {
+    "id": "shadow_saga:3",
+    "label": "The Patrol Outpost"
   },
   {
     "id": "shadow_saga:4",
-    "label": "Shadow Saga (Quest #4)"
+    "label": "Fuel for the Dark"
+  },
+  {
+    "id": "shadow_saga:5",
+    "label": "Tribute"
   },
   {
     "id": "shadow_saga:6",
-    "label": "Shadow Saga (Quest #6)"
+    "label": "Betrayal"
+  },
+  {
+    "id": "shadow_saga:7",
+    "label": "Crown of Shadows"
   },
   {
     "id": "soul_reaper_trials",
     "label": "Soul Reaper Trials"
   },
   {
+    "id": "soul_reaper_trials:1",
+    "label": "Jinzen"
+  },
+  {
+    "id": "soul_reaper_trials:10",
+    "label": "Dangai"
+  },
+  {
+    "id": "soul_reaper_trials:2",
+    "label": "First Konso"
+  },
+  {
+    "id": "soul_reaper_trials:3",
+    "label": "Konso Patrol"
+  },
+  {
+    "id": "soul_reaper_trials:4",
+    "label": "Alone"
+  },
+  {
+    "id": "soul_reaper_trials:5",
+    "label": "Shikai Trial"
+  },
+  {
+    "id": "soul_reaper_trials:6",
+    "label": "Materialize"
+  },
+  {
+    "id": "soul_reaper_trials:7",
+    "label": "Hold the Release"
+  },
+  {
+    "id": "soul_reaper_trials:8",
+    "label": "Bankai Trial"
+  },
+  {
+    "id": "soul_reaper_trials:9",
+    "label": "The Hollow Within"
+  },
+  {
     "id": "super_hero_saga",
     "label": "Super Hero Saga"
+  },
+  {
+    "id": "super_hero_saga:1",
+    "label": "Saiyaman X"
+  },
+  {
+    "id": "super_hero_saga:10",
+    "label": "Gamma 1 and Gamma 2"
+  },
+  {
+    "id": "super_hero_saga:11",
+    "label": "Orange Piccolo"
+  },
+  {
+    "id": "super_hero_saga:12",
+    "label": "Carmine Takes Aim"
+  },
+  {
+    "id": "super_hero_saga:13",
+    "label": "Cell Max Awakens"
+  },
+  {
+    "id": "super_hero_saga:14",
+    "label": "Gamma 2's Penance"
+  },
+  {
+    "id": "super_hero_saga:15",
+    "label": "The Beast Awakens"
+  },
+  {
+    "id": "super_hero_saga:16",
+    "label": "The Orange Answer"
+  },
+  {
+    "id": "super_hero_saga:2",
+    "label": "Piccolo's Pupil"
+  },
+  {
+    "id": "super_hero_saga:3",
+    "label": "Red Pharmaceuticals"
+  },
+  {
+    "id": "super_hero_saga:4",
+    "label": "Gamma 2 Strikes"
+  },
+  {
+    "id": "super_hero_saga:5",
+    "label": "The Borrowed Uniform"
+  },
+  {
+    "id": "super_hero_saga:6",
+    "label": "Nobody Can Reach Whis"
+  },
+  {
+    "id": "super_hero_saga:7",
+    "label": "A Little Extra"
+  },
+  {
+    "id": "super_hero_saga:8",
+    "label": "The Kidnapping"
+  },
+  {
+    "id": "super_hero_saga:9",
+    "label": "Gohan Storms the Base"
   },
   {
     "id": "time_patrol",
     "label": "Time Patrol"
   },
   {
+    "id": "time_patrol:1",
+    "label": "Início da Saga"
+  },
+  {
     "id": "time_patrol_saga",
     "label": "Time Patrol Saga"
+  },
+  {
+    "id": "time_patrol_saga:1",
+    "label": "The Supreme Kai of Time"
+  },
+  {
+    "id": "time_patrol_saga:10",
+    "label": "Cell-X"
+  },
+  {
+    "id": "time_patrol_saga:11",
+    "label": "Buu Unbound"
+  },
+  {
+    "id": "time_patrol_saga:12",
+    "label": "Broly, Out of His Time"
+  },
+  {
+    "id": "time_patrol_saga:13",
+    "label": "Mira's Evolution"
+  },
+  {
+    "id": "time_patrol_saga:14",
+    "label": "The Demon God"
+  },
+  {
+    "id": "time_patrol_saga:15",
+    "label": "History Restored"
+  },
+  {
+    "id": "time_patrol_saga:2",
+    "label": "The Time Nest"
+  },
+  {
+    "id": "time_patrol_saga:3",
+    "label": "A Rift in the Saiyan Era"
+  },
+  {
+    "id": "time_patrol_saga:4",
+    "label": "Nappa Unleashed"
+  },
+  {
+    "id": "time_patrol_saga:5",
+    "label": "Towa's Shadow"
+  },
+  {
+    "id": "time_patrol_saga:6",
+    "label": "The Ginyu Force Rewritten"
+  },
+  {
+    "id": "time_patrol_saga:7",
+    "label": "Frieza, Twisted"
+  },
+  {
+    "id": "time_patrol_saga:8",
+    "label": "Mira"
+  },
+  {
+    "id": "time_patrol_saga:9",
+    "label": "The Cell Games, Out of Order"
   },
   {
     "id": "top_saga",
     "label": "Top Saga"
   },
   {
+    "id": "top_saga:1",
+    "label": "The King's Announcement"
+  },
+  {
+    "id": "top_saga:10",
+    "label": "The Bear Who Bounces"
+  },
+  {
+    "id": "top_saga:11",
+    "label": "The Wall of Universe Ten"
+  },
+  {
+    "id": "top_saga:12",
+    "label": "Metal and Magma"
+  },
+  {
+    "id": "top_saga:13",
+    "label": "The Frost Demon's Trick"
+  },
+  {
+    "id": "top_saga:14",
+    "label": "Love Is a Weapon"
+  },
+  {
+    "id": "top_saga:15",
+    "label": "Pride of Universe Six"
+  },
+  {
+    "id": "top_saga:16",
+    "label": "The Shape of Ribrianne"
+  },
+  {
+    "id": "top_saga:17",
+    "label": "The Eye That Reads"
+  },
+  {
+    "id": "top_saga:18",
+    "label": "The Armored Showman"
+  },
+  {
+    "id": "top_saga:19",
+    "label": "The Curse of Universe Four"
+  },
+  {
+    "id": "top_saga:2",
+    "label": "Ten from Universe Seven"
+  },
+  {
+    "id": "top_saga:20",
+    "label": "Faster Than Light"
+  },
+  {
+    "id": "top_saga:21",
+    "label": "The Saiyan Who Learned Today"
+  },
+  {
+    "id": "top_saga:22",
+    "label": "The Bird Who Boasts"
+  },
+  {
+    "id": "top_saga:23",
+    "label": "Ganos Unleashed"
+  },
+  {
+    "id": "top_saga:24",
+    "label": "Berserk"
+  },
+  {
+    "id": "top_saga:25",
+    "label": "Three Machines, One Plan"
+  },
+  {
+    "id": "top_saga:26",
+    "label": "Koichiarator"
+  },
+  {
+    "id": "top_saga:27",
+    "label": "The Fusion of Universe Six"
+  },
+  {
+    "id": "top_saga:28",
+    "label": "The Machines Keep Coming"
+  },
+  {
+    "id": "top_saga:29",
+    "label": "The Assassin's Last Shot"
+  },
+  {
+    "id": "top_saga:3",
+    "label": "A Demonstration for Kings"
+  },
+  {
+    "id": "top_saga:30",
+    "label": "The Engineer"
+  },
+  {
+    "id": "top_saga:31",
+    "label": "Anilaza"
+  },
+  {
+    "id": "top_saga:32",
+    "label": "The Pride Troopers"
+  },
+  {
+    "id": "top_saga:33",
+    "label": "Justice Alone"
+  },
+  {
+    "id": "top_saga:34",
+    "label": "The Strongest in All Universes"
+  },
+  {
+    "id": "top_saga:35",
+    "label": "Beyond the Limit"
+  },
+  {
+    "id": "top_saga:36",
+    "label": "The Last Wish"
+  },
+  {
+    "id": "top_saga:4",
+    "label": "The Middle Brother"
+  },
+  {
+    "id": "top_saga:5",
+    "label": "The Wolf Who Grows"
+  },
+  {
+    "id": "top_saga:6",
+    "label": "The World of Void"
+  },
+  {
+    "id": "top_saga:7",
+    "label": "The First to Fall"
+  },
+  {
+    "id": "top_saga:8",
+    "label": "Universe Nine Falls First"
+  },
+  {
+    "id": "top_saga:9",
+    "label": "The Ones You Cannot See"
+  },
+  {
+    "id": "tuffle_trials:1",
+    "label": "A Body to Wear"
+  },
+  {
+    "id": "tuffle_trials:2",
+    "label": "Baby's Brood"
+  },
+  {
+    "id": "tuffle_trials:3",
+    "label": "The Old Grudge"
+  },
+  {
+    "id": "tuffle_trials:4",
+    "label": "The Prince's Body"
+  },
+  {
+    "id": "tuffle_trials:5",
+    "label": "Power of the Infected"
+  },
+  {
+    "id": "tuffle_trials:6",
+    "label": "Blutz Waves"
+  },
+  {
     "id": "u7vsu6_saga",
     "label": "U7Vsu6 Saga"
+  },
+  {
+    "id": "u7vsu6_saga:1",
+    "label": "A Wager Between Brothers"
+  },
+  {
+    "id": "u7vsu6_saga:2",
+    "label": "Botamo"
+  },
+  {
+    "id": "u7vsu6_saga:3",
+    "label": "Frost"
+  },
+  {
+    "id": "u7vsu6_saga:4",
+    "label": "Frost Exposed"
+  },
+  {
+    "id": "u7vsu6_saga:5",
+    "label": "Auta Magetta"
+  },
+  {
+    "id": "u7vsu6_saga:6",
+    "label": "Cabba"
+  },
+  {
+    "id": "u7vsu6_saga:7",
+    "label": "Cabba Awakened"
+  },
+  {
+    "id": "u7vsu6_saga:8",
+    "label": "Hit"
+  },
+  {
+    "id": "u7vsu6_saga:9",
+    "label": "The King of Everything"
   },
   {
     "id": "visored_trials",
     "label": "Visored Trials"
   },
   {
+    "id": "visored_trials:1",
+    "label": "The Master of the Yard"
+  },
+  {
+    "id": "visored_trials:2",
+    "label": "The Inner Hollow"
+  },
+  {
+    "id": "visored_trials:3",
+    "label": "First Drill"
+  },
+  {
+    "id": "visored_trials:4",
+    "label": "Second Drill"
+  },
+  {
+    "id": "visored_trials:5",
+    "label": "Endurance"
+  },
+  {
     "id": "yardrat_tales",
     "label": "Yardrat Tales"
+  },
+  {
+    "id": "yardrat_tales:1",
+    "label": "The Saiyan from the Pod"
   }
 ]

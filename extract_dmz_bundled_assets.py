@@ -1620,6 +1620,42 @@ def _extract_sagas_and_passives_catalog(
                     if sid and sid not in sagas_map:
                         sagas_map[sid] = _pretty_saga_label(sid)
 
+    # Também inclui TODAS as missões reais dos JARs (`dragonminez`, `dmzrevamp`, `dmzultra`)
+    try:
+        from dmz_form_editor_sagas import _scan_jar_sagas
+
+        jar_quests: Dict[str, Dict[int, str]] = {}
+        mods_dirs_to_scan = [
+            p
+            for p in (
+                REF_DIR,
+                REF_DIR / "mods",
+                Path(r"C:\Users\Franklin\curseforge\minecraft\Instances\Dragon Mine Z - Definitive Edition\mods"),
+            )
+            if p.exists() and p.is_dir()
+        ]
+        # Collect English translations from scanned JARs for clean quest titles
+        jar_trans: Dict[str, str] = {}
+        for md in mods_dirs_to_scan:
+            for jfile in sorted(md.glob("*.jar")):
+                if any(tok in jfile.name.lower() for tok in ("dragonminez", "dmzultra", "dmzrevamp")):
+                    try:
+                        with zipfile.ZipFile(jfile, "r") as zf_t:
+                            for m_t in zf_t.namelist():
+                                if m_t.endswith("en_us.json"):
+                                    td = json.loads(zf_t.read(m_t).decode("utf-8", "replace"))
+                                    if isinstance(td, dict):
+                                        jar_trans.update(td)
+                    except Exception:
+                        pass
+            _scan_jar_sagas(str(md), jar_trans, jar_quests)
+        for sid_q, qdict in jar_quests.items():
+            for qnum, qtitle in qdict.items():
+                key_q = f"{sid_q}:{qnum}"
+                sagas_map[key_q] = qtitle or _pretty_saga_label(key_q)
+    except Exception:
+        pass
+
     # Também inclui todos os sagaRequisite presentes nos exemplos de config_exemplo/dragonminez
     cfg_dmz = REF_DIR / "config_exemplo" / "dragonminez"
     if cfg_dmz.exists():

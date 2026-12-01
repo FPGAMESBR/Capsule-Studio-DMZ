@@ -79,7 +79,7 @@
       btn_reload: "Recarregar",
       btn_addons: "Addons",
       btn_backups: "Backups",
-      btn_batch: "Lote",
+      btn_batch: "Balancear em Lote",
       btn_share: "Exportar",
       btn_import: "Importar",
       btn_passives: "Passivas",
@@ -87,7 +87,7 @@
       race_scope_label: "Raça:",
       btn_reorder: "Ordem",
       btn_organize_tiers: "T1-T10",
-      btn_add_form: "+ Forma",
+      btn_add_form: "+ Nova Forma",
       stats_calc_title: "STATUS",
       lbl_str: "Força (STR)",
       lbl_spd: "Golpe / SPD no Jogo (SKP)",
@@ -405,6 +405,11 @@
       clone_modal_title: "Clonar Transformação",
       new_race_title: "Criar Nova Raça Customizada (DragonMineZ 2.2.1)",
       sim_stack_modal_title: "Escolher Forma Stack para Simulação",
+      syncing_state: "Sincronizando...",
+      btn_new_form_clear: "+ Nova Forma",
+      btn_new_race_clear: "+ Nova Raça",
+      btn_batch_clear: "Balancear em Lote",
+      opt_no_mission: "— Missão —",
     },
     en: {
       app_title: "Capsule Studio",
@@ -416,7 +421,7 @@
       btn_reload: "Reload",
       btn_addons: "Addons",
       btn_backups: "Backups",
-      btn_batch: "Batch",
+      btn_batch: "Batch Balance",
       btn_share: "Export",
       btn_import: "Import",
       btn_passives: "Passives",
@@ -424,7 +429,7 @@
       race_scope_label: "Race:",
       btn_reorder: "Order",
       btn_organize_tiers: "T1-T10",
-      btn_add_form: "+ Form",
+      btn_add_form: "+ New Form",
       stats_calc_title: "STATUS",
       lbl_str: "Strength (STR)",
       lbl_spd: "Strike Power / SPD (SKP)",
@@ -742,6 +747,11 @@
       clone_modal_title: "Clone Transformation",
       new_race_title: "Create Custom Race (DragonMineZ 2.2.1)",
       sim_stack_modal_title: "Select Stack Form for Simulation",
+      syncing_state: "Syncing...",
+      btn_new_form_clear: "+ New Form",
+      btn_new_race_clear: "+ New Race",
+      btn_batch_clear: "Batch Balance",
+      opt_no_mission: "— Mission —",
     },
   };
 
@@ -3057,7 +3067,7 @@ function renderTreeAccordion() {
     if (el("req_free_mastery")) el("req_free_mastery").value = reqs.maestria_transf_gratis ?? 0;
 
     // Saga select grouped by saga with every quest (`saga_id:quest_num`)
-    populateSagaSelectWithQuests(el("req_saga_select"), reqs.saga || "");
+    populateSagaTwoStepUI(reqs.saga || "");
     el("req_saga").value = reqs.saga || "";
 
     // Prior form select & Incompatible form select across ALL trees of current race + Universal (`treeKey.formId`)
@@ -3570,8 +3580,7 @@ function renderTreeAccordion() {
     el("cloneStageBtn")?.addEventListener("click", handleCloneStage);
     el("btnAutoScaleStage")?.addEventListener("click", handleAutoScaleStage);
     el("scaleGroupBtn")?.addEventListener("click", () => {
-      const m = el("batchModal") || el("scaleModal");
-      if (m) m.style.display = "flex";
+      openBatchBalanceModal();
     });
     el("btnDeleteForm")?.addEventListener("click", handleDeleteForm);
     el("deleteFormHeadBtn")?.addEventListener("click", handleDeleteForm);
@@ -3768,6 +3777,7 @@ function renderTreeAccordion() {
 
   async function _dispatchFormUpdate(snap) {
     if (!snap || !snap.forma) return;
+    setSyncingState(true);
     try {
       const payload = _buildFormUpdatePayload(snap);
       const res = await apiPost("/api/update-form", payload);
@@ -3778,6 +3788,8 @@ function renderTreeAccordion() {
       }
     } catch (err) {
       showToast(`Erro ao salvar forma: ${err.message}`, true);
+    } finally {
+      if (!pendingFormUpdate) setSyncingState(false);
     }
   }
 
@@ -3789,11 +3801,13 @@ function renderTreeAccordion() {
     if (snap) {
       return _dispatchFormUpdate(snap);
     }
+    setSyncingState(false);
     return Promise.resolve();
   }
 
   function persistFormUpdateToServer() {
     if (!state.activeForm) return;
+    setSyncingState(true);
     const prevDirty = (pendingFormUpdate && pendingFormUpdate.chave_forma === state.selectedFormKey)
       ? (pendingFormUpdate.modified_fields || [])
       : [];
@@ -3819,7 +3833,15 @@ function renderTreeAccordion() {
 
   async function handleAutoScaleStage() {
     if (!state.selectedTree) return;
-    if (!confirm("Deseja aplicar escala automática (+15% mult / +10% drain) em todos os estágios deste grupo?")) return;
+    const ok = await showConfirmDialog({
+      title: tr("Auto-Scale Group", "Escala Automática do Grupo"),
+      message: tr(
+        "Apply automatic scaling (+15% multipliers / +10% drains) sequentially across all stages in this group?",
+        "Deseja aplicar escala automática (+15% mult / +10% dreno) sequencialmente em todos os estágios deste grupo?"
+      ),
+      confirmText: tr("Apply Scale", "Aplicar Escala"),
+    });
+    if (!ok) return;
     try {
       const res = await apiPost("/api/form/auto-scale", {
         race: state.selectedRace,
@@ -3828,7 +3850,7 @@ function renderTreeAccordion() {
         drain_step_pct: 10.0,
       });
       applyServerState(res);
-      showToast("Escala automática aplicada na árvore!");
+      showToast(tr("Auto-scale applied to tree!", "Escala automática aplicada na árvore!"));
     } catch (err) {
       showToast(`Erro na escala: ${err.message}`, true);
     }
@@ -3836,7 +3858,16 @@ function renderTreeAccordion() {
 
   async function handleDeleteForm() {
     if (!state.activeForm) return;
-    if (!confirm(`Tem certeza que deseja excluir '${state.activeForm.nome || state.activeForm.id}'? (Você pode desfazer com Ctrl+Z)`)) return;
+    const ok = await showConfirmDialog({
+      title: tr("Delete Transformation", "Excluir Transformação"),
+      message: tr(
+        `Delete '${state.activeForm.nome || state.activeForm.id}'? (You can undo with Ctrl+Z.)`,
+        `Tem certeza que deseja excluir '${state.activeForm.nome || state.activeForm.id}'? (Você pode desfazer com Ctrl+Z.)`
+      ),
+      confirmText: tr("Delete", "Excluir"),
+      danger: true,
+    });
+    if (!ok) return;
     try {
       const res = await apiPost("/api/form/delete", {
         chave_forma: state.selectedFormKey,
@@ -4235,14 +4266,20 @@ function renderTreeAccordion() {
 
     el("btnConfirmApplyModpack")?.addEventListener("click", async () => {
       try {
-        await flushPendingFormUpdate();
-        const res = await apiPost("/api/apply-modpack", {});
-        el("diffModal").style.display = "none";
-        applyServerState(res);
-        showToast(tr(
-          `Success! ${res.arquivos_atualizados} file(s) written to Modpack with .zip backup!`,
-          `Sucesso! ${res.arquivos_atualizados} arquivo(s) gravados no Modpack com backup .zip!`
-        ));
+        await withLoadingOverlay(
+          tr("Applying to Modpack...", "Aplicando no Modpack..."),
+          tr("Creating .zip backup, writing forms and updating .dmzultra_hash...", "Criando backup .zip, gravando formas e atualizando .dmzultra_hash..."),
+          async () => {
+            await flushPendingFormUpdate();
+            const res = await apiPost("/api/apply-modpack", {});
+            el("diffModal").style.display = "none";
+            applyServerState(res);
+            showToast(tr(
+              `Success! ${res.arquivos_atualizados} file(s) written to Modpack with .zip backup!`,
+              `Sucesso! ${res.arquivos_atualizados} arquivo(s) gravados no Modpack com backup .zip!`
+            ));
+          }
+        );
       } catch (err) {
         showToast(`Erro ao aplicar: ${err.message}`, true);
       }
@@ -4341,7 +4378,16 @@ function renderTreeAccordion() {
     bindAllocateAllModal();
     el("btnClearStagingDock")?.addEventListener("click", async () => {
       if (!state.stagingDock || state.stagingDock.length === 0) return;
-      if (!confirm(tr(`Clear all ${state.stagingDock.length} staged form(s) from the dock?`, `Limpar todas as ${state.stagingDock.length} forma(s) da Gaveta?`))) return;
+      const ok = await showConfirmDialog({
+        title: tr("Clear Staging Dock", "Limpar Gaveta de Importados"),
+        message: tr(
+          `Remove all ${state.stagingDock.length} staged form(s) from the dock?`,
+          `Limpar todas as ${state.stagingDock.length} forma(s) da Gaveta?`
+        ),
+        confirmText: tr("Clear Dock", "Limpar Gaveta"),
+        danger: true,
+      });
+      if (!ok) return;
       try {
         const res = await apiPost("/api/staging/clear", {});
         state.stagingDock = res.staging_dock || [];
@@ -4382,12 +4428,27 @@ function renderTreeAccordion() {
     el("btnOpenBackupsFolder")?.addEventListener("click", openBackupsFolder);
     el("btnOpenBackupsDirSettings")?.addEventListener("click", openBackupsFolder);
     el("btnRestoreOriginalModpack")?.addEventListener("click", async () => {
-      if (!confirm(tr("Restore modpack to its original state (before Capsule Studio edits) and regenerate .dmzultra_hash?", "Deseja restaurar o modpack para o estado original (antes das edições do Capsule Studio) e regenerar .dmzultra_hash?"))) return;
+      const ok = await showConfirmDialog({
+        title: tr("Restore Original Modpack", "Restaurar Modpack Original"),
+        message: tr(
+          "Restore modpack to its original state (before Capsule Studio edits) and regenerate .dmzultra_hash?",
+          "Deseja restaurar o modpack para o estado original (antes das edições do Capsule Studio) e regenerar .dmzultra_hash?"
+        ),
+        confirmText: tr("Restore Original", "Restaurar Original"),
+        danger: true,
+      });
+      if (!ok) return;
       try {
-        const res = await apiPost("/api/backups/restore", {});
-        el("settingsModal").style.display = "none";
-        applyServerState(res);
-        showToast(tr(`Original modpack restored (${res.arquivos_restaurados || 0} files)!`, `Modpack original restaurado (${res.arquivos_restaurados || 0} arquivos)!`));
+        await withLoadingOverlay(
+          tr("Restoring Original Backup...", "Restaurando Backup Original..."),
+          tr("Rewriting original files and updating hashes...", "Regravando arquivos originais e atualizando hashes..."),
+          async () => {
+            const res = await apiPost("/api/backups/restore", {});
+            el("settingsModal").style.display = "none";
+            applyServerState(res);
+            showToast(tr(`Original modpack restored (${res.arquivos_restaurados || 0} files)!`, `Modpack original restaurado (${res.arquivos_restaurados || 0} arquivos)!`));
+          }
+        );
       } catch (err) {
         showToast(tr(`Restore error: ${err.message}`, `Erro ao restaurar original: ${err.message}`), true);
       }
@@ -4428,24 +4489,30 @@ function renderTreeAccordion() {
       const dmzPath = String(el("inpModpackPath")?.value || "").trim();
       const jsonPath = String(el("inpJsonPath")?.value || "").trim();
       try {
-        await flushPendingFormUpdate();
-        if (dmzPath) {
-          const preview = await apiPost("/api/settings/preview-connect", {
-            dmz_config_dir: dmzPath,
-          });
-          if (preview && preview.needs_prompt) {
+        await withLoadingOverlay(
+          tr("Scanning Modpack...", "Analisando Modpack..."),
+          tr("Loading races, forms and sagas from disk...", "Carregando raças, transformações e sagas do disco..."),
+          async () => {
+            await flushPendingFormUpdate();
+            if (dmzPath) {
+              const preview = await apiPost("/api/settings/preview-connect", {
+                dmz_config_dir: dmzPath,
+              });
+              if (preview && preview.needs_prompt) {
+                el("settingsModal").style.display = "none";
+                openConnectModpackModal(dmzPath, jsonPath, preview);
+                return;
+              }
+            }
+            const res = await apiPost("/api/settings", {
+              dmz_config_dir: dmzPath,
+              desktop_json_path: jsonPath,
+            });
             el("settingsModal").style.display = "none";
-            openConnectModpackModal(dmzPath, jsonPath, preview);
-            return;
+            applyServerState(res);
+            showToast(tr("Folders updated & catalog reloaded!", "Pastas atualizadas e catálogo recarregado!"));
           }
-        }
-        const res = await apiPost("/api/settings", {
-          dmz_config_dir: dmzPath,
-          desktop_json_path: jsonPath,
-        });
-        el("settingsModal").style.display = "none";
-        applyServerState(res);
-        showToast(tr("Folders updated & catalog reloaded!", "Pastas atualizadas e catálogo recarregado!"));
+        );
       } catch (err) {
         showToast(`Erro: ${err.message}`, true);
       }
@@ -4461,22 +4528,10 @@ function renderTreeAccordion() {
     el("btnOpenModsFolder")?.addEventListener("click", () => apiPost("/api/addons/open-folder", {}));
     el("btnReloadAddons")?.addEventListener("click", () => reloadAddonsTable(true));
 
-    // Batch Balancing Modal
-    el("btnOpenBatch")?.addEventListener("click", () => (el("batchModal").style.display = "flex"));
+    // Batch Balancing Modal (Primary Balancing Studio)
+    el("btnOpenBatch")?.addEventListener("click", () => openBatchBalanceModal());
     el("btnHeaderCloseBatch")?.addEventListener("click", () => (el("batchModal").style.display = "none"));
     el("btnCloseBatch")?.addEventListener("click", () => (el("batchModal").style.display = "none"));
-
-    // Canonical Balance Button
-    el("btnCanonicalBalance")?.addEventListener("click", async () => {
-      if (!confirm("Deseja aplicar o balanceamento canônico em todas as raças?")) return;
-      try {
-        const res = await apiPost("/api/canonical-balance", {});
-        applyServerState(res);
-        showToast("Balanceamento canônico aplicado em todas as raças!");
-      } catch (err) {
-        showToast(`Erro: ${err.message}`, true);
-      }
-    });
 
     // Undo / Redo
     el("btnUndo")?.addEventListener("click", async () => {
@@ -4491,13 +4546,19 @@ function renderTreeAccordion() {
     // Save JSON Only (flushes 400ms debounce + saves to linked JSON or opens Save As dialog)
     el("btnSaveJson")?.addEventListener("click", async () => {
       try {
-        await flushPendingFormUpdate();
-        const res = await apiPost("/api/save-json", { save_dialog: true });
-        if (res && res.cancelled) return;
-        applyServerState(res);
-        const savedPath = (res.json_salvos && res.json_salvos[0]) || state.desktopJson || "";
-        const shortName = savedPath ? savedPath.split(/[\\/]/).pop() : "JSON";
-        showToast(tr(`Saved to ${shortName}!`, `Salvo em ${shortName}!`));
+        await withLoadingOverlay(
+          tr("Saving JSON...", "Salvando JSON..."),
+          tr("Flushing pending edits and writing catalog file...", "Finalizando edições pendentes e gravando arquivo..."),
+          async () => {
+            await flushPendingFormUpdate();
+            const res = await apiPost("/api/save-json", { save_dialog: true });
+            if (res && res.cancelled) return;
+            applyServerState(res);
+            const savedPath = (res.json_salvos && res.json_salvos[0]) || state.desktopJson || "";
+            const shortName = savedPath ? savedPath.split(/[\\/]/).pop() : "JSON";
+            showToast(tr(`Saved to ${shortName}!`, `Salvo em ${shortName}!`));
+          }
+        );
       } catch (err) {
         showToast(`Erro ao salvar JSON: ${err.message}`, true);
       }
@@ -4506,9 +4567,15 @@ function renderTreeAccordion() {
     // Reload Modpack
     el("btnReloadModpack")?.addEventListener("click", async () => {
       try {
-        const res = await apiPost("/api/reload", { source: "modpack" });
-        applyServerState(res);
-        showToast("Modpack recarregado do disco!");
+        await withLoadingOverlay(
+          tr("Reloading Modpack...", "Recarregando Modpack..."),
+          tr("Reading live files from disk...", "Lendo arquivos atualizados do disco..."),
+          async () => {
+            const res = await apiPost("/api/reload", { source: "modpack" });
+            applyServerState(res);
+            showToast(tr("Modpack reloaded from disk!", "Modpack recarregado do disco!"));
+          }
+        );
       } catch (err) {
         showToast(`Erro ao recarregar: ${err.message}`, true);
       }
@@ -5394,7 +5461,11 @@ function populateReorderList() {
         } catch {
           reqPayload = { raw_text: rawText, options };
         }
-        const res = await apiPost("/api/import/execute", reqPayload);
+        const res = await withLoadingOverlay(
+          tr("Importing JSON Package...", "Importando Pacote JSON..."),
+          tr("Validating and merging races & transformations...", "Validando e integrando raças e transformações..."),
+          () => apiPost("/api/import/execute", reqPayload)
+        );
         el("importModal").style.display = "none";
         applyServerState(res);
         const s = res.import_summary || {};
@@ -6720,7 +6791,7 @@ function populateReorderList() {
   function initNewRaceModal() {
     const modal = el("newRaceModal");
     if (!modal) return;
-    el("btnOpenNewRace")?.addEventListener("click", () => {
+    const openNewRace = () => {
       if (el("nrRaceId")) el("nrRaceId").value = "";
       if (el("nrRaceName")) el("nrRaceName").value = "";
       if (el("nrCustomModel")) el("nrCustomModel").value = "human";
@@ -6746,7 +6817,9 @@ function populateReorderList() {
         }
       }
       modal.style.display = "flex";
-    });
+    };
+    el("btnOpenNewRace")?.addEventListener("click", openNewRace);
+    el("btnOpenNewRaceTop")?.addEventListener("click", openNewRace);
     el("btnCloseNewRaceHeader")?.addEventListener("click", () => (modal.style.display = "none"));
     el("btnCancelNewRace")?.addEventListener("click", () => (modal.style.display = "none"));
     el("btnNrPickModel")?.addEventListener("click", () => {
@@ -6951,25 +7024,31 @@ function populateReorderList() {
   async function executeConnectModpackChoice(stageMode) {
     const modal = el("connectModpackModal");
     try {
-      const res = await apiPost("/api/settings", {
-        dmz_config_dir: _pendingConnectCtx.dmzPath,
-        desktop_json_path: _pendingConnectCtx.jsonPath,
-        stage_mode: stageMode,
-      });
-      if (modal) modal.style.display = "none";
-      applyServerState(res);
-      const stagedCount = res.staged_from_import_count || 0;
-      if (stagedCount > 0) {
-        state.stagingOpen = true;
-        if (el("stagingDockDrawer")) el("stagingDockDrawer").style.display = "flex";
-        if (el("stagingToggleIcon")) el("stagingToggleIcon").textContent = "^";
-        showToast(tr(
-          `Modpack loaded! ${stagedCount} imported form(s) moved to Staging Dock.`,
-          `Modpack carregado! ${stagedCount} forma(s) importada(s) enviada(s) para a Gaveta.`
-        ));
-      } else {
-        showToast(tr("Modpack connected cleanly!", "Modpack conectado com sucesso!"));
-      }
+      await withLoadingOverlay(
+        tr("Connecting Modpack...", "Conectando Modpack..."),
+        tr("Loading live modpack and organizing Staging Dock...", "Carregando modpack vivo e organizando a Gaveta..."),
+        async () => {
+          const res = await apiPost("/api/settings", {
+            dmz_config_dir: _pendingConnectCtx.dmzPath,
+            desktop_json_path: _pendingConnectCtx.jsonPath,
+            stage_mode: stageMode,
+          });
+          if (modal) modal.style.display = "none";
+          applyServerState(res);
+          const stagedCount = res.staged_from_import_count || 0;
+          if (stagedCount > 0) {
+            state.stagingOpen = true;
+            if (el("stagingDockDrawer")) el("stagingDockDrawer").style.display = "flex";
+            if (el("stagingToggleIcon")) el("stagingToggleIcon").textContent = "^";
+            showToast(tr(
+              `Modpack loaded! ${stagedCount} imported form(s) moved to Staging Dock.`,
+              `Modpack carregado! ${stagedCount} forma(s) importada(s) enviada(s) para a Gaveta.`
+            ));
+          } else {
+            showToast(tr("Modpack connected cleanly!", "Modpack conectado com sucesso!"));
+          }
+        }
+      );
     } catch (err) {
       showToast(`Erro ao conectar: ${err.message}`, true);
     }
@@ -7082,11 +7161,588 @@ function populateReorderList() {
         : tr(`Current: v${info.current_version} · Latest on GitHub: v${info.latest_version}`, `Atual: v${info.current_version} · Última no GitHub: v${info.latest_version}`);
     }
     if (el("updateInfoNotes")) {
-      el("updateInfoNotes").textContent = info.release_notes
-        ? info.release_notes
-        : tr("Click 'Open on GitHub' to view full release notes and downloads.", "Clique em 'Abrir no GitHub' para ver as notas completas da release e downloads.");
+      el("updateInfoNotes").innerHTML = info.release_notes
+        ? renderMarkdownSafe(info.release_notes)
+        : `<p>${escapeHtml(tr("Click 'Open on GitHub' to view full release notes and downloads.", "Clique em 'Abrir no GitHub' para ver as notas completas da release e downloads."))}</p>`;
     }
     modal.style.display = "flex";
+  }
+
+  // ---- v2.4.1 Polish: Loading Overlay, Live Sync Pill, Dark Confirm Modal, Floating Tooltips, Markdown, 2-Step Sagas & Batch Studio ----
+
+  function setSyncingState(isSyncing) {
+    const pill = el("statusSyncPill");
+    if (pill) pill.style.display = isSyncing ? "inline-flex" : "none";
+  }
+
+  async function withLoadingOverlay(title, subtitle, asyncFn) {
+    const ov = el("globalLoadingOverlay");
+    if (el("globalLoadingTitle")) el("globalLoadingTitle").textContent = title || tr("Processing...", "Processando...");
+    if (el("globalLoadingSub")) el("globalLoadingSub").textContent = subtitle || tr("Please wait — do not close Capsule Studio.", "Aguarde — não feche o Capsule Studio.");
+    if (ov) ov.style.display = "flex";
+    try {
+      return await asyncFn();
+    } finally {
+      if (ov) ov.style.display = "none";
+    }
+  }
+
+  let _confirmResolver = null;
+
+  function showConfirmDialog({ title = "Confirm", message = "", confirmText = "Confirm", danger = false } = {}) {
+    const modal = el("confirmModal");
+    if (!modal) return Promise.resolve(true);
+    if (el("confirmModalTitle")) el("confirmModalTitle").textContent = title;
+    if (el("confirmModalMessage")) el("confirmModalMessage").textContent = message;
+    const okBtn = el("btnConfirmModalOk");
+    if (okBtn) {
+      okBtn.textContent = confirmText;
+      okBtn.className = danger ? "btn btn-danger" : "btn btn-primary";
+    }
+    modal.style.display = "flex";
+    return new Promise((resolve) => {
+      _confirmResolver = resolve;
+    });
+  }
+
+  function initConfirmModal() {
+    const closeWith = (val) => {
+      const m = el("confirmModal");
+      if (m) m.style.display = "none";
+      const fn = _confirmResolver;
+      _confirmResolver = null;
+      if (typeof fn === "function") fn(val);
+    };
+    el("btnConfirmModalOk")?.addEventListener("click", () => closeWith(true));
+    el("btnConfirmModalCancel")?.addEventListener("click", () => closeWith(false));
+    el("btnCloseConfirmModalHeader")?.addEventListener("click", () => closeWith(false));
+  }
+
+  function initFloatingHelpTooltips() {
+    const tipEl = el("floatingHelpTooltip");
+    if (!tipEl) return;
+
+    const showTip = (target) => {
+      const txt = target?.getAttribute?.("data-tip");
+      if (!txt) return;
+      tipEl.textContent = txt;
+      tipEl.style.left = "0px";
+      tipEl.style.top = "0px";
+      tipEl.classList.add("visible");
+      const rect = target.getBoundingClientRect();
+      const tipW = tipEl.offsetWidth || 240;
+      const tipH = tipEl.offsetHeight || 60;
+      let left = rect.left + rect.width / 2 - tipW / 2;
+      left = Math.max(12, Math.min(window.innerWidth - tipW - 12, left));
+      let top = rect.top - tipH - 9;
+      if (top < 12) top = rect.bottom + 9;
+      if (top + tipH > window.innerHeight - 12) top = Math.max(12, window.innerHeight - tipH - 12);
+      tipEl.style.left = `${Math.round(left)}px`;
+      tipEl.style.top = `${Math.round(top)}px`;
+    };
+
+    const hideTip = () => {
+      tipEl.classList.remove("visible");
+      tipEl.style.left = "-9999px";
+      tipEl.style.top = "-9999px";
+    };
+
+    document.addEventListener("mouseover", (e) => {
+      const t = e.target?.closest?.(".help-tip");
+      if (t) showTip(t);
+    });
+    document.addEventListener("mouseout", (e) => {
+      if (e.target?.closest?.(".help-tip")) hideTip();
+    });
+    document.addEventListener("focusin", (e) => {
+      const t = e.target?.closest?.(".help-tip");
+      if (t) showTip(t);
+    });
+    document.addEventListener("focusout", (e) => {
+      if (e.target?.closest?.(".help-tip")) hideTip();
+    });
+    window.addEventListener("scroll", hideTip, true);
+  }
+
+  function renderMarkdownSafe(mdText) {
+    const lines = String(mdText || "").split(/\r?\n/);
+    const out = [];
+    let inList = false;
+    const fmtInline = (s) =>
+      escapeHtml(s)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) {
+        if (inList) { out.push("</ul>"); inList = false; }
+        continue;
+      }
+      if (/^---+$/.test(line)) {
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push("<hr/>");
+      } else if (line.startsWith("### ")) {
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push(`<h3>${fmtInline(line.slice(4))}</h3>`);
+      } else if (line.startsWith("## ")) {
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push(`<h2>${fmtInline(line.slice(3))}</h2>`);
+      } else if (line.startsWith("# ")) {
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push(`<h1>${fmtInline(line.slice(2))}</h1>`);
+      } else if (/^[-*]\s+/.test(line)) {
+        if (!inList) { out.push("<ul>"); inList = true; }
+        out.push(`<li>${fmtInline(line.replace(/^[-*]\s+/, ""))}</li>`);
+      } else {
+        if (inList) { out.push("</ul>"); inList = false; }
+        out.push(`<p>${fmtInline(line)}</p>`);
+      }
+    }
+    if (inList) out.push("</ul>");
+    return out.join("");
+  }
+
+  // ---- 2-Step Saga + Mission Selector (Reqs & Sagas Tab) ----
+  function populateSagaTwoStepUI(currentVal = "") {
+    const sagaGrpSel = el("req_saga_group_select");
+    const missionSel = el("req_saga_select");
+    const numInp = el("req_saga_num");
+    if (!sagaGrpSel || !missionSel) {
+      populateSagaSelectWithQuests(missionSel, currentVal);
+      return;
+    }
+    const cur = String(currentVal || "").trim();
+    let curSaga = "";
+    let curNum = "";
+    if (cur.includes(":")) {
+      const parts = cur.split(":");
+      curSaga = parts[0].trim();
+      curNum = parts.slice(1).join(":").trim();
+    } else if (cur) {
+      curSaga = cur;
+    }
+
+    const sagas = state.catalog?.opcoes_sagas || [];
+    sagaGrpSel.innerHTML = `<option value="">${tr("— No saga required —", "— Nenhuma saga exigida —")}</option>`;
+    let foundSaga = false;
+    sagas.forEach((s) => {
+      if (!s || !s.id) return;
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      const qCount = Array.isArray(s.quests) ? s.quests.length : 0;
+      opt.textContent = qCount > 0 ? `${s.nome || s.id} (${qCount} ${tr("missions", "missões")})` : `${s.nome || s.id} (${s.id})`;
+      if (curSaga && s.id.toLowerCase() === curSaga.toLowerCase()) {
+        opt.selected = true;
+        foundSaga = true;
+      }
+      sagaGrpSel.appendChild(opt);
+    });
+    if (curSaga && !foundSaga) {
+      const opt = document.createElement("option");
+      opt.value = curSaga;
+      opt.textContent = `${curSaga} (Custom)`;
+      opt.selected = true;
+      sagaGrpSel.appendChild(opt);
+    }
+
+    renderMissionsForSaga(sagaGrpSel.value, cur);
+    if (numInp) numInp.value = /^\d+$/.test(curNum) ? curNum : "";
+  }
+
+  function renderMissionsForSaga(sagaId, selectedFullVal = "") {
+    const missionSel = el("req_saga_select");
+    if (!missionSel) return;
+    missionSel.innerHTML = `<option value="">${tr("— Select mission —", "— Selecione a missão —")}</option>`;
+    if (!sagaId) return;
+
+    const sagas = state.catalog?.opcoes_sagas || [];
+    const sagaObj = sagas.find((s) => s && String(s.id).toLowerCase() === String(sagaId).toLowerCase());
+    const quests = Array.isArray(sagaObj?.quests) ? sagaObj.quests : [];
+    const selLow = String(selectedFullVal || "").trim().toLowerCase();
+    let matched = false;
+
+    quests.forEach((q) => {
+      const val = String(q.valor || `${sagaId}:${q.numero}`).trim();
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = `#${q.numero} — ${q.titulo || `Mission ${q.numero}`}`;
+      if (selLow && val.toLowerCase() === selLow) {
+        opt.selected = true;
+        matched = true;
+      }
+      missionSel.appendChild(opt);
+    });
+
+    if (selectedFullVal && !matched) {
+      const opt = document.createElement("option");
+      opt.value = selectedFullVal;
+      opt.textContent = selectedFullVal;
+      opt.selected = true;
+      missionSel.appendChild(opt);
+    }
+  }
+
+  function initSagaTwoStepControls() {
+    const commitSagaVal = (val) => {
+      if (el("req_saga")) el("req_saga").value = val;
+      markDirtyByInputId("req_saga");
+      syncActiveFormFromDOM();
+      persistFormUpdateToServer();
+    };
+
+    el("req_saga_group_select")?.addEventListener("change", (e) => {
+      const sid = String(e.target.value || "").trim();
+      if (!sid) {
+        renderMissionsForSaga("", "");
+        if (el("req_saga_num")) el("req_saga_num").value = "";
+        commitSagaVal("");
+        return;
+      }
+      const sagas = state.catalog?.opcoes_sagas || [];
+      const sagaObj = sagas.find((s) => s && s.id === sid);
+      const firstQ = Array.isArray(sagaObj?.quests) && sagaObj.quests.length > 0 ? sagaObj.quests[0] : null;
+      const defaultVal = firstQ ? String(firstQ.valor || `${sid}:${firstQ.numero}`) : `${sid}:1`;
+      const defaultNum = firstQ ? String(firstQ.numero) : "1";
+      renderMissionsForSaga(sid, defaultVal);
+      if (el("req_saga_num")) el("req_saga_num").value = defaultNum;
+      commitSagaVal(defaultVal);
+    });
+
+    el("req_saga_select")?.addEventListener("change", (e) => {
+      const fullVal = String(e.target.value || "").trim();
+      if (fullVal.includes(":")) {
+        const qpart = fullVal.split(":")[1];
+        if (el("req_saga_num") && /^\d+$/.test(qpart)) el("req_saga_num").value = qpart;
+      }
+    });
+
+    el("req_saga_num")?.addEventListener("change", () => {
+      const sid = String(el("req_saga_group_select")?.value || "").trim();
+      const qn = String(el("req_saga_num")?.value || "").trim();
+      if (!sid || !qn) return;
+      const fullVal = `${sid}:${qn}`;
+      renderMissionsForSaga(sid, fullVal);
+      commitSagaVal(fullVal);
+    });
+
+    el("req_saga")?.addEventListener("change", () => {
+      populateSagaTwoStepUI(el("req_saga")?.value || "");
+    });
+  }
+
+  // ---- Complete Working Advanced Batch Balancing Studio (#batchModal) ----
+  const _batchSelectedIds = new Set();
+
+  function _collectBatchFormsForScope() {
+    const scopeVal = el("batchRaceSelect")?.value || "all";
+    const search = String(el("batchFormSearch")?.value || "").trim().toLowerCase();
+    const tierFilter = el("batchTierFilter")?.value || "all";
+    const list = [];
+    if (!state.catalog) return list;
+
+    const matchTier = (tier) => {
+      if (tierFilter === "all") return true;
+      if (tierFilter === "early") return tier >= 1 && tier <= 3;
+      if (tierFilter === "mid") return tier >= 4 && tier <= 6;
+      if (tierFilter === "high") return tier >= 7 && tier <= 8;
+      if (tierFilter === "endgame") return tier >= 9;
+      return true;
+    };
+
+    const pushForm = (raceKey, raceLabel, treeKey, f) => {
+      const tier = parseInt(f.categoria_poder || f.tier || computeClientPowerTier(f.multiplicadores_detalhados || {}), 10) || 1;
+      if (!matchTier(tier)) return;
+      const hay = `${f.nome || ""} ${f.id || ""} ${raceLabel} ${treeKey}`.toLowerCase();
+      if (search && !hay.includes(search)) return;
+      list.push({ raceKey, raceLabel, treeKey, tier, form: f });
+    };
+
+    const resolvedScope = scopeVal === "current"
+      ? (state.selectedRace && state.selectedRace !== "all" ? state.selectedRace : "all")
+      : scopeVal;
+
+    if (resolvedScope === "all" || resolvedScope === "universal") {
+      Object.entries(state.catalog.formas_universais_e_stack || {}).forEach(([gKey, gObj]) => {
+        (gObj.formas || []).forEach((f) => pushForm("universal", "Universal & Stack", gKey, f));
+      });
+    }
+    if (resolvedScope !== "universal") {
+      Object.entries(state.catalog.racas || {}).forEach(([rKey, rObj]) => {
+        if (resolvedScope !== "all" && rKey !== resolvedScope) return;
+        const rLabel = getRaceDisplayName(rObj, rKey);
+        Object.entries(rObj.arvores_de_transformacao || {}).forEach(([tKey, tObj]) => {
+          (tObj.formas || []).forEach((f) => pushForm(rKey, rLabel, tKey, f));
+        });
+      });
+    }
+    return list;
+  }
+
+  function renderBatchFormsList(selectAllDefault = false) {
+    const box = el("batchFormsList");
+    const summaryEl = el("batchListSummary");
+    const countBadge = el("batchSelectedFormsCount");
+    if (!box) return;
+
+    const items = _collectBatchFormsForScope();
+    if (selectAllDefault) {
+      _batchSelectedIds.clear();
+      items.forEach((it) => _batchSelectedIds.add(it.form.id));
+    }
+
+    box.innerHTML = "";
+    let visibleChecked = 0;
+    items.forEach((it) => {
+      const isChk = _batchSelectedIds.has(it.form.id);
+      if (isChk) visibleChecked += 1;
+      const row = document.createElement("label");
+      row.className = "batch-form-row";
+      const tierClass = `tier-${Math.min(10, Math.max(1, it.tier))}`;
+      row.innerHTML = `
+        <span class="batch-form-row-left">
+          <input type="checkbox" class="batch-form-chk" value="${escapeHtml(it.form.id)}" ${isChk ? "checked" : ""} />
+          <span class="batch-form-row-name">${escapeHtml(it.form.nome || it.form.id)}</span>
+          <span class="text-xs text-muted">${escapeHtml(it.raceLabel)} / ${escapeHtml(it.treeKey)}</span>
+        </span>
+        <span style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+          <span class="badge badge-bp" style="font-size:10px;">${escapeHtml(it.form.multiplicador_bp || "1.0x")}</span>
+          <span class="tier-badge ${tierClass}">T${it.tier}</span>
+        </span>
+      `;
+      row.querySelector(".batch-form-chk").addEventListener("change", (e) => {
+        if (e.target.checked) _batchSelectedIds.add(it.form.id);
+        else _batchSelectedIds.delete(it.form.id);
+        updateBatchSelectedBadge(items.length);
+      });
+      box.appendChild(row);
+    });
+
+    if (items.length === 0) {
+      box.innerHTML = `<div class="text-xs text-muted" style="text-align:center; padding:16px;">${tr("No transformations match this filter.", "Nenhuma transformação encontrada neste filtro.")}</div>`;
+    }
+    if (summaryEl) {
+      summaryEl.textContent = tr(
+        `Showing ${items.length} form(s) (${visibleChecked} selected)`,
+        `Mostrando ${items.length} forma(s) (${visibleChecked} selecionadas)`
+      );
+    }
+    updateBatchSelectedBadge(items.length);
+  }
+
+  function updateBatchSelectedBadge(totalVisible = 0) {
+    const badge = el("batchSelectedFormsCount");
+    const summaryEl = el("batchListSummary");
+    const checkedNow = document.querySelectorAll("#batchFormsList .batch-form-chk:checked").length;
+    if (badge) badge.textContent = tr(`${checkedNow} selected`, `${checkedNow} selecionada(s)`);
+    if (summaryEl && totalVisible > 0) {
+      summaryEl.textContent = tr(
+        `Showing ${totalVisible} form(s) (${checkedNow} selected)`,
+        `Mostrando ${totalVisible} forma(s) (${checkedNow} selecionadas)`
+      );
+    }
+  }
+
+  function renderBatchRuleParams() {
+    const rule = el("batchRuleSelect")?.value || "teto_hierarquico";
+    const box = el("batchDynamicParams");
+    const badge = el("batchRuleBadge");
+    if (!box) return;
+
+    const badges = {
+      teto_hierarquico: "Tier Cap",
+      escala_simples: "Scale",
+      risco_recompensa: "Risk & Reward",
+      teto_maximo: "Hard Cap",
+      recalcular_tp: "TP Economy",
+      normalizar_drenos: "Ki Drains",
+      especializacao: "Archetype",
+    };
+    if (badge) badge.textContent = badges[rule] || rule;
+
+    if (rule === "teto_hierarquico") {
+      box.innerHTML = `
+        <div class="batch-rule-hint">${tr("Compresses overpowered forms smoothly to a max attribute sum while keeping weaker lore stages proportional.", "Comprime suavemente formas exageradas até um teto máximo de soma de atributos, mantendo a hierarquia canônica.")}</div>
+        <div class="grid-3">
+          <div class="field-group"><label>Max 6-Stat Sum Cap</label><input id="bp_teto_max" type="number" step="1" min="6" value="50" class="input-field input-modern" /></div>
+          <div class="field-group"><label>Min Floor</label><input id="bp_piso_min" type="number" step="0.5" min="1" value="4" class="input-field input-modern" /></div>
+          <div class="field-group"><label>Curve</label><select id="bp_curva" class="select-field select-modern"><option value="suave" selected>Smooth (Recommended)</option><option value="linear">Linear</option><option value="logaritmica">Logarithmic</option></select></div>
+        </div>`;
+    } else if (rule === "escala_simples") {
+      box.innerHTML = `
+        <div class="batch-rule-hint">${tr("Multiply a chosen stat category or TP cost by a constant factor (e.g. 1.2 = +20%, 0.8 = -20%).", "Multiplica uma categoria de status ou custo de TP por um fator constante (ex.: 1.2 = +20%, 0.8 = -20%).")}</div>
+        <div class="grid-2">
+          <div class="field-group"><label>Target Field</label><select id="bp_campo" class="select-field select-modern"><option value="multiplicadores" selected>All Combat Multipliers</option><option value="tp">TP Cost</option><option value="dreno_ki">Ki Drain</option><option value="dreno_estamina">Stamina Drain</option><option value="str">STR Only</option><option value="pwr">PWR Only</option><option value="def">DEF Only</option><option value="spd">SPD (SKP) Only</option></select></div>
+          <div class="field-group"><label>Multiplier Factor</label><input id="bp_fator" type="number" step="0.05" min="0.05" value="1.15" class="input-field input-modern" /></div>
+        </div>`;
+    } else if (rule === "risco_recompensa") {
+      box.innerHTML = `
+        <div class="batch-rule-hint">${tr("Boost form combat multipliers while proportionally increasing Ki and Stamina drain for tactical balance.", "Aumenta os multiplicadores de combate elevando proporcionalmente os drenos de Ki e Estamina.")}</div>
+        <div class="grid-3">
+          <div class="field-group"><label>Stat Bonus Mult</label><input id="bp_fator_bp" type="number" step="0.05" min="0.5" value="1.25" class="input-field input-modern" /></div>
+          <div class="field-group"><label>Ki Drain Mult</label><input id="bp_fator_ki" type="number" step="0.05" min="0.5" value="1.40" class="input-field input-modern" /></div>
+          <div class="field-group"><label>Stamina Drain Mult</label><input id="bp_fator_stm" type="number" step="0.05" min="0.5" value="1.35" class="input-field input-modern" /></div>
+        </div>`;
+    } else if (rule === "teto_maximo") {
+      box.innerHTML = `
+        <div class="batch-rule-hint">${tr("Enforces a strict upper limit either per individual stat or on the sum of all 6 main attributes.", "Impõe um teto rígido por atributo individual ou na soma total dos 6 atributos principais.")}</div>
+        <div class="grid-3">
+          <div class="field-group"><label>Cap Mode</label><select id="bp_tipo_teto" class="select-field select-modern"><option value="soma" selected>Sum of 6 Stats</option><option value="individual">Per Individual Stat</option></select></div>
+          <div class="field-group"><label>Max Limit</label><input id="bp_limite_max" type="number" step="0.5" min="1" value="35" class="input-field input-modern" /></div>
+          <div class="field-group"><label>Curve</label><select id="bp_curva" class="select-field select-modern"><option value="suave" selected>Smooth</option><option value="linear">Hard Clip</option></select></div>
+        </div>`;
+    } else if (rule === "recalcular_tp") {
+      box.innerHTML = `
+        <div class="batch-rule-hint">${tr("Recalculates TP prices automatically based on each form's combined combat power.", "Recalcula os preços de TP automaticamente com base no poder de combate de cada forma.")}</div>
+        <div class="grid-2">
+          <div class="field-group"><label>TP per BP Point</label><input id="bp_ratio_tp" type="number" step="1000" min="100" value="25000" class="input-field input-modern" /></div>
+          <label class="toggle-row toggle-switch-row" style="margin-top:18px;">
+            <span class="text-xs">Preserve Free (0) &amp; Special (-1)</span>
+            <span class="ios-switch-wrap"><input id="bp_preservar" type="checkbox" class="ios-switch-input" checked /><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></span>
+          </label>
+        </div>`;
+    } else if (rule === "normalizar_drenos") {
+      box.innerHTML = `
+        <div class="batch-rule-hint">${tr("Clamps extreme Ki drains to a sustainable ceiling and ensures high-tier forms have a minimum drain.", "Normaliza drenos extremos de Ki para um teto jogável e garante dreno mínimo em formas fortes.")}</div>
+        <div class="grid-2">
+          <div class="field-group"><label>Max Ki Drain (/s)</label><input id="bp_teto_ki" type="number" step="0.05" min="0" value="0.60" class="input-field input-modern" /></div>
+          <div class="field-group"><label>Min Ki Drain (/s)</label><input id="bp_piso_ki" type="number" step="0.01" min="0" value="0.05" class="input-field input-modern" /></div>
+        </div>`;
+    } else if (rule === "especializacao") {
+      box.innerHTML = `
+        <div class="batch-rule-hint">${tr("Reshapes selected forms toward a combat archetype (Berserker, Ki Master, Tank, Speedster, or Balanced).", "Especializa as formas selecionadas para um arquétipo de combate (Berserker, Ki Master, Tank, Speedster ou Equilibrado).")}</div>
+        <div class="grid-2">
+          <div class="field-group"><label>Combat Archetype</label><select id="bp_papel" class="select-field select-modern"><option value="berserker">Berserker (+STR/PWR, -DEF)</option><option value="ki_blaster">Ki Master (+PWR/SKP, -STR)</option><option value="tanque">Tank (+DEF/VIT, -SPD)</option><option value="speedster">Speedster (+SPD/ATK SPD, -DEF)</option><option value="equilibrado">Balanced (Harmonize 4 Stats)</option></select></div>
+          <div class="field-group"><label>Intensity (0.25x – 1.5x)</label><input id="bp_intensidade" type="number" step="0.1" min="0.25" max="1.5" value="1.0" class="input-field input-modern" /></div>
+        </div>`;
+    }
+  }
+
+  function openBatchBalanceModal() {
+    const modal = el("batchModal");
+    if (!modal) return;
+    const raceSel = el("batchRaceSelect");
+    if (raceSel && state.catalog) {
+      raceSel.innerHTML = `
+        <option value="all">${tr("All Races + Universal", "Todas as Raças + Universais")}</option>
+        <option value="current">${tr("Current Selected Scope", "Escopo Atual Selecionado")}</option>
+        <option value="universal">${tr("Universal & Stack Forms Only", "Apenas Formas Universais & Stack")}</option>
+      `;
+      Object.values(state.catalog.racas || {})
+        .sort((a, b) => String(getRaceDisplayName(a, a.id_raca)).localeCompare(String(getRaceDisplayName(b, b.id_raca))))
+        .forEach((r) => {
+          const opt = document.createElement("option");
+          opt.value = r.id_raca;
+          opt.textContent = `${getRaceDisplayName(r, r.id_raca)} (${r.total_formas || 0})`;
+          raceSel.appendChild(opt);
+        });
+      if (state.selectedRace && state.selectedRace !== "all") {
+        raceSel.value = state.selectedRace;
+      } else {
+        raceSel.value = "all";
+      }
+    }
+    if (el("batchFormSearch")) el("batchFormSearch").value = "";
+    if (el("batchTierFilter")) el("batchTierFilter").value = "all";
+    renderBatchFormsList(true);
+    renderBatchRuleParams();
+    modal.style.display = "flex";
+  }
+
+  function initBatchBalanceModal() {
+    el("batchRaceSelect")?.addEventListener("change", () => renderBatchFormsList(true));
+    el("batchFormSearch")?.addEventListener("input", () => renderBatchFormsList(false));
+    el("batchTierFilter")?.addEventListener("change", () => renderBatchFormsList(false));
+    el("batchRuleSelect")?.addEventListener("change", renderBatchRuleParams);
+
+    el("btnBatchSelectAll")?.addEventListener("click", () => {
+      document.querySelectorAll("#batchFormsList .batch-form-chk").forEach((c) => {
+        c.checked = true;
+        _batchSelectedIds.add(c.value);
+      });
+      updateBatchSelectedBadge(document.querySelectorAll("#batchFormsList .batch-form-chk").length);
+    });
+    el("btnBatchDeselectAll")?.addEventListener("click", () => {
+      document.querySelectorAll("#batchFormsList .batch-form-chk").forEach((c) => {
+        c.checked = false;
+        _batchSelectedIds.delete(c.value);
+      });
+      updateBatchSelectedBadge(document.querySelectorAll("#batchFormsList .batch-form-chk").length);
+    });
+    el("btnBatchInvertSel")?.addEventListener("click", () => {
+      document.querySelectorAll("#batchFormsList .batch-form-chk").forEach((c) => {
+        c.checked = !c.checked;
+        if (c.checked) _batchSelectedIds.add(c.value);
+        else _batchSelectedIds.delete(c.value);
+      });
+      updateBatchSelectedBadge(document.querySelectorAll("#batchFormsList .batch-form-chk").length);
+    });
+
+    el("btnConfirmBatch")?.addEventListener("click", async () => {
+      const checkedIds = Array.from(document.querySelectorAll("#batchFormsList .batch-form-chk:checked")).map((c) => c.value);
+      if (checkedIds.length === 0) {
+        showToast(tr("Select at least 1 transformation to balance!", "Selecione ao menos 1 transformação para balancear!"), true);
+        return;
+      }
+      const rule = el("batchRuleSelect")?.value || "teto_hierarquico";
+      const raceScope = el("batchRaceSelect")?.value || "all";
+      let escopoAlvo = { tipo: "tudo" };
+      const resolved = raceScope === "current" ? (state.selectedRace || "all") : raceScope;
+      if (resolved === "universal") escopoAlvo = { tipo: "universal" };
+      else if (resolved !== "all") escopoAlvo = { tipo: "raca", raca: resolved };
+
+      const payload = {
+        regra: rule,
+        escopo_alvo: escopoAlvo,
+        formas_selecionadas: checkedIds,
+      };
+      if (rule === "teto_hierarquico") {
+        payload.teto_maximo = parseFloat(el("bp_teto_max")?.value || "50");
+        payload.piso_minimo = parseFloat(el("bp_piso_min")?.value || "4");
+        payload.curva = el("bp_curva")?.value || "suave";
+      } else if (rule === "escala_simples") {
+        payload.campo = el("bp_campo")?.value || "multiplicadores";
+        payload.fator = parseFloat(el("bp_fator")?.value || "1.15");
+      } else if (rule === "risco_recompensa") {
+        payload.fator_bp = parseFloat(el("bp_fator_bp")?.value || "1.25");
+        payload.fator_dreno_ki = parseFloat(el("bp_fator_ki")?.value || "1.4");
+        payload.fator_dreno_estamina = parseFloat(el("bp_fator_stm")?.value || "1.35");
+      } else if (rule === "teto_maximo") {
+        payload.tipo_teto = el("bp_tipo_teto")?.value || "soma";
+        payload.limite_maximo = parseFloat(el("bp_limite_max")?.value || "35");
+        payload.curva = el("bp_curva")?.value || "suave";
+      } else if (rule === "recalcular_tp") {
+        payload.ratio_tp_por_bp = parseFloat(el("bp_ratio_tp")?.value || "25000");
+        payload.preservar_especiais = Boolean(el("bp_preservar")?.checked ?? true);
+      } else if (rule === "normalizar_drenos") {
+        payload.teto_dreno_ki = parseFloat(el("bp_teto_ki")?.value || "0.60");
+        payload.piso_dreno_ki = parseFloat(el("bp_piso_ki")?.value || "0.05");
+      } else if (rule === "especializacao") {
+        payload.papel = el("bp_papel")?.value || "berserker";
+        payload.intensidade = parseFloat(el("bp_intensidade")?.value || "1.0");
+      }
+
+      try {
+        await withLoadingOverlay(
+          tr("Applying Batch Balance...", "Aplicando Balanceamento em Lote..."),
+          tr(`Recalculating ${checkedIds.length} transformation(s)...`, `Recalculando ${checkedIds.length} transformação(ões)...`),
+          async () => {
+            await flushPendingFormUpdate();
+            const res = await apiPost("/api/batch-balance", payload);
+            el("batchModal").style.display = "none";
+            applyServerState(res);
+            if (state.selectedRace && state.selectedTree && state.activeForm?.id) {
+              selectForm(state.selectedRace, state.selectedTree, state.activeForm.id);
+            }
+            showToast(tr(
+              `Batch balance applied to ${checkedIds.length} form(s)! (Undo with Ctrl+Z)`,
+              `Balanceamento aplicado em ${checkedIds.length} forma(s)! (Desfaça com Ctrl+Z)`
+            ));
+          }
+        );
+      } catch (err) {
+        showToast(`Erro no Batch Balance: ${err.message}`, true);
+      }
+    });
   }
 
   function initUpdateChecker() {
@@ -7122,6 +7778,10 @@ function populateReorderList() {
       initConnectModpackModal();
       initVisualDropModal();
       initUpdateChecker();
+      initConfirmModal();
+      initFloatingHelpTooltips();
+      initSagaTwoStepControls();
+      initBatchBalanceModal();
 
       // Language Toggle (English default)
       el("btnLangToggle")?.addEventListener("click", () => {
