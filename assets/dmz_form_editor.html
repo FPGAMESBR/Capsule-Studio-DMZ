@@ -30,10 +30,9 @@
         </div>
       </div>
       <div class="topbar-sub-actions">
-        <button id="btnOpenSettings" data-alias="openConfigBtn" class="btn btn-xs" data-i18n="btn_config_folder" title="Configure Modpack & Backup folders">Folders</button>
-        <button id="btnOpenAddons" class="btn btn-xs btn-amber" data-i18n="btn_addons" title="DMZ Addons & Mods Manager">Addons</button>
-        <button id="btnOpenBackupsFolder" class="btn btn-xs btn-cyan" data-i18n="btn_backups" title="Open local .zip backups folder">Backups</button>
-        <button id="btnReloadModpack" class="btn btn-xs" data-i18n="btn_reload" title="Reload Modpack or JSON">Reload</button>
+        <button id="btnOpenAddons" class="btn btn-sm btn-amber" data-i18n="btn_addons" title="DMZ Addons & Mods Manager">Addons</button>
+        <button id="btnOpenBackupsFolder" class="btn btn-sm btn-cyan" data-i18n="btn_backups" title="Open local .zip backups folder">Backups</button>
+        <button id="btnReloadModpack" class="btn btn-sm" data-i18n="btn_reload" title="Reload Modpack or JSON">Reload</button>
       </div>
     </div>
 
@@ -70,20 +69,18 @@
       </div>
     </div>
 
-    <!-- Right Top Zone: Primary Actions, Passives Studio, Undo/Redo & Save/Apply -->
+    <!-- Right Top Zone: Primary Actions, Passives Studio, Batch Balance, Undo/Redo & Save/Apply -->
     <div class="topbar-zone topbar-zone-right">
-      <div class="topbar-actions-row">
-        <button id="btnOpenPassives" class="btn btn-xs btn-emerald-outline" data-i18n="btn_passives" title="Configure Racial Passives (DMZPassives+, DMZRevamp) & LinePassives (DMZUltra)">Passives</button>
-        <button id="btnOpenAddForm" data-alias="newFormBtn" class="btn btn-xs btn-create-form" data-i18n="btn_add_form" title="Create a new transformation (Wizard)">+ New Form</button>
-        <button id="btnOpenNewRaceTop" type="button" class="btn btn-xs btn-create-race" data-i18n="btn_new_race_clear" title="Create a new custom playable race (DMZ 2.2.1)">+ New Race</button>
-        <button id="btnOpenBatch" data-alias="scaleGroupBtn" class="btn btn-xs btn-violet" data-i18n="btn_batch" title="Advanced Batch Balancing Studio (filter by race, tier & rules)">Batch Balance</button>
-        <button id="btnLangToggle" class="btn btn-xs btn-lang" title="Toggle Language / Alternar Idioma">EN / PT (EN)</button>
+      <div class="topbar-actions-row topbar-actions-row-lg">
+        <button id="btnOpenPassives" class="btn btn-sm btn-topbar-lg btn-emerald-outline" data-i18n="btn_passives" title="Configure Racial Passives (DMZPassives+, DMZRevamp) & LinePassives (DMZUltra)">Passives</button>
+        <button id="btnOpenBatch" data-alias="scaleGroupBtn" class="btn btn-sm btn-topbar-lg btn-violet" data-i18n="btn_batch" title="Advanced Batch Balancing Studio (filter by race, tier & rules)">Batch Balance</button>
+        <button id="btnLangToggle" class="btn btn-sm btn-topbar-lg btn-lang" title="Toggle Language / Alternar Idioma">EN / PT (EN)</button>
       </div>
-      <div class="topbar-actions-row">
-        <button id="btnUndo" class="btn btn-xs" data-i18n="btn_undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
-        <button id="btnRedo" class="btn btn-xs" data-i18n="btn_redo" title="Redo (Ctrl+Y)" disabled>Redo</button>
-        <button id="btnSaveJson" class="btn btn-xs btn-cyan" data-i18n="btn_save_json" title="Save JSON (Ctrl+S)">Save JSON</button>
-        <button id="btnApplyModpack" class="btn btn-xs btn-primary" data-i18n="btn_apply" title="Save & Apply to Modpack (with Visual Diff)">Apply</button>
+      <div class="topbar-actions-row topbar-actions-row-lg">
+        <button id="btnUndo" class="btn btn-sm btn-topbar-lg" data-i18n="btn_undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button id="btnRedo" class="btn btn-sm btn-topbar-lg" data-i18n="btn_redo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <button id="btnSaveJson" class="btn btn-sm btn-topbar-lg btn-cyan" data-i18n="btn_save_json" title="Save JSON (Ctrl+S)">Save JSON</button>
+        <button id="btnApplyModpack" class="btn btn-sm btn-topbar-lg btn-primary" data-i18n="btn_apply" title="Save & Apply to Modpack (with Visual Diff)">Apply</button>
       </div>
     </div>
   </header>
@@ -95,13 +92,10 @@
       <div class="col-left-header dashed-selector-frame">
         <div class="config-folder-strip">
           <span class="folder-strip-label" data-i18n="folder_strip_label">Modpack:</span>
-          <button id="btnChooseFolderSidebar" data-alias="chooseConfigQuickBtn" class="btn btn-xs btn-cyan" data-i18n="btn_choose_folder" title="Choose modpack folder">Choose Folder</button>
+          <button id="btnChooseFolderSidebar" data-alias="chooseConfigQuickBtn openConfigBtn" class="btn btn-xs btn-cyan" data-i18n="btn_choose_folder" title="Choose Modpack / JSON & Backup folders">Choose Folder</button>
         </div>
         <div class="field-group" style="margin-bottom:4px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
-            <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700; margin:0;" data-i18n="race_scope_label">Race:</label>
-            <button id="btnOpenNewRace" type="button" class="btn btn-xs btn-create-race" data-i18n="btn_new_race_clear" title="Create a new custom playable race (DMZ 2.2.1)">+ New Race</button>
-          </div>
+          <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700; margin-bottom:4px;" data-i18n="race_scope_label">Race:</label>
           <select id="raceSelectDropdown" class="select-field">
             <!-- Populated 100% dynamically from scanned race directories -->
           </select>
@@ -116,11 +110,16 @@
         <!-- Rendered dynamically via JS -->
       </div>
 
-      <!-- Column Footer Actions -->
-      <div class="col-left-footer">
-        <button id="btnWizardNewForm" data-alias="newFormBtnBottom" class="btn btn-xs btn-create-form" style="flex:1.4;" data-i18n="btn_add_form">+ New Form</button>
-        <button id="btnOpenReorderModal" data-alias="reorgOrderBtn reorgStageBtn" class="btn btn-xs btn-violet" style="flex:0.8;" data-i18n="btn_reorder" title="Reorder stages and levels">Order</button>
-        <button id="btnOrganizeTiers" data-alias="organizeTiersBtn" class="btn btn-xs btn-cyan" style="flex:0.8;" data-i18n="btn_organize_tiers" title="Auto-sort groups and stages by Tier T1-T10 (sum of 6 main attributes)">T1-T10</button>
+      <!-- Column Footer Actions: + New Race & + New Form together + Order & T1-T10 -->
+      <div class="col-left-footer col-left-footer-stacked">
+        <div class="col-left-footer-row">
+          <button id="btnOpenNewRace" type="button" class="btn btn-sm btn-create-race" data-i18n="btn_new_race_clear" title="Create a new custom playable race (DMZ 2.2.1)">+ New Race</button>
+          <button id="btnWizardNewForm" data-alias="newFormBtn newFormBtnBottom" class="btn btn-sm btn-create-form" data-i18n="btn_add_form" title="Create a new transformation (Wizard)">+ New Form</button>
+        </div>
+        <div class="col-left-footer-row">
+          <button id="btnOpenReorderModal" data-alias="reorgOrderBtn reorgStageBtn" class="btn btn-xs btn-violet" data-i18n="btn_reorder" title="Reorder stages and levels">Order</button>
+          <button id="btnOrganizeTiers" data-alias="organizeTiersBtn" class="btn btn-xs btn-cyan" data-i18n="btn_organize_tiers" title="Auto-sort groups and stages by Tier T1-T10 (sum of 6 main attributes)">T1-T10</button>
+        </div>
       </div>
     </aside>
 
@@ -170,7 +169,7 @@
             <span id="finalDefVal" class="attr-final">100.0</span>
           </div>
           <div class="attr-box">
-            <span class="attr-label" title="SPD no jogo = Golpe Especial / Strike Power (skpMultiplier)">SPD</span>
+            <span class="attr-label" title="SPD in-game = Strike Power / Special Strike (skpMultiplier)">SPD</span>
             <input id="attrSpd" type="number" class="attr-input" value="100" min="1" step="5" />
             <span id="finalSpdVal" class="attr-final">100.0</span>
           </div>
@@ -220,8 +219,8 @@
           </div>
 
           <div class="sim-controls-cluster">
-            <button id="btnDrainSimPlay" type="button" class="btn-drain-play" title="Iniciar / Pausar Dreno em Tempo Real (20 TPS)" aria-label="Iniciar ou Pausar Simulador de Dreno">&#9654;</button>
-            <button id="btnDrainSimReset" type="button" class="btn-drain-reset-diamond" data-i18n-title="btn_sim_reset" title="Resetar barras instantaneamente" aria-label="Resetar barras"><span>&#8634;</span></button>
+            <button id="btnDrainSimPlay" type="button" class="btn-drain-play" title="Start / Pause Real-Time Drain Simulator (20 TPS)" aria-label="Start or Pause Drain Simulator">&#9654;</button>
+            <button id="btnDrainSimReset" type="button" class="btn-drain-reset-diamond" data-i18n-title="btn_sim_reset" title="Reset HP/KI/STM bars instantly" aria-label="Reset bars"><span>&#8634;</span></button>
           </div>
         </div>
 
@@ -250,12 +249,12 @@
     <!-- COLUNA 3: Painel de Edição da Forma Selecionada (Direita) -->
     <aside class="col-right inspector">
       <div id="inspectorEmpty" class="inspector-empty">
-        <h3 data-i18n="inspector_empty_title">Selecione uma Transformação</h3>
-        <p data-i18n="inspector_empty_desc">Clique em qualquer estágio na coluna da esquerda para inspecionar e editar multiplicadores, drenos, visual e requisitos.</p>
+        <h3 data-i18n="inspector_empty_title">Select a Transformation</h3>
+        <p data-i18n="inspector_empty_desc">Click any stage in the left column to inspect and edit multipliers, drains, visuals, and requirements.</p>
       </div>
 
       <div id="inspectorContent" class="inspector-content-box" style="display:none;">
-        <!-- Header da Forma -->
+        <!-- Form Header -->
         <div class="inspector-header">
           <div class="inspector-title-row">
             <div>
@@ -265,37 +264,37 @@
                 <span id="inspAddonBadge" class="badge badge-addon">Core</span>
                 <span id="inspOriginBadge" class="badge badge-origin-original">Original</span>
               </div>
-              <div id="inspSub" class="inspector-sub">raca · arvore · id</div>
+              <div id="inspSub" class="inspector-sub">race · tree · id</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button id="btnDuplicateStage" data-alias="cloneStageBtn" class="btn btn-sm btn-cyan" data-i18n="btn_clone" title="Duplicar / Clonar esta sub-forma">+ Clonar</button>
-              <button id="btnAutoScaleStage" data-alias="scaleGroupBtn" class="btn btn-sm btn-violet" data-i18n="btn_scale" title="Gerar escala automática (+X% mult / +Y% drain)">Escalar</button>
-              <button id="btnDeleteForm" data-alias="deleteFormHeadBtn" class="btn btn-sm btn-danger" data-i18n="btn_delete" title="Excluir sub-forma">Excluir</button>
+              <button id="btnDuplicateStage" data-alias="cloneStageBtn" class="btn btn-sm btn-cyan" data-i18n="btn_clone" title="Duplicate / Clone this stage">+ Clone</button>
+              <button id="btnAutoScaleStage" data-alias="scaleGroupBtn" class="btn btn-sm btn-violet" data-i18n="btn_scale" title="Auto-scale progression across stages (+X% mult / +Y% drain)">Scale</button>
+              <button id="btnDeleteForm" data-alias="deleteFormHeadBtn" class="btn btn-sm btn-danger" data-i18n="btn_delete" title="Delete stage">Delete</button>
             </div>
           </div>
 
-          <!-- Seletor Rápido de Estágios do Grupo -->
+          <!-- Quick Stage Switcher -->
           <div class="stage-quick-nav">
-            <span class="text-xs text-muted" style="flex-shrink:0;" data-i18n="lbl_stage_quick">Estágio:</span>
+            <span class="text-xs text-muted" style="flex-shrink:0;" data-i18n="lbl_stage_quick">Stage:</span>
             <select id="stageQuickSelect" class="select-field select-sm" style="flex:1;">
               <!-- Stages of current tree populated here -->
             </select>
           </div>
 
-          <!-- Mover para outro Grupo / Raça -->
+          <!-- Move to Another Group / Race -->
           <div class="stage-move-bar" style="margin-top:4px; padding:4px 8px; background:#0B0F19; border:1px solid #1E293B; border-radius:6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span class="text-xs text-muted" style="font-weight:600; flex-shrink:0;" data-i18n="move_form_label">Mover Forma:</span>
-            <select id="inspMoveRaceSelect" class="select-field select-sm" style="flex:1; min-width:110px;" title="Raça de destino"></select>
-            <select id="inspMoveTreeSelect" class="select-field select-sm" style="flex:1; min-width:110px;" title="Grupo / Árvore de destino"></select>
-            <button id="btnConfirmMoveForm" type="button" class="btn btn-xs btn-cyan" data-i18n="btn_move" title="Mover esta transformação para a raça e grupo selecionados">Mover</button>
+            <span class="text-xs text-muted" style="font-weight:600; flex-shrink:0;" data-i18n="move_form_label">Move Form:</span>
+            <select id="inspMoveRaceSelect" class="select-field select-sm" style="flex:1; min-width:110px;" title="Target race"></select>
+            <select id="inspMoveTreeSelect" class="select-field select-sm" style="flex:1; min-width:110px;" title="Target group / tree"></select>
+            <button id="btnConfirmMoveForm" type="button" class="btn btn-xs btn-cyan" data-i18n="btn_move" title="Move this transformation to the selected race and group">Move</button>
           </div>
 
-          <!-- Abas de Edição -->
+          <!-- Editor Tabs -->
           <div class="inspector-tabs-nav">
-            <button id="tabBtnStats" class="tab-btn active" data-tab="stats" data-i18n="tab_stats">Status &amp; BP</button>
-            <button id="tabBtnVisual" class="tab-btn" data-tab="visual" data-i18n="tab_visual">Aparência &amp; 3D</button>
-            <button id="tabBtnPassives" class="tab-btn" data-tab="passives" data-i18n="tab_passives">Passivas &amp; Efeitos</button>
-            <button id="tabBtnReqs" class="tab-btn" data-tab="reqs" data-i18n="tab_reqs">Requisitos &amp; Sagas</button>
+            <button id="tabBtnStats" class="tab-btn active" data-tab="stats" data-i18n="tab_stats">Stats &amp; BP</button>
+            <button id="tabBtnVisual" class="tab-btn" data-tab="visual" data-i18n="tab_visual">Visual &amp; 3D</button>
+            <button id="tabBtnPassives" class="tab-btn" data-tab="passives" data-i18n="tab_passives">Passives &amp; FX</button>
+            <button id="tabBtnReqs" class="tab-btn" data-tab="reqs" data-i18n="tab_reqs">Reqs &amp; Sagas</button>
           </div>
         </div>
 
@@ -926,45 +925,86 @@
               </div>
             </div>
 
-            <!-- Custos de Itens & Maestria Compartilhada -->
-            <div class="card">
+            <!-- Shared Mastery & Item Costs -->
+            <div class="card card-modern">
               <div class="card-title">
-                <span data-i18n="sec_shared_mastery">3. Shared Mastery &amp; Item Costs</span>
+                <span class="label-with-tip" style="margin:0;">
+                  <span data-i18n="sec_shared_mastery">3. Shared Mastery &amp; Item Costs</span>
+                  <span class="help-tip" tabindex="0"
+                    data-tip="Shared Mastery shares mastery XP earned in this form with other forms (e.g. training SSJ2 also levels SSJ1). Item Costs let you require or consume Minecraft/DMZ items to activate or sustain this transformation."
+                    data-tip-pt="Maestria Compartilhada transfere parte do ganho de maestria desta forma para outras (ex.: treinar SSJ2 também sobe SSJ1). Custos de Itens permitem exigir ou consumir itens do Minecraft/DMZ para ativar ou manter a transformação.">?</span>
+                </span>
               </div>
               <div class="grid-2">
                 <div class="field-group">
-                  <label for="mst_share_with" data-i18n="lbl_share_with">Share Mastery With (shareMasteryWith)</label>
-                  <input id="mst_share_with" type="text" class="input-field" placeholder="e.g. ssj1, ssj2" />
+                  <label for="mst_share_with" class="label-with-tip">
+                    <span data-i18n="lbl_share_with">Share Mastery With (shareMasteryWith)</span>
+                    <span class="help-tip" tabindex="0"
+                      data-tip="Comma-separated form IDs in the same race (e.g. ssj1, ssj2). Whenever you gain mastery in this form, those forms gain mastery too. Click 'Pick Forms...' to choose from a list."
+                      data-tip-pt="IDs de formas separados por vírgula (ex.: ssj1, ssj2). Sempre que ganhar maestria nesta forma, as formas listadas também ganham. Clique em 'Escolher...' para marcar na lista.">?</span>
+                  </label>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <input id="mst_share_with" type="text" class="input-field input-modern" style="flex:1;" placeholder="e.g. ssj1, ssj2" />
+                    <button id="btnOpenShareMasteryPicker" type="button" class="btn btn-xs btn-cyan" data-i18n="btn_pick_forms" title="Choose forms from this race">Pick Forms...</button>
+                  </div>
                 </div>
                 <div class="field-group">
-                  <label for="mst_share_mult" data-i18n="lbl_share_mult">Share Multiplier</label>
-                  <input id="mst_share_mult" type="number" step="0.05" min="0" max="5" value="0" class="input-field" />
+                  <label for="mst_share_mult" class="label-with-tip">
+                    <span data-i18n="lbl_share_mult">Share Multiplier (shareMasteryMultiplier)</span>
+                    <span class="help-tip" tabindex="0"
+                      data-tip="Fraction of mastery XP shared with the listed forms. Example: 0.5 = 50% shared, 1.0 = 100% shared, 0 = disabled."
+                      data-tip-pt="Fração da maestria compartilhada com as formas listadas. Exemplo: 0.5 = 50%, 1.0 = 100%, 0 = desativado.">?</span>
+                  </label>
+                  <div class="input-unit-wrap">
+                    <input id="mst_share_mult" type="number" step="0.05" min="0" max="100" value="0" class="input-field input-modern" />
+                    <span class="input-unit">&times;</span>
+                  </div>
                 </div>
               </div>
-              <div id="itemCostsSummaryBox" class="text-xs text-muted" style="padding:6px 8px; background:#070A10; border:1px solid #1E293B; border-radius:6px;" data-i18n="hint_no_item_costs">
+              <div id="itemCostsSummaryBox" class="text-xs text-muted" style="padding:7px 9px; background:#070A10; border:1px solid #1E293B; border-radius:8px; margin-top:8px;" data-i18n="hint_no_item_costs">
                 No item costs (triggerItemCosts / durationItemCosts) configured on this form.
               </div>
               <div id="itemCostsEditorList" class="item-costs-list" style="margin-top:6px;"></div>
-              <div class="fx-section-box" style="margin-top:6px;">
+              <div class="fx-section-box" style="margin-top:8px;">
                 <div class="grid-3">
                   <div class="field-group">
-                    <label for="newItemCostType" data-i18n="lbl_item_cost_type">Cost Type</label>
-                    <select id="newItemCostType" class="select-field select-sm">
+                    <label for="newItemCostType" class="label-with-tip">
+                      <span data-i18n="lbl_item_cost_type">Cost Type</span>
+                      <span class="help-tip" tabindex="0"
+                        data-tip="Trigger (activation): checked/consumed once when transforming. Duration (upkeep): required/consumed periodically while staying transformed."
+                        data-tip-pt="Ativação (Trigger): exigido/consumido uma vez ao se transformar. Manutenção (Duration): exigido/consumido periodicamente enquanto a forma estiver ativa.">?</span>
+                    </label>
+                    <select id="newItemCostType" class="select-field select-sm select-modern">
                       <option value="ativacao" data-i18n="opt_cost_trigger">Trigger (activation)</option>
                       <option value="duracao" data-i18n="opt_cost_duration">Duration (upkeep)</option>
                     </select>
                   </div>
                   <div class="field-group" style="grid-column: span 2;">
-                    <label for="newItemCostId" data-i18n="lbl_item_cost_id">Item ID / Tag</label>
-                    <input id="newItemCostId" type="text" class="input-field input-sm" placeholder="e.g. dragonminez:senzu_bean" data-i18n-ph="ph_item_cost_id" />
+                    <label for="newItemCostId" class="label-with-tip">
+                      <span data-i18n="lbl_item_cost_id">Item ID / Tag</span>
+                      <span class="help-tip" tabindex="0"
+                        data-tip="Minecraft or DMZ item registry ID (e.g. dragonminez:senzu_bean, minecraft:diamond) or Forge tag (#forge:gems/diamond). Click 'Browse Items...' to search all 1,400+ modpack items."
+                        data-tip-pt="ID do item no Minecraft/DMZ (ex.: dragonminez:senzu_bean, minecraft:diamond) ou tag Forge (#forge:gems/diamond). Clique em 'Buscar Itens...' para pesquisar nos 1.400+ itens do modpack.">?</span>
+                    </label>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                      <input id="newItemCostId" type="text" class="input-field input-sm input-modern" style="flex:1;" placeholder="e.g. dragonminez:senzu_bean" data-i18n-ph="ph_item_cost_id" />
+                      <button id="btnOpenItemPicker" type="button" class="btn btn-xs btn-cyan" data-i18n="btn_browse_items" title="Browse & search Minecraft / DMZ items">Browse Items...</button>
+                    </div>
                   </div>
                 </div>
-                <div style="display:flex; gap:6px; margin-top:6px; align-items:center; flex-wrap:wrap;">
-                  <input id="newItemCostCount" type="number" min="1" value="1" class="input-field input-sm" style="width:68px;" title="Count / Duration Seconds" />
-                  <label class="toggle-row" style="margin:0; gap:5px; font-size:11px;">
-                    <input id="newItemCostConsume" type="checkbox" checked />
+                <div style="display:flex; gap:8px; margin-top:8px; align-items:center; flex-wrap:wrap;">
+                  <div class="input-unit-wrap" style="width:94px;">
+                    <input id="newItemCostCount" type="number" min="1" value="1" class="input-field input-sm input-modern" title="Item quantity (Trigger) or interval seconds (Duration)" />
+                    <span class="input-unit">QTY</span>
+                  </div>
+                  <label class="ios-switch-wrap" style="font-size:11px; color:#CBD5E1;">
+                    <input id="newItemCostConsume" type="checkbox" class="ios-switch-input" checked />
+                    <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
                     <span data-i18n="lbl_item_consume">Consume</span>
                   </label>
+                  <span class="help-tip" tabindex="0"
+                    data-tip="When ON, the item is consumed from inventory. When OFF, the player only needs to carry the item (it acts as a reusable key/artifact)."
+                    data-tip-pt="Ligado: consome o item do inventário. Desligado: o jogador apenas precisa ter o item na mochila (funciona como chave/artefato reutilizável).">?</span>
                   <button id="btnAddItemCost" type="button" class="btn btn-xs btn-emerald" style="margin-left:auto;" data-i18n="btn_add_item_cost">+ Add Item</button>
                 </div>
               </div>
@@ -1920,7 +1960,7 @@
   </dialog>
 
   <!-- Modal 9: Categorized 3D Character Model Picker (Auto-filtered by Race) -->
-  <div id="modelPickerModal" class="modal-backdrop">
+  <div id="modelPickerModal" class="modal-backdrop modal-layer-top">
     <div class="modal-card modal-model-picker">
       <div class="modal-header">
         <div>
@@ -2174,8 +2214,49 @@
     </div>
   </div>
 
+  <!-- Modal 15b: Searchable Minecraft / DMZ Item Picker (for Item Costs) -->
+  <div id="itemPickerModal" class="modal-backdrop modal-layer-top">
+    <div class="modal-card" style="max-width:740px; width:94%;">
+      <div class="modal-header">
+        <div>
+          <h3 id="itemPickerTitle" style="margin:0; color:#38BDF8;" data-i18n="modal_item_picker_title">Item Picker — Minecraft &amp; DragonMineZ</h3>
+          <p id="itemPickerSub" class="text-xs text-muted" style="margin:2px 0 0 0;" data-i18n="modal_item_picker_sub">Search and select any registered item or Forge tag for Trigger / Duration item costs.</p>
+        </div>
+        <button id="btnCloseItemPickerHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <input id="itemPickerSearch" type="text" class="input-field input-modern" style="flex:1; min-width:200px;" placeholder="Search by item name or ID (e.g. senzu, dragon_ball, diamond)..." data-i18n-ph="ph_item_picker_search" />
+      </div>
+      <div id="itemPickerModTabs" class="model-cat-tabs" style="margin-bottom:8px;"></div>
+      <div id="itemPickerList" class="item-picker-grid"></div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+        <span id="itemPickerCountInfo" class="text-xs text-muted">0 items</span>
+        <button id="btnCloseItemPicker" type="button" class="btn" data-i18n="btn_close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 15c: Share Mastery With Forms Picker -->
+  <div id="shareMasteryPickerModal" class="modal-backdrop modal-layer-top">
+    <div class="modal-card" style="max-width:520px; width:92%;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#38BDF8;" data-i18n="modal_share_mastery_title">Pick Forms for Shared Mastery</h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;" data-i18n="modal_share_mastery_sub">Select forms in this race that will also gain mastery XP when training the active form.</p>
+        </div>
+        <button id="btnCloseShareMasteryHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+      <input id="shareMasterySearch" type="text" class="input-field input-sm input-modern" style="margin-bottom:8px;" placeholder="Filter forms..." data-i18n-ph="ph_filter_forms" />
+      <div id="shareMasteryList" class="batch-form-list" style="max-height:310px;"></div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button id="btnCancelShareMastery" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
+        <button id="btnApplyShareMastery" type="button" class="btn btn-primary" data-i18n="btn_apply">Apply</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal 16: Sleek Dark Confirm Dialog (replaces ugly native browser 127.0.0.1 confirm) -->
-  <div id="confirmModal" class="modal-backdrop">
+  <div id="confirmModal" class="modal-backdrop modal-layer-confirm">
     <div class="modal-card" style="max-width:440px; width:90%;">
       <div class="modal-header">
         <h3 id="confirmModalTitle" style="margin:0; color:#F8FAFC;">Confirm Action</h3>

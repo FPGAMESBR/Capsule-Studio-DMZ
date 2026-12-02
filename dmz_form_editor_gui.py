@@ -85,6 +85,7 @@ from dmz_form_editor_io import (  # noqa: E402
 import copy
 from balance_all_races import balance_catalog
 from dmz_form_editor_sagas import (  # noqa: E402
+    extract_dmz_items_catalog,
     extract_modpack_sagas,
     load_editor_settings,
     resolve_modpack_config_dir,
@@ -447,7 +448,7 @@ class EditorController:
 
     def update_form(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
-            raise ValueError("Payload inválido para atualização de forma.")
+            raise ValueError("Invalid payload for form update.")
         with self._lock:
             next_catalog = apply_form_update(self._catalog, payload)
             self._push_undo_unlocked()
@@ -459,7 +460,7 @@ class EditorController:
         with self._lock:
             cfg_dir = self._dmz_config_dir
             state = load_passives_config(cfg_dir)
-            # Sincroniza racial_skills também a partir do catálogo em memória (caso o usuário tenha alterado antes de aplicar)
+            # Sync racial_skills from in-memory catalog too (in case edited before Apply)
             r_skills = dict(state.get("race_skills") or {})
             for r_id, r_obj in (self._catalog.get("racas") or {}).items():
                 defs = r_obj.get("defaults") or {}
@@ -468,11 +469,27 @@ class EditorController:
             state["race_skills"] = r_skills
             return state
 
+    def get_items_catalog(self, force: bool = False) -> dict[str, Any]:
+        with self._lock:
+            inst_dir = (
+                os.path.dirname(os.path.dirname(self._dmz_config_dir))
+                if self._dmz_config_dir
+                else ""
+            )
+            cache_key = inst_dir or "__offline__"
+            cached = getattr(self, "_items_cache", None)
+            if not force and isinstance(cached, tuple) and cached[0] == cache_key:
+                items = cached[1]
+            else:
+                items = extract_dmz_items_catalog(inst_dir or None)
+                self._items_cache = (cache_key, items)
+            return {"ok": True, "items": items, "total": len(items)}
+
     def set_race_racial_skill(self, payload: dict[str, Any]) -> dict[str, Any]:
         race_id = str(payload.get("race_id") or payload.get("raca") or "").strip().lower()
         racial_skill = str(payload.get("racial_skill") or "").strip()
         if not race_id:
-            raise ValueError("Informe a raça alvo.")
+            raise ValueError("Target race is required.")
         with self._lock:
             next_catalog = update_race_racial_skill(self._catalog, race_id, racial_skill)
             self._push_undo_unlocked()
@@ -499,7 +516,7 @@ class EditorController:
 
     def batch_balance(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
-            raise ValueError("Payload inválido para balanceamento em lote.")
+            raise ValueError("Invalid payload for batch balance.")
         with self._lock:
             next_catalog = apply_batch_balance(self._catalog, payload)
             self._push_undo_unlocked()
@@ -534,7 +551,7 @@ class EditorController:
 
     def add_form(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
-            raise ValueError("Payload inválido para adição de forma.")
+            raise ValueError("Invalid payload for adding form.")
         with self._lock:
             next_catalog = add_form(self._catalog, payload)
             self._push_undo_unlocked()
@@ -544,7 +561,7 @@ class EditorController:
 
     def delete_form(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(payload, dict):
-            raise ValueError("Payload inválido para remoção de forma.")
+            raise ValueError("Invalid payload for deleting form.")
         with self._lock:
             next_catalog = delete_form(self._catalog, payload)
             self._push_undo_unlocked()
@@ -582,10 +599,10 @@ class EditorController:
                 else ""
             )
             if not inst_dir:
-                raise ValueError("Nenhum Modpack configurado.")
+                raise ValueError("No modpack folder configured.")
             mods_dir = os.path.join(inst_dir, "mods")
             if not os.path.isdir(mods_dir):
-                raise FileNotFoundError(f"Pasta de mods não encontrada: {mods_dir}")
+                raise FileNotFoundError(f"Mods folder not found: {mods_dir}")
             validate_allowed_path(mods_dir, allowed_roots=self._allowed_roots)
             try:
                 os.startfile(mods_dir)
@@ -601,7 +618,7 @@ class EditorController:
                 else ""
             )
             if not inst_dir:
-                raise ValueError("Nenhum Modpack configurado.")
+                raise ValueError("No modpack folder configured.")
             res = toggle_addon_mod(
                 inst_dir, filename, enable, allowed_roots=self._allowed_roots
             )
@@ -1766,7 +1783,7 @@ class EditorController:
         url = str(payload.get("url") or f"https://github.com/{GITHUB_REPO}/releases").strip()
         allowed_prefix = f"https://github.com/{GITHUB_REPO}"
         if not url.startswith(allowed_prefix):
-            raise ValueError("URL externa não autorizada.")
+            raise ValueError("Unauthorized external URL.")
         webbrowser.open(url)
         return {"ok": True, "opened": url}
 
@@ -1871,7 +1888,7 @@ class EditorController:
     def restore_modpack_backup(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         with self._lock:
             if not self._dmz_config_dir or not os.path.isdir(self._dmz_config_dir):
-                raise ValueError("Nenhuma pasta de modpack configurada para restaurar.")
+                raise ValueError("No modpack folder configured to restore.")
             body = payload or {}
             backup_zip = body.get("backup_zip") or body.get("filename")
             res = restore_original_modpack(
@@ -1960,13 +1977,13 @@ def create_http_server(
         def _read_json_body(self) -> dict[str, Any]:
             length = int(self.headers.get("Content-Length", "0"))
             if length < 0 or length > MAX_BODY_BYTES:
-                raise ValueError("Payload excede o tamanho máximo permitido.")
+                raise ValueError("Payload exceeds maximum allowed size.")
             if length == 0:
                 return {}
             raw = self.rfile.read(length).decode("utf-8")
             parsed = json.loads(raw)
             if not isinstance(parsed, dict):
-                raise ValueError("Corpo JSON deve ser um objeto.")
+                raise ValueError("JSON body must be an object.")
             return parsed
 
         def do_GET(self) -> None:  # noqa: N802
@@ -2002,7 +2019,7 @@ def create_http_server(
                     with open(cand_path, "rb") as fh:
                         self._send_bytes(200, mime_c, fh.read())
                     return
-                self._send_json(404, {"ok": False, "error": "Asset do cache não encontrado."})
+                self._send_json(404, {"ok": False, "error": "Cached asset not found."})
                 return
 
             if path == "/api/bundled-assets/manifest":
@@ -2043,6 +2060,11 @@ def create_http_server(
                 self._send_json(200, controller.get_passives_state())
                 return
 
+            if path == "/api/items":
+                force = "force=1" in self.path or "reload=1" in self.path
+                self._send_json(200, controller.get_items_catalog(force=force))
+                return
+
             if path == "/api/mod-assets/list":
                 force = "force=1" in self.path or "reload=1" in self.path
                 self._send_json(200, controller.get_mod_assets_list(force=force))
@@ -2057,7 +2079,7 @@ def create_http_server(
                 if model_json is not None:
                     self._send_json(200, {"ok": True, "model": model_json})
                 else:
-                    self._send_json(404, {"ok": False, "error": "Modelo não encontrado."})
+                    self._send_json(404, {"ok": False, "error": "Model not found."})
                 return
 
             if path == "/api/mod-assets/texture":
@@ -2069,16 +2091,16 @@ def create_http_server(
                 if tex_bytes is not None:
                     self._send_bytes(200, "image/png", tex_bytes)
                 else:
-                    self._send_json(404, {"ok": False, "error": "Textura não encontrada."})
+                    self._send_json(404, {"ok": False, "error": "Texture not found."})
                 return
 
-            self._send_json(404, {"ok": False, "error": "Rota não encontrada."})
+            self._send_json(404, {"ok": False, "error": "Route not found."})
 
         def do_POST(self) -> None:  # noqa: N802
             sent_token = self.headers.get("X-DMZ-Token", "")
             if not sent_token or not hmac.compare_digest(sent_token, csrf_token):
                 self._send_json(
-                    403, {"ok": False, "error": "Token de sessão inválido (CSRF)."}
+                    403, {"ok": False, "error": "Invalid session token (CSRF)."}
                 )
                 return
 
@@ -2173,11 +2195,11 @@ def create_http_server(
                 elif path == "/api/open-url":
                     self._send_json(200, controller.open_release_url(body))
                 else:
-                    self._send_json(404, {"ok": False, "error": "Endpoint inexistente."})
+                    self._send_json(404, {"ok": False, "error": "Endpoint not found."})
             except (ValueError, KeyError, SecurityPathError, json.JSONDecodeError) as exc:
                 self._send_json(400, {"ok": False, "error": str(exc)})
             except OSError as exc:
-                self._send_json(500, {"ok": False, "error": f"Erro de arquivo: {exc}"})
+                self._send_json(500, {"ok": False, "error": f"File error: {exc}"})
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), EditorRequestHandler)
     port = server.server_address[1]

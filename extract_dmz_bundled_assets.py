@@ -31,7 +31,14 @@ from typing import Any, Dict, List, Optional, Tuple
 BASE_DIR = Path(__file__).resolve().parent
 REF_DIR = BASE_DIR / "_referencia_dmz"
 CACHE_DIR = BASE_DIR / "assets" / "dmz_bundled_cache"
-LIVE_MODPACK_MODS_DIR = Path(r"C:\Users\Franklin\curseforge\minecraft\Instances\Dragon Mine Z- Definitive Edition\mods")
+LIVE_MODPACK_MODS_DIR = (
+    Path.home()
+    / "curseforge"
+    / "minecraft"
+    / "Instances"
+    / "Dragon Mine Z - Definitive Edition"
+    / "mods"
+)
 
 
 def _resolve_mod_jar(prefix: str, fallback_name: str) -> Path:
@@ -1630,7 +1637,7 @@ def _extract_sagas_and_passives_catalog(
             for p in (
                 REF_DIR,
                 REF_DIR / "mods",
-                Path(r"C:\Users\Franklin\curseforge\minecraft\Instances\Dragon Mine Z - Definitive Edition\mods"),
+                LIVE_MODPACK_MODS_DIR,
             )
             if p.exists() and p.is_dir()
         ]

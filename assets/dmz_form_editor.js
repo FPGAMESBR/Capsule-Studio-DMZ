@@ -264,8 +264,16 @@
       ph_custom_effect: "ou ID custom (ex: dmzrevamp:...)",
       lbl_amplifier: "Amplifier (0=Nv1)",
       btn_add_effect: "+ Adicionar Efeito",
-      lbl_share_with: "Compartilha Maestria Com (sharedMasteryWith)",
-      lbl_share_mult: "Multiplicador (sharedMasteryMultiplier)",
+      lbl_share_with: "Compartilha Maestria Com (shareMasteryWith)",
+      lbl_share_mult: "Multiplicador (shareMasteryMultiplier)",
+      btn_pick_forms: "Escolher...",
+      btn_browse_items: "Buscar Itens...",
+      modal_item_picker_title: "Seletor de Itens — Minecraft & DragonMineZ",
+      modal_item_picker_sub: "Pesquise e selecione qualquer item registrado ou tag Forge para custos de Ativação / Manutenção.",
+      ph_item_picker_search: "Pesquisar por nome ou ID (ex.: senzu, dragon_ball, diamond)...",
+      modal_share_mastery_title: "Escolher Formas para Maestria Compartilhada",
+      modal_share_mastery_sub: "Selecione as formas desta raça que também ganharão maestria ao treinar a forma ativa.",
+      ph_filter_forms: "Filtrar formas...",
       hint_no_item_costs: "Nenhum custo de item configurado nesta forma.",
       lbl_req_dmz_lvl: "Nível Mínimo DMZ",
       lbl_req_tree_lvl: "Nível na Árvore (Tree Level)",
@@ -606,8 +614,16 @@
       ph_custom_effect: "or custom ID (e.g. dmzrevamp:...)",
       lbl_amplifier: "Amplifier (0=Lv1)",
       btn_add_effect: "+ Add Effect",
-      lbl_share_with: "Shares Mastery With (sharedMasteryWith)",
-      lbl_share_mult: "Multiplier (sharedMasteryMultiplier)",
+      lbl_share_with: "Share Mastery With (shareMasteryWith)",
+      lbl_share_mult: "Share Multiplier (shareMasteryMultiplier)",
+      btn_pick_forms: "Pick Forms...",
+      btn_browse_items: "Browse Items...",
+      modal_item_picker_title: "Item Picker — Minecraft & DragonMineZ",
+      modal_item_picker_sub: "Search and select any registered item or Forge tag for Trigger / Duration item costs.",
+      ph_item_picker_search: "Search by item name or ID (e.g. senzu, dragon_ball, diamond)...",
+      modal_share_mastery_title: "Pick Forms for Shared Mastery",
+      modal_share_mastery_sub: "Select forms in this race that will also gain mastery XP when training the active form.",
+      ph_filter_forms: "Filter forms...",
       hint_no_item_costs: "No item costs configured for this form.",
       lbl_req_dmz_lvl: "Min DMZ Level",
       lbl_req_tree_lvl: "Tree Level",
@@ -883,10 +899,7 @@
             o.textContent = getRaceDisplayName(state.catalog.racas?.[o.value], o.value);
           });
         }
-        const sagaSel = el("req_saga_select");
-        if (sagaSel && sagaSel.options[0] && sagaSel.options[0].value === "") {
-          sagaSel.options[0].textContent = tr("— No saga required —", "— Nenhuma saga exigida —");
-        }
+        populateSagaTwoStepUI(el("req_saga")?.value || "");
         const prevSel = el("req_prev_form_select");
         if (prevSel && prevSel.options[0] && prevSel.options[0].value === "") {
           prevSel.options[0].textContent = tr("— No prior form required —", "— Nenhuma forma prévia exigida —");
@@ -964,7 +977,7 @@
   async function apiGet(path) {
     const res = await fetch(path, { headers: { Accept: "application/json" } });
     const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.error || `Erro HTTP ${res.status}`);
+    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP Error ${res.status}`);
     return data;
   }
 
@@ -975,7 +988,7 @@
       body: JSON.stringify(bodyObj),
     });
     const data = await res.json();
-    if (!res.ok || !data.ok) throw new Error(data.error || `Erro HTTP ${res.status}`);
+    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP Error ${res.status}`);
     return data;
   }
 
@@ -2466,9 +2479,9 @@
       });
       applyServerState(res);
       renderTreeAccordion();
-      showToast(`Posição de '${treeKey}' alterada!`);
+      showToast(tr(`Updated position of '${treeKey}'!`, `Posição de '${treeKey}' alterada!`));
     } catch (err) {
-      showToast(`Erro ao mover grupo: ${err.message}`, true);
+      showToast(tr(`Failed to move group: ${err.message}`, `Erro ao mover grupo: ${err.message}`), true);
     }
   }
 
@@ -2511,7 +2524,7 @@ function renderTreeAccordion() {
     }
 
     if (groupsToRender.length === 0) {
-      container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12px;">Nenhuma transformação encontrada neste filtro.</div>`;
+      container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:12px;">${tr("No transformations matched this filter.", "Nenhuma transformação encontrada neste filtro.")}</div>`;
       return;
     }
 
@@ -2611,9 +2624,9 @@ function renderTreeAccordion() {
           });
           applyServerState(res);
           selectForm(grp.raceKey, grp.treeKey, data.formId);
-          showToast(`Forma movida para ${grp.raceName} / ${grp.treeKey}!`);
+          showToast(tr(`Form moved to ${grp.raceName} / ${grp.treeKey}!`, `Forma movida para ${grp.raceName} / ${grp.treeKey}!`));
         } catch (err) {
-          showToast(`Erro ao mover: ${err.message}`, true);
+          showToast(tr(`Move failed: ${err.message}`, `Erro ao mover: ${err.message}`), true);
         }
       });
 
@@ -2726,7 +2739,7 @@ function renderTreeAccordion() {
                 });
                 applyServerState(res);
                 selectForm(grp.raceKey, grp.treeKey, data.formId);
-                showToast("Estágio reordenado!");
+                showToast(tr("Stage reordered!", "Estágio reordenado!"));
               }
             } else {
               // Move across groups
@@ -2739,10 +2752,10 @@ function renderTreeAccordion() {
               });
               applyServerState(res);
               selectForm(grp.raceKey, grp.treeKey, data.formId);
-              showToast(`Forma movida para ${grp.raceName} / ${grp.treeKey}!`);
+              showToast(tr(`Form moved to ${grp.raceName} / ${grp.treeKey}!`, `Forma movida para ${grp.raceName} / ${grp.treeKey}!`));
             }
           } catch (err) {
-            showToast(`Erro ao reposicionar: ${err.message}`, true);
+            showToast(tr(`Reposition failed: ${err.message}`, `Erro ao reposicionar: ${err.message}`), true);
           }
         });
 
@@ -3787,7 +3800,7 @@ function renderTreeAccordion() {
         if (refreshed) state.activeForm = refreshed;
       }
     } catch (err) {
-      showToast(`Erro ao salvar forma: ${err.message}`, true);
+      showToast(tr(`Failed to save form: ${err.message}`, `Erro ao salvar forma: ${err.message}`), true);
     } finally {
       if (!pendingFormUpdate) setSyncingState(false);
     }
@@ -3876,9 +3889,9 @@ function renderTreeAccordion() {
         id: state.activeForm.id,
       });
       applyServerState(res);
-      showToast("Forma excluída!");
+      showToast(tr("Form deleted!", "Forma excluída!"));
     } catch (err) {
-      showToast(`Erro ao excluir: ${err.message}`, true);
+      showToast(tr(`Delete failed: ${err.message}`, `Erro ao excluir: ${err.message}`), true);
     }
   }
 
@@ -4257,7 +4270,7 @@ function renderTreeAccordion() {
         renderDiffTable(diffRes.diff);
         el("diffModal").style.display = "flex";
       } catch (err) {
-        showToast(`Erro ao calcular diff: ${err.message}`, true);
+        showToast(tr(`Diff failed: ${err.message}`, `Erro ao calcular diff: ${err.message}`), true);
       }
     });
 
@@ -4281,7 +4294,7 @@ function renderTreeAccordion() {
           }
         );
       } catch (err) {
-        showToast(`Erro ao aplicar: ${err.message}`, true);
+        showToast(tr(`Apply failed: ${err.message}`, `Erro ao aplicar: ${err.message}`), true);
       }
     });
 
@@ -4348,11 +4361,11 @@ function renderTreeAccordion() {
         }
         showToast(
           raceFilter
-            ? `Transformações de '${raceFilter}' organizadas por Tier (T1→T10)!`
-            : "Todas as raças organizadas por Tier (T1→T10)!"
+            ? tr(`Transformations for '${raceFilter}' sorted by Tier (T1→T10)!`, `Transformações de '${raceFilter}' organizadas por Tier (T1→T10)!`)
+            : tr("All races sorted by Tier (T1→T10)!", "Todas as raças organizadas por Tier (T1→T10)!")
         );
       } catch (err) {
-        showToast(`Erro ao organizar por Tier: ${err.message}`, true);
+        showToast(tr(`Tier sort failed: ${err.message}`, `Erro ao organizar por Tier: ${err.message}`), true);
       }
     };
     el("btnOrganizeTiers")?.addEventListener("click", () => handleOrganizeByTier(false));
@@ -4482,7 +4495,7 @@ function renderTreeAccordion() {
         applyServerState(res);
         showToast(tr("Linked JSON unlinked.", "Arquivo JSON desvinculado."));
       } catch (err) {
-        showToast(`Erro: ${err.message}`, true);
+        showToast(tr(`Error: ${err.message}`, `Erro: ${err.message}`), true);
       }
     });
     el("btnSaveSettings")?.addEventListener("click", async () => {
@@ -4514,7 +4527,7 @@ function renderTreeAccordion() {
           }
         );
       } catch (err) {
-        showToast(`Erro: ${err.message}`, true);
+        showToast(tr(`Error: ${err.message}`, `Erro: ${err.message}`), true);
       }
     });
 
@@ -4560,7 +4573,7 @@ function renderTreeAccordion() {
           }
         );
       } catch (err) {
-        showToast(`Erro ao salvar JSON: ${err.message}`, true);
+        showToast(tr(`Save JSON failed: ${err.message}`, `Erro ao salvar JSON: ${err.message}`), true);
       }
     });
 
@@ -4577,7 +4590,7 @@ function renderTreeAccordion() {
           }
         );
       } catch (err) {
-        showToast(`Erro ao recarregar: ${err.message}`, true);
+        showToast(tr(`Reload failed: ${err.message}`, `Erro ao recarregar: ${err.message}`), true);
       }
     });
   }
@@ -4695,7 +4708,7 @@ function renderTreeAccordion() {
     const groupKeys = Object.keys(trees);
 
     if (groupKeys.length === 0) {
-      list.innerHTML = `<div style="text-align:center; padding:15px; color:var(--text-muted); font-size:12px;">Nenhum grupo encontrado nesta raça.</div>`;
+      list.innerHTML = `<div style="text-align:center; padding:15px; color:var(--text-muted); font-size:12px;">${tr("No groups found in this race.", "Nenhum grupo encontrado nesta raça.")}</div>`;
       return;
     }
 
@@ -4855,7 +4868,7 @@ function populateReorderList() {
         renderTreeAccordion();
         showToast("Ordem dos grupos atualizada com sucesso!");
       } catch (err) {
-        showToast(`Erro ao reordenar grupos: ${err.message}`, true);
+        showToast(tr(`Failed to reorder groups: ${err.message}`, `Erro ao reordenar grupos: ${err.message}`), true);
       }
       return;
     }
@@ -4877,7 +4890,7 @@ function populateReorderList() {
       applyServerState(res);
       showToast("Nova ordem salva com sucesso!");
     } catch (err) {
-      showToast(`Erro ao reordenar: ${err.message}`, true);
+      showToast(tr(`Reorder failed: ${err.message}`, `Erro ao reordenar: ${err.message}`), true);
     }
   }
 
@@ -4886,11 +4899,11 @@ function populateReorderList() {
     const tgtRace = el("inspMoveRaceSelect")?.value;
     const tgtTree = el("inspMoveTreeSelect")?.value;
     if (!tgtRace || !tgtTree) {
-      showToast("Selecione raça e grupo de destino!", true);
+      showToast(tr("Select target race and group!", "Selecione raça e grupo de destino!"), true);
       return;
     }
     if (tgtRace === state.selectedRace && tgtTree === state.selectedTree) {
-      showToast("A forma já está neste grupo!", true);
+      showToast(tr("This form is already in that group!", "A forma já está neste grupo!"), true);
       return;
     }
 
@@ -4904,9 +4917,9 @@ function populateReorderList() {
       });
       applyServerState(res);
       selectForm(tgtRace, tgtTree, state.activeForm.id);
-      showToast("Forma movida com sucesso!");
+      showToast(tr("Form moved successfully!", "Forma movida com sucesso!"));
     } catch (err) {
-      showToast(`Erro ao mover forma: ${err.message}`, true);
+      showToast(tr(`Failed to move form: ${err.message}`, `Erro ao mover forma: ${err.message}`), true);
     }
   }
 
@@ -5716,7 +5729,7 @@ function populateReorderList() {
         showToast(`Pasta de backups em: ${res.path}`);
       }
     } catch (err) {
-      showToast(`Erro ao abrir backups: ${err.message}`, true);
+      showToast(tr(`Failed to open backups: ${err.message}`, `Erro ao abrir backups: ${err.message}`), true);
     }
   }
 
@@ -6011,7 +6024,10 @@ function populateReorderList() {
       ppBox.innerHTML = "";
       const sections = Object.entries(ppValues);
       if (sections.length === 0) {
-        ppBox.innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1; padding:12px;">Arquivo <code>config/DMZPassives+/dmzpassivesplus-common.toml</code> não detectado na pasta do modpack atual.</div>`;
+        ppBox.innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1; padding:12px;">${tr(
+          "File <code>config/DMZPassives+/dmzpassivesplus-common.toml</code> was not detected in the current modpack folder.",
+          "Arquivo <code>config/DMZPassives+/dmzpassivesplus-common.toml</code> não detectado na pasta do modpack atual."
+        )}</div>`;
       } else {
         sections.forEach(([secName, kvObj]) => {
           const secMeta = (cat.dmz_passives_plus || []).find((p) => p.config_section === secName);
@@ -6050,10 +6066,15 @@ function populateReorderList() {
       });
       const lpKeys = Object.keys(lpValues);
       if (lpStatus) {
-        lpStatus.textContent = lpKeys.length > 0 ? `${lpKeys.length} chaves` : "TOML não detectado";
+        lpStatus.textContent = lpKeys.length > 0
+          ? `${lpKeys.length} ${tr("keys", "chaves")}`
+          : tr("TOML not detected", "TOML não detectado");
       }
       if (lpKeys.length === 0) {
-        lpGrid.innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1;">Arquivo <code>config/dmzultra-common.toml</code> não detectado na pasta do modpack atual.</div>`;
+        lpGrid.innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1;">${tr(
+          "File <code>config/dmzultra-common.toml</code> was not detected in the current modpack folder.",
+          "Arquivo <code>config/dmzultra-common.toml</code> não detectado na pasta do modpack atual."
+        )}</div>`;
       } else {
         lpKeys.forEach((k) => {
           const val = lpValues[k];
@@ -6194,7 +6215,7 @@ function populateReorderList() {
         showToast(`Passivas salvas! (${res.updated_count || 0} arquivo(s) atualizado(s))`);
         closePassivesModal();
       } catch (err) {
-        showToast(`Erro ao salvar passivas: ${err.message}`, true);
+        showToast(tr(`Failed to save passives: ${err.message}`, `Erro ao salvar passivas: ${err.message}`), true);
       }
     });
 
@@ -6215,9 +6236,12 @@ function populateReorderList() {
           racial_skill: skillVal,
         });
         applyServerState(res);
-        showToast(`Passiva racial de '${rId}' definida para '${skillVal || "nenhuma"}' (lembre de Aplicar no Modpack).`);
+        showToast(tr(
+          `Racial passive for '${rId}' set to '${skillVal || "none"}' (remember to Apply to Modpack).`,
+          `Passiva racial de '${rId}' definida para '${skillVal || "nenhuma"}' (lembre de Aplicar no Modpack).`
+        ));
       } catch (err) {
-        showToast(`Erro ao definir passiva racial: ${err.message}`, true);
+        showToast(tr(`Failed to set racial passive: ${err.message}`, `Erro ao definir passiva racial: ${err.message}`), true);
       }
     });
 
@@ -6867,7 +6891,7 @@ function populateReorderList() {
           `Raça custom '${name || id}' criada! Clique em Aplicar para gerar os arquivos no modpack.`
         ));
       } catch (err) {
-        showToast(`Erro ao criar raça: ${err.message}`, true);
+        showToast(tr(`Failed to create race: ${err.message}`, `Erro ao criar raça: ${err.message}`), true);
       }
     });
   }
@@ -7050,7 +7074,7 @@ function populateReorderList() {
         }
       );
     } catch (err) {
-      showToast(`Erro ao conectar: ${err.message}`, true);
+      showToast(tr(`Connection failed: ${err.message}`, `Erro ao conectar: ${err.message}`), true);
     }
   }
 
@@ -7223,7 +7247,9 @@ function populateReorderList() {
     if (!tipEl) return;
 
     const showTip = (target) => {
-      const txt = target?.getAttribute?.("data-tip");
+      const txt =
+        (state.language === "pt" && target?.getAttribute?.("data-tip-pt")) ||
+        target?.getAttribute?.("data-tip");
       if (!txt) return;
       tipEl.textContent = txt;
       tipEl.style.left = "0px";
@@ -7330,7 +7356,10 @@ function populateReorderList() {
       const opt = document.createElement("option");
       opt.value = s.id;
       const qCount = Array.isArray(s.quests) ? s.quests.length : 0;
-      opt.textContent = qCount > 0 ? `${s.nome || s.id} (${qCount} ${tr("missions", "missões")})` : `${s.nome || s.id} (${s.id})`;
+      const sagaDisplay = state.language === "pt"
+        ? (s.nome_pt || s.nome || s.id)
+        : (s.nome_en || s.nome || s.id);
+      opt.textContent = qCount > 0 ? `${sagaDisplay} (${qCount} ${tr("missions", "missões")})` : `${sagaDisplay} (${s.id})`;
       if (curSaga && s.id.toLowerCase() === curSaga.toLowerCase()) {
         opt.selected = true;
         foundSaga = true;
@@ -7740,8 +7769,231 @@ function populateReorderList() {
           }
         );
       } catch (err) {
-        showToast(`Erro no Batch Balance: ${err.message}`, true);
+        showToast(tr(`Batch Balance error: ${err.message}`, `Erro no Batch Balance: ${err.message}`), true);
       }
+    });
+  }
+
+  // ---- Item Picker Modal (Minecraft / DMZ Item Costs) ----
+  let itemPickerActiveMod = "all";
+
+  async function ensureItemsCatalog(force = false) {
+    if (!force && Array.isArray(state.itemsCatalog) && state.itemsCatalog.length > 0) {
+      return state.itemsCatalog;
+    }
+    const res = await apiGet(`/api/items${force ? "?force=1" : ""}`);
+    state.itemsCatalog = Array.isArray(res.items) ? res.items : [];
+    return state.itemsCatalog;
+  }
+
+  function renderItemPickerGrid() {
+    const listEl = el("itemPickerList");
+    const countEl = el("itemPickerCountInfo");
+    const tabsEl = el("itemPickerModTabs");
+    if (!listEl) return;
+    const allItems = Array.isArray(state.itemsCatalog) ? state.itemsCatalog : [];
+    const query = String(el("itemPickerSearch")?.value || "").trim().toLowerCase();
+
+    if (tabsEl) {
+      const modCounts = new Map();
+      allItems.forEach((it) => {
+        const m = it.mod || "other";
+        modCounts.set(m, (modCounts.get(m) || 0) + 1);
+      });
+      const modDefs = [
+        { id: "all", label: tr(`All (${allItems.length})`, `Todos (${allItems.length})`) },
+        { id: "dragonminez", label: `DragonMineZ (${modCounts.get("dragonminez") || 0})` },
+        { id: "dmzultra", label: `DMZ Ultra (${modCounts.get("dmzultra") || 0})` },
+        { id: "dmzrevamp", label: `DMZ Revamp (${modCounts.get("dmzrevamp") || 0})` },
+        { id: "minecraft", label: `Minecraft (${modCounts.get("minecraft") || 0})` },
+        { id: "tag", label: `Forge Tags (${modCounts.get("tag") || 0})` },
+      ];
+      // Add any extra mods found in live modpack
+      for (const [m, c] of modCounts.entries()) {
+        if (!["dragonminez", "dmzultra", "dmzrevamp", "minecraft", "tag"].includes(m) && c > 0) {
+          modDefs.push({ id: m, label: `${m} (${c})` });
+        }
+      }
+      tabsEl.innerHTML = "";
+      modDefs.forEach((md) => {
+        if (md.id !== "all" && !modCounts.get(md.id)) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `model-cat-pill${itemPickerActiveMod === md.id ? " active" : ""}`;
+        btn.textContent = md.label;
+        btn.addEventListener("click", () => {
+          itemPickerActiveMod = md.id;
+          renderItemPickerGrid();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    const filtered = allItems.filter((it) => {
+      if (itemPickerActiveMod !== "all" && it.mod !== itemPickerActiveMod) return false;
+      if (!query) return true;
+      return (
+        String(it.id || "").toLowerCase().includes(query) ||
+        String(it.name || "").toLowerCase().includes(query)
+      );
+    });
+
+    const maxShow = 180;
+    const slice = filtered.slice(0, maxShow);
+    if (countEl) {
+      countEl.textContent = filtered.length > maxShow
+        ? tr(
+            `Showing ${maxShow} of ${filtered.length} matching items (type to refine)`,
+            `Mostrando ${maxShow} de ${filtered.length} itens encontrados (digite para refinar)`
+          )
+        : tr(`${filtered.length} item(s) found`, `${filtered.length} item(ns) encontrado(s)`);
+    }
+
+    if (slice.length === 0) {
+      listEl.innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1; padding:16px; text-align:center;">${tr("No items matched your filter.", "Nenhum item encontrado neste filtro.")}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    slice.forEach((it) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "item-picker-card";
+      const modCls = ["dmzultra", "minecraft", "tag"].includes(it.mod) ? ` mod-${it.mod}` : "";
+      card.innerHTML = `
+        <div class="item-picker-card-top">
+          <span class="item-picker-name" title="${escapeHtml(it.name)}">${escapeHtml(it.name)}</span>
+          <span class="item-picker-mod${modCls}">${escapeHtml(it.mod || "mod")}</span>
+        </div>
+        <span class="item-picker-id" title="${escapeHtml(it.id)}">${escapeHtml(it.id)}</span>
+      `;
+      card.addEventListener("click", () => {
+        if (el("newItemCostId")) {
+          el("newItemCostId").value = it.id;
+          el("newItemCostId").focus();
+        }
+        if (el("itemPickerModal")) el("itemPickerModal").style.display = "none";
+        showToast(tr(`Selected item: ${it.id}`, `Item selecionado: ${it.id}`));
+      });
+      listEl.appendChild(card);
+    });
+  }
+
+  function initItemPickerModal() {
+    el("btnOpenItemPicker")?.addEventListener("click", async () => {
+      const modal = el("itemPickerModal");
+      if (!modal) return;
+      modal.style.display = "flex";
+      itemPickerActiveMod = "all";
+      if (el("itemPickerSearch")) el("itemPickerSearch").value = "";
+      if (el("itemPickerList")) {
+        el("itemPickerList").innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1; padding:16px; text-align:center;">${tr("Loading item catalog...", "Carregando catálogo de itens...")}</div>`;
+      }
+      try {
+        await ensureItemsCatalog(false);
+        renderItemPickerGrid();
+        el("itemPickerSearch")?.focus();
+      } catch (err) {
+        if (el("itemPickerList")) {
+          el("itemPickerList").innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1; padding:16px; text-align:center;">${escapeHtml(err.message)}</div>`;
+        }
+      }
+    });
+    el("itemPickerSearch")?.addEventListener("input", renderItemPickerGrid);
+    el("btnCloseItemPicker")?.addEventListener("click", () => {
+      if (el("itemPickerModal")) el("itemPickerModal").style.display = "none";
+    });
+    el("btnCloseItemPickerHeader")?.addEventListener("click", () => {
+      if (el("itemPickerModal")) el("itemPickerModal").style.display = "none";
+    });
+  }
+
+  // ---- Share Mastery Forms Picker Modal ----
+  function renderShareMasteryPickerList() {
+    const listEl = el("shareMasteryList");
+    if (!listEl || !state.catalog) return;
+    const query = String(el("shareMasterySearch")?.value || "").trim().toLowerCase();
+    const curIds = new Set(
+      String(el("mst_share_with")?.value || "")
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean)
+    );
+    const activeId = String(state.activeForm?.id || "").toLowerCase();
+    const forms = [];
+    if (state.selectedRace === "universal") {
+      Object.entries(state.catalog.formas_universais_e_stack || {}).forEach(([tKey, tObj]) => {
+        (tObj?.formas || []).forEach((f) => {
+          if (f?.id && String(f.id).toLowerCase() !== activeId) {
+            forms.push({ id: f.id, nome: f.nome || f.id, tree: tKey });
+          }
+        });
+      });
+    } else if (state.selectedRace && state.catalog.racas?.[state.selectedRace]) {
+      const trees = state.catalog.racas[state.selectedRace].arvores_de_transformacao || {};
+      Object.entries(trees).forEach(([tKey, tObj]) => {
+        (tObj?.formas || []).forEach((f) => {
+          if (f?.id && String(f.id).toLowerCase() !== activeId) {
+            forms.push({ id: f.id, nome: f.nome || f.id, tree: tKey });
+          }
+        });
+      });
+    }
+
+    const filtered = forms.filter(
+      (f) => !query || f.id.toLowerCase().includes(query) || f.nome.toLowerCase().includes(query) || f.tree.toLowerCase().includes(query)
+    );
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="text-xs text-muted" style="padding:14px; text-align:center;">${tr("No other forms found in this race.", "Nenhuma outra forma encontrada nesta raça.")}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    filtered.forEach((f) => {
+      const row = document.createElement("label");
+      row.className = "batch-form-row";
+      const checked = curIds.has(f.id.toLowerCase());
+      row.innerHTML = `
+        <span class="batch-form-row-left">
+          <input type="checkbox" class="share-mastery-chk" value="${escapeHtml(f.id)}" ${checked ? "checked" : ""} />
+          <span class="batch-form-row-name">${escapeHtml(f.nome)}</span>
+        </span>
+        <span class="text-xs text-muted">${escapeHtml(f.tree)} · <code>${escapeHtml(f.id)}</code></span>
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function initShareMasteryPickerModal() {
+    el("btnOpenShareMasteryPicker")?.addEventListener("click", () => {
+      const modal = el("shareMasteryPickerModal");
+      if (!modal) return;
+      if (el("shareMasterySearch")) el("shareMasterySearch").value = "";
+      renderShareMasteryPickerList();
+      modal.style.display = "flex";
+    });
+    el("shareMasterySearch")?.addEventListener("input", renderShareMasteryPickerList);
+    el("btnCancelShareMastery")?.addEventListener("click", () => {
+      if (el("shareMasteryPickerModal")) el("shareMasteryPickerModal").style.display = "none";
+    });
+    el("btnCloseShareMasteryHeader")?.addEventListener("click", () => {
+      if (el("shareMasteryPickerModal")) el("shareMasteryPickerModal").style.display = "none";
+    });
+    el("btnApplyShareMastery")?.addEventListener("click", () => {
+      const checked = Array.from(document.querySelectorAll(".share-mastery-chk:checked"))
+        .map((c) => c.value.trim())
+        .filter(Boolean);
+      const inp = el("mst_share_with");
+      if (inp) {
+        inp.value = checked.join(", ");
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (el("mst_share_mult") && checked.length > 0 && parseFloat(el("mst_share_mult").value || "0") <= 0) {
+        el("mst_share_mult").value = "0.5";
+        el("mst_share_mult").dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (el("shareMasteryPickerModal")) el("shareMasteryPickerModal").style.display = "none";
     });
   }
 
@@ -7759,7 +8011,7 @@ function populateReorderList() {
           url: state.updateInfo?.release_url || "https://github.com/FPGAMESBR/Capsule-Studio-DMZ/releases",
         });
       } catch (err) {
-        showToast(`Erro ao abrir link: ${err.message}`, true);
+        showToast(tr(`Failed to open link: ${err.message}`, `Erro ao abrir link: ${err.message}`), true);
       }
     });
   }
@@ -7782,6 +8034,8 @@ function populateReorderList() {
       initFloatingHelpTooltips();
       initSagaTwoStepControls();
       initBatchBalanceModal();
+      initItemPickerModal();
+      initShareMasteryPickerModal();
 
       // Language Toggle (English default)
       el("btnLangToggle")?.addEventListener("click", () => {
@@ -7812,8 +8066,8 @@ function populateReorderList() {
         if (state.selectedRace) populateInspectorRacialSkill(state.selectedRace);
       });
     } catch (err) {
-      console.error("Erro na inicialização:", err);
-      showToast(`Erro ao carregar estado: ${err.message}`, true);
+      console.error("Initialization error:", err);
+      showToast(tr(`Failed to load state: ${err.message}`, `Erro ao carregar estado: ${err.message}`), true);
     }
   });
 })();

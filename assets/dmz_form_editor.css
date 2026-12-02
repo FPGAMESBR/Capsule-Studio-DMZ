@@ -4018,16 +4018,161 @@ input[type="number"] {
 }
 .update-notes-box {
   margin: 10px 0 0 0;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-radius: 8px;
   background: #070B14;
   border: 1px solid #1E293B;
   color: #CBD5E1;
-  font-size: 11.5px;
-  line-height: 1.45;
-  max-height: 240px;
+  font-size: 12px;
+  line-height: 1.5;
+  max-height: 260px;
   overflow-y: auto;
-  white-space: pre-wrap;
+  white-space: normal;
   word-break: break-word;
   font-family: inherit;
+}
+
+/* Nested Picker Modal Z-Index Layering (always above New Race / Clone / Wizard modals) */
+#modelPickerModal,
+.modal-layer-top {
+  z-index: 1300 !important;
+}
+#confirmModal,
+.modal-layer-confirm {
+  z-index: 1450 !important;
+}
+
+/* Enhanced Update Badge with glowing indicator when a newer GitHub release is available */
+.update-pill.has-update {
+  border-color: #10B981;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.18));
+  color: #6EE7B7;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.42);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.update-pill.has-update::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34D399;
+  box-shadow: 0 0 6px #34D399;
+}
+
+/* Cleaner, Larger Top-Right & Top-Left Action Buttons */
+.topbar-sub-actions {
+  gap: 6px;
+}
+.topbar-sub-actions .btn-sm {
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  min-height: 26px;
+}
+.topbar-actions-row-lg {
+  gap: 7px !important;
+  justify-content: flex-end;
+}
+.btn-topbar-lg {
+  padding: 5px 13px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  min-height: 30px !important;
+  border-radius: 7px !important;
+  letter-spacing: 0.2px;
+}
+
+/* Stacked Left Sidebar Footer (+ New Race & + New Form together, Order & T1-T10 below) */
+.col-left-footer-stacked {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 8px 10px !important;
+}
+.col-left-footer-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+}
+.col-left-footer-row .btn {
+  width: 100%;
+  justify-content: center;
+  font-weight: 700;
+}
+
+/* Item Picker Modal Grid */
+.item-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+  background: #060912;
+  border: 1px solid #1E293B;
+  border-radius: 8px;
+}
+.item-picker-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid #1E293B;
+  background: rgba(15, 23, 42, 0.82);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+.item-picker-card:hover {
+  border-color: #38BDF8;
+  background: rgba(56, 189, 248, 0.1);
+  transform: translateY(-1px);
+}
+.item-picker-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.item-picker-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #F1F5F9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.item-picker-mod {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7DD3FC;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.item-picker-mod.mod-dmzultra {
+  background: rgba(167, 139, 250, 0.16);
+  color: #C4B5FD;
+}
+.item-picker-mod.mod-minecraft {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6EE7B7;
+}
+.item-picker-mod.mod-tag {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FCD34D;
+}
+.item-picker-id {
+  font-size: 10.5px;
+  color: #94A3B8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

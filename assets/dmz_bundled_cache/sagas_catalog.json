@@ -873,7 +873,7 @@
   },
   {
     "id": "bridge:1",
-    "label": "Início da Saga"
+    "label": "Saga Start"
   },
   {
     "id": "broly_saga",
@@ -1561,7 +1561,7 @@
   },
   {
     "id": "films:1",
-    "label": "Início da Saga"
+    "label": "Saga Start"
   },
   {
     "id": "frieza_saga",
@@ -3089,7 +3089,7 @@
   },
   {
     "id": "time_patrol:1",
-    "label": "Início da Saga"
+    "label": "Saga Start"
   },
   {
     "id": "time_patrol_saga",

@@ -9,9 +9,63 @@ import sys
 from typing import Any
 import zipfile
 
-SAGA_FRIENDLY_NAMES: dict[str, str] = {
+SAGA_FRIENDLY_NAMES_EN: dict[str, str] = {
+    "classic_saga": "Dragon Ball Classic",
+    "dball_saga": "Dragon Ball (Pilaf / Red Ribbon)",
+    "saiyan_saga": "Saiyan Saga",
+    "frieza_saga": "Frieza Saga (Namek)",
+    "android_saga": "Android & Cell Saga",
+    "future_saga": "Future Trunks Saga",
+    "movies_saga": "Movies Saga (Broly, Cooler, Janemba...)",
+    "buu_saga": "Majin Buu Saga",
+    "daima_saga": "Dragon Ball Daima Saga",
+    "beerus_saga": "Battle of Gods Saga (Beerus)",
+    "rof_saga": "Resurrection 'F' Saga",
+    "u7vsu6_saga": "Universe 6 vs 7 Tournament Saga",
+    "black_saga": "Goku Black & Zamasu Saga",
+    "top_saga": "Tournament of Power Saga",
+    "broly_saga": "DBS: Broly Saga",
+    "moro_saga": "Moro Saga",
+    "granolah_saga": "Granolah Saga",
+    "gt_saga": "Dragon Ball GT Saga",
+    "shadow_saga": "Shadow Dragons Saga",
+    "godfall_saga": "Godfall Saga",
+    "prestige_saga": "Prestige Saga",
+    "bloodline_angel_saga": "Bloodline: Angel",
+    "bloodline_makaijin_saga": "Bloodline: Makaijin (Demon Realm)",
+    "bloodline_seiunjin_saga": "Bloodline: Seiunjin",
+    "bloodline_sekhari_saga": "Bloodline: Sekhari",
+    "bloodline_soulreaper_saga": "Bloodline: Soul Reaper",
+    "bloodline_taimujin_saga": "Bloodline: Taimujin (Hit)",
+    "bleach_awakening": "Bleach: Awakening",
+    "bleach_lost_agent": "Bleach: Lost Agent",
+    "bl_arc_substitute": "Bleach: Substitute Soul Reaper",
+    "bl_arc_soul_society": "Bleach: Soul Society",
+    "bl_arc_arrancar": "Bleach: Arrancar",
+    "bl_arc_hueco_mundo": "Bleach: Hueco Mundo",
+    "bl_arc_fake_karakura": "Bleach: Fake Karakura Town",
+    "bl_arc_pendulum": "Bleach: Turn Back The Pendulum",
+    "bl_arc_lost_agent": "Bleach: Lost Agent (Fullbringer)",
+    "bl_arc_tybw_1": "Bleach: Thousand-Year Blood War (Part 1)",
+    "bl_arc_tybw_2": "Bleach: Thousand-Year Blood War (Part 2)",
+    "bl_arc_tybw_3": "Bleach: Thousand-Year Blood War (Part 3)",
+    "bl_arc_tybw_4": "Bleach: Thousand-Year Blood War (Part 4)",
+    "android21_saga": "Android 21 Saga",
+    "bardock_saga": "Bardock Saga",
+    "classic_films_saga": "Classic Movies Saga",
+    "gt_black_star_saga": "DBGT: Black Star Dragon Balls Saga",
+    "heroes_saga": "Super Dragon Ball Heroes Saga",
+    "plan_saiyans_saga": "Plan to Eradicate the Saiyans Saga",
+    "super_hero_saga": "DBS: Super Hero Saga",
+    "time_patrol_saga": "Time Patrol Saga (Xenoverse)",
+    "soul_reaper_trials": "Soul Reaper Trials",
+    "fullbring_trials": "Fullbring Trials",
+    "visored_trials": "Visored Trials",
+}
+
+SAGA_FRIENDLY_NAMES_PT: dict[str, str] = {
     "classic_saga": "Dragon Ball Clássico",
-    "dball_saga": "Dragon Ball ( Pilaf / Red Ribbon )",
+    "dball_saga": "Dragon Ball (Pilaf / Red Ribbon)",
     "saiyan_saga": "Saga Saiyajin",
     "frieza_saga": "Saga Freeza (Namekusei)",
     "android_saga": "Saga Androides & Cell",
@@ -63,42 +117,77 @@ SAGA_FRIENDLY_NAMES: dict[str, str] = {
     "visored_trials": "Provas Visored (Visored Trials)",
 }
 
-SAGA_ORDER: tuple[str, ...] = tuple(SAGA_FRIENDLY_NAMES.keys())
+SAGA_FRIENDLY_NAMES: dict[str, str] = SAGA_FRIENDLY_NAMES_EN
+
+SAGA_ORDER: tuple[str, ...] = tuple(SAGA_FRIENDLY_NAMES_EN.keys())
 
 FALLBACK_SAGA_QUESTS: dict[str, list[tuple[int, str]]] = {
-    "classic_saga": [(46, "Rei Piccolo / Torneio Clássico")],
-    "saiyan_saga": [(1, "Derrotar Raditz"), (5, "Enfrentar Vegeta"), (12, "Fim da Saga Saiyajin")],
+    "classic_saga": [(46, "King Piccolo / Classic Tournament")],
+    "saiyan_saga": [(1, "Defeat Raditz"), (5, "Face Vegeta"), (12, "End of Saiyan Saga")],
     "frieza_saga": [
-        (5, "Forças Especiais Ginyu"),
-        (10, "Confronto com Freeza"),
-        (13, "Freeza Forma Final / Despertar SSJ"),
+        (5, "Ginyu Force"),
+        (10, "Showdown with Frieza"),
+        (13, "Final Form Frieza / SSJ Awakening"),
     ],
     "android_saga": [
-        (5, "Chegada dos Androides"),
-        (10, "Cell Imperfeito / Semi-Perfeito"),
-        (13, "Jogos de Cell"),
-        (15, "Derrotar Cell Super Perfeito"),
+        (5, "Arrival of the Androids"),
+        (10, "Imperfect / Semi-Perfect Cell"),
+        (13, "Cell Games"),
+        (15, "Defeat Super Perfect Cell"),
     ],
     "buu_saga": [
-        (1, "Torneio de Artes Marciais"),
-        (4, "Despertar de Majin Buu"),
-        (35, "Derrotar Kid Buu"),
+        (1, "World Martial Arts Tournament"),
+        (4, "Majin Buu Awakening"),
+        (35, "Defeat Kid Buu"),
     ],
     "shadow_saga": [
-        (2, "Dragões Malignos Iniciais"),
-        (4, "Nova / Eis Shenron"),
+        (2, "Early Shadow Dragons"),
+        (4, "Nuova / Eis Shenron"),
         (6, "Omega Shenron"),
     ],
-    "bloodline_angel_saga": [(1, "Ato 1"), (2, "Ato 2"), (3, "Ato 3")],
-    "bloodline_makaijin_saga": [(1, "Ato 1"), (2, "Ato 2"), (3, "Ato 3")],
-    "bloodline_seiunjin_saga": [(1, "Ato 1"), (2, "Ato 2"), (3, "Ato 3")],
-    "bloodline_sekhari_saga": [(1, "Ato 1"), (2, "Ato 2"), (3, "Ato 3")],
-    "bloodline_soulreaper_saga": [(1, "O Hollow Interior")],
-    "bloodline_taimujin_saga": [(1, "Ato 1"), (2, "Ato 2"), (3, "Ato 3")],
-    "soul_reaper_trials": [(5, "Prova 5"), (8, "Prova 8"), (9, "Prova 9"), (10, "Prova 10")],
-    "fullbring_trials": [(3, "Prova 3"), (4, "Prova 4"), (5, "Prova 5")],
-    "visored_trials": [(2, "Prova 2"), (3, "Prova 3"), (4, "Prova 4"), (5, "Prova 5")],
+    "bloodline_angel_saga": [(1, "Act 1"), (2, "Act 2"), (3, "Act 3")],
+    "bloodline_makaijin_saga": [(1, "Act 1"), (2, "Act 2"), (3, "Act 3")],
+    "bloodline_seiunjin_saga": [(1, "Act 1"), (2, "Act 2"), (3, "Act 3")],
+    "bloodline_sekhari_saga": [(1, "Act 1"), (2, "Act 2"), (3, "Act 3")],
+    "bloodline_soulreaper_saga": [(1, "The Inner Hollow")],
+    "bloodline_taimujin_saga": [(1, "Act 1"), (2, "Act 2"), (3, "Act 3")],
+    "soul_reaper_trials": [(5, "Trial 5"), (8, "Trial 8"), (9, "Trial 9"), (10, "Trial 10")],
+    "fullbring_trials": [(3, "Trial 3"), (4, "Trial 4"), (5, "Trial 5")],
+    "visored_trials": [(2, "Trial 2"), (3, "Trial 3"), (4, "Trial 4"), (5, "Trial 5")],
 }
+
+VANILLA_POPULAR_ITEMS: tuple[tuple[str, str], ...] = (
+    ("minecraft:diamond", "Diamond"),
+    ("minecraft:emerald", "Emerald"),
+    ("minecraft:gold_ingot", "Gold Ingot"),
+    ("minecraft:iron_ingot", "Iron Ingot"),
+    ("minecraft:netherite_ingot", "Netherite Ingot"),
+    ("minecraft:nether_star", "Nether Star"),
+    ("minecraft:golden_apple", "Golden Apple"),
+    ("minecraft:enchanted_golden_apple", "Enchanted Golden Apple"),
+    ("minecraft:totem_of_undying", "Totem of Undying"),
+    ("minecraft:ender_pearl", "Ender Pearl"),
+    ("minecraft:ender_eye", "Eye of Ender"),
+    ("minecraft:blaze_powder", "Blaze Powder"),
+    ("minecraft:blaze_rod", "Blaze Rod"),
+    ("minecraft:ghast_tear", "Ghast Tear"),
+    ("minecraft:dragon_breath", "Dragon's Breath"),
+    ("minecraft:amethyst_shard", "Amethyst Shard"),
+    ("minecraft:echo_shard", "Echo Shard"),
+    ("minecraft:redstone", "Redstone Dust"),
+    ("minecraft:glowstone_dust", "Glowstone Dust"),
+    ("minecraft:lapis_lazuli", "Lapis Lazuli"),
+    ("minecraft:quartz", "Nether Quartz"),
+    ("minecraft:obsidian", "Obsidian"),
+    ("minecraft:crying_obsidian", "Crying Obsidian"),
+    ("minecraft:experience_bottle", "Bottle o' Enchanting"),
+    ("minecraft:heart_of_the_sea", "Heart of the Sea"),
+    ("minecraft:prismarine_crystal", "Prismarine Crystals"),
+    ("#forge:gems/diamond", "Tag: Any Diamond (#forge:gems/diamond)"),
+    ("#forge:gems/emerald", "Tag: Any Emerald (#forge:gems/emerald)"),
+    ("#forge:ingots/gold", "Tag: Any Gold Ingot (#forge:ingots/gold)"),
+    ("#forge:ingots/iron", "Tag: Any Iron Ingot (#forge:ingots/iron)"),
+)
 
 
 def _is_valid_dmz_dir(path: str) -> bool:
@@ -114,7 +203,7 @@ def _is_valid_dmz_dir(path: str) -> bool:
 def resolve_modpack_config_dir(raw_path: str) -> str:
     """Resolve user-chosen instance/config/dragonminez path into config/dragonminez."""
     if not raw_path or not isinstance(raw_path, str) or not raw_path.strip():
-        raise ValueError("Informe um caminho de pasta válido.")
+        raise ValueError("Please provide a valid folder path.")
 
     expanded = os.path.realpath(os.path.expanduser(raw_path.strip().strip('"')))
     candidates = (
@@ -128,8 +217,8 @@ def resolve_modpack_config_dir(raw_path: str) -> str:
             return os.path.realpath(cand)
 
     raise ValueError(
-        "Pasta inválida: não foi encontrada a estrutura 'config/dragonminez' "
-        "(com subpastas 'races'/'forms' ou 'skills.json')."
+        "Invalid folder: could not find 'config/dragonminez' "
+        "(with 'races'/'forms' subfolders or 'skills.json')."
     )
 
 
@@ -193,7 +282,7 @@ def _scan_jar_sagas(
                             if len(parts) >= 5:
                                 sid_talk = parts[4].strip()
                                 if sid_talk:
-                                    quests_by_saga.setdefault(sid_talk, {}).setdefault(1, "Início da Saga")
+                                    quests_by_saga.setdefault(sid_talk, {}).setdefault(1, "Saga Start")
                             continue
                         try:
                             sdoc = json.loads(zf.read(member))
@@ -206,7 +295,7 @@ def _scan_jar_sagas(
                     elif member.startswith("data/dmzultra/allies/") and member.endswith(".json"):
                         sid_ally = os.path.splitext(os.path.basename(member))[0].strip()
                         if sid_ally:
-                            quests_by_saga.setdefault(sid_ally, {}).setdefault(1, "Missão 1")
+                            quests_by_saga.setdefault(sid_ally, {}).setdefault(1, "Mission 1")
 
                 # Pass 2: read quest JSONs inside saga_* folders
                 for member in names:
@@ -284,15 +373,15 @@ def extract_modpack_sagas(
                             if isinstance(bnum, str) and bnum.isdigit():
                                 bnum = int(bnum)
                             if isinstance(bnum, int):
-                                btitle = str(bq.get("titulo") or f"Missão {bnum}").strip()
+                                btitle = str(bq.get("titulo") or f"Mission {bnum}").strip()
                                 qbucket.setdefault(bnum, btitle)
                     elif ":" in sid_raw:
                         s_base, qpart = sid_raw.split(":", 1)
                         if qpart.isdigit():
-                            lbl = str(item.get("label") or f"Missão {qpart}").strip()
+                            lbl = str(item.get("label") or f"Mission {qpart}").strip()
                             quests_by_saga.setdefault(s_base, {}).setdefault(int(qpart), lbl)
                     else:
-                        quests_by_saga.setdefault(sid_raw, {}).setdefault(1, "Missão 1")
+                        quests_by_saga.setdefault(sid_raw, {}).setdefault(1, "Mission 1")
         except (OSError, json.JSONDecodeError):
             pass
 
@@ -305,7 +394,7 @@ def extract_modpack_sagas(
             if qpart.isdigit():
                 qnum = int(qpart)
                 quests_by_saga.setdefault(sid, {}).setdefault(
-                    qnum, f"Missão {qnum}"
+                    qnum, f"Mission {qnum}"
                 )
             else:
                 custom_bare_sagas.append(used)
@@ -331,23 +420,28 @@ def extract_modpack_sagas(
             for qnum in sorted(qmap.keys())
         ]
         if quests_list:
+            fallback_name = sid.replace("_", " ").title()
+            name_en = SAGA_FRIENDLY_NAMES_EN.get(sid, fallback_name)
+            name_pt = SAGA_FRIENDLY_NAMES_PT.get(sid, name_en)
             result.append(
                 {
                     "id": sid,
-                    "nome": SAGA_FRIENDLY_NAMES.get(
-                        sid, sid.replace("_", " ").title()
-                    ),
+                    "nome": name_en,
+                    "nome_en": name_en,
+                    "nome_pt": name_pt,
                     "quests": quests_list,
                 }
             )
 
     for bare in custom_bare_sagas:
+        name_en = SAGA_FRIENDLY_NAMES_EN.get(bare, f"Custom: {bare}")
+        name_pt = SAGA_FRIENDLY_NAMES_PT.get(bare, f"Personalizada: {bare}")
         result.append(
             {
                 "id": bare,
-                "nome": SAGA_FRIENDLY_NAMES.get(
-                    bare, f"Personalizada: {bare}"
-                ),
+                "nome": name_en,
+                "nome_en": name_en,
+                "nome_pt": name_pt,
                 "quests": [
                     {
                         "valor": bare,
@@ -360,6 +454,99 @@ def extract_modpack_sagas(
         )
 
     return result
+
+
+def scan_items_from_mods_dir(mods_dir: str) -> dict[str, dict[str, str]]:
+    """Scan mod JARs in a mods directory for registered Minecraft/DMZ item IDs."""
+    items: dict[str, dict[str, str]] = {}
+    if not mods_dir or not os.path.isdir(mods_dir):
+        return items
+    try:
+        jar_names = sorted(fn for fn in os.listdir(mods_dir) if fn.lower().endswith(".jar"))
+    except OSError:
+        return items
+    for jar_name in jar_names:
+        jar_path = os.path.join(mods_dir, jar_name)
+        if not os.path.isfile(jar_path):
+            continue
+        try:
+            with zipfile.ZipFile(jar_path, "r") as zf:
+                names = zf.namelist()
+                lang_map: dict[str, str] = {}
+                for member in names:
+                    if member.startswith("assets/") and member.endswith("/lang/en_us.json"):
+                        try:
+                            raw_lang = json.loads(zf.read(member).decode("utf-8", errors="replace"))
+                            if isinstance(raw_lang, dict):
+                                for k, v in raw_lang.items():
+                                    if isinstance(v, str):
+                                        lang_map[k] = v
+                        except (OSError, json.JSONDecodeError):
+                            pass
+                for member in names:
+                    if not (member.startswith("assets/") and "/models/item/" in member and member.endswith(".json")):
+                        continue
+                    parts = member.split("/")
+                    if len(parts) != 5 or parts[2] != "models" or parts[3] != "item":
+                        continue
+                    ns = parts[1].strip()
+                    item_slug = parts[4][:-5].strip()
+                    if not ns or not item_slug or ns == "minecraft":
+                        continue
+                    full_id = f"{ns}:{item_slug}"
+                    raw_label = (
+                        lang_map.get(f"item.{ns}.{item_slug}")
+                        or lang_map.get(f"block.{ns}.{item_slug}")
+                        or item_slug.replace("_", " ").title()
+                    )
+                    clean_label = re.sub(r"§[0-9a-fk-or]", "", str(raw_label)).strip() or full_id
+                    items[full_id] = {"id": full_id, "name": clean_label, "mod": ns}
+        except (OSError, zipfile.BadZipFile):
+            continue
+    return items
+
+
+def extract_dmz_items_catalog(instance_dir: str | None = None) -> list[dict[str, str]]:
+    """Build searchable catalog of bundled DMZ items, vanilla staples, and live modpack items."""
+    items_map: dict[str, dict[str, str]] = {}
+
+    # 1. Curated vanilla Minecraft items & Forge tags
+    for vid, vname in VANILLA_POPULAR_ITEMS:
+        mod_ns = "tag" if vid.startswith("#") else "minecraft"
+        items_map[vid] = {"id": vid, "name": vname, "mod": mod_ns}
+
+    # 2. Bundled DMZ items cache (works offline / JSON-only mode)
+    base_res_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    bundled_items_path = os.path.join(
+        base_res_dir, "assets", "dmz_bundled_cache", "items_catalog.json"
+    )
+    if os.path.isfile(bundled_items_path):
+        try:
+            with open(bundled_items_path, "r", encoding="utf-8") as fh:
+                bundled = json.load(fh)
+            if isinstance(bundled, list):
+                for entry in bundled:
+                    if isinstance(entry, dict) and entry.get("id"):
+                        iid = str(entry["id"]).strip()
+                        items_map[iid] = {
+                            "id": iid,
+                            "name": str(entry.get("name") or iid),
+                            "mod": str(entry.get("mod") or iid.split(":")[0]),
+                        }
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    # 3. Live modpack mods/*.jar scan (picks up any extra addons/mods installed)
+    if instance_dir:
+        mods_dir = os.path.join(instance_dir, "mods")
+        if os.path.isdir(mods_dir):
+            items_map.update(scan_items_from_mods_dir(mods_dir))
+
+    mod_priority = {"dragonminez": 0, "dmzultra": 1, "dmzrevamp": 2, "minecraft": 3, "tag": 4}
+    return sorted(
+        items_map.values(),
+        key=lambda x: (mod_priority.get(x["mod"], 5), x["mod"], x["name"].lower(), x["id"]),
+    )
 
 
 def load_editor_settings(settings_path: str) -> dict[str, str]:

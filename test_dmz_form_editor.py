@@ -1215,7 +1215,7 @@ def test_modal_active_css_and_json_desktop_auto_fallback(tmp_path: Path) -> None
     html_content = (assets_dir / "dmz_form_editor.html").read_text(encoding="utf-8")
     assert 'data-i18n="btn_add_form"' in html_content
     assert 'data-i18n="btn_addons"' in html_content
-    assert 'data-i18n="btn_config_folder"' in html_content
+    assert 'data-i18n="btn_choose_folder"' in html_content
     assert 'data-i18n="btn_undo"' in html_content
     assert 'data-i18n="btn_redo"' in html_content
     assert 'data-i18n="btn_batch"' in html_content
@@ -4179,19 +4179,63 @@ def test_v241_sagas_bundled_catalog_and_ui_polish_contracts() -> None:
     css = (root / "assets" / "dmz_form_editor.css").read_text(encoding="utf-8")
     js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
 
-    # Broken Auto-Bal button removed; prominent + New Form / + New Race / Batch Balance present
+    # Broken Auto-Bal & duplicate topbar Folders / + New Form / + New Race removed
     assert 'id="btnCanonicalBalance"' not in html
-    assert 'id="btnOpenNewRaceTop"' in html
+    assert 'id="btnOpenSettings"' not in html
+    assert 'id="btnOpenNewRaceTop"' not in html
+    assert 'id="btnOpenAddForm"' not in html
+    # Creation buttons live together cleanly in sidebar footer
+    assert 'id="btnOpenNewRace"' in html
+    assert 'id="btnWizardNewForm"' in html
+    assert 'id="btnChooseFolderSidebar"' in html
     assert 'id="req_saga_group_select"' in html
     assert 'id="req_saga_num"' in html
     assert 'id="floatingHelpTooltip"' in html
     assert 'id="globalLoadingOverlay"' in html
     assert 'id="confirmModal"' in html
     assert 'id="statusSyncPill"' in html
+    assert 'id="itemPickerModal"' in html
+    assert 'id="shareMasteryPickerModal"' in html
 
-    # Native spinners removed and zero browser confirm() calls left
+    # Native spinners removed, nested picker modal z-index elevated, zero browser confirm() calls
     assert "-webkit-inner-spin-button" in css
+    assert "#modelPickerModal," in css and "z-index: 1300 !important;" in css
     assert "if (!confirm(" not in js
     assert "initBatchBalanceModal()" in js
     assert "initFloatingHelpTooltips()" in js
     assert "initSagaTwoStepControls()" in js
+    assert "initItemPickerModal()" in js
+    assert "initShareMasteryPickerModal()" in js
+
+
+def test_v241_bilingual_sagas_and_items_catalog_api(tmp_path: Path) -> None:
+    """Verify Sagas default to English (with nome_en & nome_pt) and /api/items serves 1,400+ real DMZ & Vanilla items."""
+    from dmz_form_editor_sagas import extract_dmz_items_catalog, extract_modpack_sagas
+    from dmz_form_editor_gui import EditorController
+
+    sagas = extract_modpack_sagas("", {})
+    classic = next((s for s in sagas if s.get("id") == "classic_saga"), None)
+    saiyan = next((s for s in sagas if s.get("id") == "saiyan_saga"), None)
+    assert classic is not None and saiyan is not None
+    assert classic["nome"] == "Dragon Ball Classic"
+    assert classic["nome_en"] == "Dragon Ball Classic"
+    assert classic["nome_pt"] == "Dragon Ball Clássico"
+    assert saiyan["nome"] == "Saiyan Saga"
+    assert saiyan["nome_pt"] == "Saga Saiyajin"
+
+    items = extract_dmz_items_catalog(None)
+    assert len(items) >= 1400
+    ids = {it["id"] for it in items}
+    assert "dragonminez:senzu_bean" in ids
+    assert "minecraft:diamond" in ids
+    assert "#forge:gems/diamond" in ids
+
+    ctrl = EditorController(
+        dmz_config_dir="",
+        desktop_json_path="",
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+    )
+    api_res = ctrl.get_items_catalog()
+    assert api_res["ok"] is True
+    assert api_res["total"] >= 1400

@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('assets', 'assets'), ('GUIA_COMPLETO_TRANSFORMACOES_DMZ.md', '.')]
+datas = [('assets', 'assets'), ('docs/TRANSFORMATION_GUIDE.md', 'docs')]
 binaries = []
 hiddenimports = ['clr', 'bottle', 'proxy_tools', 'webview.platforms.edgechromium', 'webview.platforms.winforms']
 tmp_ret = collect_all('webview')
