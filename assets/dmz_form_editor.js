@@ -271,6 +271,7 @@
       modal_item_picker_title: "Seletor de Itens — Minecraft & DragonMineZ",
       modal_item_picker_sub: "Pesquise e selecione qualquer item registrado ou tag Forge para custos de Ativação / Manutenção.",
       ph_item_picker_search: "Pesquisar por nome ou ID (ex.: senzu, dragon_ball, diamond)...",
+      lbl_dmz_vanilla_only: "Só DMZ & Vanilla",
       modal_share_mastery_title: "Escolher Formas para Maestria Compartilhada",
       modal_share_mastery_sub: "Selecione as formas desta raça que também ganharão maestria ao treinar a forma ativa.",
       ph_filter_forms: "Filtrar formas...",
@@ -621,6 +622,7 @@
       modal_item_picker_title: "Item Picker — Minecraft & DragonMineZ",
       modal_item_picker_sub: "Search and select any registered item or Forge tag for Trigger / Duration item costs.",
       ph_item_picker_search: "Search by item name or ID (e.g. senzu, dragon_ball, diamond)...",
+      lbl_dmz_vanilla_only: "DMZ & Vanilla Only",
       modal_share_mastery_title: "Pick Forms for Shared Mastery",
       modal_share_mastery_sub: "Select forms in this race that will also gain mastery XP when training the active form.",
       ph_filter_forms: "Filter forms...",
@@ -7814,15 +7816,21 @@ function populateReorderList() {
     });
   }
 
-  // ---- Item Picker Modal (Minecraft / DMZ Item Costs) ----
+  // ---- Item Picker Modal (Minecraft / DMZ Item Costs — Strictly Installed Mods) ----
+  const DMZ_VANILLA_MODS = new Set(["dragonminez", "dmzultra", "dmzrevamp", "dmz_passives_plus", "dmzlayers", "minecraft", "tag"]);
   let itemPickerActiveMod = "all";
+  let itemPickerCacheKey = "";
+  let itemPickerModpackFiltered = false;
 
   async function ensureItemsCatalog(force = false) {
-    if (!force && Array.isArray(state.itemsCatalog) && state.itemsCatalog.length > 0) {
+    const curKey = String(state.catalog?.dmz_config_dir || "__offline__");
+    if (!force && Array.isArray(state.itemsCatalog) && state.itemsCatalog.length > 0 && itemPickerCacheKey === curKey) {
       return state.itemsCatalog;
     }
     const res = await apiGet(`/api/items${force ? "?force=1" : ""}`);
     state.itemsCatalog = Array.isArray(res.items) ? res.items : [];
+    itemPickerCacheKey = curKey;
+    itemPickerModpackFiltered = Boolean(res.modpack_filtered);
     return state.itemsCatalog;
   }
 
@@ -7830,32 +7838,99 @@ function populateReorderList() {
     const listEl = el("itemPickerList");
     const countEl = el("itemPickerCountInfo");
     const tabsEl = el("itemPickerModTabs");
+    const modSel = el("itemPickerModSelect");
+    const subEl = el("itemPickerSub");
     if (!listEl) return;
     const allItems = Array.isArray(state.itemsCatalog) ? state.itemsCatalog : [];
+    const dmzOnly = Boolean(el("itemPickerDmzOnly")?.checked ?? true);
     const query = String(el("itemPickerSearch")?.value || "").trim().toLowerCase();
 
-    if (tabsEl) {
-      const modCounts = new Map();
-      allItems.forEach((it) => {
-        const m = it.mod || "other";
-        modCounts.set(m, (modCounts.get(m) || 0) + 1);
+    const modCounts = new Map();
+    allItems.forEach((it) => {
+      const m = it.mod || "other";
+      modCounts.set(m, (modCounts.get(m) || 0) + 1);
+    });
+    const extraModsCount = Array.from(modCounts.keys()).filter((m) => !DMZ_VANILLA_MODS.has(m)).length;
+
+    if (subEl) {
+      if (itemPickerModpackFiltered) {
+        subEl.textContent = extraModsCount > 0
+          ? tr(
+              `Filtered strictly to installed mods in your Modpack (${extraModsCount} extra mod(s) available via dropdown).`,
+              `Filtrado estritamente aos mods instalados no seu Modpack (${extraModsCount} mod(s) extras disponíveis no seletor).`
+            )
+          : tr(
+              "Filtered strictly to enabled mods installed in your connected Modpack.",
+              "Filtrado estritamente aos mods ativos instalados no seu Modpack conectado."
+            );
+      } else {
+        subEl.textContent = tr(
+          "Offline reference catalog — connect your Modpack to filter strictly to your installed mods.",
+          "Catálogo offline de referência — conecte seu Modpack para filtrar estritamente pelos mods instalados."
+        );
+      }
+    }
+
+    // Populate clean Mod Dropdown (all installed mods, zero pill clutter)
+    if (modSel) {
+      const prevVal = itemPickerActiveMod;
+      modSel.innerHTML = "";
+      const dmzBaseCount = allItems.filter((it) => DMZ_VANILLA_MODS.has(it.mod)).length;
+      const optAll = document.createElement("option");
+      optAll.value = "all";
+      optAll.textContent = dmzOnly
+        ? tr(`All DMZ & Vanilla (${dmzBaseCount})`, `Todos DMZ & Vanilla (${dmzBaseCount})`)
+        : tr(`All Installed Mods (${allItems.length})`, `Todos os Mods Instalados (${allItems.length})`);
+      modSel.appendChild(optAll);
+
+      const coreOrder = [
+        ["dragonminez", "DragonMineZ"],
+        ["dmzultra", "DMZ Ultra"],
+        ["dmzrevamp", "DMZ Revamp"],
+        ["minecraft", "Minecraft (Vanilla)"],
+        ["tag", "Forge Tags (#forge)"],
+      ];
+      coreOrder.forEach(([mid, mlabel]) => {
+        const cnt = modCounts.get(mid) || 0;
+        if (!cnt) return;
+        const opt = document.createElement("option");
+        opt.value = mid;
+        opt.textContent = `${mlabel} (${cnt})`;
+        modSel.appendChild(opt);
       });
-      const modDefs = [
-        { id: "all", label: tr(`All (${allItems.length})`, `Todos (${allItems.length})`) },
+      const extras = Array.from(modCounts.entries())
+        .filter(([m]) => !DMZ_VANILLA_MODS.has(m))
+        .sort((a, b) => a[0].localeCompare(b[0]));
+      if (extras.length > 0) {
+        const grp = document.createElement("optgroup");
+        grp.label = tr("Other Installed Modpack Mods", "Outros Mods Instalados no Modpack");
+        extras.forEach(([mid, cnt]) => {
+          const opt = document.createElement("option");
+          opt.value = mid;
+          opt.textContent = `${mid} (${cnt})`;
+          grp.appendChild(opt);
+        });
+        modSel.appendChild(grp);
+      }
+      modSel.value = Array.from(modSel.options).some((o) => o.value === prevVal) ? prevVal : "all";
+      itemPickerActiveMod = modSel.value;
+    }
+
+    // Keep Quick Tabs to 1 single clean row (only core DMZ + Vanilla installed in this modpack)
+    if (tabsEl) {
+      const visibleTotal = dmzOnly
+        ? allItems.filter((it) => DMZ_VANILLA_MODS.has(it.mod)).length
+        : allItems.length;
+      const quickTabs = [
+        { id: "all", label: tr(`All (${visibleTotal})`, `Todos (${visibleTotal})`) },
         { id: "dragonminez", label: `DragonMineZ (${modCounts.get("dragonminez") || 0})` },
         { id: "dmzultra", label: `DMZ Ultra (${modCounts.get("dmzultra") || 0})` },
         { id: "dmzrevamp", label: `DMZ Revamp (${modCounts.get("dmzrevamp") || 0})` },
         { id: "minecraft", label: `Minecraft (${modCounts.get("minecraft") || 0})` },
         { id: "tag", label: `Forge Tags (${modCounts.get("tag") || 0})` },
       ];
-      // Add any extra mods found in live modpack
-      for (const [m, c] of modCounts.entries()) {
-        if (!["dragonminez", "dmzultra", "dmzrevamp", "minecraft", "tag"].includes(m) && c > 0) {
-          modDefs.push({ id: m, label: `${m} (${c})` });
-        }
-      }
       tabsEl.innerHTML = "";
-      modDefs.forEach((md) => {
+      quickTabs.forEach((md) => {
         if (md.id !== "all" && !modCounts.get(md.id)) return;
         const btn = document.createElement("button");
         btn.type = "button";
@@ -7863,6 +7938,7 @@ function populateReorderList() {
         btn.textContent = md.label;
         btn.addEventListener("click", () => {
           itemPickerActiveMod = md.id;
+          if (modSel) modSel.value = md.id;
           renderItemPickerGrid();
         });
         tabsEl.appendChild(btn);
@@ -7870,7 +7946,11 @@ function populateReorderList() {
     }
 
     const filtered = allItems.filter((it) => {
-      if (itemPickerActiveMod !== "all" && it.mod !== itemPickerActiveMod) return false;
+      if (itemPickerActiveMod === "all") {
+        if (dmzOnly && !DMZ_VANILLA_MODS.has(it.mod)) return false;
+      } else if (it.mod !== itemPickerActiveMod) {
+        return false;
+      }
       if (!query) return true;
       return (
         String(it.id || "").toLowerCase().includes(query) ||
@@ -7926,6 +8006,7 @@ function populateReorderList() {
       modal.style.display = "flex";
       itemPickerActiveMod = "all";
       if (el("itemPickerSearch")) el("itemPickerSearch").value = "";
+      if (el("itemPickerDmzOnly")) el("itemPickerDmzOnly").checked = true;
       if (el("itemPickerList")) {
         el("itemPickerList").innerHTML = `<div class="text-xs text-muted" style="grid-column:1/-1; padding:16px; text-align:center;">${tr("Loading item catalog...", "Carregando catálogo de itens...")}</div>`;
       }
@@ -7940,6 +8021,20 @@ function populateReorderList() {
       }
     });
     el("itemPickerSearch")?.addEventListener("input", renderItemPickerGrid);
+    el("itemPickerDmzOnly")?.addEventListener("change", () => {
+      if (el("itemPickerDmzOnly")?.checked && !DMZ_VANILLA_MODS.has(itemPickerActiveMod)) {
+        itemPickerActiveMod = "all";
+      }
+      renderItemPickerGrid();
+    });
+    el("itemPickerModSelect")?.addEventListener("change", () => {
+      const picked = el("itemPickerModSelect")?.value || "all";
+      itemPickerActiveMod = picked;
+      if (picked !== "all" && !DMZ_VANILLA_MODS.has(picked) && el("itemPickerDmzOnly")) {
+        el("itemPickerDmzOnly").checked = false;
+      }
+      renderItemPickerGrid();
+    });
     el("btnCloseItemPicker")?.addEventListener("click", () => {
       if (el("itemPickerModal")) el("itemPickerModal").style.display = "none";
     });

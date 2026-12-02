@@ -507,40 +507,47 @@ def scan_items_from_mods_dir(mods_dir: str) -> dict[str, dict[str, str]]:
 
 
 def extract_dmz_items_catalog(instance_dir: str | None = None) -> list[dict[str, str]]:
-    """Build searchable catalog of bundled DMZ items, vanilla staples, and live modpack items."""
+    """Build searchable catalog of items strictly filtered to installed mods when a modpack is connected.
+
+    - If `instance_dir` has a `mods/` folder: ONLY scans enabled `.jar` files actually installed in that
+      modpack (+ Vanilla Minecraft staples & Forge tags). Uninstalled bundled mods (e.g. DMZ Ultra or
+      DMZ Revamp when absent) are never shown.
+    - If offline / JSON-only (no `mods/` directory): falls back to the bundled DMZ reference items + Vanilla.
+    """
     items_map: dict[str, dict[str, str]] = {}
 
-    # 1. Curated vanilla Minecraft items & Forge tags
+    # 1. Curated vanilla Minecraft items & Forge tags (always available in Minecraft 1.20.1 Forge)
     for vid, vname in VANILLA_POPULAR_ITEMS:
         mod_ns = "tag" if vid.startswith("#") else "minecraft"
         items_map[vid] = {"id": vid, "name": vname, "mod": mod_ns}
 
-    # 2. Bundled DMZ items cache (works offline / JSON-only mode)
-    base_res_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-    bundled_items_path = os.path.join(
-        base_res_dir, "assets", "dmz_bundled_cache", "items_catalog.json"
-    )
-    if os.path.isfile(bundled_items_path):
-        try:
-            with open(bundled_items_path, "r", encoding="utf-8") as fh:
-                bundled = json.load(fh)
-            if isinstance(bundled, list):
-                for entry in bundled:
-                    if isinstance(entry, dict) and entry.get("id"):
-                        iid = str(entry["id"]).strip()
-                        items_map[iid] = {
-                            "id": iid,
-                            "name": str(entry.get("name") or iid),
-                            "mod": str(entry.get("mod") or iid.split(":")[0]),
-                        }
-        except (OSError, json.JSONDecodeError):
-            pass
-
-    # 3. Live modpack mods/*.jar scan (picks up any extra addons/mods installed)
-    if instance_dir:
-        mods_dir = os.path.join(instance_dir, "mods")
-        if os.path.isdir(mods_dir):
-            items_map.update(scan_items_from_mods_dir(mods_dir))
+    # 2. Live modpack mods/*.jar scan (strict mode when modpack is connected)
+    mods_dir = os.path.join(instance_dir, "mods") if instance_dir else ""
+    has_live_mods = bool(mods_dir and os.path.isdir(mods_dir))
+    if has_live_mods:
+        live_items = scan_items_from_mods_dir(mods_dir)
+        items_map.update(live_items)
+    else:
+        # Offline / JSON-only mode: use bundled DMZ reference catalog
+        base_res_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+        bundled_items_path = os.path.join(
+            base_res_dir, "assets", "dmz_bundled_cache", "items_catalog.json"
+        )
+        if os.path.isfile(bundled_items_path):
+            try:
+                with open(bundled_items_path, "r", encoding="utf-8") as fh:
+                    bundled = json.load(fh)
+                if isinstance(bundled, list):
+                    for entry in bundled:
+                        if isinstance(entry, dict) and entry.get("id"):
+                            iid = str(entry["id"]).strip()
+                            items_map[iid] = {
+                                "id": iid,
+                                "name": str(entry.get("name") or iid),
+                                "mod": str(entry.get("mod") or iid.split(":")[0]),
+                            }
+            except (OSError, json.JSONDecodeError):
+                pass
 
     mod_priority = {"dragonminez": 0, "dmzultra": 1, "dmzrevamp": 2, "minecraft": 3, "tag": 4}
     return sorted(

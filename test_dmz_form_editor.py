@@ -4271,3 +4271,32 @@ def test_v241_vanilla_skin_race_lock_topbar_css_and_3d_ghost_tail(tmp_path: Path
     assert "height: auto !important;" in css
     assert "fpHasTailPart" in eng
     assert "syncNewRaceVanillaSkinLock" in js
+
+
+def test_v241_items_catalog_strict_modpack_filter(tmp_path: Path) -> None:
+    """When connected to a modpack without dmzultra/dmzrevamp, Item Picker MUST NOT leak uninstalled mods
+    and must ignore .jar.disabled files."""
+    from dmz_form_editor_sagas import extract_dmz_items_catalog
+
+    inst_dir = tmp_path / "pack"
+    mods_dir = inst_dir / "mods"
+    mods_dir.mkdir(parents=True)
+
+    # Enabled dragonminez-only jar
+    with zipfile.ZipFile(mods_dir / "dragonminez-2.2.1.jar", "w") as zf:
+        zf.writestr("assets/dragonminez/models/item/senzu_bean.json", "{}")
+        zf.writestr("assets/dragonminez/lang/en_us.json", json.dumps({"item.dragonminez.senzu_bean": "Senzu Bean"}))
+
+    # Disabled dmzultra jar — MUST be ignored!
+    with zipfile.ZipFile(mods_dir / "dmzultra-0.6.2.jar.disabled", "w") as zf:
+        zf.writestr("assets/dmzultra/models/item/angel_staff.json", "{}")
+        zf.writestr("assets/dmzultra/lang/en_us.json", json.dumps({"item.dmzultra.angel_staff": "Angel Staff"}))
+
+    items = extract_dmz_items_catalog(str(inst_dir))
+    ids = {it["id"] for it in items}
+    mods = {it["mod"] for it in items}
+    assert "dragonminez:senzu_bean" in ids
+    assert "minecraft:diamond" in ids
+    assert "dmzultra:angel_staff" not in ids
+    assert "dmzultra" not in mods
+    assert "dmzrevamp" not in mods

@@ -2225,8 +2225,14 @@
         </div>
         <button id="btnCloseItemPickerHeader" type="button" class="btn-close-modal">&times;</button>
       </div>
-      <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+      <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center; flex-wrap:wrap;">
         <input id="itemPickerSearch" type="text" class="input-field input-modern" style="flex:1; min-width:200px;" placeholder="Search by item name or ID (e.g. senzu, dragon_ball, diamond)..." data-i18n-ph="ph_item_picker_search" />
+        <select id="itemPickerModSelect" class="select-field select-modern" style="width:205px; flex-shrink:0;" title="Filter by installed mod"></select>
+        <label class="ios-switch-wrap" style="font-size:11.5px; color:#CBD5E1; flex-shrink:0; padding:4px 8px; background:#070B14; border:1px solid #1E293B; border-radius:7px;">
+          <input id="itemPickerDmzOnly" type="checkbox" class="ios-switch-input" checked />
+          <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+          <span data-i18n="lbl_dmz_vanilla_only">DMZ &amp; Vanilla Only</span>
+        </label>
       </div>
       <div id="itemPickerModTabs" class="model-cat-tabs" style="margin-bottom:8px;"></div>
       <div id="itemPickerList" class="item-picker-grid"></div>

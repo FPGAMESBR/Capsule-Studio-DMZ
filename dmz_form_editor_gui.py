@@ -476,14 +476,20 @@ class EditorController:
                 if self._dmz_config_dir
                 else ""
             )
-            cache_key = inst_dir or "__offline__"
+            has_live_mods = bool(inst_dir and os.path.isdir(os.path.join(inst_dir, "mods")))
+            cache_key = inst_dir if has_live_mods else "__offline__"
             cached = getattr(self, "_items_cache", None)
             if not force and isinstance(cached, tuple) and cached[0] == cache_key:
                 items = cached[1]
             else:
-                items = extract_dmz_items_catalog(inst_dir or None)
+                items = extract_dmz_items_catalog(inst_dir if has_live_mods else None)
                 self._items_cache = (cache_key, items)
-            return {"ok": True, "items": items, "total": len(items)}
+            return {
+                "ok": True,
+                "items": items,
+                "total": len(items),
+                "modpack_filtered": has_live_mods,
+            }
 
     def set_race_racial_skill(self, payload: dict[str, Any]) -> dict[str, Any]:
         race_id = str(payload.get("race_id") or payload.get("raca") or "").strip().lower()
@@ -622,6 +628,7 @@ class EditorController:
             res = toggle_addon_mod(
                 inst_dir, filename, enable, allowed_roots=self._allowed_roots
             )
+            self._items_cache = None
             addons = scan_dmz_addons(inst_dir)
             return {"ok": True, "res": res, "addons": addons}
 
