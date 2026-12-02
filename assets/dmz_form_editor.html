@@ -2048,12 +2048,13 @@
             <input id="nrRaceName" type="text" class="input-field input-modern" placeholder="e.g. Shadow Saiyan" />
           </div>
         </div>
-        <div class="field-group" style="padding:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.28); border-radius:8px;">
+        <div id="nrModelSection" class="field-group" style="padding:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.28); border-radius:8px; transition:opacity 0.16s ease;">
           <label for="nrCustomModel" style="color:#38BDF8; font-weight:700;">Base 3D Model (customModel)</label>
           <div style="display:flex; gap:8px; margin-top:4px;">
             <input id="nrCustomModel" type="text" class="input-field input-modern" style="flex:1;" placeholder="e.g. human, saiyan, frostdemon_fifth, angel_attendant" />
             <button id="btnNrPickModel" type="button" class="btn btn-sm btn-cyan">Choose Model...</button>
           </div>
+          <div id="nrVanillaSkinLockHint" class="text-xs" style="display:none; margin-top:5px; color:#FBBF24;">Locked to &lsquo;human&rsquo; preview while Use Vanilla Skin is enabled (in-game uses the player&rsquo;s Minecraft skin).</div>
         </div>
         <div class="grid-3">
           <div class="field-group">

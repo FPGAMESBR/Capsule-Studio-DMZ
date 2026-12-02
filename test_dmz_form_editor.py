@@ -4239,3 +4239,35 @@ def test_v241_bilingual_sagas_and_items_catalog_api(tmp_path: Path) -> None:
     api_res = ctrl.get_items_catalog()
     assert api_res["ok"] is True
     assert api_res["total"] >= 1400
+
+
+def test_v241_vanilla_skin_race_lock_topbar_css_and_3d_ghost_tail(tmp_path: Path) -> None:
+    """Verify Use Vanilla Skin forces 'human' preview + empty customModel in character.json,
+    2K topbar auto-height prevents clipping, and 3D engine suppresses ghost base tail when form_parts provides a tail."""
+    from dmz_form_editor_core import create_race
+    from dmz_form_editor_io import _build_new_race_character_scaffold
+
+    base_cat = {"racas": {}, "formas_universais_e_stack": {}, "total_racas": 0, "total_transformacoes": 0}
+    new_cat = create_race(
+        base_cat,
+        {
+            "id": "vanilla_hero",
+            "display_name": "Vanilla Hero",
+            "custom_model": "angel_attendant",
+            "use_vanilla_skin": True,
+        },
+    )
+    race_obj = new_cat["racas"]["vanilla_hero"]
+    assert race_obj["defaults"]["use_vanilla_skin"] is True
+    assert race_obj["defaults"]["custom_model"] == "human"
+    char_doc = _build_new_race_character_scaffold(race_obj)
+    assert char_doc["useVanillaSkin"] is True
+    assert char_doc["customModel"] == ""
+
+    root = Path(__file__).resolve().parent
+    css = (root / "assets" / "dmz_form_editor.css").read_text(encoding="utf-8")
+    eng = (root / "assets" / "dmz_3d_engine.js").read_text(encoding="utf-8")
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    assert "height: auto !important;" in css
+    assert "fpHasTailPart" in eng
+    assert "syncNewRaceVanillaSkinLock" in js

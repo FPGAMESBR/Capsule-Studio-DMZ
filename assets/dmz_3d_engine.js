@@ -265,7 +265,7 @@
       defaultHairType: "0",
       defaultHairColor: "#3B2316",
       defaultColors: { body1: "#D8A452", body2: "#5E3920", body3: "#F1E0B8", eye: "#FFB020" },
-      tail: true,
+      tail: false,
       hasHair: true,
     },
     shadowdragon: {
@@ -281,7 +281,7 @@
       defaultHairType: "0",
       defaultHairColor: "#141418",
       defaultColors: { body1: "#E2E8F0", body2: "#1E3A8A", body3: "#DC2626", eye: "#DC2626" },
-      tail: true,
+      tail: false,
       hasHair: false,
     },
     soulreaper: {
@@ -4012,8 +4012,13 @@
       bodyMat.emissiveIntensity = 1.05;
     }
 
+    const fpHasTailPart = Boolean(
+      fpDef &&
+      Array.isArray(fpDef.parts) &&
+      fpDef.parts.some((p) => /tail/i.test(String(p)))
+    );
     const showTail =
-      opts.hasTail === false
+      opts.hasTail === false || fpHasTailPart
         ? false
         : Boolean(
             raceCfg.tail ||

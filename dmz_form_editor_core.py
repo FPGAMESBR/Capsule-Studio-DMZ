@@ -2854,8 +2854,12 @@ def create_race(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, A
     if not display_name:
         display_name = clean_id.replace("_", " ").title()
 
-    custom_model = str(payload.get("custom_model") or payload.get("customModel") or "").strip()
     use_vanilla_skin = bool(payload.get("use_vanilla_skin", payload.get("useVanillaSkin", False)))
+    custom_model = (
+        "human"
+        if use_vanilla_skin
+        else str(payload.get("custom_model") or payload.get("customModel") or "").strip()
+    )
     has_gender = bool(payload.get("has_gender", payload.get("hasGender", True)))
     has_saiyan_tail = bool(payload.get("has_saiyan_tail", payload.get("hasSaiyanTail", False)))
     is_layered = bool(payload.get("is_layered", payload.get("isLayered", not use_vanilla_skin)))

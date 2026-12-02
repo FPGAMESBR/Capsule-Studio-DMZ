@@ -6840,6 +6840,45 @@ function populateReorderList() {
           });
         }
       }
+      let lastCustomModelBeforeVanilla = "human";
+      const syncNewRaceVanillaSkinLock = () => {
+        const useVanilla = Boolean(el("nrUseVanillaSkin")?.checked);
+        const inp = el("nrCustomModel");
+        const pickBtn = el("btnNrPickModel");
+        const box = el("nrModelSection");
+        const hint = el("nrVanillaSkinLockHint");
+        if (useVanilla) {
+          if (inp && inp.value && inp.value.trim() && inp.value.trim().toLowerCase() !== "human") {
+            lastCustomModelBeforeVanilla = inp.value.trim();
+          }
+          if (inp) {
+            inp.value = "human";
+            inp.disabled = true;
+          }
+          if (pickBtn) pickBtn.disabled = true;
+          if (box) box.style.opacity = "0.62";
+          if (hint) {
+            hint.textContent = tr(
+              "Locked to 'human' preview while Use Vanilla Skin is enabled (in-game uses the player's Minecraft skin).",
+              "Travado em 'human' no preview enquanto Use Vanilla Skin estiver ligado (no jogo usa a skin Minecraft do jogador)."
+            );
+            hint.style.display = "block";
+          }
+        } else {
+          if (inp) {
+            inp.disabled = false;
+            if (lastCustomModelBeforeVanilla) inp.value = lastCustomModelBeforeVanilla;
+          }
+          if (pickBtn) pickBtn.disabled = false;
+          if (box) box.style.opacity = "1";
+          if (hint) hint.style.display = "none";
+        }
+      };
+      if (el("nrUseVanillaSkin")) {
+        el("nrUseVanillaSkin").checked = false;
+        el("nrUseVanillaSkin").onchange = syncNewRaceVanillaSkinLock;
+      }
+      syncNewRaceVanillaSkinLock();
       modal.style.display = "flex";
     };
     el("btnOpenNewRace")?.addEventListener("click", openNewRace);
@@ -6847,6 +6886,7 @@ function populateReorderList() {
     el("btnCloseNewRaceHeader")?.addEventListener("click", () => (modal.style.display = "none"));
     el("btnCancelNewRace")?.addEventListener("click", () => (modal.style.display = "none"));
     el("btnNrPickModel")?.addEventListener("click", () => {
+      if (el("nrUseVanillaSkin")?.checked) return;
       openModelPickerModal({
         targetRace: "",
         currentModel: el("nrCustomModel")?.value || "",

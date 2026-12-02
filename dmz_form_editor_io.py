@@ -1461,7 +1461,7 @@ def _build_new_race_character_scaffold(r_obj: dict[str, Any]) -> dict[str, Any]:
         "configVersion": "2.2.1",
         "hasGender": bool(defs.get("has_gender", True)),
         "useVanillaSkin": bool(defs.get("use_vanilla_skin", False)),
-        "customModel": str(defs.get("custom_model") or "").strip(),
+        "customModel": "" if bool(defs.get("use_vanilla_skin", False)) else str(defs.get("custom_model") or "").strip(),
         "isLayered": bool(defs.get("is_layered", not bool(defs.get("use_vanilla_skin", False)))),
         "headBones": ["hair"],
         "racialSkill": str(defs.get("racial_skill") or "").strip(),
