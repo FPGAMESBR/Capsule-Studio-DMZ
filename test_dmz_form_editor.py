@@ -5013,3 +5013,49 @@ def test_v242_mini3d_new_race_cs1_import_and_nondestructive_addons(
     assert res_show["studio_enabled"] is True
     assert "dmzultra" not in res_show["disabled_addons"]
 
+
+def test_v242_comma_separated_masters_split_in_skill_offerings(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Regression: comma-separated multi-masters ('master_visored, enma') must split
+    into individual keys inside skills.json -> skillOfferings, never creating a
+    joined comma key."""
+    from dmz_form_editor_io import apply_catalog_to_modpack, load_catalog_from_modpack
+
+    skills_path = mock_modpack / "skills.json"
+    skills_doc = json.loads(skills_path.read_text(encoding="utf-8"))
+    skills_doc.setdefault("skillOfferings", {})["master_visored"] = []
+    skills_doc["skillOfferings"]["enma"] = []
+    skills_path.write_text(json.dumps(skills_doc, indent=2), encoding="utf-8")
+
+    catalog = load_catalog_from_modpack(str(mock_modpack))
+    # Inject comma-separated masters on both a race form and a universal/stack form
+    first_race = next(iter(catalog["racas"].values()))
+    first_tree = next(iter(first_race["arvores_de_transformacao"].values()))
+    first_form = first_tree["formas"][0]
+    first_form["comprar_no_mestre"] = True
+    first_form["mestre"] = "master_visored, enma"
+
+    univ_map = catalog.setdefault("formas_universais_e_stack", {})
+    if univ_map:
+        first_univ = next(iter(univ_map.values()))
+        if first_univ.get("formas"):
+            uform = first_univ["formas"][0]
+            uform["comprar_no_mestre"] = True
+            uform["mestre"] = "master_visored, enma"
+
+    apply_catalog_to_modpack(
+        catalog,
+        str(mock_modpack),
+        allowed_roots=[str(mock_modpack.parent), str(tmp_path)],
+        create_backup=False,
+    )
+
+    saved_skills = json.loads(skills_path.read_text(encoding="utf-8"))
+    offerings = saved_skills.get("skillOfferings") or {}
+    assert all("," not in k for k in offerings), f"Found invalid comma key in skillOfferings: {list(offerings)}"
+    s_key = first_form.get("tipo_habilidade") or next(iter(first_race["arvores_de_transformacao"])) or first_form.get("id")
+    assert s_key in offerings.get("master_visored", [])
+    assert s_key in offerings.get("enma", [])
+
+
