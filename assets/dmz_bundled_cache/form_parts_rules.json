@@ -276,6 +276,7 @@
     "bleach_quincy",
     "bleach_quincy_forms",
     "bleach_quincy_gear",
+    "bleach_ranks",
     "bleach_roster5_nozarashi",
     "bleach_roster5_sakanade",
     "bleach_roster5_tachikaze",
@@ -293,6 +294,8 @@
     "bleach_uniforms",
     "canon_sh",
     "ec_gear",
+    "jjk_sukuna",
+    "jjk_tools_worn",
     "race_cerealian",
     "race_extras_absorb",
     "race_genome_v05",
@@ -17645,6 +17648,13 @@
       "mounts": {},
       "entry_count": 11
     },
+    "bleach_ranks": {
+      "model": "hairs/form_parts_bleach_ranks.geo.json",
+      "texture": "overlays/dmzultra/form_parts_bleach_ranks.png",
+      "motions": {},
+      "mounts": {},
+      "entry_count": 0
+    },
     "bleach_roster5_nozarashi": {
       "model": "hairs/form_parts_bleach_roster5_nozarashi.geo.json",
       "texture": "overlays/dmzultra/form_parts_bleach_roster5_nozarashi.png",
@@ -19622,6 +19632,50 @@
       "motions": {},
       "mounts": {},
       "entry_count": 20
+    },
+    "jjk_sukuna": {
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png",
+      "motions": {
+        "sukuna_mouth#jaw": [
+          [
+            "sway",
+            "x",
+            0.0,
+            0.2,
+            1.3,
+            0.0,
+            0.0
+          ]
+        ],
+        "heian_sash#tail": [
+          [
+            "sway",
+            "x",
+            0.0,
+            0.05,
+            0.1,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "mounts": {
+        "heian_chest": "front",
+        "heian_chest_hb": "front",
+        "heian_chest_hbf": "front",
+        "heian_chest_g3": "front",
+        "heian_chest_g3f": "front",
+        "heian_mouth": "front"
+      },
+      "entry_count": 26
+    },
+    "jjk_tools_worn": {
+      "model": "hairs/form_parts_jjk_tools_worn.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_tools_worn.png",
+      "motions": {},
+      "mounts": {},
+      "entry_count": 3
     },
     "race_cerealian": {
       "model": "hairs/form_parts_race_cerealian.geo.json",
@@ -39359,6 +39413,635 @@
       "_set": "ec_gear",
       "model": "hairs/form_parts_ec_gear.geo.json",
       "texture": "overlays/dmzultra/form_parts_ec_gear.png"
+    },
+    "jjk/sukuna/self": {
+      "parts": [
+        "sukuna_lids"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/mouth": {
+      "parts": [
+        "sukuna_mouth"
+      ],
+      "a": "#3B5375",
+      "b": "#7A1420",
+      "c": "#1A0305",
+      "g": "#FF2236",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/vessel": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_lids",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_bands",
+        "sukuna_claws"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/four_eyes": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "sukuna_bands",
+        "sukuna_claws",
+        "sukuna_arm_marks"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/heian": {
+      "parts": [
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_masked_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "heian_mask",
+        "heian_mouth",
+        "heian_sash",
+        "heian_hakama",
+        "heian_chest",
+        "heian_robe",
+        "sukuna_bands",
+        "sukuna_claws",
+        "sukuna_arm_marks"
+      ],
+      "a": "#ECE6DA",
+      "b": "#1A1220",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/vessel#slim": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_lids",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_bands_slim",
+        "sukuna_claws_slim"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/four_eyes#slim": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "sukuna_bands_slim",
+        "sukuna_claws_slim",
+        "sukuna_arm_marks_slim"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/heian#slim": {
+      "parts": [
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_masked_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "heian_mask",
+        "heian_mouth",
+        "heian_sash",
+        "heian_hakama",
+        "heian_chest",
+        "heian_robe",
+        "sukuna_bands_slim",
+        "sukuna_claws_slim",
+        "sukuna_arm_marks_slim"
+      ],
+      "a": "#ECE6DA",
+      "b": "#1A1220",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/vessel#model:hbuffed": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_lids",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/four_eyes#model:hbuffed": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb",
+        "sukuna_arm_marks_hb"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/heian#model:hbuffed": {
+      "parts": [
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_masked_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "heian_mask",
+        "heian_mouth",
+        "heian_sash",
+        "heian_hakama",
+        "heian_chest_hb",
+        "heian_robe_hb",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb",
+        "sukuna_arm_marks_hb"
+      ],
+      "a": "#ECE6DA",
+      "b": "#1A1220",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/vessel#model:hbuffed_slim": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_lids",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/four_eyes#model:hbuffed_slim": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb",
+        "sukuna_arm_marks_hb"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/heian#model:hbuffed_slim": {
+      "parts": [
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_masked_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "heian_mask",
+        "heian_mouth",
+        "heian_sash",
+        "heian_hakama",
+        "heian_chest_hb",
+        "heian_robe_hb",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb",
+        "sukuna_arm_marks_hb"
+      ],
+      "a": "#ECE6DA",
+      "b": "#1A1220",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/vessel#model:hbuffed_fem": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_lids",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/four_eyes#model:hbuffed_fem": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb",
+        "sukuna_arm_marks_hb"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/heian#model:hbuffed_fem": {
+      "parts": [
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_masked_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "heian_mask",
+        "heian_mouth",
+        "heian_sash",
+        "heian_hakama",
+        "heian_chest_hbf",
+        "heian_robe_hbf",
+        "sukuna_bands_hb",
+        "sukuna_claws_hb",
+        "sukuna_arm_marks_hb"
+      ],
+      "a": "#ECE6DA",
+      "b": "#1A1220",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/vessel#model:hbuffedg3": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_lids",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/four_eyes#model:hbuffedg3": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3",
+        "sukuna_arm_marks_g3"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/heian#model:hbuffedg3": {
+      "parts": [
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_masked_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "heian_mask",
+        "heian_mouth",
+        "heian_sash",
+        "heian_hakama",
+        "heian_chest_g3",
+        "heian_robe_g3",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3",
+        "sukuna_arm_marks_g3"
+      ],
+      "a": "#ECE6DA",
+      "b": "#1A1220",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/vessel#model:hbuffed_slimg3": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_lids",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/four_eyes#model:hbuffed_slimg3": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3",
+        "sukuna_arm_marks_g3"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/heian#model:hbuffed_slimg3": {
+      "parts": [
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_masked_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "heian_mask",
+        "heian_mouth",
+        "heian_sash",
+        "heian_hakama",
+        "heian_chest_g3",
+        "heian_robe_g3",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3",
+        "sukuna_arm_marks_g3"
+      ],
+      "a": "#ECE6DA",
+      "b": "#1A1220",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/vessel#model:hbuffed_femg3": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_lids",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/four_eyes#model:hbuffed_femg3": {
+      "parts": [
+        "sukuna_marks_r",
+        "sukuna_marks_c",
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3",
+        "sukuna_arm_marks_g3"
+      ],
+      "a": "#3B5375",
+      "b": "#E9C46A",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk/sukuna/heian#model:hbuffed_femg3": {
+      "parts": [
+        "sukuna_marks_l",
+        "sukuna_eyes",
+        "sukuna_hair",
+        "sukuna_hair_side_masked_r",
+        "sukuna_hair_side_l",
+        "sukuna_hair_crest",
+        "heian_mask",
+        "heian_mouth",
+        "heian_sash",
+        "heian_hakama",
+        "heian_chest_g3f",
+        "heian_robe_g3f",
+        "sukuna_bands_g3",
+        "sukuna_claws_g3",
+        "sukuna_arm_marks_g3"
+      ],
+      "a": "#ECE6DA",
+      "b": "#1A1220",
+      "c": "#120405",
+      "g": "#FF2236",
+      "hair": "bald",
+      "_set": "jjk_sukuna",
+      "model": "hairs/form_parts_jjk_sukuna.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_sukuna.png"
+    },
+    "jjk_tools/worn/glasses": {
+      "parts": [
+        "jjk_glasses"
+      ],
+      "a": "#1A1A1E",
+      "b": "#1E3029",
+      "c": "#EFE6CF",
+      "g": "#80B4FF",
+      "_set": "jjk_tools_worn",
+      "model": "hairs/form_parts_jjk_tools_worn.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_tools_worn.png"
+    },
+    "jjk_tools/worn/blindfold": {
+      "parts": [
+        "jjk_blindfold"
+      ],
+      "a": "#16161A",
+      "b": "#E9C46A",
+      "c": "#EFE6CF",
+      "g": "#80B4FF",
+      "hair": "fringe",
+      "_set": "jjk_tools_worn",
+      "model": "hairs/form_parts_jjk_tools_worn.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_tools_worn.png"
+    },
+    "jjk_tools/worn/worm": {
+      "parts": [
+        "jjk_worm"
+      ],
+      "a": "#7B5F86",
+      "b": "#E9E1CF",
+      "c": "#2C0C1D",
+      "g": "#80B4FF",
+      "_set": "jjk_tools_worn",
+      "model": "hairs/form_parts_jjk_tools_worn.geo.json",
+      "texture": "overlays/dmzultra/form_parts_jjk_tools_worn.png"
     },
     "cerealian/hair/sweep": {
       "parts": [

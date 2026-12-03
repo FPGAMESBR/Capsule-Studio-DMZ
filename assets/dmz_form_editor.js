@@ -5,7 +5,7 @@
 
   // State Management
   const state = {
-    appVersion: "2.4.1",
+    appVersion: "2.4.2",
     catalog: null,
     source: "modpack",
     language: localStorage.getItem("capsule_lang") || "en",
@@ -26,6 +26,14 @@
     activeTab: "stats",
     stagingDock: [],
     stagingOpen: false,
+    stagingExpanded: false,
+    stagingSearch: "",
+    stagingRaceFilter: "all",
+    stagingStatusFilter: "all",
+    stagingGrouped: true,
+    stagingCollapsedGroups: new Set(),
+    stagingOverrides: {},
+    stagingAllocSubsetIds: null,
     selectedSimStack: null,
     updateInfo: null,
     importSourcePath: "",
@@ -46,6 +54,7 @@
       ene: 100,
     },
     addonsList: [],
+    disabledAddons: new Set(),
     three: {
       scene: null,
       camera: null,
@@ -62,6 +71,71 @@
     },
   };
   window.state = state;
+
+  // ==================== STUDIO-ONLY ADDON VISIBILITY FILTERING (NON-DESTRUCTIVE) ====================
+  const CORE_DMZ_RACES = new Set(["saiyan", "human", "namekian", "frostdemon", "bioandroid", "majin"]);
+  const DMZ_ULTRA_KNOWN_RACES = new Set([
+    "shinjin", "tuffle", "yardrat", "demon", "angel", "glind", "cerealian", "heeter",
+    "seiunjin", "taimujin", "shadowdragon", "bleach_hollow", "bleach_quincy", "jjk_sorcerer",
+  ]);
+
+  function normalizeStudioAddonId(raw) {
+    let s = String(raw || "").trim().toLowerCase();
+    s = s.replace(/^.*[\\/]/, "").replace(/\.jar(\.disabled)?$/, "");
+    s = s.split(/[-.]\d/)[0].replace(/^[_-\s]+|[_-\s]+$/g, "");
+    if (s.includes("passives")) return "dmz_passives_plus";
+    if (s.includes("ultra")) return "dmzultra";
+    if (s.includes("revamp")) return "dmzrevamp";
+    if (s.includes("layer")) return "dmzlayers";
+    if (s === "dragonminez" || s === "dmz" || s.includes("core")) return "dragonminez";
+    return s;
+  }
+
+  function isAddonDisabledInStudio(modIdOrSource) {
+    const norm = normalizeStudioAddonId(modIdOrSource);
+    if (!norm || norm === "dragonminez") return false;
+    return state.disabledAddons instanceof Set && state.disabledAddons.has(norm);
+  }
+
+  function isRaceHiddenByDisabledAddons(raceId, raceObj = null) {
+    if (!(state.disabledAddons instanceof Set) || state.disabledAddons.size === 0) return false;
+    const rid = String(raceId || "").toLowerCase();
+    if (!rid || CORE_DMZ_RACES.has(rid)) return false;
+    if (raceObj && raceObj._custom_race) return false;
+    if (isAddonDisabledInStudio("dmzultra")) {
+      if (DMZ_ULTRA_KNOWN_RACES.has(rid) || rid.startsWith("bleach_") || rid.startsWith("jjk_")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isFormHiddenByDisabledAddons(formObj) {
+    if (!formObj || !(state.disabledAddons instanceof Set) || state.disabledAddons.size === 0) return false;
+    const origin = String(formObj.addon_origem || formObj.source_addon || "").trim();
+    if (!origin) return false;
+    return isAddonDisabledInStudio(origin);
+  }
+
+  function applyStudioAddonVisibility() {
+    // Sync Passives modal sub-tabs with Studio-enabled addons
+    const dialog = el("passivesModal");
+    if (dialog) {
+      const plusDisabled = isAddonDisabledInStudio("dmz_passives_plus");
+      const ultraDisabled = isAddonDisabledInStudio("dmzultra");
+      const revampDisabled = isAddonDisabledInStudio("dmzrevamp");
+      const plusBtn = dialog.querySelector('.passives-tab-btn[data-ptab="passivesplus"]');
+      const ultraBtn = dialog.querySelector('.passives-tab-btn[data-ptab="linepassives"]');
+      if (plusBtn) plusBtn.style.display = plusDisabled ? "none" : "";
+      if (ultraBtn) ultraBtn.style.display = (ultraDisabled && revampDisabled) ? "none" : "";
+      if (plusDisabled && el("passivesTabPlus")?.classList.contains("active")) {
+        dialog.querySelector('.passives-tab-btn[data-ptab="races"]')?.click();
+      }
+      if (ultraDisabled && revampDisabled && el("passivesTabUltra")?.classList.contains("active")) {
+        dialog.querySelector('.passives-tab-btn[data-ptab="races"]')?.click();
+      }
+    }
+  }
 
   // ==================== INTERNATIONALIZATION (I18N) ====================
   function tr(enText, ptText) {
@@ -123,16 +197,56 @@
       btn_clone: "Duplicar / Clonar",
       btn_delete: "Excluir Forma",
       staging_dock_title: "Gaveta de Importados",
-      staging_hint: "Selecione Raça / .json (vazio = customforms.json) e clique em Alocar",
+      staging_hint: "Filtre, ajuste Raça / .json ou aloque grupos inteiros em 1 clique (vazio = customforms.json)",
       staging_awaiting: "Formas aguardando alocação:",
       btn_allocate_all: "Alocar Tudo",
       btn_clear_dock: "Limpar Gaveta",
+      btn_staging_expand: "Expandir",
+      btn_staging_compact: "Compactar",
+      btn_staging_grouped: "Agrupado",
+      ph_staging_search: "Buscar forma, ID, raça ou .json...",
+      staging_status_all: "Todas",
+      staging_bulk_conflict_ph: "Conflito (visíveis)...",
+      opt_staging_conflict_merge: "Todas: Mesclar",
+      opt_staging_conflict_overwrite: "Todas: Substituir",
+      opt_staging_conflict_rename: "Todas: Renomear",
+      opt_staging_conflict_skip: "Todas: Ignorar",
+      staging_footer_tip: "Dica: Arraste qualquer forma para uma árvore à esquerda, aloque um grupo .json inteiro ou pressione Esc para fechar.",
+      btn_edit_race: "Editar Raça",
+      btn_line_gen: "Gerar Linha",
+      btn_copy_share_code: "Copiar Código (CS1)",
+      sec_dmz221_layers: "4. Camadas Nativas DMZ 2.2.1, Cabelo Forçado & Animação",
+      lbl_transf_anim: "Animação de Transformação",
+      lbl_dmz_aura_type: "Tipo de Aura DMZ (auraType)",
+      lbl_forced_hair_code: "Código de Cabelo Forçado (forcedHairCode)",
+      lbl_keep_head_bones: "Manter Ossos da Cabeça Base",
+      lbl_extra_form_layer: "Camada Extra da Forma (extraFormLayer)",
+      lbl_extra_form_color: "Cor da Camada Extra",
+      lbl_extra_aura_layer: "Camada Extra de Aura (-1=off)",
+      lbl_extra_aura_type: "Tipo da Aura Extra",
+      lbl_extra_aura_color: "Cor da Aura Extra",
+      nr_adv_summary: "Padrões Avançados de character.json (Cores 2/3, Olhos, Tipos, Head Bones)",
+      edit_race_title: "Estúdio de Raça (character.json & stats.json)",
+      edit_race_desc: "Edite visual padrão, estilo da aura 3D, status base, scalings e multiplicadores de TP de qualquer raça (com backup e restauração em 1 clique).",
+      rtab_char: "Visual & Identidade (character.json)",
+      rtab_aura3d: "Estilo Aura 3D (aura3DStyle)",
+      rtab_stats: "Status Base & Scaling (stats.json)",
+      btn_backup_race: "Backup Raça",
+      btn_restore_race: "Restaurar Backup",
+      btn_save_race_cfg: "Salvar Config da Raça",
+      line_gen_title: "Gerador de Linha de Transformações (2–10 Estágios)",
+      line_gen_desc: "Gere uma árvore completa em 1 clique com multiplicadores, TP, drenos e degradê de cores interpolados.",
+      line_gen_preview_title: "Prévia da Progressão ao Vivo",
+      btn_generate_line: "Gerar Linha de Formas",
+      er_lbl_balance_status: "Equilíbrio de Poder:",
+      wz_power_presets: "Tier Rápido:",
+      wz_visual_presets: "Visual Rápido:",
       reorder_modal_title: "Reorganizar Ordem & Níveis de Habilidade",
       reorder_modal_desc: "Arraste ou use as setas para reposicionar itens e ajustar a progressão.",
       export_modal_title: "Exportar & Compartilhar Formas (JSON)",
       export_modal_desc: "Selecione exatamente quais raças, árvores ou estágios deseja empacotar em JSON.",
       import_modal_title: "Importador Universal de Formas & Raças",
-      import_modal_desc: "Carregue um arquivo .json (pacote Capsule Studio ou forma nativa DragonMineZ) ou cole o JSON para verificar IDs e importar ou dar Merge.",
+      import_modal_desc: "Carregue um arquivo .json (pacote Capsule Studio ou forma nativa DragonMineZ), ou cole JSON / um Código CS1:... abaixo para verificar IDs e importar.",
       settings_title: "Selecionar Pasta do Modpack ou Arquivo JSON",
       settings_desc: "Defina a pasta config/dragonminez do seu Modpack ou o arquivo JSON de catálogo.",
       lbl_modpack_path: "Pasta do Modpack / Config DragonMineZ",
@@ -158,7 +272,7 @@
       inspector_empty_title: "Nenhuma Forma Selecionada",
       inspector_empty_desc: "Selecione uma transformação na árvore à esquerda para editar seus multiplicadores, drenos e visual 3D.",
       modal_addons_title: "Gerenciador de Addons & Mods DMZ",
-      modal_addons_desc: "Ative ou desative mods na pasta mods renomeando para .jar.disabled sem corromper arquivos.",
+      modal_addons_desc: "Escolha quais addons DMZ detectados ficam ativos dentro do Capsule Studio. Nunca modifica ou renomeia arquivos .jar no seu modpack.",
       btn_canonical: "Auto-Bal.",
       btn_apply_batch: "Aplicar Operação em Lote",
       batch_studio_title: "Balanceamento em Lote Avançado",
@@ -320,10 +434,18 @@
       import_file_badge: "ARQUIVO JSON",
       import_click_select: "Clique para selecionar um arquivo .json",
       import_drag_drop: "ou arraste e solte o arquivo .json aqui",
-      import_or_paste: "OU COLE O TEXTO JSON",
-      lbl_json_code: "Código JSON:",
-      ph_import_json: "Cole aqui o JSON de transformações, forma nativa do DMZ ou pacote exportado...",
+      import_or_paste: "OU COLE JSON OU CÓDIGO CS1",
+      lbl_json_code: "JSON ou Código de Compartilhamento (CS1:...):",
+      ph_import_json: "Cole aqui o JSON de transformações, arquivo nativo do DMZ ou um código curto CS1:... do Discord...",
+      btn_paste_share_code: "Colar Código (CS1)",
       btn_parse_import: "Analisar e Pré-visualizar Formas",
+      new_race_desc: "Gera character.json, stats.json e forms/ ao Aplicar para a nova raça funcionar no jogo. O preview 3D atualiza ao vivo.",
+      nr_lbl_stats_base: "Base de Status:",
+      nr_sec_identity: "1. Identidade da Raça & Modelo Base",
+      nr_sec_colors: "2. Cores Padrão da Raça (Preview 3D ao Vivo)",
+      nr_sec_appearance: "3. Passiva Racial & Aparência Padrão (Criador de Personagem)",
+      nr_footer_hint: "Depois de criar, você pode ajustar a Aura 3D e os Status detalhados em Editar Raça.",
+      btn_create_race_confirm: "Criar Raça",
       lbl_import_dest: "Destino das formas importadas:",
       opt_import_staging: "Gaveta de Importados (Staging Dock) — recomendado (permite inspecionar e alocar uma a uma)",
       btn_confirm_import: "Confirmar Importação",
@@ -474,16 +596,56 @@
       btn_clone: "Duplicate / Clone",
       btn_delete: "Delete Form",
       staging_dock_title: "Staging Dock",
-      staging_hint: "Select Race / .json (blank = customforms.json) and click Allocate",
+      staging_hint: "Filter, adjust Race / .json or allocate whole .json groups in 1 click (blank = customforms.json)",
       staging_awaiting: "Forms awaiting allocation:",
       btn_allocate_all: "Allocate All",
       btn_clear_dock: "Clear Dock",
+      btn_staging_expand: "Expand",
+      btn_staging_compact: "Compact",
+      btn_staging_grouped: "Grouped",
+      ph_staging_search: "Search form, ID, race or .json...",
+      staging_status_all: "All",
+      staging_bulk_conflict_ph: "Conflict (visible)...",
+      opt_staging_conflict_merge: "Set all: Merge",
+      opt_staging_conflict_overwrite: "Set all: Overwrite",
+      opt_staging_conflict_rename: "Set all: Rename",
+      opt_staging_conflict_skip: "Set all: Skip",
+      staging_footer_tip: "Tip: Drag any form onto a Race tree on the left, allocate an entire .json group, or press Esc to close.",
+      btn_edit_race: "Edit Race",
+      btn_line_gen: "Line Gen",
+      btn_copy_share_code: "Copy Share Code (CS1)",
+      sec_dmz221_layers: "4. DMZ 2.2.1 Native Layers, Forced Hair & Animation",
+      lbl_transf_anim: "Transformation Animation",
+      lbl_dmz_aura_type: "DMZ Aura Type (auraType)",
+      lbl_forced_hair_code: "Forced Hair Code (forcedHairCode)",
+      lbl_keep_head_bones: "Keep Base Head Bones",
+      lbl_extra_form_layer: "Extra Form Layer (extraFormLayer)",
+      lbl_extra_form_color: "Extra Form Color",
+      lbl_extra_aura_layer: "Extra Aura Layer (-1=off)",
+      lbl_extra_aura_type: "Extra Aura Type",
+      lbl_extra_aura_color: "Extra Aura Color",
+      nr_adv_summary: "Advanced character.json Defaults (Colors 2/3, Eyes, Look Types, Head Bones)",
+      edit_race_title: "Race Config Studio (character.json & stats.json)",
+      edit_race_desc: "Edit any existing or custom race's visual defaults, 3D aura style, base stats, scalings & TP multipliers with automatic per-race backup.",
+      rtab_char: "Visual & Identity (character.json)",
+      rtab_aura3d: "3D Aura Style (aura3DStyle)",
+      rtab_stats: "Base Stats & Scaling (stats.json)",
+      btn_backup_race: "Backup Race",
+      btn_restore_race: "Restore Backup",
+      btn_save_race_cfg: "Save Race Config",
+      line_gen_title: "Form Line Generator (2–10 Stages)",
+      line_gen_desc: "Generate an entire transformation tree in 1 click with interpolated multipliers, TP costs, drains & color gradients.",
+      line_gen_preview_title: "Live Progression Preview",
+      btn_generate_line: "Generate Form Line",
+      er_lbl_balance_status: "Power Balance:",
+      wz_power_presets: "Quick Power Tier:",
+      wz_visual_presets: "Quick Style:",
       reorder_modal_title: "Reorder Stages & Form Lines",
       reorder_modal_desc: "Drag or use arrows to reposition items and adjust progression.",
       export_modal_title: "Export & Share Forms (JSON)",
       export_modal_desc: "Select exactly which races, trees, or stages to package into self-contained JSON.",
       import_modal_title: "Universal Form & Race Importer",
-      import_modal_desc: "Load a .json file (Capsule Studio package or raw DragonMineZ form file) or paste JSON below to inspect, verify IDs, and import or merge.",
+      import_modal_desc: "Load a .json file (Capsule Studio package or raw DragonMineZ form file), or paste JSON / a CS1:... Share Code below to inspect, verify IDs, and import or merge.",
       settings_title: "Select Modpack Folder or JSON File",
       settings_desc: "Select your modpack config/dragonminez folder or transformation catalog .json file.",
       lbl_modpack_path: "Modpack / DragonMineZ Config Folder",
@@ -509,7 +671,7 @@
       inspector_empty_title: "No Form Selected",
       inspector_empty_desc: "Select a transformation from the tree on the left to edit its multipliers, drains, and 3D visual.",
       modal_addons_title: "DMZ Addons & Mods Manager",
-      modal_addons_desc: "Safely enable or disable mods in the mods folder by renaming to .jar.disabled without corrupting files.",
+      modal_addons_desc: "Choose which detected DMZ addons are active inside Capsule Studio. Never modifies or renames .jar files in your modpack.",
       btn_canonical: "Auto-Bal.",
       btn_apply_batch: "Apply Batch Operation",
       batch_studio_title: "Advanced Batch Balancing",
@@ -671,10 +833,18 @@
       import_file_badge: "JSON FILE",
       import_click_select: "Click to select a .json file",
       import_drag_drop: "or drag and drop the .json file here",
-      import_or_paste: "OR PASTE JSON TEXT",
-      lbl_json_code: "JSON Code:",
-      ph_import_json: "Paste transformation JSON, raw DMZ forms file, or exported package here...",
+      import_or_paste: "OR PASTE JSON OR CS1 SHARE CODE",
+      lbl_json_code: "JSON or Share Code (CS1:...):",
+      ph_import_json: "Paste transformation JSON, raw DMZ forms file, exported package, or a compact CS1:... Discord share code...",
+      btn_paste_share_code: "Paste Share Code (CS1)",
       btn_parse_import: "Analyze & Preview Forms",
+      new_race_desc: "Generates character.json, stats.json and forms/ on Apply so the new race is playable in-game. Live 3D preview updates as you configure it.",
+      nr_lbl_stats_base: "Base Stats Template:",
+      nr_sec_identity: "1. Race Identity & Starting Template",
+      nr_sec_colors: "2. Default Race Colors (Live 3D Preview)",
+      nr_sec_appearance: "3. Racial Passive & Default Appearance (Character Creator)",
+      nr_footer_hint: "After creating, you can customize 3D Aura Style and detailed Stats in Edit Race.",
+      btn_create_race_confirm: "Create Race",
       lbl_import_dest: "Destination for imported forms:",
       opt_import_staging: "Staging Dock — recommended (inspect and allocate forms one by one)",
       btn_confirm_import: "Confirm Import",
@@ -790,6 +960,7 @@
     fullbringer: { pt: "Fullbringer (Bleach)", en: "Fullbringer (Bleach)" },
     half_saiyan: { pt: "Meio-Saiyajin (Half-Saiyan)", en: "Half-Saiyan" },
     heeter: { pt: "Heeter", en: "Heeter" },
+    jjk_sorcerer: { pt: "Feiticeiro Jujutsu (JJK Sorcerer)", en: "Jujutsu Sorcerer" },
     kai: { pt: "Shin-jin / Kaioh (Kai)", en: "Core Person / Kai" },
     konatsian: { pt: "Konatsiano (Konatsian)", en: "Konatsian" },
     makaijin: { pt: "Makaijin (Reino dos Demônios)", en: "Makaijin (Demon Realm)" },
@@ -1058,6 +1229,17 @@
     visOutlineThickness: "visual.outline_shader",
     visOutlineFireIntensity: "visual.outline_shader",
     visOutlineColorMode: "visual.outline_shader",
+    visTransfAnim: "visual.animacao_transformacao",
+    visAuraType: "visual.tipo_aura",
+    visForcedHairCode: "visual.hair_code_forcado",
+    visKeepBaseHeadBones: "visual.keep_base_head_bones",
+    visExtraFormLayer: "visual.extra_form_layer",
+    visExtraFormColorHex: "visual.extra_form_color",
+    visExtraFormColorPicker: "visual.extra_form_color",
+    visExtraAuraLayer: "visual.extra_aura_layer",
+    visExtraAuraType: "visual.extra_aura_type",
+    visExtraAuraColorHex: "visual.extra_aura_color",
+    visExtraAuraColorPicker: "visual.extra_aura_color",
     mst_share_with: "maestria.compartilhar_com",
     mst_share_mult: "maestria.mult_compartilhamento",
     req_dmz_lvl: "requisitos.nivel_dmz_minimo",
@@ -1129,15 +1311,33 @@
 
   // ==================== THREE.JS REAL GECKOLIB / BEDROCK 3D ENGINE ====================
 
-  function getMergedRaceDefaults(raceKey) {
-    const rKey = (!raceKey || raceKey === "universal" || raceKey === "all")
-      ? "saiyan"
-      : String(raceKey).toLowerCase();
+  function resolveEffectivePreviewSpec(raceKey, formGroup = "", formId = "") {
+    if (window.DMZ3DEngine && typeof window.DMZ3DEngine.resolveUniversalPreviewSpec === "function") {
+      return window.DMZ3DEngine.resolveUniversalPreviewSpec(raceKey, formGroup, formId);
+    }
+    const r = String(raceKey || "").trim().toLowerCase();
+    if (!r || r === "universal" || r === "all" || r === "formas_universais_e_stack") {
+      const g = String(formGroup || "").trim().toLowerCase().split("/").pop().replace(/\.json$/i, "");
+      if (g === "namekgiant") return { race: "namekian", defaultCustomModel: "", defaultHairType: "bald" };
+      if (g === "frostgodforms") return { race: "frostdemon", defaultCustomModel: "", defaultHairType: "bald" };
+      if (g === "friezabiodata" || g === "piccolobiodata") {
+        return { race: "bioandroid", defaultCustomModel: "bioandroid_perfect", defaultHairType: "bald" };
+      }
+      if (g === "visoredmask") return { race: "soulreaper", defaultCustomModel: "soulreaper", defaultHairType: "" };
+      if (g === "jjk_sukuna") return { race: "jjk_sorcerer", defaultCustomModel: "jjk_sorcerer", defaultHairType: "" };
+      return { race: "saiyan", defaultCustomModel: "", defaultHairType: "" };
+    }
+    return { race: r, defaultCustomModel: "", defaultHairType: "" };
+  }
+
+  function getMergedRaceDefaults(raceKey, formGroup = "", formId = "") {
+    const spec = resolveEffectivePreviewSpec(raceKey, formGroup, formId);
+    const rKey = spec.race || "saiyan";
     const catDefs = state.catalog?.racas?.[rKey]?.defaults || {};
     const mapCfg = window.DMZ3DEngine?.RACE_MODEL_MAP?.[rKey] || {};
     const mapCols = mapCfg.defaultColors || {};
     return {
-      customModel: catDefs.custom_model || mapCfg.customModel || "",
+      customModel: spec.defaultCustomModel || catDefs.custom_model || mapCfg.customModel || "",
       bodyType: catDefs.body_type !== undefined && catDefs.body_type !== null ? catDefs.body_type : (mapCfg.defaultBodyType ?? 0),
       hairType: catDefs.hair_type !== undefined && catDefs.hair_type !== null ? catDefs.hair_type : (mapCfg.defaultHairType ?? 1),
       hairColor: catDefs.hair_color || mapCfg.defaultHairColor || "#0E1016",
@@ -1188,10 +1388,10 @@
     return "base";
   }
 
-  async function populateSkinVariantSelect(raceKey, selectedSkin = "") {
+  async function populateSkinVariantSelect(raceKey, selectedSkin = "", formGroup = "", formId = "") {
     const sel = el("visSkinVariantSelect");
     if (!sel || !window.DMZ3DEngine || typeof window.DMZ3DEngine.getSkinsForRace !== "function") return;
-    const cleanRace = (!raceKey || raceKey === "universal" || raceKey === "all") ? "saiyan" : raceKey.toLowerCase();
+    const cleanRace = resolveEffectivePreviewSpec(raceKey, formGroup, formId).race || "saiyan";
 
     if (sel.dataset.loadedRace === cleanRace && sel.options.length > 1) {
       sel.value = selectedSkin || "";
@@ -1286,6 +1486,76 @@
     auraGroup.name = "DMZAuraContainer";
     characterGroup.add(auraGroup);
 
+    // Palco fixo em escala real 1.0x (1 bloco Minecraft = 16 px; silhueta humana 1.0x = 32 px de altura)
+    // Nunca escala com `characterGroup`, tornando transformações Grandes/Gigantes imediatamente perceptíveis!
+    const scaleRefGroup = new THREE.Group();
+    scaleRefGroup.name = "DMZScaleReferenceStage";
+    const worldGrid = new THREE.GridHelper(192, 12, 0x2e4b6b, 0x162538);
+    worldGrid.position.y = -0.08;
+    if (Array.isArray(worldGrid.material)) {
+      worldGrid.material.forEach((m) => { m.transparent = true; m.opacity = 0.28; });
+    } else if (worldGrid.material) {
+      worldGrid.material.transparent = true;
+      worldGrid.material.opacity = 0.28;
+    }
+    scaleRefGroup.add(worldGrid);
+
+    const baseFootRingMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.28,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const baseFootRing = new THREE.Mesh(new THREE.RingGeometry(9.4, 10.2, 48), baseFootRingMat);
+    baseFootRing.rotation.x = -Math.PI / 2;
+    baseFootRing.position.y = 0.04;
+    scaleRefGroup.add(baseFootRing);
+
+    // Silhueta humana 1.0x (32 px = 1.8m) exibida automaticamente ao lado de formas ampliadas/gigantes ou reduzidas
+    const humanRefGhost = new THREE.Group();
+    humanRefGhost.name = "DMZHumanScaleGhost";
+    const ghostFillMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.14,
+      depthWrite: false,
+    });
+    const ghostEdgeMat = new THREE.LineBasicMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    });
+    const ghostParts = [
+      [8, 8, 8, 0, 28, 0],
+      [8, 12, 4, 0, 18, 0],
+      [4, 12, 4, -6, 18, 0],
+      [4, 12, 4, 6, 18, 0],
+      [4, 12, 4, -2, 6, 0],
+      [4, 12, 4, 2, 6, 0],
+    ];
+    ghostParts.forEach(([pw, ph, pd, px, py, pz]) => {
+      const gBox = new THREE.BoxGeometry(pw, ph, pd);
+      const mFill = new THREE.Mesh(gBox, ghostFillMat);
+      mFill.position.set(px, py, pz);
+      humanRefGhost.add(mFill);
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(gBox), ghostEdgeMat);
+      edges.position.set(px, py, pz);
+      humanRefGhost.add(edges);
+    });
+    const ghostBaseRing = new THREE.Mesh(
+      new THREE.RingGeometry(5.5, 6.2, 32),
+      new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ghostBaseRing.rotation.x = -Math.PI / 2;
+    ghostBaseRing.position.y = 0.06;
+    humanRefGhost.add(ghostBaseRing);
+    humanRefGhost.position.set(-22, 0, -6);
+    humanRefGhost.visible = false;
+    scaleRefGroup.add(humanRefGhost);
+    scene.add(scaleRefGroup);
+
     state.three = {
       scene,
       camera,
@@ -1293,6 +1563,8 @@
       controls,
       characterGroup,
       bodyContainerGroup,
+      scaleRefGroup,
+      humanRefGhost,
       bodyMeshes: {},
       cloakMeshes: {},
       hairGroup,
@@ -1340,35 +1612,40 @@
       const localH = Math.max(16, localSize.y);
       const localW = Math.max(10, Math.max(localSize.x, localSize.z));
 
-      // 2. Assenta os pés exatamente em y = 0 no espaço local
-      if (Number.isFinite(localBox.min.y)) {
-        bodyContainerGroup.position.y = -localBox.min.y;
+      // 2. Calcula coreBox apenas dos ossos principais do corpo (ignora asas, cauda, fumaça Solaris e Time Halo)
+      const coreBox = new THREE.Box3();
+      bodyContainerGroup.traverse((obj) => {
+        if (!obj.isMesh) return;
+        let p = obj;
+        let isAccessory = false;
+        while (p && p !== bodyContainerGroup) {
+          const nm = String(p.name || "").toLowerCase();
+          if (
+            nm.startsWith("tail") ||
+            nm.startsWith("part.") ||
+            nm.startsWith("seg.") ||
+            nm === "angel_ring" ||
+            nm === "solaris_smoke_fx" ||
+            nm === "time_halo_fx" ||
+            nm.startsWith("geometry.dmz.hair.")
+          ) {
+            isAccessory = true;
+            break;
+          }
+          p = p.parent;
+        }
+        if (!isAccessory) coreBox.expandByObject(obj);
+      });
+      const coreSize = !coreBox.isEmpty() ? coreBox.getSize(new THREE.Vector3()) : localSize;
+      const coreMinY = !coreBox.isEmpty() && Number.isFinite(coreBox.min.y) ? coreBox.min.y : localBox.min.y;
+
+      // Assenta os pés exatamente em y = 0 no espaço local
+      if (Number.isFinite(coreMinY)) {
+        bodyContainerGroup.position.y = -coreMinY;
       }
 
-      // 3. Ajusta a aura no espaço local usando apenas o tronco/membros principais (ignora asas e cauda para a aura abraçar o corpo!)
+      // 3. Ajusta a aura no espaço local abraçando o corpo principal
       if (auraGroup) {
-        const coreBox = new THREE.Box3();
-        bodyContainerGroup.traverse((obj) => {
-          if (!obj.isMesh) return;
-          let p = obj;
-          let isAccessory = false;
-          while (p && p !== bodyContainerGroup) {
-            const nm = String(p.name || "").toLowerCase();
-            if (
-              nm.startsWith("tail") ||
-              nm.startsWith("part.") ||
-              nm.startsWith("seg.") ||
-              nm === "angel_ring" ||
-              nm.startsWith("geometry.dmz.hair.")
-            ) {
-              isAccessory = true;
-              break;
-            }
-            p = p.parent;
-          }
-          if (!isAccessory) coreBox.expandByObject(obj);
-        });
-        const coreSize = !coreBox.isEmpty() ? coreBox.getSize(new THREE.Vector3()) : localSize;
         const coreW = Math.max(10, Math.min(localW, Math.max(coreSize.x, coreSize.z)));
         const coreH = Math.max(18, Math.min(localH, coreSize.y));
         const auraScaleY = Math.max(0.76, Math.min(3.2, coreH / 32.0));
@@ -1382,16 +1659,53 @@
       characterGroup.rotation.y = prevRotY;
       characterGroup.updateMatrixWorld(true);
 
-      // 5. Enquadra câmera automaticamente para qualquer porte (normais 1.0x até gigantes 3.8x+)
-      const worldH = Math.max(24, localH * Math.abs(prevScale.y || 1));
+      // 5. Referência visual de escala (silhueta 1.0x ao lado + badge de escala + câmera com crescimento perceptível)
+      const coreHWorld = Math.max(18, coreSize.y * Math.abs(prevScale.y || 1));
+      const relScaleY = coreHWorld / 32.0;
+      const worldH = Math.max(24, Math.max(coreHWorld, localH * Math.abs(prevScale.y || 1)));
       const worldW = Math.max(14, localW * Math.max(Math.abs(prevScale.x || 1), Math.abs(prevScale.z || 1)));
-      const targetY = worldH * 0.52;
+
+      const showScaleGhost = relScaleY >= 1.18 || relScaleY <= 0.82;
+      if (state.three.humanRefGhost) {
+        state.three.humanRefGhost.visible = showScaleGhost;
+        if (showScaleGhost) {
+          const ghostOffsetX = -(Math.max(16, coreSize.x * Math.abs(prevScale.x || 1)) * 0.65 + 11.5);
+          state.three.humanRefGhost.position.set(ghostOffsetX, 0, -5);
+        }
+      }
+      const scaleBadgeEl = el("threeScaleBadge");
+      if (scaleBadgeEl) {
+        const scaleTxt = `${relScaleY.toFixed(2)}×`;
+        let tierTag = "";
+        let badgeColor = "";
+        if (relScaleY >= 2.35) {
+          tierTag = " · COLOSSAL";
+          badgeColor = "#F43F5E";
+        } else if (relScaleY >= 1.65) {
+          tierTag = " · GIANT";
+          badgeColor = "#F59E0B";
+        } else if (relScaleY >= 1.2) {
+          tierTag = " · LARGE";
+          badgeColor = "#38BDF8";
+        } else if (relScaleY <= 0.82) {
+          tierTag = " · SMALL";
+          badgeColor = "#A78BFA";
+        }
+        scaleBadgeEl.textContent = `Scale ${scaleTxt}${tierTag}`;
+        scaleBadgeEl.style.color = badgeColor || "";
+        scaleBadgeEl.style.borderColor = badgeColor ? `${badgeColor}66` : "";
+      }
+
+      const targetY = worldH * 0.50;
       const vFovRad = THREE.MathUtils.degToRad(camera.fov || 40);
       const aspect = Math.max(0.5, camera.aspect || 1.25);
       const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
-      const fitH = (worldH * 1.32) / (2 * Math.tan(vFovRad / 2));
-      const fitW = (worldW * 1.85) / (2 * Math.tan(hFovRad / 2));
-      const dist = Math.max(46, Math.min(540, Math.max(fitH, fitW)));
+      const fitH = (worldH * 1.26) / (2 * Math.tan(vFovRad / 2));
+      const totalSpanW = showScaleGhost ? worldW + 26 : worldW;
+      const fitW = (totalSpanW * 1.65) / (2 * Math.tan(hFovRad / 2));
+      // Baseline de estúdio (72) deixa formas 1.0x com folga superior, fazendo 1.2x..1.55x crescerem VISIVELMENTE na tela
+      const baselineStudioDist = 72;
+      const dist = Math.max(baselineStudioDist, Math.min(540, Math.max(fitH, fitW)));
 
       state.three.fittedView = { dist, targetY };
       controls.maxDistance = Math.max(140, dist * 2.5);
@@ -1589,15 +1903,16 @@
     if (!bodyContainerGroup) return;
 
     const rawRace = state.activeForm?.raca || state.selectedRace || "saiyan";
-    const raceSlug = (rawRace === "universal" || rawRace === "all") ? "saiyan" : String(rawRace).toLowerCase();
     const formId = String(state.activeForm?.id || "").toLowerCase();
     const formGroup = String(state.activeForm?.arvore || state.selectedTree || "").toLowerCase();
+    const previewSpec = resolveEffectivePreviewSpec(rawRace, formGroup, formId);
+    const raceSlug = previewSpec.race || "saiyan";
 
     const visObj = state.activeForm?.visual || {};
-    const raceDefs = getMergedRaceDefaults(raceSlug);
+    const raceDefs = getMergedRaceDefaults(rawRace, formGroup, formId);
     const modelType = el("visModelType")?.value || visObj.tipo_modelo || "player";
     const inputCustomModel = String(el("visCustomModel")?.value ?? visObj.modelo_custom ?? "").trim();
-    let customModel = inputCustomModel || String(raceDefs.customModel || "").trim();
+    let customModel = inputCustomModel || String(previewSpec.defaultCustomModel || raceDefs.customModel || "").trim();
     if (modelType === "buff" && (!customModel || customModel.toLowerCase() === "slim")) customModel = "buffed";
     if (modelType === "slim" && (!customModel || customModel.toLowerCase() === "buffed" || customModel.toLowerCase() === "buff")) customModel = "slim";
     if (modelType === "player" && ["buffed", "buff", "slim"].includes(customModel.toLowerCase())) customModel = "";
@@ -2382,10 +2697,12 @@
     optAll.textContent = tr("All Races", "Todas as Raças");
     sel.appendChild(optAll);
 
-    // 100% dynamic from catalog.racas (bilingual display name)
-    const races = Object.values(state.catalog.racas || {}).sort((a, b) =>
-      String(getRaceDisplayName(a, a.id_raca)).localeCompare(String(getRaceDisplayName(b, b.id_raca)))
-    );
+    // 100% dynamic from catalog.racas (bilingual display name, respecting Studio-disabled addons)
+    const races = Object.values(state.catalog.racas || {})
+      .filter((r) => !isRaceHiddenByDisabledAddons(r.id_raca, r))
+      .sort((a, b) =>
+        String(getRaceDisplayName(a, a.id_raca)).localeCompare(String(getRaceDisplayName(b, b.id_raca)))
+      );
 
     races.forEach((r) => {
       const opt = document.createElement("option");
@@ -2500,6 +2817,7 @@ function renderTreeAccordion() {
 
     if (selectedRaceKey === "all" || selectedRaceKey !== "universal") {
       Object.entries(state.catalog.racas || {}).forEach(([rKey, rObj]) => {
+        if (isRaceHiddenByDisabledAddons(rKey, rObj)) return;
         if (selectedRaceKey !== "all" && selectedRaceKey !== rKey) return;
         Object.entries(rObj.arvores_de_transformacao || {}).forEach(([tKey, tObj]) => {
           groupsToRender.push({
@@ -2531,7 +2849,8 @@ function renderTreeAccordion() {
     }
 
     groupsToRender.forEach((grp) => {
-      const forms = grp.treeObj.formas || [];
+      const forms = (grp.treeObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+      if (forms.length === 0) return;
       const matchingForms = forms.filter((f) => {
         if (!filterText) return true;
         const hay = `${f.id} ${f.nome} ${grp.treeKey} ${grp.raceName}`.toLowerCase();
@@ -2635,7 +2954,7 @@ function renderTreeAccordion() {
       const stageList = document.createElement("div");
       stageList.className = "tree-stage-list";
 
-      const grpRaceDefs = getMergedRaceDefaults(grp.raceKey);
+      const grpRaceDefs = getMergedRaceDefaults(grp.raceKey, grp.treeKey);
       matchingForms.forEach((f, idx) => {
         const itemKey = `${grp.raceKey}::${grp.treeKey}::${f.id}`;
         const isSelected = state.selectedFormKey === itemKey;
@@ -2976,12 +3295,14 @@ function renderTreeAccordion() {
 
     // Tab 2: Visual & FX Studio
     const vis = form.visual || {};
-    const raceDefs = getMergedRaceDefaults(raceKey);
+    const previewSpec = resolveEffectivePreviewSpec(raceKey, treeKey, form.id);
+    const effectiveRace = previewSpec.race || raceKey;
+    const raceDefs = getMergedRaceDefaults(raceKey, treeKey, form.id);
     if (el("visAuraStyle")) {
       const rawStyle = String(vis.estilo_aura || "dmzultra").toLowerCase();
       el("visAuraStyle").value = rawStyle === "dragonminez" ? "dragonminez" : "dmzultra";
     }
-    el("visHairType").value = normalizeHairTypeSelectValue(vis.tipo_cabelo, form.id, raceKey);
+    el("visHairType").value = normalizeHairTypeSelectValue(vis.tipo_cabelo, form.id, effectiveRace);
     const rawModelVal = String(vis.tipo_modelo || "").trim();
     const lowModelVal = rawModelVal.toLowerCase();
     const rawCustomModel = String(vis.modelo_custom || "").trim();
@@ -3002,7 +3323,7 @@ function renderTreeAccordion() {
     if (el("visModModelSelect")) el("visModModelSelect").value = vis.mod_model_override || "";
     el("visModelScale").value = vis.escala ?? 1.0;
     el("visEmissiveToggle").checked = Boolean(vis.brilho_emissivo);
-    populateSkinVariantSelect(raceKey, vis.skin_variant || "");
+    populateSkinVariantSelect(raceKey, vis.skin_variant || "", treeKey, form.id);
 
     const auraHex = vis.cor_aura || raceDefs.auraColor || "#FFE600";
     el("visAuraHex").value = auraHex;
@@ -3057,6 +3378,21 @@ function renderTreeAccordion() {
     if (el("visOutlineThickness")) el("visOutlineThickness").value = ol.outlineThickness ?? 1.0;
     if (el("visOutlineFireIntensity")) el("visOutlineFireIntensity").value = ol.fireIntensity ?? 0.5;
     if (el("visOutlineColorMode")) el("visOutlineColorMode").value = ol.colorMode || "pulse";
+
+    // DMZ 2.2.1 Native Form Layers, Head Bones, Forced Hair & Animation
+    if (el("visTransfAnim")) el("visTransfAnim").value = vis.animacao_transformacao || "transf.generic";
+    if (el("visAuraType")) el("visAuraType").value = vis.tipo_aura || "kakarot";
+    if (el("visForcedHairCode")) el("visForcedHairCode").value = vis.hair_code_forcado || "";
+    if (el("visKeepBaseHeadBones")) el("visKeepBaseHeadBones").checked = Boolean(vis.keep_base_head_bones);
+    if (el("visExtraFormLayer")) el("visExtraFormLayer").value = vis.extra_form_layer || "";
+    const efCol = vis.extra_form_color || "";
+    if (el("visExtraFormColorHex")) el("visExtraFormColorHex").value = efCol;
+    if (el("visExtraFormColorPicker")) el("visExtraFormColorPicker").value = /^#[0-9A-Fa-f]{6}$/.test(efCol) ? efCol : "#FFFFFF";
+    if (el("visExtraAuraLayer")) el("visExtraAuraLayer").value = vis.extra_aura_layer ?? -1;
+    if (el("visExtraAuraType")) el("visExtraAuraType").value = vis.extra_aura_type || "";
+    const eaCol = vis.extra_aura_color || "";
+    if (el("visExtraAuraColorHex")) el("visExtraAuraColorHex").value = eaCol;
+    if (el("visExtraAuraColorPicker")) el("visExtraAuraColorPicker").value = /^#[0-9A-Fa-f]{6}$/.test(eaCol) ? eaCol : "#FFFFFF";
 
     // Tab 3: Passivas & Efeitos (mobEffects + Passiva Racial + Custos de Itens)
     if (el("mst_share_with")) {
@@ -3317,6 +3653,8 @@ function renderTreeAccordion() {
       ["visCloakColorPicker", "visCloakHex"],
       ["visOutlinePrimaryPicker", "visOutlinePrimaryHex"],
       ["visOutlineSecondaryPicker", "visOutlineSecondaryHex"],
+      ["visExtraFormColorPicker", "visExtraFormColorHex"],
+      ["visExtraAuraColorPicker", "visExtraAuraColorHex"],
     ];
 
     colorPairs.forEach(([pickerId, hexId]) => {
@@ -3384,6 +3722,8 @@ function renderTreeAccordion() {
       "visSkinVariantSelect", "visModModelSelect", "visModelScale",
       "visEmissiveToggle", "visLightningToggle", "visLightningDensity", "visCloakToggle", "visCloakOpacity",
       "visOutlineEnabled", "visOutlineThickness", "visOutlineFireIntensity", "visOutlineColorMode",
+      "visTransfAnim", "visAuraType", "visForcedHairCode", "visKeepBaseHeadBones",
+      "visExtraFormLayer", "visExtraAuraLayer", "visExtraAuraType",
     ].forEach((id) => {
       const elem = el(id);
       if (!elem) return;
@@ -3580,15 +3920,26 @@ function renderTreeAccordion() {
     el("visCloakToggle")?.addEventListener("change", handleCloakChange);
     el("fxCloakEnabled")?.addEventListener("change", handleCloakChange);
 
-    // Staging Dock Toggle
-    const toggleStaging = () => {
-      state.stagingOpen = !state.stagingOpen;
-      el("stagingDockDrawer").style.display = state.stagingOpen ? "flex" : "none";
-      if (el("stagingToggleIcon")) {
-        el("stagingToggleIcon").textContent = state.stagingOpen ? "^" : "v";
+    // Staging Dock Toggle & Positioning
+    el("btnToggleStagingDock")?.addEventListener("click", () => {
+      setStagingDockOpen(!state.stagingOpen);
+    });
+    el("btnCloseStagingDock")?.addEventListener("click", () => {
+      setStagingDockOpen(false);
+    });
+    window.addEventListener("resize", () => {
+      if (state.stagingOpen) positionStagingDrawer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.stagingOpen) {
+        const anyModalOpen = Array.from(document.querySelectorAll(".modal-backdrop")).some(
+          (m) => m.style.display && m.style.display !== "none"
+        );
+        if (!anyModalOpen) {
+          setStagingDockOpen(false);
+        }
       }
-    };
-    el("btnToggleStagingDock")?.addEventListener("click", toggleStaging);
+    });
 
     // Stage Cloning / Auto-Scaling / Deletion
     el("btnDuplicateStage")?.addEventListener("click", handleCloneStage);
@@ -3748,6 +4099,15 @@ function renderTreeAccordion() {
             colorMode: el("visOutlineColorMode")?.value || "pulse",
           }
         : prevVis.outline_shader,
+      animacao_transformacao: el("visTransfAnim") ? String(el("visTransfAnim").value || "").trim() || "transf.generic" : (prevVis.animacao_transformacao || "transf.generic"),
+      tipo_aura: el("visAuraType") ? String(el("visAuraType").value || "").trim() || "kakarot" : (prevVis.tipo_aura || "kakarot"),
+      hair_code_forcado: el("visForcedHairCode") ? String(el("visForcedHairCode").value || "").trim() : (prevVis.hair_code_forcado || ""),
+      keep_base_head_bones: el("visKeepBaseHeadBones") ? Boolean(el("visKeepBaseHeadBones").checked) : Boolean(prevVis.keep_base_head_bones),
+      extra_form_layer: el("visExtraFormLayer") ? String(el("visExtraFormLayer").value || "").trim() : (prevVis.extra_form_layer || ""),
+      extra_form_color: el("visExtraFormColorHex") ? String(el("visExtraFormColorHex").value || "").trim() : (prevVis.extra_form_color || ""),
+      extra_aura_layer: el("visExtraAuraLayer") ? parseInt(el("visExtraAuraLayer").value || "-1", 10) : (prevVis.extra_aura_layer ?? -1),
+      extra_aura_type: el("visExtraAuraType") ? String(el("visExtraAuraType").value || "").trim() : (prevVis.extra_aura_type || ""),
+      extra_aura_color: el("visExtraAuraColorHex") ? String(el("visExtraAuraColorHex").value || "").trim() : (prevVis.extra_aura_color || ""),
     };
 
     const prevReqs = state.activeForm.requisitos || {};
@@ -3899,26 +4259,502 @@ function renderTreeAccordion() {
 
   // ==================== STAGING DOCK & IMPORT/EXPORT ====================
 
+  function positionStagingDrawer() {
+    const drawer = el("stagingDockDrawer");
+    const dockBar = el("stagingDockBar");
+    if (!drawer || !dockBar) return;
+    const rect = dockBar.getBoundingClientRect();
+    const topPx = Math.max(76, Math.round(rect.bottom + 6));
+    drawer.style.top = `${topPx}px`;
+
+    const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+    const measuredW = drawer.offsetWidth || Math.min(state.stagingExpanded ? 1320 : 1040, vw * 0.94);
+    const barCenterX = rect.left + rect.width / 2;
+    const halfW = measuredW / 2;
+    const margin = 12;
+    const clampedCenter = Math.max(halfW + margin, Math.min(vw - halfW - margin, barCenterX));
+    drawer.style.left = `${Math.round(clampedCenter)}px`;
+  }
+
+  function setStagingDockOpen(open) {
+    state.stagingOpen = Boolean(open);
+    const drawer = el("stagingDockDrawer");
+    if (drawer) {
+      drawer.style.display = state.stagingOpen ? "flex" : "none";
+      drawer.classList.toggle("expanded", Boolean(state.stagingExpanded));
+    }
+    if (el("stagingToggleIcon")) {
+      el("stagingToggleIcon").textContent = state.stagingOpen ? "^" : "v";
+    }
+    if (state.stagingOpen) {
+      renderStagingDock();
+      positionStagingDrawer();
+      requestAnimationFrame(() => positionStagingDrawer());
+    }
+  }
+
+  function _stagingItemKey(item, fallbackIdx = 0) {
+    return String(item?.staging_id || item?.id || `stg_${fallbackIdx}`);
+  }
+
+  function _normalizeStagingTreeFile(rawTree) {
+    const clean = String(rawTree || "").trim();
+    if (!clean) return "customforms.json";
+    return clean.toLowerCase().endsWith(".json") ? clean : `${clean}.json`;
+  }
+
+  function _getStagingRowConfig(item, fallbackIdx = 0) {
+    const sid = _stagingItemKey(item, fallbackIdx);
+    const ov = state.stagingOverrides?.[sid] || {};
+    const hintRace = String(item?.origin_hint?.race || "").trim();
+    const hintTree = String(item?.origin_hint?.tree || "").trim();
+    const fallbackRace = hintRace || (state.selectedRace !== "all" ? state.selectedRace : "saiyan") || "saiyan";
+    const racas = state.catalog?.racas || {};
+    const raceExists = fallbackRace === "universal" || Boolean(racas[fallbackRace]);
+
+    let race = ov.race;
+    let newRace = ov.newRace ?? "";
+    if (!race) {
+      if (raceExists || !hintRace) {
+        race = fallbackRace;
+      } else {
+        race = "__new__";
+        newRace = hintRace;
+      }
+    }
+    const tree = _normalizeStagingTreeFile(ov.tree !== undefined ? ov.tree : (hintTree || "customforms.json"));
+    const conflict = ov.conflict || "rename";
+    return { sid, race, newRace, tree, conflict };
+  }
+
+  function _saveStagingRowOverride(sid, patch) {
+    if (!state.stagingOverrides) state.stagingOverrides = {};
+    state.stagingOverrides[sid] = { ...(state.stagingOverrides[sid] || {}), ...patch };
+  }
+
+  function _computeStagingItemStatus(item, cfg) {
+    const diffSt = String(item?.origin_hint?.diff_status || "").toLowerCase();
+    if (diffSt === "new" || diffSt === "modified" || diffSt === "identical") {
+      return diffSt;
+    }
+    const fid = String(item?.id || "");
+    if (!fid || !state.catalog) return "new";
+    const effRace = cfg.race === "__new__" ? cfg.newRace.trim() : cfg.race;
+    const stem = String(cfg.tree || "customforms.json").replace(/\.json$/i, "");
+    let formsList = null;
+    if (effRace === "universal") {
+      formsList = state.catalog.formas_universais_e_stack?.[stem]?.formas;
+    } else if (effRace && state.catalog.racas?.[effRace]) {
+      formsList = state.catalog.racas[effRace].arvores_de_transformacao?.[stem]?.formas;
+    }
+    if (Array.isArray(formsList) && formsList.some((f) => f && f.id === fid)) {
+      return "exists";
+    }
+    return "new";
+  }
+
+  function _formatCompactTp(tp) {
+    const n = Number(tp || 0);
+    if (!Number.isFinite(n) || n <= 0) return "";
+    if (n >= 1000000) return `${(n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1)}M TP`;
+    if (n >= 1000) return `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k TP`;
+    return `${Math.round(n)} TP`;
+  }
+
+  function _updateSharedStagingTreeDatalist(chosenRace) {
+    const dl = el("stagingSharedTreeDatalist");
+    if (!dl || !state.catalog) return;
+    const trees = chosenRace === "universal"
+      ? (state.catalog.formas_universais_e_stack || {})
+      : (state.catalog.racas?.[chosenRace]?.arvores_de_transformacao || {});
+    const keys = new Set(["customforms.json"]);
+    Object.entries(trees).forEach(([tKey, tObj]) => {
+      keys.add(tObj.arquivo || `${tKey}.json`);
+    });
+    dl.innerHTML = Array.from(keys)
+      .sort()
+      .map((fname) => `<option value="${escapeHtml(fname)}"></option>`)
+      .join("");
+  }
+
+  function _getStagingRaceLabel(rKey) {
+    if (!rKey || rKey === "__unknown__") return tr("Unassigned", "Sem Raça");
+    if (rKey === "universal") return tr("Universal & Stack", "Universal & Stack");
+    const rObj = state.catalog?.racas?.[rKey];
+    if (rObj) return getRaceDisplayName(rObj, rKey);
+    return rKey;
+  }
+
+  function _computeFilteredStagingEntries() {
+    const items = state.stagingDock || [];
+    const q = String(state.stagingSearch || "").trim().toLowerCase();
+    const raceFilter = state.stagingRaceFilter || "all";
+    const statusFilter = state.stagingStatusFilter || "all";
+
+    const raceCounts = {};
+    const statusCounts = { all: items.length, new: 0, modified: 0, exists: 0, identical: 0 };
+    const enriched = items.map((item, idx) => {
+      const cfg = _getStagingRowConfig(item, idx);
+      const status = _computeStagingItemStatus(item, cfg);
+      const effRace = cfg.race === "__new__"
+        ? (cfg.newRace.trim() || String(item?.origin_hint?.race || "__new__"))
+        : cfg.race;
+      raceCounts[effRace] = (raceCounts[effRace] || 0) + 1;
+      if (statusCounts[status] !== undefined) statusCounts[status] += 1;
+      return { item, idx, cfg, status, effRace };
+    });
+
+    const filtered = enriched.filter(({ item, cfg, status, effRace }) => {
+      if (raceFilter !== "all" && effRace !== raceFilter) return false;
+      if (statusFilter !== "all" && status !== statusFilter) return false;
+      if (q) {
+        const mults = item.multiplicadores_detalhados || {};
+        const multStr = `${(mults.forca_str || item.multiplicador || 1.0).toFixed(1)}x`;
+        const hay = [
+          item.nome || "",
+          item.id || "",
+          effRace,
+          _getStagingRaceLabel(effRace),
+          item.origin_hint?.race || "",
+          item.origin_hint?.tree || "",
+          cfg.tree || "",
+          multStr,
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    return { items, enriched, filtered, raceCounts, statusCounts };
+  }
+
+  function _buildStagingRaceOptionsHtml() {
+    const parts = [];
+    if (state.catalog?.racas) {
+      Object.entries(state.catalog.racas).forEach(([rKey, rObj]) => {
+        parts.push(`<option value="${escapeHtml(rKey)}">${escapeHtml(getRaceDisplayName(rObj, rKey))}</option>`);
+      });
+    }
+    parts.push(`<option value="universal">${escapeHtml(tr("Universal & Stack", "Universal & Stack"))}</option>`);
+    parts.push(`<option value="__new__">${escapeHtml(tr("+ New Race Tab...", "+ Nova Aba de Raça..."))}</option>`);
+    return parts.join("");
+  }
+
+  function _renderStagingStatusBadge(status) {
+    if (status === "new") {
+      return `<span class="badge" style="background:rgba(16,185,129,0.2); color:#34D399; font-size:9px;">NEW</span>`;
+    }
+    if (status === "modified") {
+      return `<span class="badge" style="background:rgba(245,158,11,0.22); color:#FBBF24; font-size:9px;">DIFF</span>`;
+    }
+    if (status === "exists") {
+      return `<span class="badge" style="background:rgba(244,63,94,0.2); color:#FB7185; font-size:9px;">EXISTS</span>`;
+    }
+    if (status === "identical") {
+      return `<span class="badge" style="background:rgba(148,163,184,0.16); color:#94A3B8; font-size:9px;">SAME</span>`;
+    }
+    return "";
+  }
+
+  async function _allocateStagingSubsetWithOverrides(entries, labelText) {
+    if (!entries || entries.length === 0) return;
+    const stagingIds = [];
+    const itemOverrides = {};
+    for (const entry of entries) {
+      const cfg = _getStagingRowConfig(entry.item, entry.idx);
+      const effRace = cfg.race === "__new__" ? cfg.newRace.trim() : cfg.race;
+      if (cfg.race === "__new__" && !effRace) {
+        showToast(tr("Type a new Race ID / Name before allocating!", "Digite o ID / Nome da nova Raça antes de alocar!"), true);
+        return;
+      }
+      stagingIds.push(cfg.sid);
+      itemOverrides[cfg.sid] = {
+        race: effRace || "saiyan",
+        new_race_name: cfg.race === "__new__" ? effRace : "",
+        tree_filename: _normalizeStagingTreeFile(cfg.tree),
+        conflict_strategy: cfg.conflict || "rename",
+      };
+    }
+
+    try {
+      const res = await withLoadingOverlay(
+        tr("Allocating Forms...", "Alocando Formas..."),
+        tr(`Applying ${stagingIds.length} form(s) from ${labelText}...`, `Aplicando ${stagingIds.length} forma(s) de ${labelText}...`),
+        () => apiPost("/api/staging/allocate-all", {
+          target_mode: "preserve_origin",
+          create_missing_races: true,
+          staging_ids: stagingIds,
+          item_overrides: itemOverrides,
+        })
+      );
+      stagingIds.forEach((sid) => {
+        if (state.stagingOverrides) delete state.stagingOverrides[sid];
+      });
+      applyServerState(res);
+      const s = res.allocate_all_summary || {};
+      showToast(
+        tr(
+          `Group allocated (${labelText}): ${s.allocated || 0} new, ${s.merged || 0} merged, ${s.overwritten || 0} overwritten, ${s.renamed || 0} renamed, ${s.skipped || 0} skipped.`,
+          `Grupo alocado (${labelText}): ${s.allocated || 0} novas, ${s.merged || 0} mescladas, ${s.overwritten || 0} substituídas, ${s.renamed || 0} renomeadas, ${s.skipped || 0} ignoradas.`
+        )
+      );
+    } catch (err) {
+      showToast(tr(`Allocate group error: ${err.message}`, `Erro ao alocar grupo: ${err.message}`), true);
+    }
+  }
+
+  async function _removeStagingSubset(stagingIds, titleText, msgText) {
+    if (!stagingIds || stagingIds.length === 0) return;
+    const ok = await showConfirmDialog({
+      title: titleText,
+      message: msgText,
+      confirmText: tr("Remove", "Remover"),
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      const res = await apiPost("/api/staging/remove", { staging_ids: stagingIds });
+      stagingIds.forEach((sid) => {
+        if (state.stagingOverrides) delete state.stagingOverrides[sid];
+      });
+      state.stagingDock = res.staging_dock || [];
+      renderStagingDock();
+      showToast(
+        tr(
+          `Removed ${stagingIds.length} form(s) from Staging Dock.`,
+          `${stagingIds.length} forma(s) removida(s) da Gaveta.`
+        )
+      );
+    } catch (err) {
+      showToast(tr(`Remove error: ${err.message}`, `Erro ao remover: ${err.message}`), true);
+    }
+  }
+
+  function _createStagingItemCard(entry, raceOptionsHtml, visualPosIndex) {
+    const { item, idx, cfg, status } = entry;
+    const card = document.createElement("div");
+    card.className = "staging-item-card staging-card";
+    if (visualPosIndex >= 12) {
+      card.classList.add("staging-deferred");
+    }
+    card.draggable = true;
+    card.dataset.stagingId = cfg.sid;
+
+    const vis = item.visual || {};
+    const auraColor = vis.cor_aura || "#FFE600";
+    const hairColor = vis.cor_cabelo || "#FFE600";
+    const mults = item.multiplicadores_detalhados || {};
+    const multVal = (mults.forca_str || item.multiplicador || 1.0).toFixed(1);
+    const tpStr = _formatCompactTp(item.custo_tp);
+    const hintRace = item.origin_hint?.race || "";
+    const hintTree = item.origin_hint?.tree || "";
+    const hint = (hintRace || hintTree) ? `[${hintRace || "?"}/${hintTree || "customforms"}]` : "";
+
+    card.addEventListener("dragstart", (e) => {
+      window._draggingStagingItem = true;
+      e.dataTransfer.setData("text/plain", JSON.stringify({
+        source: "staging",
+        stagingId: cfg.sid,
+        formId: item.id,
+        formName: item.nome || item.id,
+        originRace: hintRace,
+        originTree: hintTree,
+      }));
+      e.dataTransfer.effectAllowed = "copyMove";
+      const drawer = el("stagingDockDrawer");
+      if (drawer) setTimeout(() => drawer.classList.add("dragging-active"), 10);
+    });
+    card.addEventListener("dragend", () => {
+      window._draggingStagingItem = false;
+      const drawer = el("stagingDockDrawer");
+      if (drawer) drawer.classList.remove("dragging-active");
+      document.querySelectorAll(".staging-drop-hover").forEach((n) => n.classList.remove("staging-drop-hover"));
+    });
+
+    card.innerHTML = `
+      <div class="staging-item-header">
+        <span class="staging-drag-pill" title="${tr("Drag directly onto any race tree or transformation on the left!", "Arraste direto para qualquer árvore ou transformação à esquerda!")}">&#8942;&#8942;</span>
+        <div class="staging-color-chips">
+          <span class="color-chip" style="background:${escapeHtml(auraColor)};" title="Aura: ${escapeHtml(auraColor)}"></span>
+          <span class="color-chip" style="background:${escapeHtml(hairColor)};" title="${tr("Hair", "Cabelo")}: ${escapeHtml(hairColor)}"></span>
+        </div>
+        <span class="staging-item-name" title="${escapeHtml(item.nome || item.id)} (${escapeHtml(item.id)})">${escapeHtml(item.nome || item.id)}</span>
+        ${_renderStagingStatusBadge(status)}
+        <span class="badge badge-bp">${multVal}x BP</span>
+        ${tpStr ? `<span class="staging-tp-pill">${escapeHtml(tpStr)}</span>` : ""}
+        ${!state.stagingGrouped && hint ? `<span class="staging-item-origin" title="${escapeHtml(hint)}">${escapeHtml(hint)}</span>` : ""}
+      </div>
+      <div class="staging-item-controls">
+        <select class="select-xs staging-race-select" title="${tr("Target Race", "Raça Alvo")}">${raceOptionsHtml}</select>
+        <input type="text" class="staging-newrace-input" style="display:${cfg.race === "__new__" ? "inline-block" : "none"};" value="${escapeHtml(cfg.newRace)}" placeholder="${tr("new_race_id", "id_nova_raca")}" title="${tr("New Race ID / Name", "ID / Nome da Nova Raça")}" />
+        <input type="text" class="staging-tree-input" list="stagingSharedTreeDatalist" value="${escapeHtml(cfg.tree)}" placeholder="customforms.json" title="${tr("Target .json (blank = customforms.json)", ".json alvo (vazio = customforms.json)")}" />
+        <select class="select-xs staging-conflict-select" title="${tr("On ID Conflict", "Em caso de conflito de ID")}">
+          <option value="merge">${tr("Merge", "Mesclar")}</option>
+          <option value="overwrite">${tr("Overwrite", "Substituir")}</option>
+          <option value="rename">${tr("Rename", "Renomear")}</option>
+          <option value="skip">${tr("Skip", "Ignorar")}</option>
+        </select>
+        <button type="button" class="btn btn-xs btn-cyan" data-action="allocate">${tr("Allocate", "Alocar")}</button>
+        <button type="button" class="btn btn-xs btn-danger" data-action="remove" title="${tr("Remove from dock", "Remover da gaveta")}">&times;</button>
+      </div>
+    `;
+
+    const raceSel = card.querySelector(".staging-race-select");
+    const newRaceInp = card.querySelector(".staging-newrace-input");
+    const treeInp = card.querySelector(".staging-tree-input");
+    const conflictSel = card.querySelector(".staging-conflict-select");
+
+    if (raceSel) {
+      raceSel.value = cfg.race;
+      if (raceSel.value !== cfg.race) {
+        raceSel.value = "__new__";
+        if (newRaceInp) {
+          newRaceInp.style.display = "inline-block";
+          if (!newRaceInp.value) newRaceInp.value = cfg.newRace || cfg.race;
+        }
+      }
+      raceSel.addEventListener("change", () => {
+        const chosen = raceSel.value;
+        if (newRaceInp) {
+          newRaceInp.style.display = chosen === "__new__" ? "inline-block" : "none";
+        }
+        _saveStagingRowOverride(cfg.sid, { race: chosen });
+        _updateSharedStagingTreeDatalist(chosen);
+      });
+    }
+    if (newRaceInp) {
+      newRaceInp.addEventListener("input", () => {
+        _saveStagingRowOverride(cfg.sid, { newRace: newRaceInp.value });
+      });
+    }
+    if (treeInp) {
+      treeInp.addEventListener("focus", () => {
+        _updateSharedStagingTreeDatalist(raceSel?.value || cfg.race);
+      });
+      treeInp.addEventListener("change", () => {
+        _saveStagingRowOverride(cfg.sid, { tree: _normalizeStagingTreeFile(treeInp.value) });
+      });
+      treeInp.addEventListener("input", () => {
+        _saveStagingRowOverride(cfg.sid, { tree: treeInp.value });
+      });
+    }
+    if (conflictSel) {
+      conflictSel.value = cfg.conflict;
+      conflictSel.addEventListener("change", () => {
+        _saveStagingRowOverride(cfg.sid, { conflict: conflictSel.value });
+      });
+    }
+
+    card.querySelector('[data-action="allocate"]')?.addEventListener("click", async () => {
+      let rKey = raceSel?.value || "saiyan";
+      let newRaceName = "";
+      if (rKey === "__new__") {
+        const customRaw = String(newRaceInp?.value || "").trim();
+        if (!customRaw) {
+          showToast(tr("Type a new Race ID / Name first!", "Digite o ID / Nome da nova Raça primeiro!"), true);
+          newRaceInp?.focus();
+          return;
+        }
+        rKey = customRaw;
+        newRaceName = customRaw;
+      }
+      const rawTree = String(treeInp?.value || "").trim();
+      const treeFile = _normalizeStagingTreeFile(rawTree);
+      try {
+        const res = await apiPost("/api/staging/allocate", {
+          item_index: idx,
+          staging_id: cfg.sid,
+          id: item.id,
+          race: rKey,
+          tree: treeFile.replace(/\.json$/i, ""),
+          tree_filename: treeFile,
+          new_race_name: newRaceName,
+          conflict_strategy: conflictSel?.value || "rename",
+        });
+        if (state.stagingOverrides) delete state.stagingOverrides[cfg.sid];
+        applyServerState(res);
+        showToast(
+          tr(
+            `Form '${item.nome || item.id}' allocated into ${rKey} / ${treeFile}!`,
+            `Forma '${item.nome || item.id}' alocada em ${rKey} / ${treeFile}!`
+          )
+        );
+      } catch (err) {
+        showToast(tr(`Allocate error: ${err.message}`, `Erro ao alocar: ${err.message}`), true);
+      }
+    });
+
+    card.querySelector('[data-action="remove"]')?.addEventListener("click", async () => {
+      try {
+        const res = await apiPost("/api/staging/remove", {
+          item_index: idx,
+          staging_id: cfg.sid,
+          id: item.id,
+        });
+        if (state.stagingOverrides) delete state.stagingOverrides[cfg.sid];
+        state.stagingDock = res.staging_dock || [];
+        renderStagingDock();
+        showToast(tr("Item removed from Staging Dock.", "Item removido da Gaveta!"));
+      } catch (err) {
+        showToast(tr(`Error: ${err.message}`, `Erro: ${err.message}`), true);
+      }
+    });
+
+    return card;
+  }
+
   function renderStagingDock() {
     const list = el("stagingDockList");
     const countBadge = el("stagingBadgeCount");
+    const visibleBadge = el("stagingVisibleBadge");
     const dockBar = el("stagingDockBar");
+    const toolbar = el("stagingDockToolbar");
+    const footer = el("stagingDockFooter");
+    const footerSummary = el("stagingFooterSummary");
     const btnAllocAll = el("btnAllocateAllStaging");
+    const btnAllocFiltered = el("btnAllocateFilteredStaging");
+    const btnClearFiltered = el("btnClearFilteredStaging");
     const btnClear = el("btnClearStagingDock");
+    const raceFilterSel = el("stagingRaceFilter");
+    const groupToggleBtn = el("btnStagingGroupToggle");
+    const toggleGroupsBtn = el("btnStagingToggleGroups");
+    const expandBtn = el("btnExpandStagingDock");
     if (!list || !countBadge) return;
 
-    const items = state.stagingDock || [];
+    const { items, filtered, raceCounts, statusCounts } = _computeFilteredStagingEntries();
     countBadge.textContent = items.length;
     if (btnAllocAll) btnAllocAll.disabled = items.length === 0;
     if (btnClear) btnClear.disabled = items.length === 0;
+    if (expandBtn) {
+      expandBtn.textContent = state.stagingExpanded
+        ? tr("Compact", "Compactar")
+        : tr("Expand", "Expandir");
+    }
+    if (groupToggleBtn) {
+      groupToggleBtn.classList.toggle("active", Boolean(state.stagingGrouped));
+    }
+    if (toggleGroupsBtn) {
+      toggleGroupsBtn.style.display = state.stagingGrouped && items.length > 0 ? "inline-flex" : "none";
+    }
+
     list.innerHTML = "";
 
     if (items.length === 0) {
+      state.stagingSearch = "";
+      state.stagingRaceFilter = "all";
+      state.stagingStatusFilter = "all";
+      if (el("stagingSearchInput")) el("stagingSearchInput").value = "";
+      if (el("btnClearStagingSearch")) el("btnClearStagingSearch").style.display = "none";
       if (dockBar) {
         dockBar.classList.add("empty");
         dockBar.classList.remove("has-items");
       }
-      list.innerHTML = `<div style="text-align:center; padding:4px 8px; color:var(--text-muted); font-size:11px;">${tr("Staging Dock is empty (0 forms).", "A Gaveta de Importados está vazia (0 formas).")}</div>`;
+      if (toolbar) toolbar.style.display = "none";
+      if (footer) footer.style.display = "none";
+      if (visibleBadge) visibleBadge.textContent = "0";
+      if (btnAllocFiltered) btnAllocFiltered.style.display = "none";
+      if (btnClearFiltered) btnClearFiltered.style.display = "none";
+      list.innerHTML = `<div class="staging-empty-state">${tr("Staging Dock is empty (0 forms). Use Import above to load forms or packs.", "A Gaveta de Importados está vazia (0 formas). Use Importar acima para carregar formas ou pacotes.")}</div>`;
       return;
     }
 
@@ -3926,201 +4762,287 @@ function renderTreeAccordion() {
       dockBar.classList.remove("empty");
       dockBar.classList.add("has-items");
     }
+    if (toolbar) toolbar.style.display = "flex";
+    if (footer) footer.style.display = "flex";
 
-    items.forEach((item, idx) => {
-      const card = document.createElement("div");
-      card.className = "staging-item-card staging-card";
-      card.draggable = true;
+    // Keep race filter dropdown in sync with live staged races + counts
+    if (raceFilterSel) {
+      const curVal = state.stagingRaceFilter || "all";
+      const raceKeys = Object.keys(raceCounts).sort((a, b) =>
+        _getStagingRaceLabel(a).localeCompare(_getStagingRaceLabel(b))
+      );
+      if (curVal !== "all" && !raceCounts[curVal]) {
+        state.stagingRaceFilter = "all";
+      }
+      const opts = [
+        `<option value="all">${escapeHtml(tr(`All Races (${items.length})`, `Todas as Raças (${items.length})`))}</option>`,
+        ...raceKeys.map((rk) => `<option value="${escapeHtml(rk)}">${escapeHtml(_getStagingRaceLabel(rk))} (${raceCounts[rk]})</option>`),
+      ];
+      raceFilterSel.innerHTML = opts.join("");
+      raceFilterSel.value = state.stagingRaceFilter || "all";
+    }
 
-      const vis = item.visual || {};
-      const auraColor = vis.cor_aura || "#FFE600";
-      const hairColor = vis.cor_cabelo || "#FFE600";
-      const mults = item.multiplicadores_detalhados || {};
-      const multVal = (mults.forca_str || item.multiplicador || 1.0).toFixed(1);
-      const hintRace = item.origin_hint?.race || "";
-      const hintTree = item.origin_hint?.tree || "";
-      const diffSt = item.origin_hint?.diff_status || "";
-      const diffPill = diffSt === "new"
-        ? `<span class="badge" style="background:rgba(16,185,129,0.2); color:#34D399; font-size:9px;">NEW</span>`
-        : diffSt === "modified"
-        ? `<span class="badge" style="background:rgba(245,158,11,0.2); color:#FBBF24; font-size:9px;">DIFF</span>`
-        : diffSt === "identical"
-        ? `<span class="badge" style="background:rgba(148,163,184,0.16); color:#94A3B8; font-size:9px;">SAME</span>`
-        : "";
-      const hint = (hintRace || hintTree) ? `[${hintRace || "?"}/${hintTree || "customforms"}]` : "";
-      const dlId = `stgTreesDl_${idx}`;
-
-      card.addEventListener("dragstart", (e) => {
-        window._draggingStagingItem = true;
-        e.dataTransfer.setData("text/plain", JSON.stringify({
-          source: "staging",
-          stagingId: item.staging_id || item.id,
-          formId: item.id,
-          formName: item.nome || item.id,
-          originRace: hintRace,
-          originTree: hintTree,
-        }));
-        e.dataTransfer.effectAllowed = "copyMove";
-        const drawer = el("stagingDockDrawer");
-        if (drawer) setTimeout(() => drawer.classList.add("dragging-active"), 10);
+    // Update status pills counts & hide empty non-"all" pills
+    const pillsWrap = el("stagingStatusPills");
+    if (pillsWrap) {
+      pillsWrap.querySelectorAll(".staging-pill").forEach((pill) => {
+        const st = pill.dataset.status || "all";
+        const cnt = statusCounts[st] || 0;
+        pill.classList.toggle("active", (state.stagingStatusFilter || "all") === st);
+        if (st !== "all" && cnt === 0 && state.stagingStatusFilter !== st) {
+          pill.style.display = "none";
+        } else {
+          pill.style.display = "inline-flex";
+          const baseLabel = st === "all"
+            ? tr("All", "Todas")
+            : st === "new" ? "NEW"
+            : st === "modified" ? "DIFF"
+            : st === "exists" ? "EXISTS"
+            : "SAME";
+          pill.textContent = `${baseLabel} (${cnt})`;
+        }
       });
-      card.addEventListener("dragend", () => {
-        window._draggingStagingItem = false;
-        const drawer = el("stagingDockDrawer");
-        if (drawer) drawer.classList.remove("dragging-active");
-        document.querySelectorAll(".staging-drop-hover").forEach((n) => n.classList.remove("staging-drop-hover"));
-      });
+    }
 
-      card.innerHTML = `
-        <div class="staging-item-header">
-          <span class="staging-drag-pill" title="${tr("Drag directly onto any race tree or transformation on the left!", "Arraste direto para qualquer árvore ou transformação à esquerda!")}">&#8942;&#8942;</span>
-          <div class="staging-color-chips">
-            <span class="color-chip" style="background:${escapeHtml(auraColor)};" title="Aura: ${escapeHtml(auraColor)}"></span>
-            <span class="color-chip" style="background:${escapeHtml(hairColor)};" title="${tr("Hair", "Cabelo")}: ${escapeHtml(hairColor)}"></span>
-          </div>
-          <span class="staging-item-name" title="${escapeHtml(item.id)}">${escapeHtml(item.nome || item.id)}</span>
-          ${diffPill}
-          <span class="badge badge-bp">${multVal}x BP</span>
-          <span class="text-xs text-muted">${escapeHtml(hint)}</span>
-        </div>
-        <div class="staging-item-controls">
-          <select class="select-xs staging-race-select" title="${tr("Target Race", "Raça Alvo")}"></select>
-          <input type="text" class="staging-newrace-input" style="display:none;" placeholder="${tr("new_race_id", "id_nova_raca")}" title="${tr("New Race ID / Name", "ID / Nome da Nova Raça")}" />
-          <input type="text" class="staging-tree-input" list="${dlId}" placeholder="customforms.json" title="${tr("Target .json (blank = customforms.json)", ".json alvo (vazio = customforms.json)")}" />
-          <datalist id="${dlId}"></datalist>
-          <select class="select-xs staging-conflict-select" title="${tr("On ID Conflict", "Em caso de conflito de ID")}">
-            <option value="merge">${tr("Merge", "Mesclar")}</option>
-            <option value="overwrite">${tr("Overwrite", "Substituir")}</option>
-            <option value="rename" selected>${tr("Rename", "Renomear")}</option>
-            <option value="skip">${tr("Skip", "Ignorar")}</option>
-          </select>
-          <button type="button" class="btn btn-xs btn-cyan" data-action="allocate">${tr("Allocate", "Alocar")}</button>
-          <button type="button" class="btn btn-xs btn-danger" data-action="remove" title="${tr("Remove from dock", "Remover da gaveta")}">x</button>
+    const isFiltered = filtered.length < items.length;
+    if (visibleBadge) {
+      visibleBadge.textContent = isFiltered
+        ? tr(`${filtered.length} / ${items.length} shown`, `${filtered.length} / ${items.length} exibidas`)
+        : `${items.length}`;
+    }
+    if (btnAllocFiltered) {
+      if (isFiltered && filtered.length > 0) {
+        btnAllocFiltered.style.display = "inline-flex";
+        btnAllocFiltered.textContent = tr(`Allocate Filtered (${filtered.length})`, `Alocar Filtradas (${filtered.length})`);
+      } else {
+        btnAllocFiltered.style.display = "none";
+      }
+    }
+    if (btnClearFiltered) {
+      if (isFiltered && filtered.length > 0) {
+        btnClearFiltered.style.display = "inline-flex";
+        btnClearFiltered.textContent = tr(`Clear Filtered (${filtered.length})`, `Remover Filtradas (${filtered.length})`);
+      } else {
+        btnClearFiltered.style.display = "none";
+      }
+    }
+
+    if (footerSummary) {
+      const chips = [];
+      if (statusCounts.new > 0) chips.push(`<span class="badge" style="background:rgba(16,185,129,0.18); color:#34D399; font-size:9.5px;">NEW: ${statusCounts.new}</span>`);
+      if (statusCounts.modified > 0) chips.push(`<span class="badge" style="background:rgba(245,158,11,0.18); color:#FBBF24; font-size:9.5px;">DIFF: ${statusCounts.modified}</span>`);
+      if (statusCounts.exists > 0) chips.push(`<span class="badge" style="background:rgba(244,63,94,0.18); color:#FB7185; font-size:9.5px;">EXISTS: ${statusCounts.exists}</span>`);
+      if (statusCounts.identical > 0) chips.push(`<span class="badge" style="background:rgba(148,163,184,0.16); color:#94A3B8; font-size:9.5px;">SAME: ${statusCounts.identical}</span>`);
+      footerSummary.innerHTML = chips.join("");
+    }
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="staging-empty-state">
+          <span>${tr("No staged forms match the current filter.", "Nenhuma forma na Gaveta corresponde ao filtro atual.")}</span>
+          <button type="button" id="btnResetStagingFilters" class="btn btn-xs btn-cyan">${tr("Reset Filters", "Limpar Filtros")}</button>
         </div>
       `;
+      el("btnResetStagingFilters")?.addEventListener("click", () => {
+        state.stagingSearch = "";
+        state.stagingRaceFilter = "all";
+        state.stagingStatusFilter = "all";
+        if (el("stagingSearchInput")) el("stagingSearchInput").value = "";
+        if (el("btnClearStagingSearch")) el("btnClearStagingSearch").style.display = "none";
+        renderStagingDock();
+      });
+      return;
+    }
 
-      const raceSel = card.querySelector(".staging-race-select");
-      const newRaceInp = card.querySelector(".staging-newrace-input");
-      const treeInp = card.querySelector(".staging-tree-input");
-      const conflictSel = card.querySelector(".staging-conflict-select");
-      const treeDl = card.querySelector(`#${dlId}`);
-      const defaultRace = hintRace || (state.selectedRace !== "all" ? state.selectedRace : "saiyan") || "saiyan";
-      const defaultTree = hintTree || "customforms.json";
+    const raceOptionsHtml = _buildStagingRaceOptionsHtml();
+    const frag = document.createDocumentFragment();
+    let visualIdx = 0;
 
-      if (raceSel && treeInp && state.catalog) {
-        let hasDefaultRace = false;
-        Object.entries(state.catalog.racas || {}).forEach(([rKey, rObj]) => {
-          const opt = document.createElement("option");
-          opt.value = rKey;
-          opt.textContent = getRaceDisplayName(rObj, rKey);
-          if (rKey === defaultRace) {
-            opt.selected = true;
-            hasDefaultRace = true;
+    if (state.stagingGrouped) {
+      const groupsMap = new Map();
+      filtered.forEach((entry) => {
+        const gKey = `${entry.effRace}::${entry.cfg.tree}`;
+        if (!groupsMap.has(gKey)) {
+          groupsMap.set(gKey, {
+            key: gKey,
+            race: entry.effRace,
+            tree: entry.cfg.tree,
+            entries: [],
+          });
+        }
+        groupsMap.get(gKey).entries.push(entry);
+      });
+
+      groupsMap.forEach((grp) => {
+        const isCollapsed = state.stagingCollapsedGroups?.has(grp.key);
+        const block = document.createElement("div");
+        block.className = "staging-group-block";
+
+        const raceLabel = _getStagingRaceLabel(grp.race);
+        const grpLabel = `${raceLabel} / ${grp.tree}`;
+
+        const header = document.createElement("div");
+        header.className = "staging-group-header";
+        header.innerHTML = `
+          <button type="button" class="staging-group-toggle-btn" title="${escapeHtml(grpLabel)}">
+            <span class="staging-group-chevron">${isCollapsed ? "&#9656;" : "&#9662;"}</span>
+            <span>${escapeHtml(raceLabel)}</span>
+            <span style="color:#475569;">&middot;</span>
+            <span class="staging-group-file">${escapeHtml(grp.tree)}</span>
+            <span class="badge badge-cyan" style="font-size:9.5px;">${grp.entries.length}</span>
+          </button>
+          <div class="staging-group-actions">
+            <button type="button" class="btn btn-xs btn-emerald" data-group-action="allocate" title="${tr("Allocate all forms in this group immediately", "Alocar todas as formas deste grupo agora")}">${tr("Allocate Group", "Alocar Grupo")}</button>
+            <button type="button" class="btn btn-xs btn-danger" data-group-action="remove" title="${tr("Remove this group from the Staging Dock", "Remover este grupo da Gaveta")}">&times;</button>
+          </div>
+        `;
+
+        header.querySelector(".staging-group-toggle-btn")?.addEventListener("click", () => {
+          if (!state.stagingCollapsedGroups) state.stagingCollapsedGroups = new Set();
+          if (state.stagingCollapsedGroups.has(grp.key)) {
+            state.stagingCollapsedGroups.delete(grp.key);
+          } else {
+            state.stagingCollapsedGroups.add(grp.key);
           }
-          raceSel.appendChild(opt);
+          renderStagingDock();
         });
-        const univOpt = document.createElement("option");
-        univOpt.value = "universal";
-        univOpt.textContent = tr("Universal & Stack", "Universal & Stack");
-        if (defaultRace === "universal") {
-          univOpt.selected = true;
-          hasDefaultRace = true;
-        }
-        raceSel.appendChild(univOpt);
 
-        const newRaceOpt = document.createElement("option");
-        newRaceOpt.value = "__new__";
-        newRaceOpt.textContent = tr("+ New Race Tab...", "+ Nova Aba de Raça...");
-        raceSel.appendChild(newRaceOpt);
+        header.querySelector('[data-group-action="allocate"]')?.addEventListener("click", () => {
+          _allocateStagingSubsetWithOverrides(grp.entries, grpLabel);
+        });
 
-        if (!hasDefaultRace && hintRace) {
-          raceSel.value = "__new__";
-          if (newRaceInp) {
-            newRaceInp.style.display = "inline-block";
-            newRaceInp.value = hintRace;
-          }
-        }
-
-        const updateTreeSuggestions = () => {
-          const chosenRace = raceSel.value;
-          if (newRaceInp) {
-            newRaceInp.style.display = chosenRace === "__new__" ? "inline-block" : "none";
-          }
-          if (!treeDl) return;
-          treeDl.innerHTML = "";
-          const trees = chosenRace === "universal"
-            ? (state.catalog.formas_universais_e_stack || {})
-            : (state.catalog.racas?.[chosenRace]?.arvores_de_transformacao || {});
-          const keys = new Set(["customforms.json"]);
-          Object.entries(trees).forEach(([tKey, tObj]) => {
-            keys.add(tObj.arquivo || `${tKey}.json`);
-          });
-          keys.forEach((fname) => {
-            const opt = document.createElement("option");
-            opt.value = fname;
-            treeDl.appendChild(opt);
-          });
-        };
-
-        treeInp.value = defaultTree.endsWith(".json") ? defaultTree : `${defaultTree}.json`;
-        raceSel.addEventListener("change", updateTreeSuggestions);
-        updateTreeSuggestions();
-      }
-
-      card.querySelector('[data-action="allocate"]').addEventListener("click", async () => {
-        let rKey = raceSel?.value || "saiyan";
-        let newRaceName = "";
-        if (rKey === "__new__") {
-          const customRaw = String(newRaceInp?.value || "").trim();
-          if (!customRaw) {
-            showToast(tr("Type a new Race ID / Name first!", "Digite o ID / Nome da nova Raça primeiro!"), true);
-            newRaceInp?.focus();
-            return;
-          }
-          rKey = customRaw;
-          newRaceName = customRaw;
-        }
-        const rawTree = String(treeInp?.value || "").trim();
-        const treeFile = rawTree || "customforms.json";
-        try {
-          const res = await apiPost("/api/staging/allocate", {
-            item_index: idx,
-            staging_id: item.staging_id || item.id,
-            id: item.id,
-            race: rKey,
-            tree: treeFile.replace(/\.json$/i, ""),
-            tree_filename: treeFile,
-            new_race_name: newRaceName,
-            conflict_strategy: conflictSel?.value || "rename",
-          });
-          applyServerState(res);
-          showToast(
+        header.querySelector('[data-group-action="remove"]')?.addEventListener("click", () => {
+          const ids = grp.entries.map((e) => e.cfg.sid);
+          _removeStagingSubset(
+            ids,
+            tr("Remove Group from Dock", "Remover Grupo da Gaveta"),
             tr(
-              `Form '${item.nome || item.id}' allocated into ${rKey} / ${treeFile}!`,
-              `Forma '${item.nome || item.id}' alocada em ${rKey} / ${treeFile}!`
+              `Remove all ${ids.length} form(s) in '${grpLabel}' from the Staging Dock?`,
+              `Remover todas as ${ids.length} forma(s) de '${grpLabel}' da Gaveta?`
             )
           );
-        } catch (err) {
-          showToast(tr(`Allocate error: ${err.message}`, `Erro ao alocar: ${err.message}`), true);
-        }
-      });
+        });
 
-      card.querySelector('[data-action="remove"]').addEventListener("click", async () => {
-        try {
-          const res = await apiPost("/api/staging/remove", {
-            item_index: idx,
-            staging_id: item.staging_id || item.id,
-            id: item.id,
+        block.appendChild(header);
+
+        if (!isCollapsed) {
+          const itemsWrap = document.createElement("div");
+          itemsWrap.className = "staging-group-items";
+          grp.entries.forEach((entry) => {
+            itemsWrap.appendChild(_createStagingItemCard(entry, raceOptionsHtml, visualIdx++));
           });
-          state.stagingDock = res.staging_dock || [];
-          renderStagingDock();
-          showToast(tr("Item removed from Staging Dock.", "Item removido da Gaveta!"));
-        } catch (err) {
-          showToast(tr(`Error: ${err.message}`, `Erro: ${err.message}`), true);
+          block.appendChild(itemsWrap);
         }
-      });
 
-      list.appendChild(card);
+        frag.appendChild(block);
+      });
+    } else {
+      filtered.forEach((entry) => {
+        frag.appendChild(_createStagingItemCard(entry, raceOptionsHtml, visualIdx++));
+      });
+    }
+
+    list.appendChild(frag);
+  }
+
+  function bindStagingDockToolbar() {
+    let searchDebounce = null;
+    const searchInp = el("stagingSearchInput");
+    const clearSearchBtn = el("btnClearStagingSearch");
+    if (searchInp) {
+      searchInp.addEventListener("input", () => {
+        const val = searchInp.value || "";
+        if (clearSearchBtn) clearSearchBtn.style.display = val ? "inline-block" : "none";
+        if (searchDebounce) clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(() => {
+          state.stagingSearch = val;
+          renderStagingDock();
+        }, 90);
+      });
+    }
+    clearSearchBtn?.addEventListener("click", () => {
+      state.stagingSearch = "";
+      if (searchInp) {
+        searchInp.value = "";
+        searchInp.focus();
+      }
+      clearSearchBtn.style.display = "none";
+      renderStagingDock();
+    });
+
+    el("stagingRaceFilter")?.addEventListener("change", (e) => {
+      state.stagingRaceFilter = e.target.value || "all";
+      renderStagingDock();
+    });
+
+    el("stagingStatusPills")?.addEventListener("click", (e) => {
+      const btn = e.target.closest(".staging-pill");
+      if (!btn) return;
+      state.stagingStatusFilter = btn.dataset.status || "all";
+      renderStagingDock();
+    });
+
+    el("btnStagingGroupToggle")?.addEventListener("click", () => {
+      state.stagingGrouped = !state.stagingGrouped;
+      renderStagingDock();
+    });
+
+    el("btnStagingToggleGroups")?.addEventListener("click", () => {
+      const { filtered } = _computeFilteredStagingEntries();
+      const allKeys = new Set(filtered.map((e) => `${e.effRace}::${e.cfg.tree}`));
+      if (!state.stagingCollapsedGroups) state.stagingCollapsedGroups = new Set();
+      const allCollapsed = Array.from(allKeys).every((k) => state.stagingCollapsedGroups.has(k));
+      if (allCollapsed) {
+        allKeys.forEach((k) => state.stagingCollapsedGroups.delete(k));
+      } else {
+        allKeys.forEach((k) => state.stagingCollapsedGroups.add(k));
+      }
+      renderStagingDock();
+    });
+
+    el("btnExpandStagingDock")?.addEventListener("click", () => {
+      state.stagingExpanded = !state.stagingExpanded;
+      el("stagingDockDrawer")?.classList.toggle("expanded", state.stagingExpanded);
+      renderStagingDock();
+      positionStagingDrawer();
+      requestAnimationFrame(() => positionStagingDrawer());
+    });
+
+    el("stagingBulkConflict")?.addEventListener("change", (e) => {
+      const mode = e.target.value;
+      if (!mode) return;
+      const { filtered } = _computeFilteredStagingEntries();
+      filtered.forEach((entry) => {
+        _saveStagingRowOverride(entry.cfg.sid, { conflict: mode });
+      });
+      e.target.value = "";
+      renderStagingDock();
+      showToast(
+        tr(
+          `Updated conflict policy to '${mode}' for ${filtered.length} visible form(s).`,
+          `Conflito definido para '${mode}' em ${filtered.length} forma(s) visíveis.`
+        )
+      );
+    });
+
+    el("btnAllocateFilteredStaging")?.addEventListener("click", () => {
+      const { filtered } = _computeFilteredStagingEntries();
+      if (filtered.length === 0) return;
+      openAllocateAllModal(filtered.map((e) => e.cfg.sid));
+    });
+
+    el("btnClearFilteredStaging")?.addEventListener("click", () => {
+      const { filtered } = _computeFilteredStagingEntries();
+      if (filtered.length === 0) return;
+      const ids = filtered.map((e) => e.cfg.sid);
+      _removeStagingSubset(
+        ids,
+        tr("Remove Filtered Forms", "Remover Formas Filtradas"),
+        tr(
+          `Remove the ${ids.length} currently filtered form(s) from the Staging Dock?`,
+          `Remover as ${ids.length} forma(s) filtradas da Gaveta?`
+        )
+      );
     });
   }
 
@@ -4168,10 +5090,84 @@ function renderTreeAccordion() {
   // ==================== MODAIS: WIZARD, DIFF, REORDER, EXPORT ====================
 
   function bindModals() {
+    let _wzIdManuallyEdited = false;
+
+    const updateWizardLiveBalance = () => {
+      const bar = el("wzLiveBalanceBar");
+      if (!bar) return;
+      const str = parseFloat(el("wzStr")?.value || "1") || 1;
+      const pwr = parseFloat(el("wzPwr")?.value || "1") || 1;
+      const def = parseFloat(el("wzDef")?.value || "1") || 1;
+      const skp = parseFloat(el("wzSkp")?.value || "1") || 1;
+      const kiD = parseFloat(el("wzDrainKi")?.value || "0") || 0;
+      const stmD = parseFloat(el("wzDrainStm")?.value || "0") || 0;
+      const hpD = parseFloat(el("wzDrainHp")?.value || "0") || 0;
+      const sum6 = str + pwr + def + skp + 2.0; // vit=1, ene=1
+      const avgBp = (str + pwr + def + skp) / 4.0;
+      const tier = sum6 < 10 ? 1 : Math.min(10, Math.floor(sum6 / 10) + 1);
+      let drainLabel = tr("Low / Efficient", "Leve / Econômico");
+      let drainColor = "#34D399";
+      if (kiD > 1.2 || hpD > 0.15) {
+        drainLabel = tr("Extreme Drain (Caution!)", "Dreno Extremo (Cuidado!)");
+        drainColor = "#FB7185";
+      } else if (kiD > 0.35 || stmD > 0.15 || hpD > 0) {
+        drainLabel = tr("Heavy Strain", "Dreno Pesado");
+        drainColor = "#FBBF24";
+      } else if (kiD > 0.12 || stmD > 0) {
+        drainLabel = tr("Moderate", "Moderado");
+        drainColor = "#38BDF8";
+      }
+      bar.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="tier-badge tier-${tier}">TIER ${tier}</span>
+          <span>${tr("Avg Combat Mult:", "Mult. Médio de Combate:")} <b style="color:#F8FAFC;">${avgBp.toFixed(2)}x BP</b></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="text-xs text-muted">${tr("Drain Profile:", "Perfil de Dreno:")}</span>
+          <b style="color:${drainColor};">${escapeHtml(drainLabel)}</b>
+        </div>
+      `;
+    };
+
+    const updateWizardFinalSummary = () => {
+      const box = el("wzFinalSummary");
+      if (!box) return;
+      const name = String(el("wzFormName")?.value || "").trim() || tr("(Unnamed Form)", "(Sem Nome)");
+      const fid = String(el("wzFormId")?.value || "").trim() || tr("(no_id)", "(sem_id)");
+      const race = el("wzRaceSelect")?.value || "saiyan";
+      const tree = el("wzTreeSelect")?.value || "superforms";
+      const tp = parseInt(el("wzTpCost")?.value || "0", 10) || 0;
+      const str = parseFloat(el("wzStr")?.value || "1") || 1;
+      const pwr = parseFloat(el("wzPwr")?.value || "1") || 1;
+      const def = parseFloat(el("wzDef")?.value || "1") || 1;
+      const skp = parseFloat(el("wzSkp")?.value || "1") || 1;
+      const kiD = parseFloat(el("wzDrainKi")?.value || "0") || 0;
+      const aura = el("wzAuraColor")?.value || "#FFE600";
+      const hair = el("wzHairColor")?.value || "#FFE600";
+      const ht = el("wzHairType")?.value || "ssj1";
+      box.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+          <strong style="color:#F8FAFC;">${escapeHtml(name)} <span style="color:#64748B; font-family:var(--font-mono);">(${escapeHtml(fid)})</span></strong>
+          <div class="staging-color-chips">
+            <span class="color-chip" style="background:${escapeHtml(aura)};" title="Aura"></span>
+            <span class="color-chip" style="background:${escapeHtml(hair)};" title="Hair"></span>
+          </div>
+        </div>
+        <div>${tr("Target:", "Destino:")} <b>${escapeHtml(race)} / ${escapeHtml(tree)}.json</b> · ${tr("Cost:", "Custo:")} <b>${tp.toLocaleString()} TP</b> · ${tr("Hair:", "Cabelo:")} <b>${escapeHtml(ht)}</b></div>
+        <div>STR <b>${str.toFixed(1)}x</b> · PWR <b>${pwr.toFixed(1)}x</b> · DEF <b>${def.toFixed(1)}x</b> · SKP <b>${skp.toFixed(1)}x</b> · Ki Drain <b>${kiD.toFixed(2)}</b></div>
+      `;
+    };
+
     // Open Wizard
     const openWz = () => {
+      _wzIdManuallyEdited = false;
       populateWizardOptions();
       if (el("wzCustomModel")) el("wzCustomModel").value = "";
+      if (el("wzDrainKi")) el("wzDrainKi").value = "0.08";
+      if (el("wzDrainStm")) el("wzDrainStm").value = "0.0";
+      if (el("wzDrainHp")) el("wzDrainHp").value = "0.0";
+      if (el("wzAuraColorPicker") && el("wzAuraColor")) el("wzAuraColorPicker").value = /^#[0-9A-Fa-f]{6}$/.test(el("wzAuraColor").value) ? el("wzAuraColor").value : "#FFE600";
+      if (el("wzHairColorPicker") && el("wzHairColor")) el("wzHairColorPicker").value = /^#[0-9A-Fa-f]{6}$/.test(el("wzHairColor").value) ? el("wzHairColor").value : "#FFE600";
       if (state.selectedRace && state.selectedRace !== "all" && state.selectedRace !== "universal" && el("wzRaceSelect")) {
         if (Array.from(el("wzRaceSelect").options).some((o) => o.value === state.selectedRace)) {
           el("wzRaceSelect").value = state.selectedRace;
@@ -4180,6 +5176,8 @@ function renderTreeAccordion() {
       }
       el("wizardModal").style.display = "flex";
       setWizardStep(1);
+      updateWizardLiveBalance();
+      updateWizardFinalSummary();
     };
     el("btnOpenAddForm")?.addEventListener("click", openWz);
     el("newFormBtn")?.addEventListener("click", openWz);
@@ -4189,10 +5187,110 @@ function renderTreeAccordion() {
     el("btnCloseWizardHeader")?.addEventListener("click", () => (el("wizardModal").style.display = "none"));
     el("btnWizardCancel")?.addEventListener("click", () => (el("wizardModal").style.display = "none"));
 
-    // Wizard Step Navigation
+    // Auto-slug from Name -> ID unless ID manually edited
+    el("wzFormId")?.addEventListener("input", () => {
+      _wzIdManuallyEdited = Boolean(el("wzFormId").value.trim());
+    });
+    el("wzFormName")?.addEventListener("input", () => {
+      if (!_wzIdManuallyEdited && el("wzFormId")) {
+        el("wzFormId").value = String(el("wzFormName").value || "")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      }
+      updateWizardFinalSummary();
+    });
+
+    // Quick TP Chips
+    document.querySelectorAll(".wz-tp-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (el("wzTpCost")) el("wzTpCost").value = btn.dataset.tp || "0";
+        updateWizardFinalSummary();
+      });
+    });
+
+    // Quick Power Tier Presets on Step 2
+    const WZ_TIER_PRESETS = {
+      t1: { str: 1.8, pwr: 1.8, def: 1.6, skp: 1.7, spd: 1.08, atk: 1.05, ki: 0.05, stm: 0.0, hp: 0.0 },
+      t3: { str: 3.5, pwr: 3.5, def: 3.0, skp: 3.2, spd: 1.15, atk: 1.10, ki: 0.12, stm: 0.0, hp: 0.0 },
+      t5: { str: 7.0, pwr: 7.0, def: 5.8, skp: 6.5, spd: 1.24, atk: 1.15, ki: 0.24, stm: 0.0, hp: 0.0 },
+      t7: { str: 12.0, pwr: 12.0, def: 10.0, skp: 11.2, spd: 1.32, atk: 1.20, ki: 0.38, stm: 0.0, hp: 0.0 },
+      t9: { str: 18.0, pwr: 18.0, def: 15.0, skp: 17.0, spd: 1.40, atk: 1.25, ki: 0.55, stm: 0.0, hp: 0.0 },
+    };
+    document.querySelectorAll(".wz-tier-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = WZ_TIER_PRESETS[btn.dataset.tier];
+        if (!p) return;
+        if (el("wzStr")) el("wzStr").value = p.str;
+        if (el("wzPwr")) el("wzPwr").value = p.pwr;
+        if (el("wzDef")) el("wzDef").value = p.def;
+        if (el("wzSkp")) el("wzSkp").value = p.skp;
+        if (el("wzSpd")) el("wzSpd").value = p.spd;
+        if (el("wzAtkSpd")) el("wzAtkSpd").value = p.atk;
+        if (el("wzDrainKi")) el("wzDrainKi").value = p.ki;
+        if (el("wzDrainStm")) el("wzDrainStm").value = p.stm;
+        if (el("wzDrainHp")) el("wzDrainHp").value = p.hp;
+        updateWizardLiveBalance();
+        updateWizardFinalSummary();
+      });
+    });
+
+    // Live balance updates on Step 2 inputs
+    ["wzStr", "wzPwr", "wzDef", "wzSkp", "wzSpd", "wzAtkSpd", "wzDrainKi", "wzDrainStm", "wzDrainHp"].forEach((id) => {
+      el(id)?.addEventListener("input", () => {
+        updateWizardLiveBalance();
+        updateWizardFinalSummary();
+      });
+    });
+
+    // Step 3 Visual Color Picker 2-way sync + DB Presets
+    const syncWzColorPair = (pickId, hexId) => {
+      const pk = el(pickId);
+      const hx = el(hexId);
+      if (!pk || !hx) return;
+      pk.addEventListener("input", () => {
+        hx.value = pk.value.toUpperCase();
+        updateWizardFinalSummary();
+      });
+      hx.addEventListener("input", () => {
+        const v = hx.value.trim();
+        const n = !v.startsWith("#") && /^[0-9A-Fa-f]{6}$/.test(v) ? `#${v}` : v;
+        if (/^#[0-9A-Fa-f]{6}$/.test(n)) pk.value = n;
+        updateWizardFinalSummary();
+      });
+    };
+    syncWzColorPair("wzAuraColorPicker", "wzAuraColor");
+    syncWzColorPair("wzHairColorPicker", "wzHairColor");
+
+    const WZ_VIS_PRESETS = {
+      ssj: { hair: "ssj1", aura: "#FFE600", hcol: "#FFE600", sparks: false },
+      ssj2: { hair: "ssj2", aura: "#FFE600", hcol: "#FFE600", sparks: true },
+      ssj3: { hair: "ssj3", aura: "#FFD700", hcol: "#FFD700", sparks: true },
+      god: { hair: "base", aura: "#FF2A40", hcol: "#FF1E56", sparks: false },
+      blue: { hair: "ssj1", aura: "#00D4FF", hcol: "#00D4FF", sparks: true },
+      rose: { hair: "ssj1", aura: "#FF4DA6", hcol: "#FF77B7", sparks: true },
+      ui: { hair: "base", aura: "#D8ECFF", hcol: "#E6EEF8", sparks: false },
+      ue: { hair: "ssj2", aura: "#9333EA", hcol: "#A855F7", sparks: true },
+      beast: { hair: "beast", aura: "#C64AF2", hcol: "#DCE2EC", sparks: true },
+      legendary: { hair: "ssj2", aura: "#34D399", hcol: "#A3FF12", sparks: true },
+    };
+    document.querySelectorAll(".wz-vis-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = WZ_VIS_PRESETS[btn.dataset.preset];
+        if (!p) return;
+        if (el("wzHairType")) el("wzHairType").value = p.hair;
+        if (el("wzAuraColor")) el("wzAuraColor").value = p.aura;
+        if (el("wzAuraColorPicker")) el("wzAuraColorPicker").value = p.aura;
+        if (el("wzHairColor")) el("wzHairColor").value = p.hcol;
+        if (el("wzHairColorPicker")) el("wzHairColorPicker").value = p.hcol;
+        if (el("wzSparks")) el("wzSparks").checked = Boolean(p.sparks);
+        updateWizardFinalSummary();
+      });
+    });
+
+    // Wizard Step Navigation (also clickable stepper nodes!)
     let currentStep = 1;
     function setWizardStep(s) {
-      currentStep = s;
+      currentStep = Math.max(1, Math.min(4, s));
       document.querySelectorAll(".wizard-step-node").forEach((n) => {
         const stepNum = parseInt(n.dataset.step, 10);
         n.classList.toggle("active", stepNum <= currentStep);
@@ -4203,7 +5301,16 @@ function renderTreeAccordion() {
       el("btnWizardPrev").style.visibility = currentStep > 1 ? "visible" : "hidden";
       el("btnWizardNext").style.display = currentStep < 4 ? "inline-block" : "none";
       el("btnWizardFinish").style.display = currentStep === 4 ? "inline-block" : "none";
+      if (currentStep === 2) updateWizardLiveBalance();
+      if (currentStep === 4) updateWizardFinalSummary();
     }
+
+    document.querySelectorAll(".wizard-step-node").forEach((node) => {
+      node.addEventListener("click", () => {
+        const stepNum = parseInt(node.dataset.step, 10);
+        if (stepNum >= 1 && stepNum <= 4) setWizardStep(stepNum);
+      });
+    });
 
     el("btnWizardPrev")?.addEventListener("click", () => setWizardStep(currentStep - 1));
     el("btnWizardNext")?.addEventListener("click", () => setWizardStep(currentStep + 1));
@@ -4381,6 +5488,7 @@ function renderTreeAccordion() {
     };
     el("btnExportSelective")?.addEventListener("click", openExportModal);
     el("btnCloseExportHeader")?.addEventListener("click", () => (el("exportModal").style.display = "none"));
+    el("btnCopyShareCode")?.addEventListener("click", handleCopyShareCode);
     el("btnCopyExportClipboard")?.addEventListener("click", handleCopyExport);
     el("btnSaveExportJson")?.addEventListener("click", handleSaveExportFile);
 
@@ -4388,8 +5496,9 @@ function renderTreeAccordion() {
     el("btnImportStaging")?.addEventListener("click", openImportModal);
     bindImportModal();
 
-    // Staging Dock Bulk Actions: Allocate All & Clear Dock
-    el("btnAllocateAllStaging")?.addEventListener("click", openAllocateAllModal);
+    // Staging Dock Bulk Actions: Toolbar, Allocate All & Clear Dock
+    bindStagingDockToolbar();
+    el("btnAllocateAllStaging")?.addEventListener("click", () => openAllocateAllModal(null));
     bindAllocateAllModal();
     el("btnClearStagingDock")?.addEventListener("click", async () => {
       if (!state.stagingDock || state.stagingDock.length === 0) return;
@@ -4406,6 +5515,12 @@ function renderTreeAccordion() {
       try {
         const res = await apiPost("/api/staging/clear", {});
         state.stagingDock = res.staging_dock || [];
+        state.stagingOverrides = {};
+        state.stagingSearch = "";
+        state.stagingRaceFilter = "all";
+        state.stagingStatusFilter = "all";
+        if (el("stagingSearchInput")) el("stagingSearchInput").value = "";
+        if (el("btnClearStagingSearch")) el("btnClearStagingSearch").style.display = "none";
         renderStagingDock();
         showToast(tr("Staging Dock cleared!", "Gaveta limpa com sucesso!"));
       } catch (err) {
@@ -5180,6 +6295,31 @@ function populateReorderList() {
     document.body.removeChild(ta);
   }
 
+  async function handleCopyShareCode() {
+    await flushPendingFormUpdate();
+    const selections = collectExportSelections();
+    if (selections.length === 0) {
+      showToast(tr("Select at least 1 form or race to export!", "Selecione ao menos 1 forma ou raça para exportar!"), true);
+      return;
+    }
+    try {
+      const res = await apiPost("/api/export/selective", { selections });
+      if (res.share_code) {
+        await _copyTextToClipboard(res.share_code);
+        const len = res.share_code.length;
+        showToast(
+          tr(
+            `Share Code copied (${len} chars — paste directly into Discord or Import)!`,
+            `Código CS1 copiado (${len} caracteres — cole direto no Discord ou em Importar)!`
+          )
+        );
+        el("exportModal").style.display = "none";
+      }
+    } catch (err) {
+      showToast(tr(`Share Code error: ${err.message}`, `Erro ao gerar código CS1: ${err.message}`), true);
+    }
+  }
+
   async function handleCopyExport() {
     await flushPendingFormUpdate();
     const selections = collectExportSelections();
@@ -5417,6 +6557,27 @@ function populateReorderList() {
       }, 240);
     });
 
+    el("btnPasteShareCode")?.addEventListener("click", async () => {
+      const ta = el("importJsonTextarea");
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+          throw new Error("clipboard_unavailable");
+        }
+        const clip = String(await navigator.clipboard.readText() || "").trim();
+        if (!clip) {
+          showToast(tr("Clipboard is empty. Copy a CS1:... code or JSON first.", "Área de transferência vazia. Copie um código CS1:... ou JSON primeiro."), true);
+          ta?.focus();
+          return;
+        }
+        if (ta) ta.value = clip;
+        await parseAndPreviewImportText(clip);
+        showToast(tr("Pasted from clipboard & analyzed!", "Colado da área de transferência e analisado!"));
+      } catch (_) {
+        ta?.focus();
+        showToast(tr("Press Ctrl+V in the box below to paste your CS1:... Share Code.", "Pressione Ctrl+V na caixa abaixo para colar seu código CS1:..."));
+      }
+    });
+
     el("btnParseImportJson")?.addEventListener("click", () => {
       parseAndPreviewImportText(el("importJsonTextarea")?.value || "");
     });
@@ -5485,10 +6646,7 @@ function populateReorderList() {
         applyServerState(res);
         const s = res.import_summary || {};
         if ((s.forms_staged || 0) > 0) {
-          state.stagingOpen = true;
-          const drawer = el("stagingDockDrawer");
-          if (drawer) drawer.style.display = "flex";
-          if (el("stagingToggleIcon")) el("stagingToggleIcon").textContent = "^";
+          setStagingDockOpen(true);
         }
         const parts = [];
         if (s.races_created) parts.push(tr(`${s.races_created} new race(s)`, `${s.races_created} nova(s) raça(s)`));
@@ -5544,20 +6702,27 @@ function populateReorderList() {
       return;
     }
 
-    let parsed;
-    try {
-      parsed = JSON.parse(cleanText);
-    } catch (err) {
-      if (statusSpan) {
-        statusSpan.innerHTML = `<span style="color:#EF4444;">${tr("JSON syntax error:", "Erro de sintaxe JSON:")} ${escapeHtml(err.message)}</span>`;
+    const isCs1Code = /^CS1:/i.test(cleanText);
+    let analyzePayload = null;
+    if (isCs1Code) {
+      analyzePayload = { raw_text: cleanText };
+    } else {
+      let parsed;
+      try {
+        parsed = JSON.parse(cleanText);
+      } catch (err) {
+        if (statusSpan) {
+          statusSpan.innerHTML = `<span style="color:#EF4444;">${tr("JSON / CS1 syntax error:", "Erro de sintaxe JSON / CS1:")} ${escapeHtml(err.message)}</span>`;
+        }
+        if (verifyPanel) verifyPanel.style.display = "none";
+        if (confirmBtn) confirmBtn.disabled = true;
+        return;
       }
-      if (verifyPanel) verifyPanel.style.display = "none";
-      if (confirmBtn) confirmBtn.disabled = true;
-      return;
+      analyzePayload = { data: parsed };
     }
 
     try {
-      const analysis = await apiPost("/api/import/analyze", { data: parsed });
+      const analysis = await apiPost("/api/import/analyze", analyzePayload);
       _lastImportAnalysis = analysis;
       const totalItems = (analysis.total_races || 0) + (analysis.total_forms || 0);
       if (totalItems === 0) {
@@ -5628,19 +6793,27 @@ function populateReorderList() {
     }
   }
 
-  function openAllocateAllModal() {
+  function openAllocateAllModal(subsetIds = null) {
     const m = el("allocateAllModal");
     if (!m) return;
-    const count = (state.stagingDock || []).length;
-    if (count === 0) {
+    const totalCount = (state.stagingDock || []).length;
+    if (totalCount === 0) {
       showToast(tr("Staging Dock is empty.", "A Gaveta está vazia."), true);
       return;
     }
+    const cleanSubset = Array.isArray(subsetIds) && subsetIds.length > 0 ? subsetIds : null;
+    state.stagingAllocSubsetIds = cleanSubset;
+    const count = cleanSubset ? cleanSubset.length : totalCount;
     if (el("allocAllSummaryBanner")) {
-      el("allocAllSummaryBanner").textContent = tr(
-        `${count} form(s) ready in Staging Dock`,
-        `${count} forma(s) prontas na Gaveta`
-      );
+      el("allocAllSummaryBanner").textContent = cleanSubset
+        ? tr(
+            `${count} filtered form(s) selected (out of ${totalCount} in Staging Dock)`,
+            `${count} forma(s) filtrada(s) selecionada(s) (de ${totalCount} na Gaveta)`
+          )
+        : tr(
+            `${count} form(s) ready in Staging Dock`,
+            `${count} forma(s) prontas na Gaveta`
+          );
     }
     _populateRaceSelectWithNewOption(el("allocAllRaceSelect"), false);
     if (el("allocAllTreeFilename")) el("allocAllTreeFilename").value = "";
@@ -5698,7 +6871,10 @@ function populateReorderList() {
       const treeFile = String(el("allocAllTreeFilename")?.value || "").trim() || "customforms.json";
 
       try {
-        const res = await apiPost("/api/staging/allocate-all", {
+        const subsetIds = Array.isArray(state.stagingAllocSubsetIds) && state.stagingAllocSubsetIds.length > 0
+          ? state.stagingAllocSubsetIds
+          : null;
+        const reqBody = {
           target_mode: mode,
           target_race: targetRace,
           new_race_name: newRaceName,
@@ -5706,14 +6882,28 @@ function populateReorderList() {
           create_missing_races: Boolean(el("chkAllocCreateMissingRaces")?.checked ?? true),
           conflict_strategy: conflictStrategy,
           merge_sections: _collectMergeSections(".alloc-merge-chk"),
-        });
+        };
+        if (subsetIds) reqBody.staging_ids = subsetIds;
+        const res = await withLoadingOverlay(
+          tr("Allocating Staged Forms...", "Alocando Formas da Gaveta..."),
+          tr("Merging transformations into catalog...", "Integrando transformações ao catálogo..."),
+          () => apiPost("/api/staging/allocate-all", reqBody)
+        );
         if (el("allocateAllModal")) el("allocateAllModal").style.display = "none";
+        if (subsetIds) {
+          subsetIds.forEach((sid) => {
+            if (state.stagingOverrides) delete state.stagingOverrides[sid];
+          });
+        } else {
+          state.stagingOverrides = {};
+        }
+        state.stagingAllocSubsetIds = null;
         applyServerState(res);
         const s = res.allocate_all_summary || {};
         showToast(
           tr(
-            `Allocated all: ${s.allocated || 0} new, ${s.merged || 0} merged, ${s.overwritten || 0} overwritten, ${s.skipped || 0} skipped, ${s.races_created || 0} race(s) created!`,
-            `Tudo alocado: ${s.allocated || 0} novas, ${s.merged || 0} mescladas, ${s.overwritten || 0} sobrescritas, ${s.skipped || 0} ignoradas, ${s.races_created || 0} raça(s) criada(s)!`
+            `Allocated: ${s.allocated || 0} new, ${s.merged || 0} merged, ${s.overwritten || 0} overwritten, ${s.renamed || 0} renamed, ${s.skipped || 0} skipped, ${s.races_created || 0} race(s) created!`,
+            `Alocação concluída: ${s.allocated || 0} novas, ${s.merged || 0} mescladas, ${s.overwritten || 0} substituídas, ${s.renamed || 0} renomeadas, ${s.skipped || 0} ignoradas, ${s.races_created || 0} raça(s) criada(s)!`
           )
         );
       } catch (err) {
@@ -5750,12 +6940,23 @@ function populateReorderList() {
 
       addons.forEach((add) => {
         const row = document.createElement("tr");
-        const statusBadge = add.enabled
-          ? `<span class="badge" style="background:#10B981; color:#FFF;">${tr("Enabled", "Ativado")}</span>`
-          : `<span class="badge" style="background:#64748B; color:#FFF;">${tr("Disabled (.disabled)", "Desativado (.disabled)")}</span>`;
+        const isCore = Boolean(add.is_core) || normalizeStudioAddonId(add.mod_id || add.filename) === "dragonminez";
+        const studioOn = isCore ? true : Boolean(add.studio_enabled ?? add.enabled);
+        const diskOff = add.disk_enabled === false;
+        let statusBadge;
+        if (isCore) {
+          statusBadge = `<span class="badge" style="background:rgba(56,189,248,0.22); color:#7DD3FC; border:1px solid rgba(56,189,248,0.45);">${tr("Core (Always On)", "Core (Sempre Ativo)")}</span>`;
+        } else if (studioOn) {
+          statusBadge = `<span class="badge" style="background:#10B981; color:#FFF;">${tr("Active in Studio", "Ativo no Studio")}</span>`;
+        } else {
+          statusBadge = `<span class="badge" style="background:#475569; color:#E2E8F0;">${tr("Hidden in Studio", "Oculto no Studio")}</span>`;
+        }
+        const diskNote = diskOff
+          ? `<div class="text-xs text-muted" style="margin-top:2px;">${tr("(.disabled in modpack)", "(.disabled no modpack)")}</div>`
+          : "";
 
         row.innerHTML = `
-          <td>${statusBadge}</td>
+          <td>${statusBadge}${diskNote}</td>
           <td><b>${escapeHtml(add.display_name)}</b></td>
           <td>${escapeHtml(add.version)}</td>
           <td>${escapeHtml(add.authors)}</td>
@@ -5763,25 +6964,41 @@ function populateReorderList() {
           <td>${add.size_mb} MB</td>
         `;
 
-        row.style.cursor = "pointer";
-        row.title = tr("Click to toggle (enable / disable)", "Clique para alternar (ativar/desativar)");
-        row.addEventListener("click", async () => {
-          try {
-            await apiPost("/api/addons/toggle", {
-              filename: add.filename,
-              enabled: !add.enabled,
-            });
-            await reloadAddonsTable(true);
-            showToast(
-              tr(
-                `Mod '${add.display_name}' ${!add.enabled ? "enabled" : "disabled"}!`,
-                `Mod '${add.display_name}' ${!add.enabled ? "ativado" : "desativado"}!`
-              )
-            );
-          } catch (err) {
-            showToast(tr(`Toggle mod error: ${err.message}`, `Erro ao alternar mod: ${err.message}`), true);
-          }
-        });
+        if (isCore) {
+          row.style.cursor = "default";
+          row.title = tr("Core DragonMineZ mod cannot be hidden.", "O mod principal DragonMineZ não pode ser ocultado.");
+        } else {
+          row.style.cursor = "pointer";
+          row.title = tr(
+            "Click to show or hide this addon inside Capsule Studio (does NOT modify your modpack files)",
+            "Clique para mostrar ou ocultar este addon no Capsule Studio (NÃO modifica os arquivos do modpack)"
+          );
+          row.addEventListener("click", async () => {
+            try {
+              const toggleRes = await apiPost("/api/addons/toggle", {
+                mod_id: add.mod_id_normalized || add.mod_id || "",
+                filename: add.filename,
+                enabled: !studioOn,
+              });
+              if (Array.isArray(toggleRes?.disabled_addons)) {
+                state.disabledAddons = new Set(toggleRes.disabled_addons);
+              }
+              cachedPassivesData = null;
+              applyStudioAddonVisibility();
+              renderRaceDropdown();
+              renderTreeAccordion();
+              await reloadAddonsTable(false);
+              showToast(
+                tr(
+                  `'${add.display_name}' ${!studioOn ? "shown" : "hidden"} in Capsule Studio (modpack untouched).`,
+                  `'${add.display_name}' ${!studioOn ? "reativado" : "ocultado"} no Capsule Studio (modpack intacto).`
+                )
+              );
+            } catch (err) {
+              showToast(tr(`Addon filter error: ${err.message}`, `Erro ao alternar addon: ${err.message}`), true);
+            }
+          });
+        }
 
         tbody.appendChild(row);
       });
@@ -6142,6 +7359,7 @@ function populateReorderList() {
     const openPassivesModal = async () => {
       const data = await ensurePassivesData(true);
       renderPassivesStudioModal(data || {});
+      applyStudioAddonVisibility();
       if (typeof dialog.showModal === "function") {
         if (!dialog.open) dialog.showModal();
       } else {
@@ -6292,6 +7510,10 @@ function populateReorderList() {
     if (data.dmz_config_dir !== undefined) state.dmzConfigDir = data.dmz_config_dir || "";
     if (data.desktop_json !== undefined) state.desktopJson = data.desktop_json || "";
     if (data.desktop_json_format) state.desktopJsonFormat = data.desktop_json_format;
+    if (Array.isArray(data.disabled_addons)) {
+      state.disabledAddons = new Set(data.disabled_addons);
+    }
+    applyStudioAddonVisibility();
 
     // Update Topbar
     el("statusDirtyPill").style.display = state.dirty ? "inline-block" : "none";
@@ -6532,6 +7754,7 @@ function populateReorderList() {
     { id: "sphinxian", labelEn: "Sphinxian / Sekhari", labelPt: "Sphinxian / Sekhari" },
     { id: "ultra_races", labelEn: "DMZ Ultra Races", labelPt: "Raças DMZ Ultra" },
     { id: "bleach", labelEn: "Bleach / Crossover", labelPt: "Bleach / Crossover" },
+    { id: "jjk", labelEn: "Jujutsu Kaisen (JJK)", labelPt: "Jujutsu Kaisen (JJK)" },
     { id: "other", labelEn: "Other / Special", labelPt: "Outros / Especiais" },
   ];
 
@@ -6548,6 +7771,7 @@ function populateReorderList() {
     if (/^(sphinxian|sekhari)/.test(k)) return "sphinxian";
     if (/^(taimujin|tuffle|cerealian|heeter|yardrat|seiunjin|shadowdragon)/.test(k)) return "ultra_races";
     if (/^(bleach|soulreaper|fullbringer|hollow|quincy)/.test(k)) return "bleach";
+    if (/^(jjk|saga_jjk|sukuna)/.test(k)) return "jjk";
     return "other";
   }
 
@@ -6564,6 +7788,7 @@ function populateReorderList() {
     if (r.includes("demon") || r.includes("makai")) return "demon";
     if (r.includes("sphinx") || r.includes("sekhari")) return "sphinxian";
     if (/bleach|hollow|quincy|soulreaper|fullbringer/.test(r)) return "bleach";
+    if (/jjk|sukuna|sorcerer/.test(r)) return "jjk";
     if (/taimujin|tuffle|cerealian|heeter|yardrat|seiunjin|shadowdragon/.test(r)) return "ultra_races";
     return "saiyan_human";
   }
@@ -6573,6 +7798,7 @@ function populateReorderList() {
     NATIVE_DMZ_MODELS.forEach((m) => map.set(m.key, { ...m }));
 
     const addAddonGeo = (rawId, label, srcName) => {
+      if (isAddonDisabledInStudio(srcName || "dmzultra")) return;
       const cleanKey = deriveCleanDmzCustomModelKey(rawId);
       if (!cleanKey || cleanKey === "weighted_items" || cleanKey === "raceparts" || cleanKey === "accesories") return;
       if (map.has(cleanKey)) return;
@@ -6731,8 +7957,13 @@ function populateReorderList() {
 
     // Visual Panel button (only visible on custom/cloned forms)
     el("btnOpenVisualModelPicker")?.addEventListener("click", () => {
+      const effRace = resolveEffectivePreviewSpec(
+        state.selectedRace,
+        state.selectedTree,
+        state.activeForm?.id
+      ).race;
       openModelPickerModal({
-        targetRace: state.selectedRace,
+        targetRace: effRace || state.selectedRace,
         currentModel: el("visCustomModel")?.value || "",
         onSelect: (chosen) => {
           if (el("visCustomModel")) el("visCustomModel").value = chosen;
@@ -6813,11 +8044,508 @@ function populateReorderList() {
     });
   }
 
-  // ---- Create Custom Race Modal (+ Race) ----
+  // ---- Shared Racial Skills Catalog & Reusable Live Mini 3D Race Previewer ----
+  const KNOWN_RACIAL_SKILLS = [
+    { id: "", label: "— None / Mod Default —", desc: "Uses DMZ's built-in default behavior for this race.", addon: "" },
+    { id: "saiyan", label: "saiyan — Zenkai Boost", desc: "Boosts power after recovering from near-death combat.", addon: "" },
+    { id: "saiyanrevamp", label: "saiyanrevamp — Revamp Zenkai", desc: "Enhanced Saiyan Zenkai & combat scaling (DMZRevamp).", addon: "dmzrevamp" },
+    { id: "human", label: "human — Ki Mastery / Potential", desc: "Balanced Ki regeneration and faster martial mastery.", addon: "" },
+    { id: "humanrevamp", label: "humanrevamp — Revamp Human Spirit", desc: "Upgraded Human resilience & Ki efficiency (DMZRevamp).", addon: "dmzrevamp" },
+    { id: "namekian", label: "namekian — Namekian Regeneration", desc: "Passive HP regeneration and Namekian vitality.", addon: "" },
+    { id: "namekianrevamp", label: "namekianrevamp — Revamp Regeneration", desc: "Enhanced passive regeneration & limb recovery (DMZRevamp).", addon: "dmzrevamp" },
+    { id: "frostdemon", label: "frostdemon — Space Survival & Reserve", desc: "Cold endurance and suppressed-form energy conservation.", addon: "" },
+    { id: "frostdemonrevamp", label: "frostdemonrevamp — Revamp Tyrant", desc: "Upgraded Frost Demon combat & reserve passive (DMZRevamp).", addon: "dmzrevamp" },
+    { id: "bioandroid", label: "bioandroid — Bio Absorption", desc: "Absorb energy & adapt DNA traits from enemies.", addon: "" },
+    { id: "bioandroidrevamp", label: "bioandroidrevamp — Revamp Bio-Cell", desc: "Enhanced bio-regeneration & absorption (DMZRevamp).", addon: "dmzrevamp" },
+    { id: "majin", label: "majin — Elastic Regeneration", desc: "High HP pool, elastic body resilience & absorption.", addon: "" },
+    { id: "majinrevamp", label: "majinrevamp — Revamp Majin", desc: "Upgraded Majin recovery & endurance (DMZRevamp).", addon: "dmzrevamp" },
+  ];
+
+  function getVisibleRacialSkills() {
+    return KNOWN_RACIAL_SKILLS.filter((s) => !s.addon || !isAddonDisabledInStudio(s.addon));
+  }
+
+  function createMiniRace3DPreview({ wrapId, badgeId, rotateBtnId, frontBtnId, auraBtnId }) {
+    const ctx = {
+      initialized: false,
+      running: false,
+      rafId: null,
+      renderer: null,
+      scene: null,
+      camera: null,
+      pivot: null,
+      charGroup: null,
+      bodyGroup: null,
+      auraGroup: null,
+      autoRotate: true,
+      auraVisible: true,
+      yaw: 0.34,
+      startTime: 0,
+      loadSeq: 0,
+      worldH: 32,
+      worldW: 18,
+    };
+
+    const fitCamera = () => {
+      if (!ctx.camera) return;
+      const wrap = el(wrapId);
+      const w = Math.max(180, wrap?.clientWidth || 290);
+      const h = Math.max(220, wrap?.clientHeight || 410);
+      const aspect = Math.max(0.45, w / h);
+      ctx.camera.aspect = aspect;
+      ctx.camera.updateProjectionMatrix();
+
+      const vFovRad = THREE.MathUtils.degToRad(ctx.camera.fov || 38);
+      const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
+      const spanH = Math.max(40, ctx.worldH * 1.44);
+      const spanW = Math.max(28, ctx.worldW * 1.55);
+      const fitH = spanH / (2 * Math.tan(vFovRad / 2));
+      const fitW = spanW / (2 * Math.tan(hFovRad / 2));
+      const dist = Math.max(72, Math.min(230, Math.max(fitH, fitW)));
+      const targetY = Math.max(14, ctx.worldH * 0.50);
+      ctx.camera.position.set(0, targetY + dist * 0.06, dist);
+      ctx.camera.lookAt(0, targetY, 0);
+    };
+
+    const ensureInit = () => {
+      if (ctx.initialized || !window.THREE) return;
+      const wrap = el(wrapId);
+      if (!wrap) return;
+      const w = Math.max(220, wrap.clientWidth || 290);
+      const h = Math.max(280, wrap.clientHeight || 410);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      if (THREE.SRGBColorSpace) {
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+      } else if (THREE.sRGBEncoding) {
+        renderer.outputEncoding = THREE.sRGBEncoding;
+      }
+      if (THREE.ACESFilmicToneMapping) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.96;
+      }
+      wrap.innerHTML = "";
+      wrap.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, w / h, 0.5, 500);
+
+      // Calibrated studio lighting matching main GeckoLib viewport
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      const key = new THREE.DirectionalLight(0xfff8f0, 0.78);
+      key.position.set(22, 42, 34);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x93c5fd, 0.34);
+      rim.position.set(-24, 22, -28);
+      scene.add(rim);
+
+      // Subtle floor stage disc
+      const floorGeo = new THREE.CircleGeometry(13.5, 36);
+      const floorMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.42, depthWrite: false });
+      const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.y = -0.05;
+      scene.add(floorMesh);
+
+      const pivot = new THREE.Group();
+      scene.add(pivot);
+
+      if (window.DMZ3DEngine?.buildCustomAura3DPreview) {
+        ctx.auraGroup = window.DMZ3DEngine.buildCustomAura3DPreview("#38BDF8", {});
+        if (ctx.auraGroup) pivot.add(ctx.auraGroup);
+      }
+
+      // Drag-to-orbit on canvas
+      let dragging = false;
+      let lastX = 0;
+      wrap.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        ctx.autoRotate = false;
+        el(rotateBtnId)?.classList.remove("active");
+        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      wrap.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        lastX = e.clientX;
+        ctx.yaw += dx * 0.012;
+      });
+      const stopDrag = () => { dragging = false; };
+      wrap.addEventListener("pointerup", stopDrag);
+      wrap.addEventListener("pointercancel", stopDrag);
+
+      ctx.renderer = renderer;
+      ctx.scene = scene;
+      ctx.camera = camera;
+      ctx.pivot = pivot;
+      ctx.initialized = true;
+      ctx.startTime = performance.now();
+      fitCamera();
+    };
+
+    const applyBoneIdle = (bone, dx, dy, dz) => {
+      if (!bone) return;
+      if (!bone.userData._idleInit) {
+        bone.userData._idleInit = { x: bone.rotation.x, y: bone.rotation.y, z: bone.rotation.z };
+      }
+      bone.rotation.x = bone.userData._idleInit.x + dx;
+      bone.rotation.y = bone.userData._idleInit.y + dy;
+      bone.rotation.z = bone.userData._idleInit.z + dz;
+    };
+
+    const start = () => {
+      ensureInit();
+      if (!ctx.initialized || ctx.running) return;
+      ctx.running = true;
+      const wrap = el(wrapId);
+      const loop = (now) => {
+        if (!ctx.running) return;
+        ctx.rafId = requestAnimationFrame(loop);
+        if (wrap && ctx.renderer) {
+          const w = wrap.clientWidth;
+          const h = wrap.clientHeight;
+          const dpr = ctx.renderer.getPixelRatio();
+          if (w > 40 && h > 40 && (ctx.renderer.domElement.width !== Math.round(w * dpr) || ctx.renderer.domElement.height !== Math.round(h * dpr))) {
+            ctx.renderer.setSize(w, h);
+            fitCamera();
+          }
+        }
+        const elapsed = (now - ctx.startTime) * 0.001;
+        if (ctx.autoRotate) ctx.yaw += 0.008;
+        if (ctx.pivot) ctx.pivot.rotation.y = ctx.yaw;
+        if (ctx.auraGroup && ctx.auraVisible && window.DMZ3DEngine?.tickRealAura) {
+          window.DMZ3DEngine.tickRealAura(ctx.auraGroup, elapsed);
+        }
+        if (ctx.bodyGroup) {
+          const bMap = ctx.bodyGroup.userData?.boneMap;
+          if (bMap) {
+            const swayZ = Math.cos(elapsed * 2.2) * 0.03 + 0.075;
+            applyBoneIdle(bMap.get("right_arm") || bMap.get("RightArm"), -0.04, 0, -swayZ);
+            applyBoneIdle(bMap.get("left_arm") || bMap.get("LeftArm"), -0.04, 0, swayZ);
+            const pitchCurve = [-0.26, -0.28, 0.14, 0.34, 0.28, -0.06, -0.03, 0.02, 0.04];
+            for (let ti = 1; ti <= 9; ti++) {
+              const tBone = bMap.get("tail" + ti) || bMap.get("Tail" + ti);
+              if (tBone) {
+                const ph = elapsed * 2.3 - (ti - 1) * 0.52;
+                applyBoneIdle(tBone, pitchCurve[ti - 1] + Math.sin(ph) * 0.045, Math.cos(ph) * 0.15, 0);
+              }
+            }
+          }
+          if (window.DMZ3DEngine?.tickCharacterMotions) {
+            window.DMZ3DEngine.tickCharacterMotions(ctx.bodyGroup, elapsed);
+          }
+        }
+        ctx.renderer.render(ctx.scene, ctx.camera);
+      };
+      ctx.rafId = requestAnimationFrame(loop);
+    };
+
+    const stop = () => {
+      ctx.running = false;
+      if (ctx.rafId) {
+        cancelAnimationFrame(ctx.rafId);
+        ctx.rafId = null;
+      }
+    };
+
+    const updateAura = (auraHex, auraStyleObj) => {
+      if (!ctx.initialized || !ctx.auraGroup || !window.DMZ3DEngine?.updateCustomAura3DUniforms) return;
+      window.DMZ3DEngine.updateCustomAura3DUniforms(ctx.auraGroup, auraHex || "#38BDF8", auraStyleObj || {});
+      ctx.auraGroup.visible = Boolean(ctx.auraVisible);
+    };
+
+    const loadCharacter = async (opts) => {
+      ensureInit();
+      const loader = window.DMZ3DEngine?.loadRaceBodyAndHair || window.DMZ3DEngine?.loadRaceCharacter;
+      if (!ctx.initialized || !loader) return;
+      const mySeq = ++ctx.loadSeq;
+      const sx = Math.max(0.4, Math.min(3.5, Number(opts.scaleX ?? 0.9375) || 0.9375));
+      const sy = Math.max(0.4, Math.min(3.5, Number(opts.scaleY ?? 0.9375) || 0.9375));
+      const sz = Math.max(0.4, Math.min(3.5, Number(opts.scaleZ ?? 0.9375) || 0.9375));
+
+      if (el(badgeId) && opts.badgeLabel) {
+        el(badgeId).textContent = opts.badgeLabel;
+      }
+
+      try {
+        const built = await loader({
+          race: opts.race || "human",
+          formId: "",
+          formGroup: "",
+          customModel: opts.customModel || "",
+          bodyType: String(opts.bodyType ?? "0"),
+          hairType: opts.hairType || "preset_01",
+          hairColor: opts.hairColor || "#1A1A2E",
+          bodyColor1: opts.bodyColor1 || "#FFE0BD",
+          skinColor: opts.bodyColor1 || "#FFE0BD",
+          bodyColor2: opts.bodyColor2 || "#D4A373",
+          bodyColor3: opts.bodyColor3 || "#C68642",
+          eye1Color: opts.eye1Color || "#00E5FF",
+          eye2Color: opts.eye2Color || "#00E5FF",
+          hasTail: Boolean(opts.hasTail),
+          auraColor: opts.auraColor || "#38BDF8",
+        });
+        if (mySeq !== ctx.loadSeq) return;
+        const bodyMesh = built?.bodyGroup || built?.group;
+        if (ctx.charGroup && ctx.pivot) {
+          ctx.pivot.remove(ctx.charGroup);
+        }
+        if (bodyMesh && ctx.pivot) {
+          const wrapper = new THREE.Group();
+          wrapper.add(bodyMesh);
+          wrapper.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(bodyMesh);
+          let coreH = 32;
+          let coreW = 16;
+          if (!box.isEmpty()) {
+            const szVec = box.getSize(new THREE.Vector3());
+            if (Number.isFinite(box.min.y)) {
+              bodyMesh.position.y = -box.min.y;
+            }
+            coreH = Math.max(18, Math.min(54, szVec.y || 32));
+            coreW = Math.max(12, Math.min(40, Math.max(szVec.x, szVec.z) || 16));
+          }
+          wrapper.scale.set(sx, sy, sz);
+          ctx.charGroup = wrapper;
+          ctx.bodyGroup = bodyMesh;
+          ctx.pivot.add(wrapper);
+
+          ctx.worldH = Math.max(24, coreH * sy);
+          ctx.worldW = Math.max(16, coreW * Math.max(sx, sz));
+          if (ctx.auraGroup) {
+            const aXZ = Math.max(0.74, Math.min(2.6, (coreW / 16) * Math.max(sx, sz)));
+            const aY = Math.max(0.76, Math.min(2.8, (coreH / 32) * sy));
+            ctx.auraGroup.scale.set(aXZ, aY, aXZ);
+          }
+          fitCamera();
+        }
+      } catch (err) {
+        console.warn("MiniRace3DPreview load error:", err);
+      }
+      updateAura(opts.auraColor || "#38BDF8", opts.auraStyle || {});
+    };
+
+    // Bind toolbar controls once
+    el(rotateBtnId)?.addEventListener("click", () => {
+      ctx.autoRotate = !ctx.autoRotate;
+      el(rotateBtnId)?.classList.toggle("active", ctx.autoRotate);
+    });
+    el(frontBtnId)?.addEventListener("click", () => {
+      ctx.autoRotate = false;
+      ctx.yaw = 0;
+      el(rotateBtnId)?.classList.remove("active");
+    });
+    el(auraBtnId)?.addEventListener("click", () => {
+      ctx.auraVisible = !ctx.auraVisible;
+      el(auraBtnId)?.classList.toggle("active", ctx.auraVisible);
+      if (el(auraBtnId)) el(auraBtnId).textContent = ctx.auraVisible ? "Aura: ON" : "Aura: OFF";
+      if (ctx.auraGroup) ctx.auraGroup.visible = ctx.auraVisible;
+    });
+
+    return { ctx, start, stop, loadCharacter, updateAura, fitCamera };
+  }
+
+  // ---- Create Custom Race Modal (+ Race — Live 3D Studio, BETA) ----
   function initNewRaceModal() {
     const modal = el("newRaceModal");
     if (!modal) return;
+
+    const nrPreview = createMiniRace3DPreview({
+      wrapId: "nrPreviewCanvasWrap",
+      badgeId: "nrPrevInfoBadge",
+      rotateBtnId: "btnNrPrevRotate",
+      frontBtnId: "btnNrPrevFront",
+      auraBtnId: "btnNrPrevAura",
+    });
+
+    let _nrRebuildTimer = null;
+    let _nrLastCustomModel = "human";
+    let _nrUserEditedSlug = false;
+
+    const NR_COLOR_PAIRS = [
+      ["nrBodyColor1", "nrBodyColor1Hex", "#FFE0BD"],
+      ["nrBodyColor2", "nrBodyColor2Hex", "#D4A373"],
+      ["nrBodyColor3", "nrBodyColor3Hex", "#C68642"],
+      ["nrHairColor", "nrHairColorHex", "#1A1A2E"],
+      ["nrEye1Color", "nrEye1ColorHex", "#00E5FF"],
+      ["nrEye2Color", "nrEye2ColorHex", "#00E5FF"],
+      ["nrAuraColor", "nrAuraColorHex", "#38BDF8"],
+    ];
+
+    const updateNrRacialSkillInfo = (skillId) => {
+      const box = el("nrRacialSkillInfo");
+      if (!box) return;
+      const clean = String(skillId || "").trim().toLowerCase();
+      const hit = KNOWN_RACIAL_SKILLS.find((s) => s.id.toLowerCase() === clean);
+      if (hit) {
+        box.innerHTML = `<strong style="color:#6EE7B7;">${escapeHtml(hit.label)}</strong><div style="margin-top:2px;">${escapeHtml(hit.desc)}</div>`;
+      } else if (clean) {
+        box.innerHTML = `<strong style="color:#7DD3FC;">${escapeHtml(clean)}</strong><div style="margin-top:2px;">${tr("Custom / addon racial passive ID.", "ID de passiva racial custom / addon.")}</div>`;
+      } else {
+        box.textContent = tr("Racial passive: None / Mod default.", "Passiva racial: Nenhuma / Padrão do mod.");
+      }
+    };
+
+    const populateNrRacialSkills = (currentId = "") => {
+      const sel = el("nrRacialSkillSelect");
+      if (!sel) return;
+      const visible = getVisibleRacialSkills();
+      sel.innerHTML = visible.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label)}</option>`).join("");
+      sel.value = visible.some((s) => s.id === currentId) ? currentId : "";
+      updateNrRacialSkillInfo(currentId);
+    };
+
+    const updateNrStatsPresetSummary = () => {
+      const presetId = el("nrStatsPreset")?.value || "saiyan";
+      const badge = el("nrPresetSummaryBadge");
+      const box = el("nrStatsPreviewBox");
+      const rObj = state.catalog?.racas?.[presetId];
+      if (badge) badge.textContent = rObj ? getRaceDisplayName(rObj, presetId) : presetId;
+      if (!box) return;
+      const cls = rObj?.stats?.classes?.race || rObj?.stats?.classes?.warrior || rObj?.stats;
+      if (!cls || !cls.statScaling) {
+        box.textContent = tr("Balanced starter attributes & scaling template.", "Modelo balanceado de atributos e scalings iniciais.");
+        return;
+      }
+      const sc = cls.statScaling || {};
+      const bs = cls.baseStats || {};
+      const str100 = Math.round(100 * Number(sc.STR_scaling ?? 0.65));
+      const pwr100 = Math.round(100 * Number(sc.PWR_scaling ?? 0.6));
+      const hp100 = Math.round(20 + 100 * Number(sc.VIT_scaling ?? 0.95) * 20);
+      const tpSpd = Math.round((Number(cls.tpGainMultiplier ?? 1) / Math.max(0.1, Number(cls.tpCostMultiplier ?? 1))) * 100);
+      box.innerHTML = `<strong style="color:#7DD3FC;">${tr("At 100 pts:", "Com 100 pts:")}</strong> Melee ${str100} · Ki ${pwr100} · HP ${hp100.toLocaleString()} · TP ${tpSpd}%<div style="margin-top:2px; opacity:0.85;">Base: STR ${bs.STR ?? 5}, VIT ${bs.VIT ?? 1}, PWR ${bs.PWR ?? 1}, ENE ${bs.ENE ?? 1}</div>`;
+    };
+
+    const rebuildNrPreviewNow = () => {
+      const useVanilla = Boolean(el("nrUseVanillaSkin")?.checked);
+      const customModel = useVanilla ? "" : String(el("nrCustomModel")?.value || "human").trim();
+      const hairIdx = parseInt(el("nrDefHairType")?.value || "1", 10) || 0;
+      const hairSlug = hairIdx <= 0 ? "bald" : `preset_${String(Math.min(28, hairIdx)).padStart(2, "0")}`;
+      const sc = parseFloat(el("nrModelScale")?.value || "0.94") || 0.94;
+      const auraHex = el("nrAuraColorHex")?.value || el("nrAuraColor")?.value || "#38BDF8";
+      const mLbl = useVanilla ? "Vanilla Skin" : (customModel || "human");
+      nrPreview.loadCharacter({
+        race: useVanilla ? "human" : (customModel || "human"),
+        customModel: customModel,
+        bodyType: String(el("nrDefBodyType")?.value || "0"),
+        hairType: hairSlug,
+        hairColor: el("nrHairColorHex")?.value || el("nrHairColor")?.value || "#1A1A2E",
+        bodyColor1: el("nrBodyColor1Hex")?.value || el("nrBodyColor1")?.value || "#FFE0BD",
+        bodyColor2: el("nrBodyColor2Hex")?.value || el("nrBodyColor2")?.value || "#D4A373",
+        bodyColor3: el("nrBodyColor3Hex")?.value || el("nrBodyColor3")?.value || "#C68642",
+        eye1Color: el("nrEye1ColorHex")?.value || el("nrEye1Color")?.value || "#00E5FF",
+        eye2Color: el("nrEye2ColorHex")?.value || el("nrEye2Color")?.value || "#00E5FF",
+        hasTail: Boolean(el("nrHasTail")?.checked),
+        auraColor: auraHex,
+        scaleX: sc,
+        scaleY: sc,
+        scaleZ: sc,
+        badgeLabel: `${mLbl} · ${sc.toFixed(2)}×`,
+      });
+    };
+
+    const scheduleNrPreviewRebuild = () => {
+      if (_nrRebuildTimer) clearTimeout(_nrRebuildTimer);
+      _nrRebuildTimer = setTimeout(rebuildNrPreviewNow, 110);
+    };
+
+    const syncNewRaceVanillaSkinLock = () => {
+      const useVanilla = Boolean(el("nrUseVanillaSkin")?.checked);
+      const inp = el("nrCustomModel");
+      const pickBtn = el("btnNrPickModel");
+      const box = el("nrModelSection");
+      const hint = el("nrVanillaSkinLockHint");
+      if (useVanilla) {
+        if (inp && inp.value && inp.value.trim() && inp.value.trim().toLowerCase() !== "human") {
+          _nrLastCustomModel = inp.value.trim();
+        }
+        if (inp) {
+          inp.value = "human";
+          inp.disabled = true;
+        }
+        if (pickBtn) pickBtn.disabled = true;
+        if (box) box.style.opacity = "0.62";
+        if (hint) {
+          hint.textContent = tr(
+            "Locked to 'human' preview while Use Vanilla Skin is enabled (in-game uses the player's Minecraft skin).",
+            "Travado em 'human' no preview enquanto Use Vanilla Skin estiver ligado (no jogo usa a skin Minecraft do jogador)."
+          );
+          hint.style.display = "block";
+        }
+      } else {
+        if (inp) {
+          inp.disabled = false;
+          if (_nrLastCustomModel) inp.value = _nrLastCustomModel;
+        }
+        if (pickBtn) pickBtn.disabled = false;
+        if (box) box.style.opacity = "1";
+        if (hint) hint.style.display = "none";
+      }
+      scheduleNrPreviewRebuild();
+    };
+
+    // Bind Color Pickers <-> Hex inputs
+    NR_COLOR_PAIRS.forEach(([pickId, hexId]) => {
+      const p = el(pickId);
+      const h = el(hexId);
+      if (!p || !h) return;
+      p.addEventListener("input", () => {
+        h.value = p.value.toUpperCase();
+        if (pickId === "nrAuraColor") nrPreview.updateAura(h.value, {});
+        else scheduleNrPreviewRebuild();
+      });
+      h.addEventListener("input", () => {
+        const v = h.value.trim();
+        const norm = !v.startsWith("#") && /^[0-9A-Fa-f]{6}$/.test(v) ? `#${v}` : v;
+        if (/^#[0-9A-Fa-f]{6}$/.test(norm)) p.value = norm;
+        if (hexId === "nrAuraColorHex") nrPreview.updateAura(norm, {});
+        else scheduleNrPreviewRebuild();
+      });
+    });
+
+    // Auto-slug from Display Name -> Technical ID
+    el("nrRaceName")?.addEventListener("input", () => {
+      if (_nrUserEditedSlug) return;
+      const slug = String(el("nrRaceName").value || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 28);
+      if (el("nrRaceId")) el("nrRaceId").value = slug;
+    });
+    el("nrRaceId")?.addEventListener("input", () => {
+      _nrUserEditedSlug = Boolean(el("nrRaceId").value.trim());
+    });
+
+    // Bind scale quick presets, racial skills, stats preset, visual fields
+    modal.querySelectorAll(".nr-scale-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (el("nrModelScale")) el("nrModelScale").value = btn.dataset.scale || "0.94";
+        scheduleNrPreviewRebuild();
+      });
+    });
+    el("nrRacialSkillSelect")?.addEventListener("change", () => {
+      const v = el("nrRacialSkillSelect").value;
+      if (el("nrRacialSkill")) el("nrRacialSkill").value = v;
+      updateNrRacialSkillInfo(v);
+    });
+    el("nrRacialSkill")?.addEventListener("input", () => updateNrRacialSkillInfo(el("nrRacialSkill").value));
+    el("nrStatsPreset")?.addEventListener("change", updateNrStatsPresetSummary);
+    el("nrUseVanillaSkin")?.addEventListener("change", syncNewRaceVanillaSkinLock);
+    ["nrCustomModel", "nrHasTail", "nrModelScale", "nrDefHairType", "nrDefBodyType", "nrDefEyesType"].forEach((id) => {
+      el(id)?.addEventListener("change", scheduleNrPreviewRebuild);
+      el(id)?.addEventListener("input", scheduleNrPreviewRebuild);
+    });
+
+    const closeNewRace = () => {
+      modal.style.display = "none";
+      nrPreview.stop();
+    };
+
     const openNewRace = () => {
+      _nrUserEditedSlug = false;
+      _nrLastCustomModel = "human";
       if (el("nrRaceId")) el("nrRaceId").value = "";
       if (el("nrRaceName")) el("nrRaceName").value = "";
       if (el("nrCustomModel")) el("nrCustomModel").value = "human";
@@ -6826,10 +8554,27 @@ function populateReorderList() {
       if (el("nrUseVanillaSkin")) el("nrUseVanillaSkin").checked = false;
       if (el("nrHasGender")) el("nrHasGender").checked = true;
       if (el("nrHasTail")) el("nrHasTail").checked = false;
+      if (el("nrIsLayered")) el("nrIsLayered").checked = true;
+      if (el("nrRacialSkill")) el("nrRacialSkill").value = "";
+      if (el("nrAuraType")) el("nrAuraType").value = "kakarot";
+      if (el("nrHeadBones")) el("nrHeadBones").value = "hair";
+      if (el("nrDefHairType")) el("nrDefHairType").value = "1";
+      if (el("nrDefBodyType")) el("nrDefBodyType").value = "0";
+      if (el("nrDefEyesType")) el("nrDefEyesType").value = "0";
+      if (el("nrDefNoseType")) el("nrDefNoseType").value = "0";
+      if (el("nrDefMouthType")) el("nrDefMouthType").value = "0";
+      if (el("nrDefTattooType")) el("nrDefTattooType").value = "0";
+
+      NR_COLOR_PAIRS.forEach(([pickId, hexId, defHex]) => {
+        if (el(pickId)) el(pickId).value = defHex;
+        if (el(hexId)) el(hexId).value = defHex;
+      });
+      populateNrRacialSkills("");
+
       const presetSel = el("nrStatsPreset");
       if (presetSel) {
         presetSel.innerHTML = "";
-        const races = Object.values(state.catalog?.racas || {});
+        const races = Object.values(state.catalog?.racas || {}).filter((r) => !isRaceHiddenByDisabledAddons(r.id_raca, r));
         if (races.length === 0) {
           presetSel.innerHTML = `<option value="saiyan">Default Balanced</option>`;
         } else {
@@ -6842,51 +8587,17 @@ function populateReorderList() {
           });
         }
       }
-      let lastCustomModelBeforeVanilla = "human";
-      const syncNewRaceVanillaSkinLock = () => {
-        const useVanilla = Boolean(el("nrUseVanillaSkin")?.checked);
-        const inp = el("nrCustomModel");
-        const pickBtn = el("btnNrPickModel");
-        const box = el("nrModelSection");
-        const hint = el("nrVanillaSkinLockHint");
-        if (useVanilla) {
-          if (inp && inp.value && inp.value.trim() && inp.value.trim().toLowerCase() !== "human") {
-            lastCustomModelBeforeVanilla = inp.value.trim();
-          }
-          if (inp) {
-            inp.value = "human";
-            inp.disabled = true;
-          }
-          if (pickBtn) pickBtn.disabled = true;
-          if (box) box.style.opacity = "0.62";
-          if (hint) {
-            hint.textContent = tr(
-              "Locked to 'human' preview while Use Vanilla Skin is enabled (in-game uses the player's Minecraft skin).",
-              "Travado em 'human' no preview enquanto Use Vanilla Skin estiver ligado (no jogo usa a skin Minecraft do jogador)."
-            );
-            hint.style.display = "block";
-          }
-        } else {
-          if (inp) {
-            inp.disabled = false;
-            if (lastCustomModelBeforeVanilla) inp.value = lastCustomModelBeforeVanilla;
-          }
-          if (pickBtn) pickBtn.disabled = false;
-          if (box) box.style.opacity = "1";
-          if (hint) hint.style.display = "none";
-        }
-      };
-      if (el("nrUseVanillaSkin")) {
-        el("nrUseVanillaSkin").checked = false;
-        el("nrUseVanillaSkin").onchange = syncNewRaceVanillaSkinLock;
-      }
-      syncNewRaceVanillaSkinLock();
+      updateNrStatsPresetSummary();
       modal.style.display = "flex";
+      nrPreview.start();
+      syncNewRaceVanillaSkinLock();
+      rebuildNrPreviewNow();
     };
+
     el("btnOpenNewRace")?.addEventListener("click", openNewRace);
     el("btnOpenNewRaceTop")?.addEventListener("click", openNewRace);
-    el("btnCloseNewRaceHeader")?.addEventListener("click", () => (modal.style.display = "none"));
-    el("btnCancelNewRace")?.addEventListener("click", () => (modal.style.display = "none"));
+    el("btnCloseNewRaceHeader")?.addEventListener("click", closeNewRace);
+    el("btnCancelNewRace")?.addEventListener("click", closeNewRace);
     el("btnNrPickModel")?.addEventListener("click", () => {
       if (el("nrUseVanillaSkin")?.checked) return;
       openModelPickerModal({
@@ -6894,9 +8605,12 @@ function populateReorderList() {
         currentModel: el("nrCustomModel")?.value || "",
         onSelect: (chosen) => {
           if (el("nrCustomModel")) el("nrCustomModel").value = chosen;
+          _nrLastCustomModel = chosen;
+          rebuildNrPreviewNow();
         },
       });
     });
+
     el("btnConfirmNewRace")?.addEventListener("click", async () => {
       const id = String(el("nrRaceId")?.value || "").trim().toLowerCase();
       const name = String(el("nrRaceName")?.value || "").trim();
@@ -6917,11 +8631,25 @@ function populateReorderList() {
           use_vanilla_skin: Boolean(el("nrUseVanillaSkin")?.checked),
           has_gender: Boolean(el("nrHasGender")?.checked ?? true),
           has_saiyan_tail: Boolean(el("nrHasTail")?.checked),
-          body_color_1: el("nrBodyColor1")?.value || "#FFE0BD",
-          hair_color: el("nrHairColor")?.value || "#1A1A2E",
-          aura_color: el("nrAuraColor")?.value || "#38BDF8",
+          is_layered: Boolean(el("nrIsLayered")?.checked ?? true),
+          racial_skill: String(el("nrRacialSkill")?.value || "").trim(),
+          aura_type: String(el("nrAuraType")?.value || "kakarot").trim() || "kakarot",
+          head_bones: String(el("nrHeadBones")?.value || "hair").trim(),
+          body_color_1: el("nrBodyColor1Hex")?.value || el("nrBodyColor1")?.value || "#FFE0BD",
+          body_color_2: el("nrBodyColor2Hex")?.value || el("nrBodyColor2")?.value || "#D4A373",
+          body_color_3: el("nrBodyColor3Hex")?.value || el("nrBodyColor3")?.value || "#C68642",
+          hair_color: el("nrHairColorHex")?.value || el("nrHairColor")?.value || "#1A1A2E",
+          eye1_color: el("nrEye1ColorHex")?.value || el("nrEye1Color")?.value || "#00E5FF",
+          eye2_color: el("nrEye2ColorHex")?.value || el("nrEye2Color")?.value || "#00E5FF",
+          aura_color: el("nrAuraColorHex")?.value || el("nrAuraColor")?.value || "#38BDF8",
+          default_body_type: parseInt(el("nrDefBodyType")?.value || "0", 10),
+          default_hair_type: parseInt(el("nrDefHairType")?.value || "1", 10),
+          default_eyes_type: parseInt(el("nrDefEyesType")?.value || "0", 10),
+          default_nose_type: parseInt(el("nrDefNoseType")?.value || "0", 10),
+          default_mouth_type: parseInt(el("nrDefMouthType")?.value || "0", 10),
+          default_tattoo_type: parseInt(el("nrDefTattooType")?.value || "0", 10),
         });
-        modal.style.display = "none";
+        closeNewRace();
         applyServerState(res);
         if (res.created_race_id && el("raceSelectDropdown")) {
           state.selectedRace = res.created_race_id;
@@ -6934,6 +8662,959 @@ function populateReorderList() {
         ));
       } catch (err) {
         showToast(tr(`Failed to create race: ${err.message}`, `Erro ao criar raça: ${err.message}`), true);
+      }
+    });
+  }
+
+  // ---- Edit Existing Race Studio Modal (Live 3D Preview + Sliders + Stat Progression Simulator + Backup/Restore — BETA) ----
+  function initEditRaceModal() {
+    const modal = el("editRaceModal");
+    if (!modal) return;
+
+    let _erCurrentRaceId = "";
+    let _erStatsDoc = {};
+    let _erCurrentClass = "race";
+    let _erLastCustomModel = "";
+    let _erRebuildTimer = null;
+
+    const erPreview = createMiniRace3DPreview({
+      wrapId: "erPreviewCanvasWrap",
+      badgeId: "erPrevInfoBadge",
+      rotateBtnId: "btnErPrevRotate",
+      frontBtnId: "btnErPrevFront",
+      auraBtnId: "btnErPrevAura",
+    });
+
+    const AURA3D_PRESETS = {
+      kakarot: {
+        size: [1.1, 1.17, 1.02], flamePeaks: 12, waveFrequency: 2.0, waveSpeed: 5.0, waveAmplitude: 0.75,
+        noiseDetail: 0.1, upwardBias: 0.54, coreAlpha: 0.05, rimAlpha: 1.0, rimPower: 4.0, rimThreshold: 0.05,
+        bloomIntensity: 1.0, bandStart: 0.5, spikeDensity: 32, spikeBurstRate: 3.0, spikeRarity: 3.0,
+        coreColor: "", rimColor: "", noiseColor: "", secondBorderColor: "",
+      },
+      god: {
+        size: [1.06, 1.24, 1.02], flamePeaks: 9, waveFrequency: 1.6, waveSpeed: 3.6, waveAmplitude: 0.55,
+        noiseDetail: 0.24, upwardBias: 0.82, coreAlpha: 0.08, rimAlpha: 1.05, rimPower: 3.2, rimThreshold: 0.08,
+        bloomIntensity: 1.55, bandStart: 0.65, spikeDensity: 10, spikeBurstRate: 1.8, spikeRarity: 5.5,
+        coreColor: "#FFF3D6", rimColor: "#FF2A40", noiseColor: "#FF6B35", secondBorderColor: "#FF9F1C",
+      },
+      berserker: {
+        size: [1.45, 1.48, 1.35], flamePeaks: 22, waveFrequency: 4.2, waveSpeed: 9.8, waveAmplitude: 1.45,
+        noiseDetail: 0.35, upwardBias: 0.95, coreAlpha: 0.18, rimAlpha: 1.15, rimPower: 2.6, rimThreshold: 0.04,
+        bloomIntensity: 1.85, bandStart: 0.42, spikeDensity: 52, spikeBurstRate: 7.2, spikeRarity: 1.8,
+        coreColor: "#D9F99D", rimColor: "#22C55E", noiseColor: "#4ADE80", secondBorderColor: "#84CC16",
+      },
+      ui: {
+        size: [1.12, 1.26, 1.06], flamePeaks: 7, waveFrequency: 1.3, waveSpeed: 2.6, waveAmplitude: 0.42,
+        noiseDetail: 0.48, upwardBias: 0.88, coreAlpha: 0.12, rimAlpha: 1.1, rimPower: 5.2, rimThreshold: 0.14,
+        bloomIntensity: 1.75, bandStart: 0.72, spikeDensity: 6, spikeBurstRate: 1.2, spikeRarity: 6.5,
+        coreColor: "#F8FAFC", rimColor: "#BAE6FD", noiseColor: "#93C5FD", secondBorderColor: "#38BDF8",
+      },
+      destroyer: {
+        size: [1.26, 1.34, 1.18], flamePeaks: 18, waveFrequency: 3.4, waveSpeed: 6.8, waveAmplitude: 1.05,
+        noiseDetail: 0.42, upwardBias: 0.7, coreAlpha: 0.22, rimAlpha: 1.1, rimPower: 3.5, rimThreshold: 0.06,
+        bloomIntensity: 1.45, bandStart: 0.52, spikeDensity: 40, spikeBurstRate: 5.2, spikeRarity: 2.4,
+        coreColor: "#2E1065", rimColor: "#A855F7", noiseColor: "#7E22CE", secondBorderColor: "#EC4899",
+      },
+      calm: {
+        size: [0.98, 1.08, 0.96], flamePeaks: 6, waveFrequency: 1.2, waveSpeed: 2.0, waveAmplitude: 0.28,
+        noiseDetail: 0.08, upwardBias: 0.35, coreAlpha: 0.04, rimAlpha: 0.8, rimPower: 4.8, rimThreshold: 0.12,
+        bloomIntensity: 0.85, bandStart: 0.6, spikeDensity: 0, spikeBurstRate: 1.0, spikeRarity: 4.0,
+        coreColor: "", rimColor: "", noiseColor: "", secondBorderColor: "",
+      },
+    };
+
+    const ER_COLOR_PAIRS = [
+      ["erBodyColor1", "erBodyColor1Hex", "#FFE0BD"],
+      ["erBodyColor2", "erBodyColor2Hex", "#D4A373"],
+      ["erBodyColor3", "erBodyColor3Hex", "#C68642"],
+      ["erHairColor", "erHairColorHex", "#1A1A2E"],
+      ["erEye1Color", "erEye1ColorHex", "#00E5FF"],
+      ["erEye2Color", "erEye2ColorHex", "#00E5FF"],
+      ["erAuraColor", "erAuraColorHex", "#38BDF8"],
+    ];
+
+    const A3D_COLOR_PAIRS = [
+      ["erA3dCoreColorPick", "erA3dCoreColor", "#FFFFFF"],
+      ["erA3dRimColorPick", "erA3dRimColor", "#38BDF8"],
+      ["erA3dNoiseColorPick", "erA3dNoiseColor", "#7DD3FC"],
+      ["erA3dSecondBorderPick", "erA3dSecondBorder", "#A855F7"],
+    ];
+
+    const setSelectValSafe = (selEl, rawVal, fallbackPrefix = "Custom") => {
+      if (!selEl) return;
+      const val = String(rawVal ?? "");
+      if (!Array.from(selEl.options).some((o) => o.value === val)) {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = `${val} — ${fallbackPrefix}`;
+        selEl.appendChild(opt);
+      }
+      selEl.value = val;
+    };
+
+    const readCurrentAura3DStyleFromDOM = () => ({
+      size: [
+        parseFloat(el("erA3dSizeX")?.value || "1.1"),
+        parseFloat(el("erA3dSizeY")?.value || "1.17"),
+        parseFloat(el("erA3dSizeZ")?.value || "1.02"),
+      ],
+      flamePeaks: parseInt(el("erA3dFlamePeaks")?.value || "12", 10),
+      waveFrequency: parseFloat(el("erA3dWaveFreq")?.value || "2.0"),
+      waveSpeed: parseFloat(el("erA3dWaveSpeed")?.value || "5.0"),
+      waveAmplitude: parseFloat(el("erA3dWaveAmp")?.value || "0.75"),
+      noiseDetail: parseFloat(el("erA3dNoiseDetail")?.value || "0.1"),
+      upwardBias: parseFloat(el("erA3dUpwardBias")?.value || "0.54"),
+      coreAlpha: parseFloat(el("erA3dCoreAlpha")?.value || "0.05"),
+      rimAlpha: parseFloat(el("erA3dRimAlpha")?.value || "1.0"),
+      rimPower: parseFloat(el("erA3dRimPower")?.value || "4.0"),
+      rimThreshold: parseFloat(el("erA3dRimThreshold")?.value || "0.05"),
+      bloomIntensity: parseFloat(el("erA3dBloom")?.value || "1.0"),
+      bandStart: parseFloat(el("erA3dBandStart")?.value || "0.5"),
+      spikeDensity: parseInt(el("erA3dSpikeDensity")?.value || "32", 10),
+      spikeBurstRate: parseFloat(el("erA3dSpikeBurst")?.value || "3.0"),
+      spikeRarity: parseFloat(el("erA3dSpikeRarity")?.value || "3.0"),
+      coreColor: String(el("erA3dCoreColor")?.value || "").trim(),
+      rimColor: String(el("erA3dRimColor")?.value || "").trim(),
+      noiseColor: String(el("erA3dNoiseColor")?.value || "").trim(),
+      secondBorderColor: String(el("erA3dSecondBorder")?.value || "").trim(),
+    });
+
+    const syncAllAuraSlidersFromNumbers = () => {
+      modal.querySelectorAll(".er-range[data-sync]").forEach((rng) => {
+        const target = el(rng.dataset.sync);
+        if (target) rng.value = target.value;
+      });
+    };
+
+    const updateLiveAura3DPreview = () => {
+      const baseAuraHex = el("erAuraColorHex")?.value || "#38BDF8";
+      erPreview.updateAura(baseAuraHex, readCurrentAura3DStyleFromDOM());
+    };
+
+    const startEr3dLoop = () => erPreview.start();
+    const stopEr3dLoop = () => erPreview.stop();
+
+    const rebuildEr3dCharacterNow = async () => {
+      if (!_erCurrentRaceId) return;
+      const useVanilla = Boolean(el("erUseVanillaSkin")?.checked);
+      const customModel = useVanilla ? "" : String(el("erCustomModel")?.value || "").trim();
+      const hairIdx = parseInt(el("erHairType")?.value || "1", 10) || 0;
+      const hairSlug = hairIdx <= 0 ? "bald" : `preset_${String(Math.min(28, hairIdx)).padStart(2, "0")}`;
+      const sx = parseFloat(el("erScaleX")?.value || "0.9375") || 0.9375;
+      const sy = parseFloat(el("erScaleY")?.value || "0.9375") || 0.9375;
+      const sz = parseFloat(el("erScaleZ")?.value || "0.9375") || 0.9375;
+      const mLbl = useVanilla ? "Vanilla Skin" : (customModel || _erCurrentRaceId);
+
+      await erPreview.loadCharacter({
+        race: useVanilla ? "human" : _erCurrentRaceId,
+        customModel: customModel,
+        bodyType: String(el("erBodyType")?.value || "0"),
+        hairType: hairSlug,
+        hairColor: el("erHairColorHex")?.value || "#1A1A2E",
+        bodyColor1: el("erBodyColor1Hex")?.value || "#FFE0BD",
+        bodyColor2: el("erBodyColor2Hex")?.value || "#D4A373",
+        bodyColor3: el("erBodyColor3Hex")?.value || "#C68642",
+        eye1Color: el("erEye1ColorHex")?.value || "#00E5FF",
+        eye2Color: el("erEye2ColorHex")?.value || "#00E5FF",
+        hasTail: Boolean(el("erHasTail")?.checked),
+        auraColor: el("erAuraColorHex")?.value || "#38BDF8",
+        auraStyle: readCurrentAura3DStyleFromDOM(),
+        scaleX: sx,
+        scaleY: sy,
+        scaleZ: sz,
+        badgeLabel: `${mLbl} · ${sy.toFixed(2)}×`,
+      });
+    };
+
+    const scheduleEr3dRebuild = () => {
+      if (_erRebuildTimer) clearTimeout(_erRebuildTimer);
+      _erRebuildTimer = setTimeout(rebuildEr3dCharacterNow, 110);
+    };
+
+    // Racial Skill description helper
+    const updateRacialSkillDescription = (skillId) => {
+      const box = el("erRacialSkillInfo");
+      if (!box) return;
+      const clean = String(skillId || "").trim().toLowerCase();
+      const hit = KNOWN_RACIAL_SKILLS.find((s) => s.id.toLowerCase() === clean);
+      if (hit) {
+        box.innerHTML = `<strong style="color:#6EE7B7;">${escapeHtml(hit.label)}</strong><div style="margin-top:2px;">${escapeHtml(hit.desc)}</div>`;
+      } else if (clean) {
+        box.innerHTML = `<strong style="color:#7DD3FC;">${escapeHtml(clean)}</strong><div style="margin-top:2px;">${tr("Custom / addon racial passive ID.", "ID de passiva racial custom / addon.")}</div>`;
+      } else {
+        box.textContent = tr("Racial passive: None / Mod default.", "Passiva racial: Nenhuma / Padrão do mod.");
+      }
+    };
+
+    const populateRacialSkillSelect = (currentId) => {
+      const sel = el("erRacialSkillSelect");
+      if (!sel) return;
+      const visible = getVisibleRacialSkills();
+      sel.innerHTML = visible
+        .map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.label)}</option>`)
+        .join("");
+      const clean = String(currentId || "").trim();
+      if (clean && !visible.some((s) => s.id === clean)) {
+        const opt = document.createElement("option");
+        opt.value = clean;
+        opt.textContent = `${clean} — Custom / Mod Passive`;
+        sel.appendChild(opt);
+      }
+      sel.value = clean;
+      updateRacialSkillDescription(clean);
+    };
+
+    // Live Stats Progression & Balance Simulator
+    const computeRacePowerScore = (clsDoc) => {
+      const sc = clsDoc?.statScaling || {};
+      const strS = Number(sc.STR_scaling ?? 0.65);
+      const skpS = Number(sc.SKP_scaling ?? 0.9);
+      const defS = Number(sc.DEF_scaling ?? 0.6);
+      const vitS = Number(sc.VIT_scaling ?? 0.95);
+      const pwrS = Number(sc.PWR_scaling ?? 0.6);
+      const eneS = Number(sc.ENE_scaling ?? 1.0);
+      const tpCost = Math.max(0.1, Number(clsDoc?.tpCostMultiplier ?? 1.0));
+      const tpGain = Math.max(0.1, Number(clsDoc?.tpGainMultiplier ?? 1.0));
+      const econFactor = Math.pow(tpGain / tpCost, 0.35);
+      return (strS * 1.3 + pwrS * 1.3 + skpS * 0.9 + defS * 1.1 + vitS * 1.0 + eneS * 0.8) * econFactor;
+    };
+
+    const updateRaceStatsSimulator = () => {
+      const progBox = el("erStatsProgTable");
+      const badge = el("erStatsBalanceBadge");
+      const pillLeft = el("erBalanceSummaryPill");
+      const cmpTxt = el("erStatsCompareText");
+      if (!progBox) return;
+
+      const curDoc = {
+        baseStats: {
+          STR: parseInt(el("erStatSTR")?.value || "5", 10) || 5,
+          SKP: parseInt(el("erStatSKP")?.value || "3", 10) || 3,
+          RES: parseInt(el("erStatRES")?.value || "2", 10) || 2,
+          VIT: parseInt(el("erStatVIT")?.value || "1", 10) || 1,
+          PWR: parseInt(el("erStatPWR")?.value || "1", 10) || 1,
+          ENE: parseInt(el("erStatENE")?.value || "1", 10) || 1,
+        },
+        statScaling: {
+          STR_scaling: parseFloat(el("erScaleSTR")?.value || "0.65") || 0.65,
+          SKP_scaling: parseFloat(el("erScaleSKP")?.value || "0.9") || 0.9,
+          STM_scaling: parseFloat(el("erScaleSTM")?.value || "1.1") || 1.1,
+          DEF_scaling: parseFloat(el("erScaleDEF")?.value || "0.6") || 0.6,
+          VIT_scaling: parseFloat(el("erScaleVIT")?.value || "0.95") || 0.95,
+          PWR_scaling: parseFloat(el("erScalePWR")?.value || "0.6") || 0.6,
+          ENE_scaling: parseFloat(el("erScaleENE")?.value || "1.0") || 1.0,
+        },
+        baseHp5: parseFloat(el("erBaseHp5")?.value || "1.25") || 0,
+        hp5VitScaling: parseFloat(el("erHp5Vit")?.value || "0.04") || 0,
+        baseEp5: parseFloat(el("erBaseEp5")?.value || "4.75") || 0,
+        ep5EneScaling: parseFloat(el("erEp5Ene")?.value || "0.095") || 0,
+        tpCostMultiplier: Math.max(0.1, parseFloat(el("erTpCostMult")?.value || "1.0") || 1.0),
+        tpGainMultiplier: Math.max(0.1, parseFloat(el("erTpGainMult")?.value || "1.0") || 1.0),
+      };
+
+      // Average across loaded races in catalog (fallback to Saiyan default ~5.06)
+      const scores = [];
+      Object.values(state.catalog?.racas || {}).forEach((ro) => {
+        const c = ro?.stats?.classes?.race || ro?.stats?.classes?.warrior || ro?.stats;
+        if (c && c.statScaling) scores.push(computeRacePowerScore(c));
+      });
+      const avgScore = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 5.06;
+      const myScore = computeRacePowerScore(curDoc);
+      const pct = Math.round((myScore / Math.max(0.1, avgScore)) * 100);
+      const tpSpeedPct = Math.round((curDoc.tpGainMultiplier / curDoc.tpCostMultiplier) * 100);
+
+      let label = tr(`Balanced (${pct}% vs avg)`, `Equilibrada (${pct}% da média)`);
+      let bg = "rgba(16,185,129,0.2)";
+      let fg = "#34D399";
+      if (pct < 82) {
+        label = tr(`Underpowered (${pct}% vs avg)`, `Fraca (${pct}% da média)`);
+        bg = "rgba(245,158,11,0.22)";
+        fg = "#FBBF24";
+      } else if (pct > 135) {
+        label = tr(`Overpowered (${pct}% — Caution!)`, `Muito Forte (${pct}% — Cuidado!)`);
+        bg = "rgba(244,63,94,0.22)";
+        fg = "#FB7185";
+      } else if (pct > 115) {
+        label = tr(`Strong (${pct}% vs avg)`, `Forte (${pct}% da média)`);
+        bg = "rgba(56,189,248,0.2)";
+        fg = "#7DD3FC";
+      }
+
+      [badge, pillLeft].forEach((b) => {
+        if (!b) return;
+        b.textContent = label;
+        b.style.background = bg;
+        b.style.color = fg;
+      });
+      if (cmpTxt) {
+        cmpTxt.textContent = tr(`TP Speed: ${tpSpeedPct}%`, `Ritmo TP: ${tpSpeedPct}%`);
+      }
+
+      const stages = [
+        { title: tr("Lv 1 (Base)", "Nv 1 (Inicial)"), bonus: 0 },
+        { title: tr("Mid (100 pts)", "Médio (100 pts)"), bonus: 100 },
+        { title: tr("Late (500 pts)", "Alto (500 pts)"), bonus: 500 },
+      ];
+      const bs = curDoc.baseStats;
+      const sc = curDoc.statScaling;
+      progBox.innerHTML = stages.map((st) => {
+        const strPts = bs.STR + st.bonus;
+        const resPts = bs.RES + st.bonus;
+        const vitPts = bs.VIT + st.bonus;
+        const pwrPts = bs.PWR + st.bonus;
+        const enePts = bs.ENE + st.bonus;
+        const melee = Math.round(strPts * sc.STR_scaling);
+        const def = Math.round(resPts * sc.DEF_scaling);
+        const maxHp = Math.round(20 + vitPts * sc.VIT_scaling * 20);
+        const kiDmg = Math.round(pwrPts * sc.PWR_scaling);
+        const maxKi = Math.round(100 + enePts * sc.ENE_scaling * 20);
+        const hpReg = (curDoc.baseHp5 + vitPts * curDoc.hp5VitScaling).toFixed(1);
+        return `
+          <div class="er-prog-col">
+            <div class="er-prog-col-title">${escapeHtml(st.title)}</div>
+            <div class="er-prog-line"><span>Melee / Ki DMG</span><b>${melee} / ${kiDmg}</b></div>
+            <div class="er-prog-line"><span>Defense</span><b>${def}</b></div>
+            <div class="er-prog-line"><span>Max HP</span><b>${maxHp.toLocaleString()}</b></div>
+            <div class="er-prog-line"><span>Max Ki</span><b>${maxKi.toLocaleString()}</b></div>
+            <div class="er-prog-line"><span>HP Regen / 5s</span><b>+${hpReg}</b></div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    // Bind Color Pickers (Tab 1 + Tab 2)
+    ER_COLOR_PAIRS.forEach(([pickId, hexId]) => {
+      const p = el(pickId);
+      const h = el(hexId);
+      if (!p || !h) return;
+      p.addEventListener("input", () => {
+        h.value = p.value.toUpperCase();
+        if (pickId === "erAuraColor") updateLiveAura3DPreview();
+        else scheduleEr3dRebuild();
+      });
+      h.addEventListener("input", () => {
+        const v = h.value.trim();
+        const norm = !v.startsWith("#") && /^[0-9A-Fa-f]{6}$/.test(v) ? `#${v}` : v;
+        if (/^#[0-9A-Fa-f]{6}$/.test(norm)) p.value = norm;
+        if (hexId === "erAuraColorHex") updateLiveAura3DPreview();
+        else scheduleEr3dRebuild();
+      });
+    });
+
+    A3D_COLOR_PAIRS.forEach(([pickId, hexId]) => {
+      const p = el(pickId);
+      const h = el(hexId);
+      if (!p || !h) return;
+      p.addEventListener("input", () => {
+        h.value = p.value.toUpperCase();
+        updateLiveAura3DPreview();
+      });
+      h.addEventListener("input", () => {
+        const v = h.value.trim();
+        const norm = !v.startsWith("#") && /^[0-9A-Fa-f]{6}$/.test(v) ? `#${v}` : v;
+        if (/^#[0-9A-Fa-f]{6}$/.test(norm)) p.value = norm;
+        updateLiveAura3DPreview();
+      });
+    });
+
+    modal.querySelectorAll(".er-clear-col").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = el(btn.dataset.clear);
+        if (target) target.value = "";
+        updateLiveAura3DPreview();
+      });
+    });
+
+    // Bind all Tab 2 range sliders <-> number inputs (60 FPS live aura shader update!)
+    modal.querySelectorAll(".er-range[data-sync]").forEach((rng) => {
+      const num = el(rng.dataset.sync);
+      if (!num) return;
+      rng.addEventListener("input", () => {
+        num.value = rng.value;
+        updateLiveAura3DPreview();
+      });
+      num.addEventListener("input", () => {
+        rng.value = num.value;
+        updateLiveAura3DPreview();
+      });
+    });
+
+    // Bind 6 one-click Aura 3D Presets
+    modal.querySelectorAll(".er-aura-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = AURA3D_PRESETS[btn.dataset.preset];
+        if (!p) return;
+        applyAura3DStyleToDOM(p);
+        updateLiveAura3DPreview();
+        showToast(tr(`Aura preset '${btn.textContent}' applied to preview!`, `Preset de aura '${btn.textContent}' aplicado no preview!`));
+      });
+    });
+
+    // Bind Scale quick presets
+    modal.querySelectorAll(".er-scale-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sc = btn.dataset.scale || "0.9375";
+        if (el("erScaleX")) el("erScaleX").value = sc;
+        if (el("erScaleY")) el("erScaleY").value = sc;
+        if (el("erScaleZ")) el("erScaleZ").value = sc;
+        scheduleEr3dRebuild();
+      });
+    });
+
+    // Bind Racial Skill select <-> custom input
+    el("erRacialSkillSelect")?.addEventListener("change", () => {
+      const v = el("erRacialSkillSelect").value;
+      if (el("erRacialSkill")) el("erRacialSkill").value = v;
+      updateRacialSkillDescription(v);
+    });
+    el("erRacialSkill")?.addEventListener("input", () => {
+      updateRacialSkillDescription(el("erRacialSkill").value);
+    });
+
+    // Rebuild 3D preview when visual character fields change
+    ["erCustomModel", "erHasTail", "erHairType", "erBodyType", "erEyesType", "erScaleX", "erScaleY", "erScaleZ"].forEach((id) => {
+      el(id)?.addEventListener("change", scheduleEr3dRebuild);
+      el(id)?.addEventListener("input", scheduleEr3dRebuild);
+    });
+
+    // Live Stats Simulator updates on any Tab 3 input
+    [
+      "erStatSTR", "erStatSKP", "erStatRES", "erStatVIT", "erStatPWR", "erStatENE",
+      "erScaleSTR", "erScaleSKP", "erScaleSTM", "erScaleDEF", "erScaleDEFMax",
+      "erScaleVIT", "erScaleVITMax", "erScalePWR", "erScaleENE",
+      "erBaseHp5", "erHp5Vit", "erBaseEp5", "erEp5Ene", "erBaseSp5", "erSp5Stm",
+      "erTpCostMult", "erTpGainMult",
+    ].forEach((id) => {
+      el(id)?.addEventListener("input", updateRaceStatsSimulator);
+    });
+
+    // Copy Baseline race stats buttons
+    modal.querySelectorAll(".er-copy-stats-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const src = btn.dataset.src;
+        const srcRace = state.catalog?.racas?.[src];
+        const srcCls = srcRace?.stats?.classes?.race || srcRace?.stats?.classes?.warrior || srcRace?.stats;
+        if (!srcCls || !srcCls.statScaling) {
+          showToast(tr(`Race '${src}' stats not found in this modpack.`, `Status da raça '${src}' não encontrados neste modpack.`), true);
+          return;
+        }
+        _erStatsDoc = {
+          ...(_erStatsDoc || {}),
+          classes: {
+            ...(_erStatsDoc?.classes || {}),
+            [_erCurrentClass || "race"]: JSON.parse(JSON.stringify(srcCls)),
+          },
+        };
+        populateStatsClassFields(_erCurrentClass || "race");
+        showToast(tr(`Copied base stats & scaling from ${src}!`, `Status e scalings copiados de ${src}!`));
+      });
+    });
+
+    const applyAura3DStyleToDOM = (a3d) => {
+      const sz = Array.isArray(a3d.size) && a3d.size.length >= 3 ? a3d.size : [1.1, 1.17, 1.02];
+      if (el("erA3dSizeX")) el("erA3dSizeX").value = sz[0];
+      if (el("erA3dSizeY")) el("erA3dSizeY").value = sz[1];
+      if (el("erA3dSizeZ")) el("erA3dSizeZ").value = sz[2];
+      if (el("erA3dFlamePeaks")) el("erA3dFlamePeaks").value = a3d.flamePeaks ?? 12;
+      if (el("erA3dWaveFreq")) el("erA3dWaveFreq").value = a3d.waveFrequency ?? 2.0;
+      if (el("erA3dWaveSpeed")) el("erA3dWaveSpeed").value = a3d.waveSpeed ?? 5.0;
+      if (el("erA3dWaveAmp")) el("erA3dWaveAmp").value = a3d.waveAmplitude ?? 0.75;
+      if (el("erA3dNoiseDetail")) el("erA3dNoiseDetail").value = a3d.noiseDetail ?? 0.1;
+      if (el("erA3dUpwardBias")) el("erA3dUpwardBias").value = a3d.upwardBias ?? 0.54;
+      if (el("erA3dCoreAlpha")) el("erA3dCoreAlpha").value = a3d.coreAlpha ?? 0.05;
+      if (el("erA3dRimAlpha")) el("erA3dRimAlpha").value = a3d.rimAlpha ?? 1.0;
+      if (el("erA3dRimPower")) el("erA3dRimPower").value = a3d.rimPower ?? 4.0;
+      if (el("erA3dRimThreshold")) el("erA3dRimThreshold").value = a3d.rimThreshold ?? 0.05;
+      if (el("erA3dBloom")) el("erA3dBloom").value = a3d.bloomIntensity ?? 1.0;
+      if (el("erA3dBandStart")) el("erA3dBandStart").value = a3d.bandStart ?? 0.5;
+      if (el("erA3dSpikeDensity")) el("erA3dSpikeDensity").value = a3d.spikeDensity ?? 32;
+      if (el("erA3dSpikeBurst")) el("erA3dSpikeBurst").value = a3d.spikeBurstRate ?? 3.0;
+      if (el("erA3dSpikeRarity")) el("erA3dSpikeRarity").value = a3d.spikeRarity ?? 3.0;
+
+      const cMap = [
+        ["erA3dCoreColorPick", "erA3dCoreColor", a3d.coreColor || "", "#FFFFFF"],
+        ["erA3dRimColorPick", "erA3dRimColor", a3d.rimColor || "", "#38BDF8"],
+        ["erA3dNoiseColorPick", "erA3dNoiseColor", a3d.noiseColor || "", "#7DD3FC"],
+        ["erA3dSecondBorderPick", "erA3dSecondBorder", a3d.secondBorderColor || "", "#A855F7"],
+      ];
+      cMap.forEach(([pkId, hxId, val, fb]) => {
+        if (el(hxId)) el(hxId).value = val;
+        if (el(pkId)) el(pkId).value = /^#[0-9A-Fa-f]{6}$/.test(val) ? val : fb;
+      });
+      syncAllAuraSlidersFromNumbers();
+    };
+
+    const syncErVanillaLock = () => {
+      const useV = Boolean(el("erUseVanillaSkin")?.checked);
+      const inp = el("erCustomModel");
+      const btn = el("btnErPickModel");
+      const box = el("erModelSection");
+      const hint = el("erVanillaLockHint");
+      if (useV) {
+        if (inp && inp.value.trim()) _erLastCustomModel = inp.value.trim();
+        if (inp) {
+          inp.value = "";
+          inp.disabled = true;
+        }
+        if (btn) btn.disabled = true;
+        if (box) box.style.opacity = "0.62";
+        if (hint) hint.style.display = "block";
+      } else {
+        if (inp) {
+          inp.disabled = false;
+          if (!inp.value && _erLastCustomModel) inp.value = _erLastCustomModel;
+        }
+        if (btn) btn.disabled = false;
+        if (box) box.style.opacity = "1";
+        if (hint) hint.style.display = "none";
+      }
+      scheduleEr3dRebuild();
+    };
+    el("erUseVanillaSkin")?.addEventListener("change", syncErVanillaLock);
+
+    const setErBackupBadge = (bStatus, modpackConnected) => {
+      const badge = el("editRaceBackupBadge");
+      const restoreBtn = el("btnRestoreRaceBackup");
+      const backupBtn = el("btnBackupRaceNow");
+      if (backupBtn) backupBtn.disabled = !modpackConnected;
+      if (bStatus?.has_backup) {
+        if (badge) {
+          badge.textContent = tr(`Backup: ${bStatus.backup_time}`, `Backup: ${bStatus.backup_time}`);
+          badge.style.background = "rgba(16,185,129,0.2)";
+          badge.style.color = "#6EE7B7";
+        }
+        if (restoreBtn) restoreBtn.disabled = !modpackConnected;
+      } else {
+        if (badge) {
+          badge.textContent = modpackConnected
+            ? tr("Auto-backup on first save", "Auto-backup ao salvar")
+            : tr("JSON mode (no modpack)", "Modo JSON (sem modpack)");
+          badge.style.background = "rgba(148,163,184,0.16)";
+          badge.style.color = "#94A3B8";
+        }
+        if (restoreBtn) restoreBtn.disabled = true;
+      }
+    };
+
+    const populateStatsClassFields = (clsKey) => {
+      _erCurrentClass = clsKey || "race";
+      const classes = _erStatsDoc?.classes || { race: _erStatsDoc || {} };
+      const cdoc = classes[_erCurrentClass] || {};
+      const bs = cdoc.baseStats || {};
+      const sc = cdoc.statScaling || {};
+      if (el("erStatSTR")) el("erStatSTR").value = bs.STR ?? 5;
+      if (el("erStatSKP")) el("erStatSKP").value = bs.SKP ?? 3;
+      if (el("erStatRES")) el("erStatRES").value = bs.RES ?? 2;
+      if (el("erStatVIT")) el("erStatVIT").value = bs.VIT ?? 1;
+      if (el("erStatPWR")) el("erStatPWR").value = bs.PWR ?? 1;
+      if (el("erStatENE")) el("erStatENE").value = bs.ENE ?? 1;
+
+      if (el("erScaleSTR")) el("erScaleSTR").value = sc.STR_scaling ?? 0.65;
+      if (el("erScaleSKP")) el("erScaleSKP").value = sc.SKP_scaling ?? 0.9;
+      if (el("erScaleSTM")) el("erScaleSTM").value = sc.STM_scaling ?? 1.1;
+      if (el("erScaleDEF")) el("erScaleDEF").value = sc.DEF_scaling ?? 0.6;
+      if (el("erScaleDEFMax")) el("erScaleDEFMax").value = sc.DEF_scaling_max ?? 1.2;
+      if (el("erScaleVIT")) el("erScaleVIT").value = sc.VIT_scaling ?? 0.95;
+      if (el("erScaleVITMax")) el("erScaleVITMax").value = sc.VIT_scaling_max ?? 3.8;
+      if (el("erScalePWR")) el("erScalePWR").value = sc.PWR_scaling ?? 0.6;
+      if (el("erScaleENE")) el("erScaleENE").value = sc.ENE_scaling ?? 1.0;
+
+      if (el("erBaseHp5")) el("erBaseHp5").value = cdoc.baseHp5 ?? 1.25;
+      if (el("erHp5Vit")) el("erHp5Vit").value = cdoc.hp5VitScaling ?? 0.04;
+      if (el("erBaseEp5")) el("erBaseEp5").value = cdoc.baseEp5 ?? 4.75;
+      if (el("erEp5Ene")) el("erEp5Ene").value = cdoc.ep5EneScaling ?? 0.095;
+      if (el("erBaseSp5")) el("erBaseSp5").value = cdoc.baseSp5 ?? 11.75;
+      if (el("erSp5Stm")) el("erSp5Stm").value = cdoc.sp5StmScaling ?? 0.11;
+      if (el("erTpCostMult")) el("erTpCostMult").value = cdoc.tpCostMultiplier ?? 1.0;
+      if (el("erTpGainMult")) el("erTpGainMult").value = cdoc.tpGainMultiplier ?? 1.0;
+      updateRaceStatsSimulator();
+    };
+
+    const loadRaceIntoModal = async (raceId) => {
+      if (!raceId) return;
+      _erCurrentRaceId = raceId;
+      try {
+        const res = await apiPost("/api/race/get", { race_id: raceId });
+        const defs = res.defaults || {};
+        _erLastCustomModel = defs.custom_model || "";
+        if (el("erCustomModel")) el("erCustomModel").value = defs.custom_model || "";
+        if (el("erUseVanillaSkin")) el("erUseVanillaSkin").checked = Boolean(defs.use_vanilla_skin);
+        if (el("erHasGender")) el("erHasGender").checked = defs.has_gender !== false;
+        if (el("erHasTail")) el("erHasTail").checked = Boolean(defs.has_tail ?? defs.has_saiyan_tail);
+        if (el("erIsLayered")) el("erIsLayered").checked = defs.is_layered !== false;
+        if (el("erRacialSkill")) el("erRacialSkill").value = defs.racial_skill || "";
+        populateRacialSkillSelect(defs.racial_skill || "");
+        setSelectValSafe(el("erAuraType"), defs.aura_type || "kakarot", "Custom Aura");
+        setSelectValSafe(el("erAuraType3D"), defs.aura_type_3d || "userPreference", "Custom 3D");
+        if (el("erHeadBones")) {
+          const hb = Array.isArray(defs.head_bones) ? defs.head_bones : ["hair"];
+          el("erHeadBones").value = hb.join(", ");
+        }
+        const ms = Array.isArray(defs.default_model_scaling) && defs.default_model_scaling.length >= 3
+          ? defs.default_model_scaling
+          : [0.9375, 0.9375, 0.9375];
+        if (el("erScaleX")) el("erScaleX").value = ms[0];
+        if (el("erScaleY")) el("erScaleY").value = ms[1];
+        if (el("erScaleZ")) el("erScaleZ").value = ms[2];
+
+        const colorValues = [
+          defs.cor_pele || defs.default_body_color || "#FFE0BD",
+          defs.cor_pele_2 || defs.default_body_color_2 || "#D4A373",
+          defs.cor_pele_3 || defs.default_body_color_3 || "#C68642",
+          defs.hair_color || defs.default_hair_color || "#1A1A2E",
+          defs.cor_olho_1 || defs.default_eye_1_color || "#00E5FF",
+          defs.cor_olho_2 || defs.default_eye_2_color || "#00E5FF",
+          defs.cor_aura || defs.default_aura_color || "#38BDF8",
+        ];
+        ER_COLOR_PAIRS.forEach(([pickId, hexId, fb], idx) => {
+          const val = colorValues[idx] || fb;
+          if (el(hexId)) el(hexId).value = val;
+          if (el(pickId)) el(pickId).value = /^#[0-9A-Fa-f]{6}$/.test(val) ? val : fb;
+        });
+
+        setSelectValSafe(el("erBodyType"), defs.body_type ?? defs.default_body_type ?? 0, "Body Variant");
+        setSelectValSafe(el("erHairType"), defs.hair_type ?? defs.default_hair_type ?? 1, "Hair Preset");
+        setSelectValSafe(el("erEyesType"), defs.eyes_type ?? defs.default_eyes_type ?? 0, "Eyes Style");
+        setSelectValSafe(el("erNoseType"), defs.nose_type ?? defs.default_nose_type ?? 0, "Nose Style");
+        setSelectValSafe(el("erMouthType"), defs.mouth_type ?? defs.default_mouth_type ?? 0, "Mouth Style");
+        setSelectValSafe(el("erTattooType"), defs.tattoo_type ?? defs.default_tattoo_type ?? 0, "Mark/Tattoo");
+
+        // Aura 3D Style
+        const a3d = defs.aura_3d_style && typeof defs.aura_3d_style === "object" ? defs.aura_3d_style : {};
+        applyAura3DStyleToDOM(a3d);
+
+        // Stats.json
+        _erStatsDoc = res.stats && typeof res.stats === "object" ? res.stats : {};
+        const clsSel = el("erStatsClassSelect");
+        const classKeys = Object.keys(_erStatsDoc.classes || {});
+        const effectiveKeys = classKeys.length > 0 ? classKeys : ["race"];
+        if (clsSel) {
+          clsSel.innerHTML = effectiveKeys
+            .map((ck) => `<option value="${escapeHtml(ck)}">${escapeHtml(ck)}</option>`)
+            .join("");
+          clsSel.value = effectiveKeys[0];
+        }
+        populateStatsClassFields(effectiveKeys[0]);
+        syncErVanillaLock();
+        setErBackupBadge(res.backup_status, res.modpack_connected);
+        rebuildEr3dCharacterNow();
+      } catch (err) {
+        showToast(tr(`Failed to load race config: ${err.message}`, `Erro ao carregar raça: ${err.message}`), true);
+      }
+    };
+
+    const closeEditRace = () => {
+      modal.style.display = "none";
+      stopEr3dLoop();
+    };
+
+    const openEditRace = async () => {
+      const racas = state.catalog?.racas || {};
+      const keys = Object.keys(racas);
+      if (keys.length === 0) {
+        showToast(tr("No races loaded yet.", "Nenhuma raça carregada ainda."), true);
+        return;
+      }
+      modal.style.display = "flex";
+      startEr3dLoop();
+      const sel = el("editRaceSelector");
+      if (sel) {
+        sel.innerHTML = keys
+          .map((rk) => `<option value="${escapeHtml(rk)}">${escapeHtml(getRaceDisplayName(racas[rk], rk))} (${escapeHtml(rk)})</option>`)
+          .join("");
+        const preferred = (state.selectedRace && racas[state.selectedRace]) ? state.selectedRace : keys[0];
+        sel.value = preferred;
+        await loadRaceIntoModal(preferred);
+      }
+    };
+
+    el("btnOpenEditRace")?.addEventListener("click", openEditRace);
+    el("btnCloseEditRaceHeader")?.addEventListener("click", closeEditRace);
+    el("btnCancelEditRace")?.addEventListener("click", closeEditRace);
+    el("editRaceSelector")?.addEventListener("change", (e) => loadRaceIntoModal(e.target.value));
+    el("erStatsClassSelect")?.addEventListener("change", (e) => populateStatsClassFields(e.target.value));
+
+    modal.querySelectorAll(".race-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modal.querySelectorAll(".race-tab-btn").forEach((b) => b.classList.remove("active"));
+        modal.querySelectorAll(".race-tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const t = btn.dataset.raceTab;
+        if (t === "char") el("raceTabChar")?.classList.add("active");
+        if (t === "aura3d") {
+          el("raceTabAura3D")?.classList.add("active");
+          er3d.auraVisible = true;
+          el("btnErPrevAura")?.classList.add("active");
+          if (el("btnErPrevAura")) el("btnErPrevAura").textContent = "Aura: ON";
+          updateLiveAura3DPreview();
+        }
+        if (t === "stats") {
+          el("raceTabStats")?.classList.add("active");
+          updateRaceStatsSimulator();
+        }
+      });
+    });
+
+    el("btnErPickModel")?.addEventListener("click", () => {
+      if (el("erUseVanillaSkin")?.checked) return;
+      openModelPickerModal({
+        targetRace: _erCurrentRaceId,
+        currentModel: el("erCustomModel")?.value || "",
+        onSelect: (chosen) => {
+          if (el("erCustomModel")) el("erCustomModel").value = chosen;
+          scheduleEr3dRebuild();
+        },
+      });
+    });
+
+    el("btnBackupRaceNow")?.addEventListener("click", async () => {
+      if (!_erCurrentRaceId) return;
+      try {
+        const res = await apiPost("/api/race/backup", { race_id: _erCurrentRaceId, force: true });
+        setErBackupBadge(res, true);
+        showToast(tr(`Backup saved for race '${_erCurrentRaceId}'!`, `Backup salvo para a raça '${_erCurrentRaceId}'!`));
+      } catch (err) {
+        showToast(tr(`Backup error: ${err.message}`, `Erro ao salvar backup: ${err.message}`), true);
+      }
+    });
+
+    el("btnRestoreRaceBackup")?.addEventListener("click", async () => {
+      if (!_erCurrentRaceId) return;
+      const ok = await showConfirmDialog({
+        title: tr("Restore Race Backup", "Restaurar Backup da Raça"),
+        message: tr(
+          `Restore original character.json & stats.json for '${_erCurrentRaceId}'? Current race config edits will be replaced.`,
+          `Restaurar character.json e stats.json originais de '${_erCurrentRaceId}'? As alterações atuais da raça serão substituídas.`
+        ),
+        confirmText: tr("Restore Backup", "Restaurar Backup"),
+        danger: true,
+      });
+      if (!ok) return;
+      try {
+        const res = await apiPost("/api/race/restore", { race_id: _erCurrentRaceId });
+        applyServerState(res);
+        await loadRaceIntoModal(_erCurrentRaceId);
+        showToast(tr(`Race '${_erCurrentRaceId}' restored from backup!`, `Raça '${_erCurrentRaceId}' restaurada do backup!`));
+      } catch (err) {
+        showToast(tr(`Restore error: ${err.message}`, `Erro ao restaurar: ${err.message}`), true);
+      }
+    });
+
+    el("btnSaveEditRace")?.addEventListener("click", async () => {
+      if (!_erCurrentRaceId) return;
+      const payload = {
+        race_id: _erCurrentRaceId,
+        character: {
+          custom_model: String(el("erCustomModel")?.value || "").trim(),
+          use_vanilla_skin: Boolean(el("erUseVanillaSkin")?.checked),
+          has_gender: Boolean(el("erHasGender")?.checked),
+          has_tail: Boolean(el("erHasTail")?.checked),
+          is_layered: Boolean(el("erIsLayered")?.checked),
+          racial_skill: String(el("erRacialSkill")?.value || "").trim(),
+          aura_type: String(el("erAuraType")?.value || "kakarot").trim() || "kakarot",
+          aura_type_3d: el("erAuraType3D")?.value || "userPreference",
+          head_bones: String(el("erHeadBones")?.value || "hair"),
+          default_model_scaling: [
+            parseFloat(el("erScaleX")?.value || "0.9375"),
+            parseFloat(el("erScaleY")?.value || "0.9375"),
+            parseFloat(el("erScaleZ")?.value || "0.9375"),
+          ],
+          cor_pele: el("erBodyColor1Hex")?.value || "#FFE0BD",
+          cor_pele_2: el("erBodyColor2Hex")?.value || "#D4A373",
+          cor_pele_3: el("erBodyColor3Hex")?.value || "#C68642",
+          hair_color: el("erHairColorHex")?.value || "#1A1A2E",
+          cor_olho_1: el("erEye1ColorHex")?.value || "#00E5FF",
+          cor_olho_2: el("erEye2ColorHex")?.value || "#00E5FF",
+          cor_aura: el("erAuraColorHex")?.value || "#38BDF8",
+          body_type: parseInt(el("erBodyType")?.value || "0", 10),
+          hair_type: parseInt(el("erHairType")?.value || "1", 10),
+          eyes_type: parseInt(el("erEyesType")?.value || "0", 10),
+          nose_type: parseInt(el("erNoseType")?.value || "0", 10),
+          mouth_type: parseInt(el("erMouthType")?.value || "0", 10),
+          tattoo_type: parseInt(el("erTattooType")?.value || "0", 10),
+          aura_3d_style: readCurrentAura3DStyleFromDOM(),
+        },
+        stats: {
+          class_key: _erCurrentClass || "race",
+          baseStats: {
+            STR: parseInt(el("erStatSTR")?.value || "5", 10),
+            SKP: parseInt(el("erStatSKP")?.value || "3", 10),
+            RES: parseInt(el("erStatRES")?.value || "2", 10),
+            VIT: parseInt(el("erStatVIT")?.value || "1", 10),
+            PWR: parseInt(el("erStatPWR")?.value || "1", 10),
+            ENE: parseInt(el("erStatENE")?.value || "1", 10),
+          },
+          statScaling: {
+            STR_scaling: parseFloat(el("erScaleSTR")?.value || "0.65"),
+            SKP_scaling: parseFloat(el("erScaleSKP")?.value || "0.9"),
+            STM_scaling: parseFloat(el("erScaleSTM")?.value || "1.1"),
+            DEF_scaling: parseFloat(el("erScaleDEF")?.value || "0.6"),
+            DEF_scaling_max: parseFloat(el("erScaleDEFMax")?.value || "1.2"),
+            VIT_scaling: parseFloat(el("erScaleVIT")?.value || "0.95"),
+            VIT_scaling_max: parseFloat(el("erScaleVITMax")?.value || "3.8"),
+            PWR_scaling: parseFloat(el("erScalePWR")?.value || "0.6"),
+            ENE_scaling: parseFloat(el("erScaleENE")?.value || "1.0"),
+          },
+          baseHp5: parseFloat(el("erBaseHp5")?.value || "1.25"),
+          hp5VitScaling: parseFloat(el("erHp5Vit")?.value || "0.04"),
+          baseEp5: parseFloat(el("erBaseEp5")?.value || "4.75"),
+          ep5EneScaling: parseFloat(el("erEp5Ene")?.value || "0.095"),
+          baseSp5: parseFloat(el("erBaseSp5")?.value || "11.75"),
+          sp5StmScaling: parseFloat(el("erSp5Stm")?.value || "0.11"),
+          tpCostMultiplier: parseFloat(el("erTpCostMult")?.value || "1.0"),
+          tpGainMultiplier: parseFloat(el("erTpGainMult")?.value || "1.0"),
+        },
+      };
+      try {
+        await flushPendingFormUpdate();
+        const res = await apiPost("/api/race/update", payload);
+        closeEditRace();
+        applyServerState(res);
+        showToast(tr(
+          `Race '${_erCurrentRaceId}' config updated! Click Apply to write character.json & stats.json to the modpack.`,
+          `Configuração da raça '${_erCurrentRaceId}' atualizada! Clique em Aplicar para gravar character.json e stats.json no modpack.`
+        ));
+      } catch (err) {
+        showToast(tr(`Save race error: ${err.message}`, `Erro ao salvar raça: ${err.message}`), true);
+      }
+    });
+  }
+
+  // ---- Form Line Generator Modal (2-10 Stages + Color Gradient) ----
+  function initLineGenModal() {
+    const modal = el("lineGenModal");
+    if (!modal) return;
+    const ROMANS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
+    const lerpHex = (hexA, hexB, t) => {
+      const parse = (h, fb) => {
+        const clean = String(h || "").replace("#", "");
+        if (clean.length === 6) {
+          return [parseInt(clean.slice(0, 2), 16), parseInt(clean.slice(2, 4), 16), parseInt(clean.slice(4, 6), 16)];
+        }
+        return fb;
+      };
+      const a = parse(hexA, [56, 189, 248]);
+      const b = parse(hexB, a);
+      const r = Math.round(a[0] + (b[0] - a[0]) * t);
+      const g = Math.round(a[1] + (b[1] - a[1]) * t);
+      const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+      return `#${[r, g, bl].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+    };
+
+    const collectLineGenPayload = () => ({
+      race: el("lgRaceSelect")?.value || "saiyan",
+      tree_name: String(el("lgTreeName")?.value || "customline.json").trim(),
+      line_prefix: String(el("lgPrefix")?.value || "Power").trim() || "Power",
+      stages_count: Math.max(2, Math.min(10, parseInt(el("lgStagesCount")?.value || "5", 10) || 5)),
+      start_skill_level: Math.max(1, parseInt(el("lgStartLevel")?.value || "1", 10) || 1),
+      stage_names: String(el("lgCustomNames")?.value || "").trim(),
+      start_mult: parseFloat(el("lgStartMult")?.value || "1.8") || 1.8,
+      mult_growth: parseFloat(el("lgMultGrowth")?.value || "1.45") || 1.45,
+      curve_mode: el("lgCurveMode")?.value || "exponential",
+      start_tp: parseInt(el("lgStartTp")?.value || "3500", 10) || 0,
+      tp_growth: parseFloat(el("lgTpGrowth")?.value || "2.1") || 2.1,
+      def_ratio: parseFloat(el("lgDefRatio")?.value || "0.85") || 0.85,
+      start_ki_drain: parseFloat(el("lgStartDrain")?.value || "0.05") || 0,
+      drain_growth: parseFloat(el("lgDrainGrowth")?.value || "1.35") || 1.35,
+      lightning_from_stage: parseInt(el("lgLightFrom")?.value || "3", 10) || 0,
+      start_aura_color: el("lgStartAura")?.value || "#38BDF8",
+      end_aura_color: el("lgEndAura")?.value || "#EC4899",
+      start_hair_color: el("lgStartHair")?.value || "#67E8F9",
+      end_hair_color: el("lgEndHair")?.value || "#F472B6",
+      hair_type: el("lgHairType")?.value || "ssj1",
+      scale_start: parseFloat(el("lgScaleStart")?.value || "0.94") || 0.94,
+      scale_end: parseFloat(el("lgScaleEnd")?.value || "1.05") || 1.05,
+      chain_requisites: Boolean(el("lgChainReqs")?.checked ?? true),
+      replace_existing_tree: Boolean(el("lgReplaceTree")?.checked),
+    });
+
+    const renderPreview = () => {
+      const list = el("lgPreviewList");
+      const badge = el("lgPreviewBadge");
+      if (!list) return;
+      const p = collectLineGenPayload();
+      const customNames = p.stage_names ? p.stage_names.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean) : [];
+      if (badge) badge.textContent = tr(`${p.stages_count} stages`, `${p.stages_count} estágios`);
+
+      const rows = [];
+      for (let i = 0; i < p.stages_count; i++) {
+        const t = p.stages_count > 1 ? i / (p.stages_count - 1) : 0;
+        const name = customNames[i] || `${p.line_prefix} ${ROMANS[i] || i + 1}`;
+        const strM = p.curve_mode === "linear"
+          ? (p.start_mult + Math.max(0.1, p.start_mult * (p.mult_growth - 1.0)) * i)
+          : (p.start_mult * Math.pow(p.mult_growth, i));
+        const tp = p.start_tp > 0 ? Math.max(50, Math.round((p.start_tp * Math.pow(p.tp_growth, i)) / 50) * 50) : 0;
+        const drain = p.start_ki_drain * Math.pow(p.drain_growth, i);
+        const aura = lerpHex(p.start_aura_color, p.end_aura_color, t);
+        const hair = lerpHex(p.start_hair_color, p.end_hair_color, t);
+        const sc = p.scale_start + (p.scale_end - p.scale_start) * t;
+        const sparks = p.lightning_from_stage > 0 && (i + 1) >= p.lightning_from_stage;
+        rows.push(`
+          <div class="line-gen-stage-row" style="border-left:3px solid ${aura};">
+            <div class="line-gen-stage-meta">
+              <div class="line-gen-stage-name">#${p.start_skill_level + i} · ${escapeHtml(name)}</div>
+              <div class="line-gen-stage-stats">
+                <span class="badge badge-bp">${strM.toFixed(2)}x BP</span>
+                ${tp > 0 ? `<span class="staging-tp-pill">${escapeHtml(_formatCompactTp(tp))}</span>` : ""}
+                <span class="text-xs text-muted">${drain.toFixed(2)} Ki/s</span>
+                <span class="text-xs text-muted">${sc.toFixed(2)}×</span>
+                ${sparks ? `<span class="badge" style="background:rgba(56,189,248,0.18); color:#7DD3FC; font-size:9px;">⚡</span>` : ""}
+              </div>
+            </div>
+            <div class="staging-color-chips">
+              <span class="color-chip" style="background:${aura};" title="Aura ${aura}"></span>
+              <span class="color-chip" style="background:${hair};" title="Hair ${hair}"></span>
+            </div>
+          </div>
+        `);
+      }
+      list.innerHTML = rows.join("");
+    };
+
+    const openLineGen = () => {
+      const sel = el("lgRaceSelect");
+      if (sel && state.catalog) {
+        const racas = state.catalog.racas || {};
+        const opts = Object.entries(racas).map(
+          ([rk, ro]) => `<option value="${escapeHtml(rk)}">${escapeHtml(getRaceDisplayName(ro, rk))}</option>`
+        );
+        opts.push(`<option value="universal">${escapeHtml(tr("Universal & Stack", "Universal & Stack"))}</option>`);
+        sel.innerHTML = opts.join("");
+        if (state.selectedRace && (state.selectedRace === "universal" || racas[state.selectedRace])) {
+          sel.value = state.selectedRace;
+        }
+      }
+      renderPreview();
+      modal.style.display = "flex";
+    };
+
+    el("btnOpenLineGen")?.addEventListener("click", openLineGen);
+    el("btnCloseLineGenHeader")?.addEventListener("click", () => (modal.style.display = "none"));
+    el("btnCancelLineGen")?.addEventListener("click", () => (modal.style.display = "none"));
+
+    modal.querySelectorAll("input, select").forEach((ctrl) => {
+      ctrl.addEventListener("input", renderPreview);
+      ctrl.addEventListener("change", renderPreview);
+    });
+
+    el("btnConfirmLineGen")?.addEventListener("click", async () => {
+      const payload = collectLineGenPayload();
+      try {
+        await flushPendingFormUpdate();
+        const res = await apiPost("/api/form/generate-line", payload);
+        modal.style.display = "none";
+        applyServerState(res);
+        if (res.first_form_id && res.tree) {
+          selectForm(payload.race, res.tree, res.first_form_id);
+        }
+        showToast(tr(
+          `Generated ${res.created_count} transformation stage(s) in ${payload.race} / ${res.tree}.json!`,
+          `${res.created_count} estágios gerados em ${payload.race} / ${res.tree}.json!`
+        ));
+      } catch (err) {
+        showToast(tr(`Line Generator error: ${err.message}`, `Erro ao gerar linha: ${err.message}`), true);
       }
     });
   }
@@ -7103,9 +9784,7 @@ function populateReorderList() {
           applyServerState(res);
           const stagedCount = res.staged_from_import_count || 0;
           if (stagedCount > 0) {
-            state.stagingOpen = true;
-            if (el("stagingDockDrawer")) el("stagingDockDrawer").style.display = "flex";
-            if (el("stagingToggleIcon")) el("stagingToggleIcon").textContent = "^";
+            setStagingDockOpen(true);
             showToast(tr(
               `Modpack loaded! ${stagedCount} imported form(s) moved to Staging Dock.`,
               `Modpack carregado! ${stagedCount} forma(s) importada(s) enviada(s) para a Gaveta.`
@@ -8161,6 +10840,8 @@ function populateReorderList() {
       initModelPickerModal();
       initCloneFormModal();
       initNewRaceModal();
+      initEditRaceModal();
+      initLineGenModal();
       initSimStackModal();
       initConnectModpackModal();
       initVisualDropModal();

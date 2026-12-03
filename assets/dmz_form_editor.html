@@ -18,7 +18,7 @@
         <div class="brand-title">
           <div class="brand-title-line">
             <h1 data-i18n="app_title">Capsule Studio</h1>
-            <button id="btnUpdateBadge" type="button" class="update-pill" title="Check GitHub for Capsule Studio updates">v2.4.1</button>
+            <button id="btnUpdateBadge" type="button" class="update-pill" title="Check GitHub for Capsule Studio updates">v2.4.2</button>
           </div>
           <div class="brand-meta">
             <span id="statusSourcePill" class="status-pill modpack">Loading...</span>
@@ -51,20 +51,59 @@
           </button>
         </div>
       </div>
-      <!-- Collapsible Staging Dock Drawer (floats cleanly below the Gaveta) -->
-      <div id="stagingDockDrawer" class="staging-dock-drawer" style="display:none;">
+      <!-- Collapsible Staging Dock Drawer (floats cleanly centered below the Gaveta) -->
+      <div id="stagingDockDrawer" class="staging-dock-drawer" style="display:none;" role="region" aria-label="Staging Dock">
         <div class="staging-dock-header">
-          <div style="display:flex; flex-direction:column; gap:2px;">
-            <span class="text-xs text-muted" data-i18n="staging_awaiting">Forms awaiting allocation:</span>
-            <span class="text-xs text-muted" style="opacity:0.8;" data-i18n="staging_hint">Select Race / .json (blank = customforms.json) and click Allocate</span>
+          <div class="staging-dock-title-wrap">
+            <div class="staging-dock-title-row">
+              <span class="staging-dock-heading" data-i18n="staging_awaiting">Forms awaiting allocation:</span>
+              <span id="stagingVisibleBadge" class="badge badge-cyan">0</span>
+            </div>
+            <span class="text-xs text-muted staging-dock-subhint" data-i18n="staging_hint">Select Race / .json (blank = customforms.json) and click Allocate</span>
           </div>
           <div class="staging-dock-bulk-actions">
+            <button id="btnExpandStagingDock" type="button" class="btn btn-xs btn-staging-expand" data-i18n="btn_staging_expand" title="Expand or compact the Staging Dock drawer">Expand</button>
+            <button id="btnAllocateFilteredStaging" type="button" class="btn btn-xs btn-cyan" style="display:none;" title="Allocate only the currently filtered forms">Allocate Filtered</button>
             <button id="btnAllocateAllStaging" type="button" class="btn btn-xs btn-emerald" data-i18n="btn_allocate_all" title="Allocate all forms with Race, .json and Merge options">Allocate All</button>
+            <button id="btnClearFilteredStaging" type="button" class="btn btn-xs btn-amber-outline" style="display:none;" title="Remove only the currently filtered forms from the dock">Clear Filtered</button>
             <button id="btnClearStagingDock" type="button" class="btn btn-xs btn-danger" data-i18n="btn_clear_dock" title="Clear all items from the Staging Dock">Clear Dock</button>
+            <button id="btnCloseStagingDock" type="button" class="btn-close-modal btn-close-staging" title="Close Staging Dock (Esc)" aria-label="Close Staging Dock">&times;</button>
           </div>
         </div>
+        <div id="stagingDockToolbar" class="staging-dock-toolbar">
+          <div class="staging-search-wrap">
+            <input id="stagingSearchInput" type="search" class="staging-search-input" placeholder="Search form, ID, race or .json..." data-i18n-ph="ph_staging_search" autocomplete="off" />
+            <button id="btnClearStagingSearch" type="button" class="staging-search-clear" style="display:none;" title="Clear search" aria-label="Clear search">&times;</button>
+          </div>
+          <select id="stagingRaceFilter" class="select-xs staging-filter-select" title="Filter staged forms by Race">
+            <option value="all">All Races</option>
+          </select>
+          <div id="stagingStatusPills" class="staging-status-pills" role="group" aria-label="Filter by status">
+            <button type="button" class="staging-pill active" data-status="all" data-i18n="staging_status_all">All</button>
+            <button type="button" class="staging-pill pill-new" data-status="new">NEW</button>
+            <button type="button" class="staging-pill pill-diff" data-status="modified">DIFF</button>
+            <button type="button" class="staging-pill pill-exists" data-status="exists">EXISTS</button>
+            <button type="button" class="staging-pill pill-same" data-status="identical">SAME</button>
+          </div>
+          <div class="staging-toolbar-right">
+            <button id="btnStagingGroupToggle" type="button" class="btn btn-xs staging-toggle-pill active" data-i18n="btn_staging_grouped" title="Group forms by Race &amp; .json file">Grouped</button>
+            <button id="btnStagingToggleGroups" type="button" class="btn btn-xs staging-toggle-pill" title="Collapse or expand all groups">&#9662; / &#9656;</button>
+            <select id="stagingBulkConflict" class="select-xs staging-bulk-conflict-select" title="Set conflict mode for all visible forms at once">
+              <option value="" data-i18n="staging_bulk_conflict_ph">Conflict (visible)...</option>
+              <option value="merge" data-i18n="opt_staging_conflict_merge">Set all: Merge</option>
+              <option value="overwrite" data-i18n="opt_staging_conflict_overwrite">Set all: Overwrite</option>
+              <option value="rename" data-i18n="opt_staging_conflict_rename">Set all: Rename</option>
+              <option value="skip" data-i18n="opt_staging_conflict_skip">Set all: Skip</option>
+            </select>
+          </div>
+        </div>
+        <datalist id="stagingSharedTreeDatalist"></datalist>
         <div id="stagingDockList" class="staging-dock-list">
           <!-- Staged items rendered here -->
+        </div>
+        <div id="stagingDockFooter" class="staging-dock-footer">
+          <span class="text-xs text-muted" data-i18n="staging_footer_tip">Tip: Drag any form onto a Race tree on the left, allocate an entire .json group, or press Esc to close.</span>
+          <div id="stagingFooterSummary" class="staging-footer-summary"></div>
         </div>
       </div>
     </div>
@@ -95,7 +134,10 @@
           <button id="btnChooseFolderSidebar" data-alias="chooseConfigQuickBtn openConfigBtn" class="btn btn-xs btn-cyan" data-i18n="btn_choose_folder" title="Choose Modpack / JSON & Backup folders">Choose Folder</button>
         </div>
         <div class="field-group" style="margin-bottom:4px;">
-          <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700; margin-bottom:4px;" data-i18n="race_scope_label">Race:</label>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
+            <label for="raceSelectDropdown" class="text-xs text-muted" style="text-transform:uppercase; font-weight:700; margin:0;" data-i18n="race_scope_label">Race:</label>
+            <button id="btnOpenEditRace" type="button" class="btn btn-xs btn-emerald-outline" data-i18n="btn_edit_race" title="Edit Race character.json, aura3DStyle &amp; stats.json (with Backup/Restore)">Edit Race</button>
+          </div>
           <select id="raceSelectDropdown" class="select-field">
             <!-- Populated 100% dynamically from scanned race directories -->
           </select>
@@ -117,6 +159,7 @@
           <button id="btnWizardNewForm" data-alias="newFormBtn newFormBtnBottom" class="btn btn-sm btn-create-form" data-i18n="btn_add_form" title="Create a new transformation (Wizard)">+ New Form</button>
         </div>
         <div class="col-left-footer-row">
+          <button id="btnOpenLineGen" type="button" class="btn btn-xs btn-amber" data-i18n="btn_line_gen" title="Generate a complete 2-10 stage transformation line with color gradient &amp; progression">Line Gen</button>
           <button id="btnOpenReorderModal" data-alias="reorgOrderBtn reorgStageBtn" class="btn btn-xs btn-violet" data-i18n="btn_reorder" title="Reorder stages and levels">Order</button>
           <button id="btnOrganizeTiers" data-alias="organizeTiersBtn" class="btn btn-xs btn-cyan" data-i18n="btn_organize_tiers" title="Auto-sort groups and stages by Tier T1-T10 (sum of 6 main attributes)">T1-T10</button>
         </div>
@@ -138,7 +181,10 @@
             <button id="btnThreeReset" class="btn-three-pill" data-i18n="btn_reset_cam" title="Reset Camera">Reset</button>
             <button id="btnThreeAuraToggle" data-alias="toggle3dAuraBtn" class="btn-three-pill active" data-i18n="btn_aura_toggle" title="Toggle 3D Aura & Ki Cloak">Aura: ON</button>
           </div>
-          <div id="threeModelInfoBadge" class="three-info-badge">GeckoLib .geo.json</div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div id="threeScaleBadge" class="three-info-badge" title="Relative transformation scale vs 1.0x base player">Scale 1.00×</div>
+            <div id="threeModelInfoBadge" class="three-info-badge">GeckoLib .geo.json</div>
+          </div>
         </div>
       </div>
 
@@ -859,6 +905,88 @@
                 </div>
               </div>
             </div>
+
+            <!-- DMZ 2.2.1 Native Form Layers, Head Bones, Forced Hair & Animation -->
+            <details class="card dmz-adv-details">
+              <summary class="dmz-adv-summary">
+                <span data-i18n="sec_dmz221_layers">4. DMZ 2.2.1 Native Layers, Forced Hair &amp; Animation</span>
+                <span class="badge badge-cyan" style="font-size:9px;">DMZ 2.2.1</span>
+              </summary>
+              <div class="dmz-adv-body">
+                <div class="grid-2">
+                  <div class="field-group">
+                    <label for="visTransfAnim" data-i18n="lbl_transf_anim">Transformation Animation</label>
+                    <input id="visTransfAnim" type="text" list="dmzTransfAnimList" class="input-field input-modern input-mono" placeholder="transf.generic" />
+                    <datalist id="dmzTransfAnimList">
+                      <option value="transf.generic"></option>
+                      <option value="transf.berserker"></option>
+                      <option value="transf.ssj"></option>
+                      <option value="transf.god"></option>
+                      <option value="transf.ui"></option>
+                      <option value="transf.oozaru"></option>
+                    </datalist>
+                  </div>
+                  <div class="field-group">
+                    <label for="visAuraType" data-i18n="lbl_dmz_aura_type">DMZ Aura Type (auraType)</label>
+                    <input id="visAuraType" type="text" list="dmzAuraTypeList" class="input-field input-modern input-mono" placeholder="kakarot" />
+                    <datalist id="dmzAuraTypeList">
+                      <option value="kakarot"></option>
+                      <option value="god"></option>
+                      <option value="storm"></option>
+                      <option value="smooth"></option>
+                      <option value="kaioken"></option>
+                      <option value="instinct"></option>
+                      <option value="ego"></option>
+                    </datalist>
+                  </div>
+                </div>
+                <div class="grid-2" style="margin-top:6px;">
+                  <div class="field-group">
+                    <label for="visForcedHairCode" data-i18n="lbl_forced_hair_code">Forced Hair Code (forcedHairCode)</label>
+                    <input id="visForcedHairCode" type="text" class="input-field input-modern input-mono" placeholder="(optional DMZ hair code)" />
+                  </div>
+                  <div class="field-group" style="justify-content:flex-end;">
+                    <label class="toggle-row toggle-switch-row" style="margin-top:16px;">
+                      <span class="text-xs" data-i18n="lbl_keep_head_bones">Keep Base Head Bones</span>
+                      <span class="ios-switch-wrap">
+                        <input id="visKeepBaseHeadBones" type="checkbox" class="ios-switch-input" />
+                        <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+                <div class="grid-2" style="margin-top:8px;">
+                  <div class="field-group">
+                    <label for="visExtraFormLayer" data-i18n="lbl_extra_form_layer">Extra Form Layer (extraFormLayer)</label>
+                    <input id="visExtraFormLayer" type="text" class="input-field input-modern input-mono" placeholder="(blank = none)" />
+                  </div>
+                  <div class="color-picker-item">
+                    <label for="visExtraFormColorHex" data-i18n="lbl_extra_form_color">Extra Form Color</label>
+                    <div class="color-picker-control">
+                      <input id="visExtraFormColorPicker" type="color" value="#FFFFFF" class="color-picker-native" />
+                      <input id="visExtraFormColorHex" type="text" class="input-field input-hex" placeholder="(optional)" />
+                    </div>
+                  </div>
+                </div>
+                <div class="grid-3" style="margin-top:8px;">
+                  <div class="field-group">
+                    <label for="visExtraAuraLayer" data-i18n="lbl_extra_aura_layer">Extra Aura Layer (-1=off)</label>
+                    <input id="visExtraAuraLayer" type="number" step="1" min="-1" max="10" value="-1" class="input-field input-modern" />
+                  </div>
+                  <div class="field-group">
+                    <label for="visExtraAuraType" data-i18n="lbl_extra_aura_type">Extra Aura Type</label>
+                    <input id="visExtraAuraType" type="text" list="dmzAuraTypeList" class="input-field input-modern input-mono" placeholder="kakarot" />
+                  </div>
+                  <div class="color-picker-item">
+                    <label for="visExtraAuraColorHex" data-i18n="lbl_extra_aura_color">Extra Aura Color</label>
+                    <div class="color-picker-control">
+                      <input id="visExtraAuraColorPicker" type="color" value="#FFFFFF" class="color-picker-native" />
+                      <input id="visExtraAuraColorHex" type="text" class="input-field input-hex" placeholder="(optional)" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
 
           <!-- ABA 3: Passivas & Efeitos (mobEffects + Passiva Racial + Custos de Itens) -->
@@ -1187,13 +1315,13 @@
 
       <!-- Stepper Indicator -->
       <div class="wizard-stepper">
-        <div class="wizard-step-node active" data-step="1" data-i18n="wz_step1">1. Identity</div>
+        <div class="wizard-step-node active" data-step="1" data-i18n="wz_step1" style="cursor:pointer;">1. Identity</div>
         <div class="wizard-step-line"></div>
-        <div class="wizard-step-node" data-step="2" data-i18n="wz_step2">2. Stats &amp; Drains</div>
+        <div class="wizard-step-node" data-step="2" data-i18n="wz_step2" style="cursor:pointer;">2. Stats &amp; Drains</div>
         <div class="wizard-step-line"></div>
-        <div class="wizard-step-node" data-step="3" data-i18n="wz_step3">3. Visual &amp; FX</div>
+        <div class="wizard-step-node" data-step="3" data-i18n="wz_step3" style="cursor:pointer;">3. Visual &amp; FX</div>
         <div class="wizard-step-line"></div>
-        <div class="wizard-step-node" data-step="4" data-i18n="wz_step4">4. Requirements</div>
+        <div class="wizard-step-node" data-step="4" data-i18n="wz_step4" style="cursor:pointer;">4. Requirements</div>
       </div>
 
       <!-- Wizard Step Contents -->
@@ -1202,31 +1330,56 @@
         <div id="wzStep1" class="wz-step-panel active">
           <div class="grid-2">
             <div class="field-group">
-              <label for="wzRaceSelect" data-i18n="lbl_wz_race">Target Race</label>
+              <label for="wzRaceSelect" class="label-with-tip">
+                <span data-i18n="lbl_wz_race">Target Race</span>
+                <span class="help-tip" tabindex="0" data-tip="Which playable race will own this new transformation (or Universal &amp; Stack for all races)." data-tip-pt="Qual raça jogável receberá esta transformação (ou Universal &amp; Stack para qualquer raça).">?</span>
+              </label>
               <select id="wzRaceSelect" class="select-field"></select>
             </div>
             <div class="field-group">
-              <label for="wzTreeSelect" data-i18n="lbl_wz_tree">Tree / Group</label>
+              <label for="wzTreeSelect" class="label-with-tip">
+                <span data-i18n="lbl_wz_tree">Tree / Group (.json)</span>
+                <span class="help-tip" tabindex="0" data-tip="The transformation line / JSON file where this stage will be added (e.g. superforms, godforms, legendaryforms)." data-tip-pt="A linha de transformação / arquivo .json onde este estágio será adicionado (ex.: superforms, godforms, legendaryforms).">?</span>
+              </label>
               <select id="wzTreeSelect" class="select-field"></select>
             </div>
           </div>
           <div class="grid-2" style="margin-top:8px;">
             <div class="field-group">
-              <label for="wzFormId" data-i18n="lbl_wz_form_id">Technical Form ID (unique lowercase slug)</label>
-              <input id="wzFormId" type="text" class="input-field" placeholder="e.g. super_kaioken_grade2" data-i18n-ph="ph_wz_form_id" />
+              <label for="wzFormName" class="label-with-tip">
+                <span data-i18n="lbl_wz_form_name">Display Name In-Game</span>
+                <span class="help-tip" tabindex="0" data-tip="Friendly name shown in DragonMineZ and Capsule Studio (e.g. Super Kaioken Grade 2). Automatically suggests the Technical ID." data-tip-pt="Nome amigável exibido no jogo e no Capsule Studio (ex.: Super Kaioken Grade 2). Gera automaticamente a sugestão do ID Técnico.">?</span>
+              </label>
+              <input id="wzFormName" type="text" class="input-field" placeholder="e.g. Super Kaioken Grade 2" data-i18n-ph="ph_wz_form_name" />
             </div>
             <div class="field-group">
-              <label for="wzFormName" data-i18n="lbl_wz_form_name">Display Name In-Game</label>
-              <input id="wzFormName" type="text" class="input-field" placeholder="e.g. Super Kaioken Grade 2" data-i18n-ph="ph_wz_form_name" />
+              <label for="wzFormId" class="label-with-tip">
+                <span data-i18n="lbl_wz_form_id">Technical Form ID (slug)</span>
+                <span class="help-tip" tabindex="0" data-tip="Unique lowercase ID saved inside the DMZ .json file (letters, numbers, underscore only — no spaces)." data-tip-pt="ID único em minúsculas salvo no arquivo .json do DMZ (apenas letras, números e underline — sem espaços).">?</span>
+              </label>
+              <input id="wzFormId" type="text" class="input-field input-mono" placeholder="e.g. super_kaioken_grade2" data-i18n-ph="ph_wz_form_id" />
             </div>
           </div>
           <div class="grid-2" style="margin-top:8px;">
             <div class="field-group">
-              <label for="wzTpCost" data-i18n="lbl_wz_tp">TP Cost</label>
+              <label for="wzTpCost" class="label-with-tip">
+                <span data-i18n="lbl_wz_tp">TP Cost</span>
+                <span class="help-tip" tabindex="0" data-tip="Training Points required to unlock this stage. Use 0 for free/quest-only forms, or pick a quick preset below." data-tip-pt="Training Points necessários para desbloquear este estágio. Use 0 para formas gratuitas ou escolha um preset rápido abaixo.">?</span>
+              </label>
               <input id="wzTpCost" type="number" class="input-field" value="2500" min="-1" />
+              <div class="wz-chip-row">
+                <button type="button" class="btn-color-chip wz-tp-chip" data-tp="0">Free (0)</button>
+                <button type="button" class="btn-color-chip wz-tp-chip" data-tp="2500">Early 2.5k</button>
+                <button type="button" class="btn-color-chip wz-tp-chip" data-tp="15000">Mid 15k</button>
+                <button type="button" class="btn-color-chip wz-tp-chip" data-tp="60000">God 60k</button>
+                <button type="button" class="btn-color-chip wz-tp-chip" data-tp="150000">End 150k</button>
+              </div>
             </div>
             <div class="field-group">
-              <label for="wzSkillSlot" data-i18n="lbl_skill_lvl">Skill Level (Slot)</label>
+              <label for="wzSkillSlot" class="label-with-tip">
+                <span data-i18n="lbl_skill_lvl">Skill Level (Slot)</span>
+                <span class="help-tip" tabindex="0" data-tip="Order/level inside this form line (1 = first unlocked stage, 2 = second stage, etc.)." data-tip-pt="Ordem/nível na linha de transformação (1 = primeiro estágio desbloqueado, 2 = segundo estágio, etc.).">?</span>
+              </label>
               <input id="wzSkillSlot" type="number" class="input-field" value="1" min="1" />
             </div>
           </div>
@@ -1234,76 +1387,144 @@
 
         <!-- Step 2 -->
         <div id="wzStep2" class="wz-step-panel">
+          <div class="wz-preset-strip">
+            <span class="text-xs text-muted" style="font-weight:700;" data-i18n="wz_power_presets">Quick Power Tier:</span>
+            <button type="button" class="btn-color-chip wz-tier-preset" data-tier="t1">T1 Starter (~1.8x)</button>
+            <button type="button" class="btn-color-chip wz-tier-preset" data-tier="t3">T3 Super (~3.5x)</button>
+            <button type="button" class="btn-color-chip wz-tier-preset" data-tier="t5">T5 God (~7.0x)</button>
+            <button type="button" class="btn-color-chip wz-tier-preset" data-tier="t7">T7 Ultra (~12x)</button>
+            <button type="button" class="btn-color-chip wz-tier-preset" data-tier="t9">T9 Cosmic (~18x)</button>
+          </div>
           <div class="grid-3">
             <div class="field-group">
-              <label for="wzStr" data-i18n="lbl_str">Strength (STR)</label>
+              <label for="wzStr" class="label-with-tip">
+                <span data-i18n="lbl_str">Strength (STR)</span>
+                <span class="help-tip" tabindex="0" data-tip="Melee damage multiplier while transformed (1.0 = no change, 2.0 = 2x melee power)." data-tip-pt="Multiplicador de dano corpo a corpo transformado (1.0 = sem bônus, 2.0 = 2x força física).">?</span>
+              </label>
               <input id="wzStr" type="number" step="0.1" value="2.0" class="input-field" />
             </div>
             <div class="field-group">
-              <label for="wzPwr" data-i18n="lbl_pwr">Ki Power (PWR)</label>
+              <label for="wzPwr" class="label-with-tip">
+                <span data-i18n="lbl_pwr">Ki Power (PWR)</span>
+                <span class="help-tip" tabindex="0" data-tip="Ki blast &amp; energy attack damage multiplier (2.0 = 2x Ki damage)." data-tip-pt="Multiplicador de dano de rajadas e ataques de Ki (2.0 = 2x dano de Ki).">?</span>
+              </label>
               <input id="wzPwr" type="number" step="0.1" value="2.0" class="input-field" />
             </div>
             <div class="field-group">
-              <label for="wzDef" data-i18n="lbl_def">Defense (RES / DEF)</label>
+              <label for="wzDef" class="label-with-tip">
+                <span data-i18n="lbl_def">Defense (RES / DEF)</span>
+                <span class="help-tip" tabindex="0" data-tip="Damage reduction / toughness multiplier. Usually slightly lower than STR on offensive forms." data-tip-pt="Multiplicador de resistência / redução de dano. Geralmente um pouco menor que STR em formas ofensivas.">?</span>
+              </label>
               <input id="wzDef" type="number" step="0.1" value="1.8" class="input-field" />
             </div>
           </div>
           <div class="grid-3" style="margin-top:8px;">
             <div class="field-group">
-              <label for="wzSkp" data-i18n="lbl_spd">Strike Power / SPD (SKP)</label>
+              <label for="wzSkp" class="label-with-tip">
+                <span data-i18n="lbl_spd">Strike Power (SKP)</span>
+                <span class="help-tip" tabindex="0" data-tip="Ki-infused melee / strike multiplier (in DMZ, SKP scales special strike techniques)." data-tip-pt="Multiplicador de golpes especiais / Strike Power (SKP escala técnicas de impacto com Ki).">?</span>
+              </label>
               <input id="wzSkp" type="number" step="0.1" value="1.8" class="input-field" />
             </div>
             <div class="field-group">
-              <label for="wzSpd" data-i18n="lbl_skp">Movement Speed (speedMultiplier)</label>
+              <label for="wzSpd" class="label-with-tip">
+                <span data-i18n="lbl_skp">Movement Speed</span>
+                <span class="help-tip" tabindex="0" data-tip="Player walk/sprint/flight speed multiplier (1.0 = normal, 1.15 = +15% faster, keep below 1.6 for control)." data-tip-pt="Multiplicador de velocidade de movimento/voo (1.0 = normal, 1.15 = +15% mais rápido; acima de 1.6 fica difícil de controlar).">?</span>
+              </label>
               <input id="wzSpd" type="number" step="0.05" value="1.15" class="input-field" />
             </div>
             <div class="field-group">
-              <label for="wzAtkSpd" data-i18n="lbl_atk_spd">Attack Speed</label>
+              <label for="wzAtkSpd" class="label-with-tip">
+                <span data-i18n="lbl_atk_spd">Attack Speed</span>
+                <span class="help-tip" tabindex="0" data-tip="Melee swing speed multiplier (1.0 = normal, 1.1 = +10% faster hits)." data-tip-pt="Multiplicador de velocidade de ataque corpo a corpo (1.0 = normal, 1.1 = +10% mais rápido).">?</span>
+              </label>
               <input id="wzAtkSpd" type="number" step="0.05" value="1.1" class="input-field" />
             </div>
           </div>
           <div class="grid-3" style="margin-top:8px;">
             <div class="field-group">
-              <label for="wzDrainKi" data-i18n="lbl_dr_ki">Ki Drain (/s)</label>
-              <input id="wzDrainKi" type="number" step="0.1" value="5.0" class="input-field" />
+              <label for="wzDrainKi" class="label-with-tip">
+                <span data-i18n="lbl_dr_ki">Ki Drain (energyDrain)</span>
+                <span class="help-tip" tabindex="0" data-tip="DMZ Ki drain rate while transformed. Typical values: 0.03–0.12 (low), 0.15–0.35 (medium), 0.40–0.80 (heavy). Values above 1.5 drain Ki very fast!" data-tip-pt="Taxa de dreno de Ki do DMZ enquanto transformado. Referência: 0.03–0.12 (leve), 0.15–0.35 (moderado), 0.40–0.80 (pesado). Valores acima de 1.5 secam o Ki muito rápido!">?</span>
+              </label>
+              <input id="wzDrainKi" type="number" step="0.01" min="0" value="0.08" class="input-field" />
             </div>
             <div class="field-group">
-              <label for="wzDrainStm" data-i18n="lbl_dr_stm">Stamina Drain (/s)</label>
-              <input id="wzDrainStm" type="number" step="0.1" value="2.0" class="input-field" />
+              <label for="wzDrainStm" class="label-with-tip">
+                <span data-i18n="lbl_dr_stm">Stamina Drain</span>
+                <span class="help-tip" tabindex="0" data-tip="Continuous Stamina drain while transformed (0.0 = none; 0.05–0.20 = heavy physical strain like Kaioken/Buffed)." data-tip-pt="Dreno contínuo de Estamina enquanto transformado (0.0 = nenhum; 0.05–0.20 = esforço físico pesado como Kaioken/Buffed).">?</span>
+              </label>
+              <input id="wzDrainStm" type="number" step="0.01" min="0" value="0.0" class="input-field" />
             </div>
             <div class="field-group">
-              <label for="wzDrainHp" data-i18n="lbl_dr_hp">Health Drain (/s)</label>
-              <input id="wzDrainHp" type="number" step="0.1" value="0.0" class="input-field" />
+              <label for="wzDrainHp" class="label-with-tip">
+                <span data-i18n="lbl_dr_hp">Health Drain</span>
+                <span class="help-tip" tabindex="0" data-tip="Continuous HP drain while active (0.0 = safe; small values like 0.02–0.10 for risky Kaioken-style forms)." data-tip-pt="Dreno contínuo de Vida enquanto ativo (0.0 = seguro; valores baixos como 0.02–0.10 para formas arriscadas estilo Kaioken).">?</span>
+              </label>
+              <input id="wzDrainHp" type="number" step="0.01" min="0" value="0.0" class="input-field" />
             </div>
           </div>
+          <div id="wzLiveBalanceBar" class="wz-live-balance-bar"></div>
         </div>
 
         <!-- Step 3 -->
         <div id="wzStep3" class="wz-step-panel">
+          <div class="wz-preset-strip">
+            <span class="text-xs text-muted" style="font-weight:700;" data-i18n="wz_visual_presets">Quick Style:</span>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="ssj">SSJ</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="ssj2">SSJ2</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="ssj3">SSJ3</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="god">God</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="blue">Blue</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="rose">Rosé</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="ui">UI</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="ue">Ego</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="beast">Beast</button>
+            <button type="button" class="btn-color-chip wz-vis-preset" data-preset="legendary">Legendary</button>
+          </div>
           <div class="grid-2">
             <div class="field-group">
-              <label for="wzHairType" data-i18n="lbl_wz_hair_type">Hair Type</label>
+              <label for="wzHairType" class="label-with-tip">
+                <span data-i18n="lbl_wz_hair_type">Hair Style (hairType)</span>
+                <span class="help-tip" tabindex="0" data-tip="Which 3D hairstyle shape DragonMineZ applies while in this form." data-tip-pt="Qual formato 3D de cabelo o DragonMineZ aplica enquanto você estiver nesta forma.">?</span>
+              </label>
               <select id="wzHairType" class="select-field">
-                <option value="base">Base</option>
-                <option value="ssj1" selected>SSJ1 (Spiky)</option>
-                <option value="ssj2">SSJ2 (Sharp)</option>
-                <option value="ssj3">SSJ3 (Long)</option>
-                <option value="ssj4">SSJ4 (Fur &amp; Tail)</option>
-                <option value="beast">Beast</option>
+                <option value="base">Base (Keep Race Hair)</option>
+                <option value="ssj1" selected>SSJ1 (Classic Spiky)</option>
+                <option value="ssj2">SSJ2 (Sharp Spikes)</option>
+                <option value="ssj3">SSJ3 (Waist-Length Long)</option>
+                <option value="ssj4">SSJ4 (Primal Mane + Tail)</option>
+                <option value="beast">Beast (Tall Vertical Spikes)</option>
+                <option value="bald">Bald / No Hair</option>
               </select>
             </div>
             <div class="field-group">
-              <label for="wzAuraColor" data-i18n="lbl_wz_aura_hex">Aura Color (Hex)</label>
-              <input id="wzAuraColor" type="text" class="input-field" value="#FFE600" />
+              <label for="wzAuraColor" class="label-with-tip">
+                <span data-i18n="lbl_wz_aura_hex">Aura Color</span>
+                <span class="help-tip" tabindex="0" data-tip="Primary color of the Ki aura surrounding the player." data-tip-pt="Cor principal da aura de Ki ao redor do personagem.">?</span>
+              </label>
+              <div class="color-picker-control">
+                <input id="wzAuraColorPicker" type="color" value="#FFE600" class="color-picker-native" />
+                <input id="wzAuraColor" type="text" class="input-field input-hex" value="#FFE600" />
+              </div>
             </div>
           </div>
           <div class="grid-2" style="margin-top:8px;">
             <div class="field-group">
-              <label for="wzHairColor" data-i18n="lbl_wz_hair_hex">Hair Color (Hex)</label>
-              <input id="wzHairColor" type="text" class="input-field" value="#FFE600" />
+              <label for="wzHairColor" class="label-with-tip">
+                <span data-i18n="lbl_wz_hair_hex">Hair Color</span>
+                <span class="help-tip" tabindex="0" data-tip="Hair tint while transformed. Leave same as Aura for classic DB forms." data-tip-pt="Cor do cabelo transformado. Combine com a Aura para o visual clássico de DB.">?</span>
+              </label>
+              <div class="color-picker-control">
+                <input id="wzHairColorPicker" type="color" value="#FFE600" class="color-picker-native" />
+                <input id="wzHairColor" type="text" class="input-field input-hex" value="#FFE600" />
+              </div>
             </div>
             <label class="toggle-row toggle-switch-row" style="margin-top:20px;">
-              <span data-i18n="lbl_sparks_fx">Enable Electric Sparks FX</span>
+              <span class="label-with-tip" style="margin:0;">
+                <span data-i18n="lbl_sparks_fx">Electric Sparks FX</span>
+                <span class="help-tip" tabindex="0" data-tip="Adds crackling Z lightning arcs around the aura (like SSJ2, SSJ3, Beast)." data-tip-pt="Adiciona raios elétricos estilo Z ao redor da aura (como SSJ2, SSJ3 e Beast).">?</span>
+              </span>
               <span class="ios-switch-wrap">
                 <input id="wzSparks" type="checkbox" class="ios-switch-input" />
                 <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
@@ -1311,7 +1532,10 @@
             </label>
           </div>
           <div class="field-group" style="margin-top:10px; padding:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.28); border-radius:8px;">
-            <label for="wzCustomModel" style="color:#38BDF8; font-weight:700;" data-i18n="lbl_wz_custom_model">3D Character Model (Optional — customModel)</label>
+            <label for="wzCustomModel" class="label-with-tip" style="color:#38BDF8; font-weight:700;">
+              <span data-i18n="lbl_wz_custom_model">3D Character Model (Optional — customModel)</span>
+              <span class="help-tip" tabindex="0" data-tip="Leave blank to keep the race's normal body, or click Choose 3D Model to swap body geometry (e.g. buffed, oozaru, frostdemon_fifth)." data-tip-pt="Deixe em branco para manter o corpo normal da raça, ou clique em Escolher Modelo 3D para trocar o corpo (ex.: buffed, oozaru, frostdemon_fifth).">?</span>
+            </label>
             <div style="display:flex; gap:8px; align-items:center; margin-top:4px;">
               <input id="wzCustomModel" type="text" class="input-field input-modern" style="flex:1;" placeholder="(Auto — Race Default Model)" />
               <button id="btnWzPickModel" type="button" class="btn btn-sm btn-cyan" data-i18n="btn_choose_model">Choose 3D Model...</button>
@@ -1325,22 +1549,32 @@
         <div id="wzStep4" class="wz-step-panel">
           <div class="grid-2">
             <div class="field-group">
-              <label for="wzDmzLvl" data-i18n="lbl_req_dmz_lvl">Min DMZ Level</label>
-              <input id="wzDmzLvl" type="number" value="50" class="input-field" />
+              <label for="wzDmzLvl" class="label-with-tip">
+                <span data-i18n="lbl_req_dmz_lvl">Min DMZ Level</span>
+                <span class="help-tip" tabindex="0" data-tip="Minimum DragonMineZ character level required before the player can unlock this transformation (1 = available from start)." data-tip-pt="Nível mínimo de personagem no DragonMineZ exigido para desbloquear esta transformação (1 = disponível desde o início).">?</span>
+              </label>
+              <input id="wzDmzLvl" type="number" min="1" value="1" class="input-field" />
             </div>
             <div class="field-group">
-              <label for="wzSagaSelect" data-i18n="lbl_req_saga">Required Saga</label>
+              <label for="wzSagaSelect" class="label-with-tip">
+                <span data-i18n="lbl_req_saga">Required Saga</span>
+                <span class="help-tip" tabindex="0" data-tip="Optional story saga quest that must be completed before unlocking this form." data-tip-pt="Saga/missão da história opcional que o jogador precisa completar antes de liberar esta forma.">?</span>
+              </label>
               <select id="wzSagaSelect" class="select-field">
                 <option value="" data-i18n="opt_no_saga">— No saga required —</option>
               </select>
             </div>
           </div>
           <div class="field-group" style="margin-top:8px;">
-            <label for="wzPrevSelect" data-i18n="lbl_req_prev">Required Previous Form</label>
+            <label for="wzPrevSelect" class="label-with-tip">
+              <span data-i18n="lbl_req_prev">Required Previous Form</span>
+              <span class="help-tip" tabindex="0" data-tip="Optional prerequisite transformation the player must unlock first (e.g. require SSJ1 before SSJ2)." data-tip-pt="Transformação pré-requisito opcional que precisa ser desbloqueada antes (ex.: exigir SSJ1 antes de SSJ2).">?</span>
+            </label>
             <select id="wzPrevSelect" class="select-field">
               <option value="" data-i18n="opt_no_prev">— No previous form required —</option>
             </select>
           </div>
+          <div id="wzFinalSummary" class="wz-final-summary"></div>
         </div>
       </div>
 
@@ -1403,7 +1637,7 @@
       <div class="modal-header">
         <div>
           <h3 style="margin:0; color:#38BDF8;" data-i18n="import_modal_title">Universal Form &amp; Race Importer</h3>
-          <p class="text-xs text-muted" style="margin:2px 0 0 0;" data-i18n="import_modal_desc">Load a .json file (Capsule Studio package or raw DragonMineZ form file) or paste JSON below to inspect, verify IDs, and import or merge.</p>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;" data-i18n="import_modal_desc">Load a .json file (Capsule Studio package or raw DragonMineZ form file), or paste JSON / a compact CS1:... Share Code below to inspect, verify IDs, and import or merge.</p>
         </div>
         <button id="btnCloseImportHeader" class="btn-close-modal">&times;</button>
       </div>
@@ -1429,18 +1663,21 @@
 
         <div style="display:flex; align-items:center; gap:8px;">
           <div style="flex:1; height:1px; background:#1E293B;"></div>
-          <span class="text-xs text-muted" data-i18n="import_or_paste">OR PASTE JSON TEXT</span>
+          <span class="text-xs text-muted" data-i18n="import_or_paste">OR PASTE JSON OR CS1 SHARE CODE</span>
           <div style="flex:1; height:1px; background:#1E293B;"></div>
         </div>
 
-        <!-- Textarea para colar JSON -->
+        <!-- Textarea para colar JSON ou Share Code CS1:... -->
         <div class="field-group">
-          <label for="importJsonTextarea" style="font-weight:600; font-size:11px;" data-i18n="lbl_json_code">JSON Code:</label>
-          <textarea id="importJsonTextarea" rows="4" class="input-field" style="font-family:var(--font-mono); font-size:11px; resize:vertical;" placeholder="Paste transformation JSON, raw DMZ forms file, or exported package here..." data-i18n-ph="ph_import_json"></textarea>
+          <label for="importJsonTextarea" style="font-weight:600; font-size:11px;" data-i18n="lbl_json_code">JSON or Share Code (CS1:...):</label>
+          <textarea id="importJsonTextarea" rows="4" class="input-field" style="font-family:var(--font-mono); font-size:11px; resize:vertical;" placeholder="Paste transformation JSON, raw DMZ forms file, exported package, or a compact CS1:... Discord share code..." data-i18n-ph="ph_import_json"></textarea>
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button id="btnParseImportJson" type="button" class="btn btn-sm btn-cyan" data-i18n="btn_parse_import">Analyze &amp; Verify Package</button>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button id="btnPasteShareCode" type="button" class="btn btn-sm btn-violet" data-i18n="btn_paste_share_code" title="Paste a CS1:... Share Code from your clipboard and analyze it immediately">Paste Share Code (CS1)</button>
+            <button id="btnParseImportJson" type="button" class="btn btn-sm btn-cyan" data-i18n="btn_parse_import">Analyze &amp; Verify Package</button>
+          </div>
           <span id="importParseStatus" class="text-xs text-muted"></span>
         </div>
 
@@ -1645,10 +1882,11 @@
         <!-- Checkboxes for races, trees, and forms -->
       </div>
 
-      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:8px;">
         <span id="exportSelectedCount" class="text-xs text-muted">0 forms selected</span>
-        <div style="display:flex; gap:8px;">
-          <button id="btnCopyExportClipboard" class="btn btn-cyan" data-i18n="btn_copy_clip">Copy Code (Clipboard)</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnCopyShareCode" class="btn btn-violet" data-i18n="btn_copy_share_code" title="Copy a compact CS1:... share code for Discord / chat">Copy Share Code (CS1)</button>
+          <button id="btnCopyExportClipboard" class="btn btn-cyan" data-i18n="btn_copy_clip">Copy JSON</button>
           <button id="btnSaveExportJson" class="btn btn-primary" data-i18n="btn_export_file">Export File (.json)</button>
         </div>
       </div>
@@ -1872,7 +2110,7 @@
         <div>
           <h3 style="margin:0; color:#F59E0B;" data-i18n="modal_addons_title">DMZ Addons &amp; Mods Manager</h3>
           <p style="color:var(--text-secondary); font-size:12px; margin:4px 0 0 0;" data-i18n="modal_addons_desc">
-            Safely enable or disable mods in the mods folder by renaming to .jar.disabled without corrupting files.
+            Choose which detected DMZ addons are active inside Capsule Studio. Never modifies or renames .jar files in your modpack.
           </p>
         </div>
         <button id="btnHeaderCloseAddons" type="button" class="btn-close-modal">&times;</button>
@@ -2027,90 +2265,289 @@
     </div>
   </div>
 
-  <!-- Modal 11: Create New Playable Custom Race (DMZ 2.2.1) -->
+  <!-- Modal 11: Create New Playable Custom Race (DMZ 2.2.1 — Live 3D Studio, BETA) -->
   <div id="newRaceModal" class="modal-backdrop">
-    <div class="modal-card" style="max-width:620px; width:94%;">
+    <div class="modal-card modal-race-studio" style="max-width:1080px;">
       <div class="modal-header">
         <div>
-          <h3 style="margin:0; color:#34D399;" data-i18n="new_race_title">Create Custom Race (DragonMineZ 2.2.1)</h3>
-          <p class="text-xs text-muted" style="margin:2px 0 0 0;">Generates character.json, stats.json and forms/ on Apply so the new race is playable in-game.</p>
+          <h3 style="margin:0; color:#34D399; display:flex; align-items:center; flex-wrap:wrap;">
+            <span data-i18n="new_race_title">Create Custom Race (DragonMineZ 2.2.1)</span>
+            <span class="beta-pill" title="Experimental feature — test in-game after Apply">BETA</span>
+          </h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;" data-i18n="new_race_desc">Generates character.json, stats.json and forms/ on Apply so the new race is playable in-game. Live 3D preview updates as you configure it.</p>
         </div>
         <button id="btnCloseNewRaceHeader" type="button" class="btn-close-modal">&times;</button>
       </div>
-      <div style="display:flex; flex-direction:column; gap:10px; padding:10px 0; max-height:66vh; overflow-y:auto;">
-        <div class="grid-2">
-          <div class="field-group">
-            <label for="nrRaceId">Race Technical ID (folder slug)</label>
-            <input id="nrRaceId" type="text" class="input-field input-modern input-mono" placeholder="e.g. shadow_saiyan" />
+
+      <div class="race-studio-split">
+        <!-- Sticky Left Live 3D Preview Pane -->
+        <aside class="er-preview-pane">
+          <div class="er-preview-stage">
+            <div id="nrPreviewCanvasWrap" class="er-preview-canvas-wrap"></div>
+            <div class="er-preview-badge" id="nrPrevInfoBadge">3D Preview</div>
+            <div class="er-preview-controls">
+              <button id="btnNrPrevRotate" type="button" class="btn btn-xs active" title="Auto-rotate 3D model">Rotate</button>
+              <button id="btnNrPrevFront" type="button" class="btn btn-xs" title="Reset front angle">Front</button>
+              <button id="btnNrPrevAura" type="button" class="btn btn-xs btn-cyan active" title="Toggle 3D Aura preview">Aura: ON</button>
+            </div>
           </div>
-          <div class="field-group">
-            <label for="nrRaceName">Display Name</label>
-            <input id="nrRaceName" type="text" class="input-field input-modern" placeholder="e.g. Shadow Saiyan" />
+          <div class="er-preview-summary-card">
+            <div class="er-summary-row">
+              <span class="text-xs text-muted" data-i18n="nr_lbl_stats_base">Base Stats Template:</span>
+              <span id="nrPresetSummaryBadge" class="badge" style="font-size:10px; background:rgba(56,189,248,0.16); color:#7DD3FC;">Saiyan</span>
+            </div>
+            <div id="nrStatsPreviewBox" class="er-skill-info-box text-xs text-muted">Starting stats and scaling copied from the selected template race.</div>
+            <div id="nrRacialSkillInfo" class="er-skill-info-box text-xs text-muted">Racial passive: None / Mod default.</div>
           </div>
-        </div>
-        <div id="nrModelSection" class="field-group" style="padding:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.28); border-radius:8px; transition:opacity 0.16s ease;">
-          <label for="nrCustomModel" style="color:#38BDF8; font-weight:700;">Base 3D Model (customModel)</label>
-          <div style="display:flex; gap:8px; margin-top:4px;">
-            <input id="nrCustomModel" type="text" class="input-field input-modern" style="flex:1;" placeholder="e.g. human, saiyan, frostdemon_fifth, angel_attendant" />
-            <button id="btnNrPickModel" type="button" class="btn btn-sm btn-cyan">Choose Model...</button>
-          </div>
-          <div id="nrVanillaSkinLockHint" class="text-xs" style="display:none; margin-top:5px; color:#FBBF24;">Locked to &lsquo;human&rsquo; preview while Use Vanilla Skin is enabled (in-game uses the player&rsquo;s Minecraft skin).</div>
-        </div>
-        <div class="grid-3">
-          <div class="field-group">
-            <label for="nrStatsPreset">Base Stats Preset</label>
-            <select id="nrStatsPreset" class="select-field select-modern"></select>
-          </div>
-          <div class="field-group">
-            <label for="nrInitialTree">Initial Forms File</label>
-            <input id="nrInitialTree" type="text" class="input-field input-modern input-mono" value="superforms" placeholder="superforms" />
-          </div>
-          <div class="field-group">
-            <label for="nrModelScale">Default Scale</label>
-            <input id="nrModelScale" type="number" step="0.05" min="0.5" max="3.0" value="0.94" class="input-field input-modern" />
-          </div>
-        </div>
-        <div class="grid-3">
-          <label class="toggle-row toggle-switch-row">
-            <span class="text-xs">Use Vanilla Skin</span>
-            <span class="ios-switch-wrap">
-              <input id="nrUseVanillaSkin" type="checkbox" class="ios-switch-input" />
-              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
-            </span>
-          </label>
-          <label class="toggle-row toggle-switch-row">
-            <span class="text-xs">Has Gender</span>
-            <span class="ios-switch-wrap">
-              <input id="nrHasGender" type="checkbox" class="ios-switch-input" checked />
-              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
-            </span>
-          </label>
-          <label class="toggle-row toggle-switch-row">
-            <span class="text-xs">Saiyan Tail</span>
-            <span class="ios-switch-wrap">
-              <input id="nrHasTail" type="checkbox" class="ios-switch-input" />
-              <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
-            </span>
-          </label>
-        </div>
-        <div class="grid-3">
-          <div class="field-group">
-            <label for="nrBodyColor1">Body Color 1</label>
-            <input id="nrBodyColor1" type="color" value="#FFE0BD" class="color-picker-native" style="width:100%; height:32px;" />
-          </div>
-          <div class="field-group">
-            <label for="nrHairColor">Hair Color</label>
-            <input id="nrHairColor" type="color" value="#1A1A2E" class="color-picker-native" style="width:100%; height:32px;" />
-          </div>
-          <div class="field-group">
-            <label for="nrAuraColor">Aura Color</label>
-            <input id="nrAuraColor" type="color" value="#38BDF8" class="color-picker-native" style="width:100%; height:32px;" />
+        </aside>
+
+        <!-- Right Scrollable Guided Configuration -->
+        <div class="race-studio-main-col">
+          <div class="race-studio-body">
+            <!-- Section 1: Identity & Core Model -->
+            <div class="er-section-card">
+              <div class="er-section-head">
+                <span class="er-section-title" style="color:#34D399;" data-i18n="nr_sec_identity">1. Race Identity &amp; Starting Template</span>
+              </div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <label for="nrRaceName">Display Name <span class="help-tip" data-tip="Friendly race name shown in Capsule Studio and character creation menus (e.g. 'Shadow Saiyan'). Typing this auto-fills the Technical ID." data-tip-pt="Nome amigável da raça exibido no editor e menus (ex.: 'Shadow Saiyan'). Digitar aqui preenche o ID Técnico automaticamente.">?</span></label>
+                  <input id="nrRaceName" type="text" class="input-field input-modern" placeholder="e.g. Shadow Saiyan" />
+                </div>
+                <div class="field-group">
+                  <label for="nrRaceId">Race Technical ID (folder slug) <span class="help-tip" data-tip="Folder name created inside config/dragonminez/races/<id>/. Lowercase letters, numbers, and underscores only (no spaces)." data-tip-pt="Nome da pasta criada em config/dragonminez/races/<id>/. Apenas letras minúsculas, números e underline (sem espaços).">?</span></label>
+                  <input id="nrRaceId" type="text" class="input-field input-modern input-mono" placeholder="e.g. shadow_saiyan" />
+                </div>
+              </div>
+
+              <div id="nrModelSection" class="field-group" style="padding:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.28); border-radius:8px; margin-top:8px; transition:opacity 0.16s ease;">
+                <label for="nrCustomModel" style="color:#38BDF8; font-weight:700;">Base 3D Model (customModel) <span class="help-tip" data-tip="3D GeckoLib body model rendered for this race in-game (e.g. human, saiyan, frostdemon_fifth, angel_attendant). Click Choose Model to browse all models visually." data-tip-pt="Modelo 3D GeckoLib renderizado para esta raça no jogo (ex.: human, saiyan, frostdemon_fifth). Clique em Choose Model para navegar visualmente.">?</span></label>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                  <input id="nrCustomModel" type="text" class="input-field input-modern" style="flex:1;" placeholder="e.g. human, saiyan, frostdemon_fifth, angel_attendant" />
+                  <button id="btnNrPickModel" type="button" class="btn btn-sm btn-cyan">Choose Model...</button>
+                </div>
+                <div id="nrVanillaSkinLockHint" class="text-xs" style="display:none; margin-top:5px; color:#FBBF24;">Locked to &lsquo;human&rsquo; preview while Use Vanilla Skin is enabled (in-game uses the player&rsquo;s Minecraft skin).</div>
+              </div>
+
+              <div class="grid-3" style="margin-top:8px;">
+                <div class="field-group">
+                  <label for="nrStatsPreset">Base Stats Template <span class="help-tip" data-tip="Copies initial stats.json (starting STR/VIT/PWR, scaling multipliers, HP/Ki regen, and TP speed) from an existing race as a balanced starting point. You can fine-tune everything later in Edit Race." data-tip-pt="Copia o stats.json (atributos iniciais, scalings, regen e velocidade de TP) de uma raça existente como ponto de partida equilibrado. Você pode ajustar tudo depois no Edit Race.">?</span></label>
+                  <select id="nrStatsPreset" class="select-field select-modern"></select>
+                </div>
+                <div class="field-group">
+                  <label for="nrInitialTree">Initial Forms File (.json) <span class="help-tip" data-tip="Name of the first transformation tree file created inside races/<id>/forms/ (e.g. 'superforms' creates superforms.json)." data-tip-pt="Nome do primeiro arquivo de árvore de transformações criado em races/<id>/forms/ (ex.: 'superforms' cria superforms.json).">?</span></label>
+                  <input id="nrInitialTree" type="text" class="input-field input-modern input-mono" value="superforms" placeholder="superforms" />
+                </div>
+                <div class="field-group">
+                  <label for="nrModelScale">Default Scale <span class="help-tip" data-tip="Character body size multiplier in-game. 0.94 is standard Minecraft player height; 0.82 is kid/short; 1.15 is tall; 1.45 is giant." data-tip-pt="Multiplicador de tamanho do personagem no jogo. 0.94 é altura padrão; 0.82 baixo/criança; 1.15 alto; 1.45 gigante.">?</span></label>
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    <input id="nrModelScale" type="number" step="0.02" min="0.5" max="3.0" value="0.94" class="input-field input-modern" style="flex:1;" />
+                  </div>
+                  <div style="display:flex; gap:3px; margin-top:4px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-xs nr-scale-preset" data-scale="0.82">0.82×</button>
+                    <button type="button" class="btn btn-xs nr-scale-preset" data-scale="0.94">0.94×</button>
+                    <button type="button" class="btn btn-xs nr-scale-preset" data-scale="1.15">1.15×</button>
+                    <button type="button" class="btn btn-xs nr-scale-preset" data-scale="1.45">1.45×</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-4" style="margin-top:8px;">
+                <label class="toggle-row toggle-switch-row">
+                  <span class="text-xs">Vanilla Skin <span class="help-tip" data-tip="Uses the player's normal Minecraft skin instead of a custom DMZ body texture." data-tip-pt="Usa a skin normal do Minecraft do jogador em vez de uma textura de corpo do DMZ.">?</span></span>
+                  <span class="ios-switch-wrap">
+                    <input id="nrUseVanillaSkin" type="checkbox" class="ios-switch-input" />
+                    <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                  </span>
+                </label>
+                <label class="toggle-row toggle-switch-row">
+                  <span class="text-xs">Has Gender <span class="help-tip" data-tip="Allows players to choose Male or Female body models during character creation." data-tip-pt="Permite escolher corpo Masculino ou Feminino ao criar o personagem.">?</span></span>
+                  <span class="ios-switch-wrap">
+                    <input id="nrHasGender" type="checkbox" class="ios-switch-input" checked />
+                    <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                  </span>
+                </label>
+                <label class="toggle-row toggle-switch-row">
+                  <span class="text-xs">Saiyan Tail <span class="help-tip" data-tip="Enables a visible animated tail in-game and tail mechanics (such as Great Ape / Oozaru)." data-tip-pt="Ativa cauda animada visível no jogo e mecânicas de cauda (como Oozaru).">?</span></span>
+                  <span class="ios-switch-wrap">
+                    <input id="nrHasTail" type="checkbox" class="ios-switch-input" />
+                    <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                  </span>
+                </label>
+                <label class="toggle-row toggle-switch-row">
+                  <span class="text-xs">Layered Skin <span class="help-tip" data-tip="Supports multi-layer body overlays (Body 1/2/3 tint channels, scars, armor layers)." data-tip-pt="Suporta camadas múltiplas de pele (canais de cor Corpo 1/2/3, cicatrizes e sobreposições).">?</span></span>
+                  <span class="ios-switch-wrap">
+                    <input id="nrIsLayered" type="checkbox" class="ios-switch-input" checked />
+                    <span class="ios-switch-track"><span class="ios-switch-thumb"></span></span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Section 2: Live Default Colors -->
+            <div class="er-section-card">
+              <div class="er-section-head">
+                <span class="er-section-title" style="color:#38BDF8;" data-i18n="nr_sec_colors">2. Default Race Colors (Live 3D Preview)</span>
+              </div>
+              <div class="grid-4">
+                <div class="field-group">
+                  <label for="nrBodyColor1">Body 1 (Skin) <span class="help-tip" data-tip="Primary skin/body tint channel shown in character creation." data-tip-pt="Cor principal da pele/corpo exibida na criação do personagem.">?</span></label>
+                  <div class="er-col-row"><input id="nrBodyColor1" type="color" value="#FFE0BD" class="er-col-pick" /><input id="nrBodyColor1Hex" type="text" value="#FFE0BD" class="input-field input-modern input-mono" /></div>
+                </div>
+                <div class="field-group">
+                  <label for="nrBodyColor2">Body 2 (Accent) <span class="help-tip" data-tip="Secondary body tint (tail fur, Frost Demon plates, Namekian patches, Bio-Android shell)." data-tip-pt="Cor secundária (pelagem da cauda, placas do Frost Demon, manchas Namekuseijin, armadura Bio-Android).">?</span></label>
+                  <div class="er-col-row"><input id="nrBodyColor2" type="color" value="#D4A373" class="er-col-pick" /><input id="nrBodyColor2Hex" type="text" value="#D4A373" class="input-field input-modern input-mono" /></div>
+                </div>
+                <div class="field-group">
+                  <label for="nrBodyColor3">Body 3 (Detail) <span class="help-tip" data-tip="Tertiary detail color (gems, chest markings, secondary armor accents)." data-tip-pt="Cor terciária de detalhes (gemas, marcações no peito e detalhes secundários).">?</span></label>
+                  <div class="er-col-row"><input id="nrBodyColor3" type="color" value="#C68642" class="er-col-pick" /><input id="nrBodyColor3Hex" type="text" value="#C68642" class="input-field input-modern input-mono" /></div>
+                </div>
+                <div class="field-group">
+                  <label for="nrHairColor">Hair Color <span class="help-tip" data-tip="Default base hair color when creating a new character of this race." data-tip-pt="Cor base padrão do cabelo ao criar um novo personagem desta raça.">?</span></label>
+                  <div class="er-col-row"><input id="nrHairColor" type="color" value="#1A1A2E" class="er-col-pick" /><input id="nrHairColorHex" type="text" value="#1A1A2E" class="input-field input-modern input-mono" /></div>
+                </div>
+                <div class="field-group">
+                  <label for="nrEye1Color">Left Eye <span class="help-tip" data-tip="Default left iris color (supports heterochromia with Right Eye)." data-tip-pt="Cor padrão da íris esquerda (permite heterocromia com o olho direito).">?</span></label>
+                  <div class="er-col-row"><input id="nrEye1Color" type="color" value="#00E5FF" class="er-col-pick" /><input id="nrEye1ColorHex" type="text" value="#00E5FF" class="input-field input-modern input-mono" /></div>
+                </div>
+                <div class="field-group">
+                  <label for="nrEye2Color">Right Eye <span class="help-tip" data-tip="Default right iris color." data-tip-pt="Cor padrão da íris direita.">?</span></label>
+                  <div class="er-col-row"><input id="nrEye2Color" type="color" value="#00E5FF" class="er-col-pick" /><input id="nrEye2ColorHex" type="text" value="#00E5FF" class="input-field input-modern input-mono" /></div>
+                </div>
+                <div class="field-group">
+                  <label for="nrAuraColor">Base Aura <span class="help-tip" data-tip="Default Ki aura color when charging Ki in base form (updated live in the 3D preview)." data-tip-pt="Cor padrão da aura de Ki ao carregar Ki na forma base (atualiza ao vivo no preview 3D).">?</span></label>
+                  <div class="er-col-row"><input id="nrAuraColor" type="color" value="#38BDF8" class="er-col-pick" /><input id="nrAuraColorHex" type="text" value="#38BDF8" class="input-field input-modern input-mono" /></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Racial Skill, Aura & Character Creator Appearance -->
+            <div class="er-section-card">
+              <div class="er-section-head">
+                <span class="er-section-title" style="color:#A78BFA;" data-i18n="nr_sec_appearance">3. Racial Passive &amp; Default Appearance (Character Creator)</span>
+              </div>
+              <div class="grid-3">
+                <div class="field-group">
+                  <label for="nrRacialSkillSelect">Racial Passive Skill <span class="help-tip" data-tip="Innate racial ability active in-game (e.g. Zenkai for Saiyan, Regeneration for Namekian/Majin, Cold Blood for Frost Demon). Leave blank for none." data-tip-pt="Habilidade passiva inata da raça no jogo (ex.: Zenkai para Saiyajin, Regeneração para Namek/Majin). Deixe em branco para nenhuma.">?</span></label>
+                  <div style="display:flex; gap:4px;">
+                    <select id="nrRacialSkillSelect" class="select-field select-modern" style="flex:1.2;"></select>
+                    <input id="nrRacialSkill" type="text" class="input-field input-modern input-mono" style="flex:0.8;" placeholder="custom id..." />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="nrAuraType">Aura Style (auraType) <span class="help-tip" data-tip="Base aura animation family used when charging Ki in base form." data-tip-pt="Família base de animação da aura ao carregar Ki na forma base.">?</span></label>
+                  <select id="nrAuraType" class="select-field select-modern">
+                    <option value="kakarot">kakarot — Classic Flame Aura</option>
+                    <option value="saiyan">saiyan — Spiky Warrior Ki</option>
+                    <option value="god">god — Divine God Ki</option>
+                    <option value="sparking">sparking — Lightning Storm Aura</option>
+                    <option value="smooth">smooth — Calm Smooth Ki</option>
+                    <option value="beast">beast — Wild Beast Flames</option>
+                    <option value="bio">bio — Bio-Android Aura</option>
+                    <option value="majin">majin — Majin Vapor Aura</option>
+                    <option value="frost">frost — Frost Demon Cold Ki</option>
+                    <option value="namekian">namekian — Namekian Mystic Ki</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="nrHeadBones">Head Bones <span class="help-tip" data-tip="Model bones hidden or replaced when hair/helmets render (usually 'hair')." data-tip-pt="Ossos do modelo substituídos quando cabelo ou capacete é renderizado (normalmente 'hair').">?</span></label>
+                  <input id="nrHeadBones" type="text" value="hair" class="input-field input-modern input-mono" placeholder="hair" />
+                </div>
+              </div>
+              <div class="grid-3" style="margin-top:8px;">
+                <div class="field-group">
+                  <label for="nrDefHairType">Default Hair Style <span class="help-tip" data-tip="Initial 3D hair preset shown in Character Creation & live 3D preview (0 = Bald, 1–28 = DMZ built-in hair styles)." data-tip-pt="Cabelo 3D inicial exibido na Criação de Personagem e no preview 3D (0 = Careca, 1–28 = estilos nativos do DMZ).">?</span></label>
+                  <select id="nrDefHairType" class="select-field select-modern">
+                    <option value="0">0 — Bald / No Hair</option>
+                    <option value="1" selected>1 — Classic Goku (#01)</option>
+                    <option value="2">2 — Vegeta Widow Peak (#02)</option>
+                    <option value="3">3 — Teen Gohan Spiky (#03)</option>
+                    <option value="4">4 — Future Trunks Parted (#04)</option>
+                    <option value="5">5 — Adult Gohan Short (#05)</option>
+                    <option value="6">6 — Long Flowing (#06)</option>
+                    <option value="7">7 — Raditz Wild Long (#07)</option>
+                    <option value="8">8 — Broly Swept (#08)</option>
+                    <option value="9">9 — Goten Classic (#09)</option>
+                    <option value="10">10 — Yamcha Medium (#10)</option>
+                    <option value="11">11 — Android 17 Straight (#11)</option>
+                    <option value="12">12 — Android 18 Bob (#12)</option>
+                    <option value="13">13 — Caulifla Wild (#13)</option>
+                    <option value="14">14 — Kale Ponytail (#14)</option>
+                    <option value="15">15 — Goku Black / Rosé (#15)</option>
+                    <option value="16">16 — Bardock Spikes (#16)</option>
+                    <option value="17">17 — Zamasu Mohawk (#17)</option>
+                    <option value="18">18 — Cabba Short (#18)</option>
+                    <option value="19">19 — Videl Short (#19)</option>
+                    <option value="20">20 — Bulma Classic (#20)</option>
+                    <option value="21">21 — Pan Side Fringe (#21)</option>
+                    <option value="22">22 — Turles Spiky (#22)</option>
+                    <option value="23">23 — Tapion Crest (#23)</option>
+                    <option value="24">24 — Shallot Wild (#24)</option>
+                    <option value="25">25 — Fu Swept (#25)</option>
+                    <option value="26">26 — Beat / Hero (#26)</option>
+                    <option value="27">27 — Note / Female Hero (#27)</option>
+                    <option value="28">28 — Glind / Supreme Kai (#28)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="nrDefBodyType">Body Variant <span class="help-tip" data-tip="Default body texture variant (0 = Standard, 1 = Slim/Alt, 2 = Muscular/Special)." data-tip-pt="Variante padrão de textura do corpo (0 = Padrão, 1 = Fino/Alt, 2 = Musculoso/Especial).">?</span></label>
+                  <select id="nrDefBodyType" class="select-field select-modern">
+                    <option value="0" selected>0 — Standard Body (Default)</option>
+                    <option value="1">1 — Variant 1 (Alt / Slim)</option>
+                    <option value="2">2 — Variant 2 (Muscular / Special)</option>
+                    <option value="3">3 — Variant 3 (Custom Skin)</option>
+                    <option value="4">4 — Variant 4 (Extra)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="nrDefEyesType">Eyes Style <span class="help-tip" data-tip="Default eye expression preset in DMZ's Character Creator." data-tip-pt="Formato padrão dos olhos no Criador de Personagem do DMZ.">?</span></label>
+                  <select id="nrDefEyesType" class="select-field select-modern">
+                    <option value="0" selected>0 — Classic Eyes (Default)</option>
+                    <option value="1">1 — Sharp / Fierce Eyes</option>
+                    <option value="2">2 — Soft / Rounded Eyes</option>
+                    <option value="3">3 — Narrow / Serious Eyes</option>
+                    <option value="4">4 — Special / Alien Eyes</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="nrDefNoseType">Nose Style <span class="help-tip" data-tip="Default nose sprite index in DMZ's Character Creator." data-tip-pt="Estilo padrão do nariz no Criador de Personagem do DMZ.">?</span></label>
+                  <select id="nrDefNoseType" class="select-field select-modern">
+                    <option value="0" selected>0 — Classic Nose (Default)</option>
+                    <option value="1">1 — Sharp Nose</option>
+                    <option value="2">2 — Small Nose</option>
+                    <option value="3">3 — Alien / Flat Nose</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="nrDefMouthType">Mouth Style <span class="help-tip" data-tip="Default mouth expression preset in DMZ's Character Creator." data-tip-pt="Expressão padrão da boca no Criador de Personagem do DMZ.">?</span></label>
+                  <select id="nrDefMouthType" class="select-field select-modern">
+                    <option value="0" selected>0 — Classic Mouth (Default)</option>
+                    <option value="1">1 — Stern / Serious</option>
+                    <option value="2">2 — Smirk / Confident</option>
+                    <option value="3">3 — Fanged / Monster</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="nrDefTattooType">Tattoo / Marks <span class="help-tip" data-tip="Default facial mark, scar, or tattoo overlay (0 = None)." data-tip-pt="Cicatriz, marca facial ou tatuagem padrão (0 = Nenhuma).">?</span></label>
+                  <select id="nrDefTattooType" class="select-field select-modern">
+                    <option value="0" selected>0 — None (Clean Face)</option>
+                    <option value="1">1 — Scar / Cheek Mark</option>
+                    <option value="2">2 — Forehead Symbol / Majin M</option>
+                    <option value="3">3 — Tribal / Warrior Marks</option>
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
-        <button id="btnCancelNewRace" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
-        <button id="btnConfirmNewRace" type="button" class="btn btn-emerald">Create Race</button>
+
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+        <span class="text-xs text-muted" data-i18n="nr_footer_hint">After creating, you can customize 3D Aura Style and detailed Stats in Edit Race.</span>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCancelNewRace" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
+          <button id="btnConfirmNewRace" type="button" class="btn btn-emerald" data-i18n="btn_create_race_confirm">Create Race</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2258,6 +2695,607 @@
       <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
         <button id="btnCancelShareMastery" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
         <button id="btnApplyShareMastery" type="button" class="btn btn-primary" data-i18n="btn_apply">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 17: Edit Existing Race Studio (Live 3D Preview + character.json + aura3DStyle + stats.json + Backup/Restore) -->
+  <div id="editRaceModal" class="modal-backdrop">
+    <div class="modal-card modal-race-studio">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#34D399; display:flex; align-items:center; flex-wrap:wrap;">
+            <span data-i18n="edit_race_title">Race Config Studio (character.json &amp; stats.json)</span>
+            <span class="beta-pill" title="Experimental feature — test in-game after Apply">BETA</span>
+          </h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;" data-i18n="edit_race_desc">Edit any existing or custom race's visual defaults, 3D aura style, base stats, scalings &amp; TP multipliers with live 3D preview &amp; per-race backup.</p>
+        </div>
+        <button id="btnCloseEditRaceHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="race-studio-topbar">
+        <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:200px;">
+          <label for="editRaceSelector" class="text-xs text-muted" style="font-weight:700; white-space:nowrap;" data-i18n="race_scope_label">Race:</label>
+          <select id="editRaceSelector" class="select-field select-sm" style="max-width:240px;"></select>
+          <span id="editRaceBackupBadge" class="badge" style="background:rgba(148,163,184,0.16); color:#94A3B8; font-size:10px;">No backup yet</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button id="btnBackupRaceNow" type="button" class="btn btn-xs btn-cyan" data-i18n="btn_backup_race" title="Save snapshot of this race's current character.json &amp; stats.json">Backup Race</button>
+          <button id="btnRestoreRaceBackup" type="button" class="btn btn-xs btn-amber-outline" data-i18n="btn_restore_race" title="Restore original backed-up character.json &amp; stats.json for this race" disabled>Restore Backup</button>
+        </div>
+      </div>
+
+      <div class="race-studio-split">
+        <!-- LEFT STICKY COLUMN: Live 3D Race & Aura Preview -->
+        <aside class="er-preview-pane">
+          <div class="er-preview-stage">
+            <div id="erPreviewCanvasWrap" class="er-preview-canvas-wrap" title="Drag horizontally to rotate 360°"></div>
+            <div id="erPrevInfoBadge" class="er-preview-badge">Preview 3D</div>
+            <div class="er-preview-controls">
+              <button id="btnErPrevRotate" type="button" class="btn-three-pill active" data-i18n="btn_rotate">Rotate</button>
+              <button id="btnErPrevFront" type="button" class="btn-three-pill" data-i18n="btn_front">Front</button>
+              <button id="btnErPrevAura" type="button" class="btn-three-pill active">Aura: ON</button>
+            </div>
+          </div>
+          <div class="er-preview-summary-card">
+            <div class="er-summary-row">
+              <span class="text-xs text-muted" data-i18n="er_lbl_balance_status">Power Balance:</span>
+              <span id="erBalanceSummaryPill" class="badge badge-cyan" style="font-size:10px;">Balanced</span>
+            </div>
+            <div id="erRacialSkillInfo" class="er-skill-info-box text-xs text-muted">Racial passive: —</div>
+          </div>
+        </aside>
+
+        <!-- RIGHT COLUMN: Tabs & Controls -->
+        <div class="race-studio-main-col">
+          <div class="race-studio-tabs" role="tablist">
+            <button type="button" class="race-tab-btn active" data-race-tab="char" data-i18n="rtab_char">Visual &amp; Identity (character.json)</button>
+            <button type="button" class="race-tab-btn" data-race-tab="aura3d" data-i18n="rtab_aura3d">3D Aura Style (aura3DStyle)</button>
+            <button type="button" class="race-tab-btn" data-race-tab="stats" data-i18n="rtab_stats">Base Stats &amp; Scaling (stats.json)</button>
+          </div>
+
+          <div class="race-studio-body">
+            <!-- Race Tab 1: character.json -->
+            <div id="raceTabChar" class="race-tab-panel active">
+              <div id="erModelSection" class="field-group" style="padding:10px; background:rgba(56,189,248,0.06); border:1px solid rgba(56,189,248,0.25); border-radius:8px;">
+                <label for="erCustomModel" class="label-with-tip" style="color:#38BDF8; font-weight:700;">
+                  <span>Base 3D Model (customModel)</span>
+                  <span class="help-tip" tabindex="0" data-tip="3D character body geometry used as the base model for this race in-game (blank = DMZ built-in race model)." data-tip-pt="Modelo 3D de corpo usado como base desta raça no jogo (em branco = modelo nativo da raça no DMZ).">?</span>
+                </label>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                  <input id="erCustomModel" type="text" class="input-field input-modern input-mono" style="flex:1;" placeholder="(blank = native race model)" />
+                  <button id="btnErPickModel" type="button" class="btn btn-sm btn-cyan">Choose Model...</button>
+                </div>
+                <div id="erVanillaLockHint" class="text-xs" style="display:none; margin-top:4px; color:#FBBF24;">Locked while Use Vanilla Skin is enabled (in-game uses the player's Minecraft skin).</div>
+              </div>
+
+              <div class="grid-4" style="margin-top:8px;">
+                <label class="toggle-row toggle-switch-row">
+                  <span class="label-with-tip text-xs" style="margin:0;"><span>Vanilla Skin</span><span class="help-tip" tabindex="0" data-tip="Uses the player's normal Minecraft skin instead of DMZ layered body textures." data-tip-pt="Usa a skin normal do Minecraft do jogador em vez das camadas de pele do DMZ.">?</span></span>
+                  <span class="ios-switch-wrap"><input id="erUseVanillaSkin" type="checkbox" class="ios-switch-input" /><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></span>
+                </label>
+                <label class="toggle-row toggle-switch-row">
+                  <span class="label-with-tip text-xs" style="margin:0;"><span>Has Gender</span><span class="help-tip" tabindex="0" data-tip="Allows choosing Male or Female body variants in DMZ's character creator." data-tip-pt="Permite escolher corpo Masculino ou Feminino na criação de personagem do DMZ.">?</span></span>
+                  <span class="ios-switch-wrap"><input id="erHasGender" type="checkbox" class="ios-switch-input" /><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></span>
+                </label>
+                <label class="toggle-row toggle-switch-row">
+                  <span class="label-with-tip text-xs" style="margin:0;"><span>Saiyan Tail</span><span class="help-tip" tabindex="0" data-tip="Gives this race a 3D animated monkey tail and enables Oozaru/tail mechanics." data-tip-pt="Dá à raça uma cauda 3D animada (e habilita mecânicas de cauda/Oozaru).">?</span></span>
+                  <span class="ios-switch-wrap"><input id="erHasTail" type="checkbox" class="ios-switch-input" /><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></span>
+                </label>
+                <label class="toggle-row toggle-switch-row">
+                  <span class="label-with-tip text-xs" style="margin:0;"><span>Layered Skin</span><span class="help-tip" tabindex="0" data-tip="Enables DMZ multi-layer tinting (Body Color 1, 2 and 3 painted separately on skin/armor)." data-tip-pt="Ativa pintura por camadas do DMZ (Cor 1, Cor 2 e Cor 3 aplicadas separadamente no corpo).">?</span></span>
+                  <span class="ios-switch-wrap"><input id="erIsLayered" type="checkbox" class="ios-switch-input" /><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></span>
+                </label>
+              </div>
+
+              <div class="grid-2" style="margin-top:8px;">
+                <div class="field-group">
+                  <label for="erRacialSkillSelect" class="label-with-tip">
+                    <span>Racial Passive Skill (racialSkill)</span>
+                    <span class="help-tip" tabindex="0" data-tip="The built-in racial passive linked to this race (e.g. Zenkai for Saiyans, Regeneration for Namekians, Revamp passives). Pick a known skill or type a custom ID." data-tip-pt="A passiva racial vinculada a esta raça (ex.: Zenkai para Saiyajins, Regeneração para Namekuseijins, passivas Revamp/Passives+). Escolha na lista ou digite um ID custom.">?</span>
+                  </label>
+                  <div style="display:flex; gap:6px;">
+                    <select id="erRacialSkillSelect" class="select-field select-modern" style="flex:1;"></select>
+                    <input id="erRacialSkill" type="text" class="input-field input-modern input-mono" style="width:130px;" placeholder="custom id" title="Direct racialSkill ID" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label for="erAuraType" class="label-with-tip">
+                    <span>Base Aura Style (auraType)</span>
+                    <span class="help-tip" tabindex="0" data-tip="Default visual aura style used when charging Ki in base form (kakarot = classic flames, god = divine flames, storm = jagged, smooth = calm)." data-tip-pt="Estilo visual padrão da aura ao carregar Ki na forma base (kakarot = chamas clássicas, god = divina, storm = tempestuosa, smooth = suave).">?</span>
+                  </label>
+                  <select id="erAuraType" class="select-field select-modern">
+                    <option value="kakarot">kakarot — Classic Flame Aura</option>
+                    <option value="god">god — Smooth Divine Flame</option>
+                    <option value="storm">storm — Violent Ki Storm</option>
+                    <option value="smooth">smooth — Calm Energy Shell</option>
+                    <option value="kaioken">kaioken — Crimson Surge</option>
+                    <option value="instinct">instinct — Silver Heat Shimmer</option>
+                    <option value="ego">ego — Destroyer Flame</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top:8px;">
+                <div class="field-group">
+                  <label for="erAuraType3D" class="label-with-tip">
+                    <span>3D Aura Engine (auraType3D)</span>
+                    <span class="help-tip" tabindex="0" data-tip="Controls whether this race forces DMZ 2.2.1's 3D shader aura or respects each player's client setting." data-tip-pt="Define se esta raça força a aura 3D de shader do DMZ 2.2.1 ou respeita a escolha do cliente (userPreference).">?</span>
+                  </label>
+                  <select id="erAuraType3D" class="select-field select-modern">
+                    <option value="userPreference">userPreference — Player Setting</option>
+                    <option value="modern">modern — Force 3D Shader Aura</option>
+                    <option value="classic">classic — Classic Flat Aura</option>
+                    <option value="kakarot">kakarot — 3D Kakarot</option>
+                    <option value="god">god — 3D Divine God</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="erHeadBones" class="label-with-tip">
+                    <span>Head Bones (headBones)</span>
+                    <span class="help-tip" tabindex="0" data-tip="Comma-separated GeckoLib bone names attached to the head that stay visible across forms (usually 'hair')." data-tip-pt="Nomes dos ossos GeckoLib da cabeça (separados por vírgula) mantidos nas formas — normalmente 'hair'.">?</span>
+                  </label>
+                  <input id="erHeadBones" type="text" class="input-field input-modern input-mono" placeholder="hair" />
+                </div>
+              </div>
+
+              <div style="margin-top:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+                  <span class="label-with-tip text-xs" style="font-weight:700; color:#CBD5E1; margin:0;">
+                    <span>Default Character Scale (X / Y / Z)</span>
+                    <span class="help-tip" tabindex="0" data-tip="Base body proportions of this race in-game (0.9375 = standard Minecraft player height; 1.15 = tall; 1.45 = giant). Updates the 3D preview live!" data-tip-pt="Proporção padrão do corpo desta raça no jogo (0.9375 = altura padrão Minecraft; 1.15 = alto; 1.45 = gigante). Atualiza o preview 3D ao vivo!">?</span>
+                  </span>
+                  <div class="wz-chip-row" style="margin:0;">
+                    <button type="button" class="btn-color-chip er-scale-preset" data-scale="0.82">Small 0.82&times;</button>
+                    <button type="button" class="btn-color-chip er-scale-preset" data-scale="0.9375">Std 0.94&times;</button>
+                    <button type="button" class="btn-color-chip er-scale-preset" data-scale="1.15">Tall 1.15&times;</button>
+                    <button type="button" class="btn-color-chip er-scale-preset" data-scale="1.45">Giant 1.45&times;</button>
+                  </div>
+                </div>
+                <div class="grid-3">
+                  <div class="field-group"><label for="erScaleX">Width (X)</label><input id="erScaleX" type="number" step="0.01" min="0.25" max="4.0" class="input-field input-modern" /></div>
+                  <div class="field-group"><label for="erScaleY">Height (Y)</label><input id="erScaleY" type="number" step="0.01" min="0.25" max="4.0" class="input-field input-modern" /></div>
+                  <div class="field-group"><label for="erScaleZ">Depth (Z)</label><input id="erScaleZ" type="number" step="0.01" min="0.25" max="4.0" class="input-field input-modern" /></div>
+                </div>
+              </div>
+
+              <div class="text-xs" style="font-weight:700; color:#38BDF8; margin:10px 0 4px;">Default Race Colors (Live 3D Preview)</div>
+              <div class="race-colors-grid">
+                <div class="color-picker-item"><label for="erBodyColor1Hex" class="label-with-tip"><span>Body 1 (Main Skin)</span><span class="help-tip" tabindex="0" data-tip="Primary skin/body tint layer." data-tip-pt="Cor principal da pele/corpo.">?</span></label><div class="color-picker-control"><input id="erBodyColor1" type="color" class="color-picker-native" /><input id="erBodyColor1Hex" type="text" class="input-field input-hex" /></div></div>
+                <div class="color-picker-item"><label for="erBodyColor2Hex" class="label-with-tip"><span>Body 2 (Secondary)</span><span class="help-tip" tabindex="0" data-tip="Secondary skin, markings, armor or chest layer." data-tip-pt="Segunda camada: marcas, armadura ou detalhes secundários.">?</span></label><div class="color-picker-control"><input id="erBodyColor2" type="color" class="color-picker-native" /><input id="erBodyColor2Hex" type="text" class="input-field input-hex" /></div></div>
+                <div class="color-picker-item"><label for="erBodyColor3Hex" class="label-with-tip"><span>Body 3 (Accent)</span><span class="help-tip" tabindex="0" data-tip="Third accent layer (gems, horns, wristbands, trims)." data-tip-pt="Terceira camada de destaque (gemas, chifres, faixas ou bordas).">?</span></label><div class="color-picker-control"><input id="erBodyColor3" type="color" class="color-picker-native" /><input id="erBodyColor3Hex" type="text" class="input-field input-hex" /></div></div>
+                <div class="color-picker-item"><label for="erHairColorHex" class="label-with-tip"><span>Hair Color</span><span class="help-tip" tabindex="0" data-tip="Default hair color when creating a new character of this race." data-tip-pt="Cor padrão do cabelo ao criar um personagem desta raça.">?</span></label><div class="color-picker-control"><input id="erHairColor" type="color" class="color-picker-native" /><input id="erHairColorHex" type="text" class="input-field input-hex" /></div></div>
+                <div class="color-picker-item"><label for="erEye1ColorHex" class="label-with-tip"><span>Left Eye</span><span class="help-tip" tabindex="0" data-tip="Default left iris color." data-tip-pt="Cor padrão do olho esquerdo.">?</span></label><div class="color-picker-control"><input id="erEye1Color" type="color" class="color-picker-native" /><input id="erEye1ColorHex" type="text" class="input-field input-hex" /></div></div>
+                <div class="color-picker-item"><label for="erEye2ColorHex" class="label-with-tip"><span>Right Eye</span><span class="help-tip" tabindex="0" data-tip="Default right iris color (supports heterochromia!)." data-tip-pt="Cor padrão do olho direito (permite heterocromia!).">?</span></label><div class="color-picker-control"><input id="erEye2Color" type="color" class="color-picker-native" /><input id="erEye2ColorHex" type="text" class="input-field input-hex" /></div></div>
+                <div class="color-picker-item"><label for="erAuraColorHex" class="label-with-tip"><span>Base Aura</span><span class="help-tip" tabindex="0" data-tip="Default Ki aura color in base form (also used as fallback for aura3DStyle)." data-tip-pt="Cor padrão da aura de Ki na forma base (também usada como cor base do aura3DStyle).">?</span></label><div class="color-picker-control"><input id="erAuraColor" type="color" class="color-picker-native" /><input id="erAuraColorHex" type="text" class="input-field input-hex" /></div></div>
+              </div>
+
+              <div class="text-xs" style="font-weight:700; color:#A78BFA; margin:10px 0 4px;">Default Character Appearance (Initial Presets in Character Creator)</div>
+              <div class="grid-3">
+                <div class="field-group">
+                  <label for="erHairType" class="label-with-tip">
+                    <span>Default Hair Style</span>
+                    <span class="help-tip" tabindex="0" data-tip="Initial 3D hairstyle preset (0–28) pre-selected when a player chooses this race. Updates the 3D preview live!" data-tip-pt="Estilo 3D de cabelo inicial (0–28) pré-selecionado quando o jogador escolhe esta raça. Atualiza o preview 3D ao vivo!">?</span>
+                  </label>
+                  <select id="erHairType" class="select-field select-modern">
+                    <option value="0">0 — Bald / No Hair</option>
+                    <option value="1">1 — Classic Goku (#01)</option>
+                    <option value="2">2 — Vegeta / Prince (#02)</option>
+                    <option value="3">3 — Future Trunks (#03)</option>
+                    <option value="4">4 — Youth Gohan (#04)</option>
+                    <option value="5">5 — Bald / Monk (#05)</option>
+                    <option value="6">6 — Broly / Berserker (#06)</option>
+                    <option value="7">7 — Demon / Gogeta (#07)</option>
+                    <option value="8">8 — Long Warrior (#08)</option>
+                    <option value="9">9 — Yamcha / Rebel (#09)</option>
+                    <option value="10">10 — Short Spiky (#10)</option>
+                    <option value="11">11 — Angel / Whis (#11)</option>
+                    <option value="12">12 — Classic Short (#12)</option>
+                    <option value="13">13 — Raised Tips (#13)</option>
+                    <option value="14">14 — Parted Bangs (#14)</option>
+                    <option value="15">15 — Side Bangs (#15)</option>
+                    <option value="16">16 — Classic Warrior (#16)</option>
+                    <option value="17">17 — Android 17 Straight (#17)</option>
+                    <option value="18">18 — Adult Gohan (#18)</option>
+                    <option value="19">19 — High Mohawk (#19)</option>
+                    <option value="20">20 — Back Volume (#20)</option>
+                    <option value="21">21 — Long Flowing (#21)</option>
+                    <option value="22">22 — Short Strands (#22)</option>
+                    <option value="23">23 — Front Pompadour (#23)</option>
+                    <option value="24">24 — Medium Textured (#24)</option>
+                    <option value="25">25 — Layered Long (#25)</option>
+                    <option value="26">26 — Asymmetric Short (#26)</option>
+                    <option value="27">27 — Tall Spikes (#27)</option>
+                    <option value="28">28 — Glind / Supreme Kai (#28)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="erBodyType" class="label-with-tip">
+                    <span>Body Texture Variant</span>
+                    <span class="help-tip" tabindex="0" data-tip="Selects which numbered body texture layer (body_0, body_1...) this race starts with in DMZ." data-tip-pt="Seleciona qual variação de textura de corpo (body_0, body_1...) vem selecionada por padrão nesta raça.">?</span>
+                  </label>
+                  <select id="erBodyType" class="select-field select-modern">
+                    <option value="0">0 — Standard Body (Default)</option>
+                    <option value="1">1 — Body Variant #1</option>
+                    <option value="2">2 — Body Variant #2</option>
+                    <option value="3">3 — Body Variant #3</option>
+                    <option value="4">4 — Body Variant #4</option>
+                    <option value="5">5 — Body Variant #5</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="erEyesType" class="label-with-tip">
+                    <span>Eyes Style</span>
+                    <span class="help-tip" tabindex="0" data-tip="Selects the initial eye shape preset (0–5) in DMZ's character creation screen." data-tip-pt="Seleciona o formato de olho inicial (0–5) na tela de criação de personagem do DMZ.">?</span>
+                  </label>
+                  <select id="erEyesType" class="select-field select-modern">
+                    <option value="0">0 — Classic Eyes (Default)</option>
+                    <option value="1">1 — Sharp / Stern (#1)</option>
+                    <option value="2">2 — Calm / Narrow (#2)</option>
+                    <option value="3">3 — Wide / Youth (#3)</option>
+                    <option value="4">4 — Fierce Warrior (#4)</option>
+                    <option value="5">5 — Special / Alien (#5)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="erNoseType" class="label-with-tip">
+                    <span>Nose Style</span>
+                    <span class="help-tip" tabindex="0" data-tip="Selects the initial nose overlay preset (0–4) in DMZ's character creator." data-tip-pt="Seleciona o formato de nariz inicial (0–4) na criação de personagem do DMZ.">?</span>
+                  </label>
+                  <select id="erNoseType" class="select-field select-modern">
+                    <option value="0">0 — Classic Nose (Default)</option>
+                    <option value="1">1 — Small Nose (#1)</option>
+                    <option value="2">2 — Sharp Nose (#2)</option>
+                    <option value="3">3 — Broad Nose (#3)</option>
+                    <option value="4">4 — Minimal / None (#4)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="erMouthType" class="label-with-tip">
+                    <span>Mouth Style</span>
+                    <span class="help-tip" tabindex="0" data-tip="Selects the initial mouth expression overlay (0–4) in DMZ's character creator." data-tip-pt="Seleciona a expressão de boca inicial (0–4) na criação de personagem do DMZ.">?</span>
+                  </label>
+                  <select id="erMouthType" class="select-field select-modern">
+                    <option value="0">0 — Classic Mouth (Default)</option>
+                    <option value="1">1 — Serious (#1)</option>
+                    <option value="2">2 — Confident Smirk (#2)</option>
+                    <option value="3">3 — Calm / Neutral (#3)</option>
+                    <option value="4">4 — Fierce (#4)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="erTattooType" class="label-with-tip">
+                    <span>Tattoo / Face Marks</span>
+                    <span class="help-tip" tabindex="0" data-tip="Selects the default facial scar, marking or tattoo index (0 = none)." data-tip-pt="Seleciona a cicatriz, marca facial ou tatuagem inicial (0 = nenhuma).">?</span>
+                  </label>
+                  <select id="erTattooType" class="select-field select-modern">
+                    <option value="0">0 — None (Clean Face)</option>
+                    <option value="1">1 — Mark / Tattoo #1</option>
+                    <option value="2">2 — Mark / Tattoo #2</option>
+                    <option value="3">3 — Mark / Tattoo #3</option>
+                    <option value="4">4 — Mark / Tattoo #4</option>
+                    <option value="5">5 — Mark / Tattoo #5</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Race Tab 2: aura3DStyle (Live Visual Sliders + 1-Click Presets + Tooltips) -->
+            <div id="raceTabAura3D" class="race-tab-panel">
+              <div class="wz-preset-strip" style="margin-bottom:8px;">
+                <span class="text-xs text-muted" style="font-weight:700;">Aura Style Presets:</span>
+                <button type="button" class="btn-color-chip er-aura-preset" data-preset="kakarot">Classic Kakarot</button>
+                <button type="button" class="btn-color-chip er-aura-preset" data-preset="god">Divine God</button>
+                <button type="button" class="btn-color-chip er-aura-preset" data-preset="berserker">Berserker Storm</button>
+                <button type="button" class="btn-color-chip er-aura-preset" data-preset="ui">Ultra Instinct</button>
+                <button type="button" class="btn-color-chip er-aura-preset" data-preset="destroyer">Destroyer Ego</button>
+                <button type="button" class="btn-color-chip er-aura-preset" data-preset="calm">Calm Ki</button>
+              </div>
+
+              <!-- Section A: Shape & Size -->
+              <div class="er-aura-section">
+                <div class="er-aura-section-title">1. Shape &amp; Size (Volume around Character)</div>
+                <div class="grid-2">
+                  <div class="er-slider-field">
+                    <label for="erA3dSizeX" class="label-with-tip"><span>Width (Size X)</span><span class="help-tip" tabindex="0" data-tip="Horizontal left/right width of the 3D aura shell around the body (1.10 = standard)." data-tip-pt="Largura horizontal (esquerda/direita) da aura 3D ao redor do corpo (1.10 = padrão).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dSizeX" min="0.5" max="2.5" step="0.02" /><input id="erA3dSizeX" type="number" step="0.05" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dSizeY" class="label-with-tip"><span>Height (Size Y)</span><span class="help-tip" tabindex="0" data-tip="Vertical height of the 3D aura shell above the character's head (1.17 = standard)." data-tip-pt="Altura vertical da aura 3D acima da cabeça do personagem (1.17 = padrão).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dSizeY" min="0.5" max="2.5" step="0.02" /><input id="erA3dSizeY" type="number" step="0.05" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dSizeZ" class="label-with-tip"><span>Depth (Size Z)</span><span class="help-tip" tabindex="0" data-tip="Front-to-back depth of the 3D aura shell (1.02 = standard)." data-tip-pt="Profundidade (frente/costas) da casca da aura 3D (1.02 = padrão).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dSizeZ" min="0.5" max="2.5" step="0.02" /><input id="erA3dSizeZ" type="number" step="0.05" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dFlamePeaks" class="label-with-tip"><span>Flame Peaks (Tongues)</span><span class="help-tip" tabindex="0" data-tip="How many flame tongues/tips wrap around the aura (low = wide smooth waves; high = sharp rapid flames)." data-tip-pt="Quantidade de línguas/pontas de fogo ao redor da aura (baixo = ondas largas; alto = várias chamas afiadas).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dFlamePeaks" min="2" max="36" step="1" /><input id="erA3dFlamePeaks" type="number" step="1" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section B: Flame Motion -->
+              <div class="er-aura-section">
+                <div class="er-aura-section-title">2. Flame Motion &amp; Turbulence</div>
+                <div class="grid-2">
+                  <div class="er-slider-field">
+                    <label for="erA3dWaveFreq" class="label-with-tip"><span>Wave Frequency</span><span class="help-tip" tabindex="0" data-tip="How tightly packed vertical ripples are along the aura (higher = denser flickering bands)." data-tip-pt="Densidade das ondulações verticais da chama (quanto maior, mais ondas concentradas sobem pela aura).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dWaveFreq" min="0.2" max="8.0" step="0.1" /><input id="erA3dWaveFreq" type="number" step="0.1" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dWaveSpeed" class="label-with-tip"><span>Wave Speed</span><span class="help-tip" tabindex="0" data-tip="Animation speed of rising energy waves (2 = calm; 5 = standard; 10+ = frantic power-up)." data-tip-pt="Velocidade da animação das chamas subindo (2 = calmo; 5 = padrão; 10+ = explosão frenética).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dWaveSpeed" min="0" max="15" step="0.2" /><input id="erA3dWaveSpeed" type="number" step="0.2" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dWaveAmp" class="label-with-tip"><span>Wave Sway (Amplitude)</span><span class="help-tip" tabindex="0" data-tip="How far the aura walls wobble outward/inward as flames move (0 = rigid shell; 1.5+ = wild flickering)." data-tip-pt="O quanto as paredes da aura balançam para fora/dentro (0 = casca parada; 1.5+ = chamas bem agitadas).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dWaveAmp" min="0" max="2.5" step="0.05" /><input id="erA3dWaveAmp" type="number" step="0.05" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dUpwardBias" class="label-with-tip"><span>Upward Flame Lift</span><span class="help-tip" tabindex="0" data-tip="Stretches flame tips upward toward the sky (higher = taller flaming crown above the head)." data-tip-pt="Estica as pontas das chamas para cima (quanto maior, mais altas sobem as línguas de fogo acima da cabeça).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dUpwardBias" min="0" max="1.5" step="0.02" /><input id="erA3dUpwardBias" type="number" step="0.02" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dNoiseDetail" class="label-with-tip"><span>Texture Noise Detail</span><span class="help-tip" tabindex="0" data-tip="Amount of fine misty/turbulent grain inside the flame shader (0.05 = clean anime; 0.4+ = smoky energy)." data-tip-pt="Nível de granulação/turbulência fina dentro da chama (0.05 = anime limpo; 0.4+ = energia esfumaçada).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dNoiseDetail" min="0" max="1.0" step="0.02" /><input id="erA3dNoiseDetail" type="number" step="0.02" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section C: Glow & Transparency -->
+              <div class="er-aura-section">
+                <div class="er-aura-section-title">3. Glow, Rim &amp; Transparency</div>
+                <div class="grid-2">
+                  <div class="er-slider-field">
+                    <label for="erA3dCoreAlpha" class="label-with-tip"><span>Inner Core Opacity</span><span class="help-tip" tabindex="0" data-tip="Visibility of the inner energy filling the middle of the character (0.05 = mostly transparent center; 0.4+ = thick glowing body fill)." data-tip-pt="Transparência do centro da aura sobre o corpo (0.05 = centro limpo/transparente; 0.4+ = preenchimento brilhante denso).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dCoreAlpha" min="0" max="1.0" step="0.02" /><input id="erA3dCoreAlpha" type="number" step="0.02" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dRimAlpha" class="label-with-tip"><span>Outer Rim Opacity</span><span class="help-tip" tabindex="0" data-tip="Brightness/opacity of the glowing silhouette outline around the aura edges (1.0 = vivid outline)." data-tip-pt="Intensidade/opacidade da borda brilhante nas laterais da aura (1.0 = contorno bem forte).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dRimAlpha" min="0" max="1.2" step="0.05" /><input id="erA3dRimAlpha" type="number" step="0.05" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dRimPower" class="label-with-tip"><span>Rim Sharpness (Power)</span><span class="help-tip" tabindex="0" data-tip="Controls how thin or thick the glowing edge rim is (low = wide soft glow; high = razor-sharp thin outline)." data-tip-pt="Controla a espessura da borda brilhante (baixo = brilho largo e suave; alto = contorno fino e bem nítido).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dRimPower" min="0.5" max="10" step="0.1" /><input id="erA3dRimPower" type="number" step="0.1" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dRimThreshold" class="label-with-tip"><span>Rim Cutoff (Threshold)</span><span class="help-tip" tabindex="0" data-tip="Minimum edge angle before rim glow appears (higher = pushes glow strictly to the far outer edge)." data-tip-pt="Limite mínimo para a borda começar a brilhar (quanto maior, mais o brilho fica restrito à extremidade).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dRimThreshold" min="0" max="0.85" step="0.02" /><input id="erA3dRimThreshold" type="number" step="0.02" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dBloom" class="label-with-tip"><span>Bloom Glow Intensity</span><span class="help-tip" tabindex="0" data-tip="Overall radiant brightness &amp; light bloom of the aura (1.0 = normal; 2.0+ = intense luminous glow)." data-tip-pt="Intensidade geral do brilho/bloom luminoso da aura (1.0 = normal; 2.0+ = brilho super intenso).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dBloom" min="0" max="3.0" step="0.1" /><input id="erA3dBloom" type="number" step="0.1" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dBandStart" class="label-with-tip"><span>Base Band Height</span><span class="help-tip" tabindex="0" data-tip="Height where the denser lower aura band begins fading upward (0.5 = half body height)." data-tip-pt="Altura onde a faixa inferior mais densa da aura começa a suavizar para cima (0.5 = metade do corpo).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dBandStart" min="0" max="1.0" step="0.05" /><input id="erA3dBandStart" type="number" step="0.05" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section D: Energy Spikes & Colors -->
+              <div class="er-aura-section">
+                <div class="er-aura-section-title">4. Energy Spikes &amp; Color Overrides</div>
+                <div class="grid-3">
+                  <div class="er-slider-field">
+                    <label for="erA3dSpikeDensity" class="label-with-tip"><span>Spike Density</span><span class="help-tip" tabindex="0" data-tip="Number of sharp vertical energy spikes around the aura (0 = smooth no spikes; 32 = classic spiky Ki)." data-tip-pt="Quantidade de espinhos/raios verticais de energia na aura (0 = liso sem espinhos; 32 = Ki espinhoso clássico).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dSpikeDensity" min="0" max="64" step="1" /><input id="erA3dSpikeDensity" type="number" step="1" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dSpikeBurst" class="label-with-tip"><span>Spike Burst Rate</span><span class="help-tip" tabindex="0" data-tip="How quickly energy spikes pulse and flash outward (higher = rapid crackling bursts)." data-tip-pt="Velocidade com que os espinhos de energia pulsam e disparam (quanto maior, mais frenético).">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dSpikeBurst" min="0" max="10" step="0.2" /><input id="erA3dSpikeBurst" type="number" step="0.1" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                  <div class="er-slider-field">
+                    <label for="erA3dSpikeRarity" class="label-with-tip"><span>Spike Sharpness</span><span class="help-tip" tabindex="0" data-tip="Higher values make spikes thinner, sharper and rarer; lower values make broad jagged flames." data-tip-pt="Valores altos deixam os espinhos mais finos, pontudos e espaçados; valores baixos deixam pontas largas.">?</span></label>
+                    <div class="er-slider-row"><input type="range" class="er-range" data-sync="erA3dSpikeRarity" min="0.5" max="10" step="0.2" /><input id="erA3dSpikeRarity" type="number" step="0.1" class="input-field input-modern er-num-sm" /></div>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="margin-top:8px;">
+                  <div class="color-picker-item">
+                    <label for="erA3dCoreColor" class="label-with-tip"><span>Core Color (blank = Auto)</span><span class="help-tip" tabindex="0" data-tip="Optional override for the inner core tint. Click Auto to inherit the race's main Aura color." data-tip-pt="Cor opcional do núcleo interno da aura. Clique em Auto para herdar a cor principal da Aura.">?</span></label>
+                    <div class="color-picker-control"><input id="erA3dCoreColorPick" type="color" value="#FFFFFF" class="color-picker-native" /><input id="erA3dCoreColor" type="text" class="input-field input-hex" placeholder="Auto" /><button type="button" class="btn btn-xs er-clear-col" data-clear="erA3dCoreColor">Auto</button></div>
+                  </div>
+                  <div class="color-picker-item">
+                    <label for="erA3dRimColor" class="label-with-tip"><span>Rim Color (blank = Auto)</span><span class="help-tip" tabindex="0" data-tip="Optional override for the main glowing edge rim color." data-tip-pt="Cor opcional da borda brilhante principal da aura.">?</span></label>
+                    <div class="color-picker-control"><input id="erA3dRimColorPick" type="color" value="#38BDF8" class="color-picker-native" /><input id="erA3dRimColor" type="text" class="input-field input-hex" placeholder="Auto" /><button type="button" class="btn btn-xs er-clear-col" data-clear="erA3dRimColor">Auto</button></div>
+                  </div>
+                  <div class="color-picker-item">
+                    <label for="erA3dNoiseColor" class="label-with-tip"><span>Flame Noise Color</span><span class="help-tip" tabindex="0" data-tip="Optional tint for the turbulent flame texture waves inside the aura." data-tip-pt="Cor opcional para as ondas de textura/fumaça dentro das chamas.">?</span></label>
+                    <div class="color-picker-control"><input id="erA3dNoiseColorPick" type="color" value="#7DD3FC" class="color-picker-native" /><input id="erA3dNoiseColor" type="text" class="input-field input-hex" placeholder="Auto" /><button type="button" class="btn btn-xs er-clear-col" data-clear="erA3dNoiseColor">Auto</button></div>
+                  </div>
+                  <div class="color-picker-item">
+                    <label for="erA3dSecondBorder" class="label-with-tip"><span>Outer Border Color</span><span class="help-tip" tabindex="0" data-tip="Optional second outline halo color on the very outer edge (great for God / UI dual-tone auras!)." data-tip-pt="Cor opcional da segunda borda externa (excelente para auras bicolores estilo Deus / Instinto Superior!).">?</span></label>
+                    <div class="color-picker-control"><input id="erA3dSecondBorderPick" type="color" value="#A855F7" class="color-picker-native" /><input id="erA3dSecondBorder" type="text" class="input-field input-hex" placeholder="Auto" /><button type="button" class="btn btn-xs er-clear-col" data-clear="erA3dSecondBorder">Auto</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Race Tab 3: stats.json (Live Progression & Power Balance Simulator) -->
+            <div id="raceTabStats" class="race-tab-panel">
+              <!-- Live Progression & Balance Card -->
+              <div id="erStatsSimCard" class="er-stats-sim-card">
+                <div class="er-stats-sim-head">
+                  <div>
+                    <span class="text-xs" style="font-weight:700; color:#F8FAFC;">Live Progression &amp; Balance Simulator</span>
+                    <span id="erStatsCompareText" class="text-xs text-muted" style="margin-left:8px;"></span>
+                  </div>
+                  <span id="erStatsBalanceBadge" class="badge badge-cyan">Balanced</span>
+                </div>
+                <div class="wz-chip-row" style="margin:6px 0 8px;">
+                  <span class="text-xs text-muted" style="font-weight:700;">Copy Baseline:</span>
+                  <button type="button" class="btn-color-chip er-copy-stats-btn" data-src="saiyan">Saiyan</button>
+                  <button type="button" class="btn-color-chip er-copy-stats-btn" data-src="human">Human</button>
+                  <button type="button" class="btn-color-chip er-copy-stats-btn" data-src="namekian">Namekian</button>
+                  <button type="button" class="btn-color-chip er-copy-stats-btn" data-src="frostdemon">Frost Demon</button>
+                  <button type="button" class="btn-color-chip er-copy-stats-btn" data-src="bioandroid">Bio-Android</button>
+                  <button type="button" class="btn-color-chip er-copy-stats-btn" data-src="majin">Majin</button>
+                </div>
+                <div id="erStatsProgTable" class="er-stats-prog-table"></div>
+              </div>
+
+              <div class="field-group" style="max-width:240px; margin:8px 0;">
+                <label for="erStatsClassSelect" class="label-with-tip">
+                  <span>Class Entry (stats.json)</span>
+                  <span class="help-tip" tabindex="0" data-tip="Class table inside stats.json (most DMZ 2.2.1 races use 'race'; some addons also define warrior/spiritualist)." data-tip-pt="Tabela de classe dentro do stats.json (a maioria das raças no DMZ 2.2.1 usa 'race').">?</span>
+                </label>
+                <select id="erStatsClassSelect" class="select-field select-modern"></select>
+              </div>
+
+              <div class="text-xs" style="font-weight:700; color:#38BDF8; margin-bottom:4px;">Starting Attributes (Base Stats at Level 1)</div>
+              <div class="grid-6">
+                <div class="field-group"><label for="erStatSTR" class="label-with-tip"><span>STR</span><span class="help-tip" tabindex="0" data-tip="Starting Strength (melee damage)." data-tip-pt="Força inicial (dano corpo a corpo).">?</span></label><input id="erStatSTR" type="number" min="1" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erStatSKP" class="label-with-tip"><span>SKP</span><span class="help-tip" tabindex="0" data-tip="Starting Strike Power (special strike damage)." data-tip-pt="Strike Power inicial (dano de golpes especiais).">?</span></label><input id="erStatSKP" type="number" min="1" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erStatRES" class="label-with-tip"><span>RES</span><span class="help-tip" tabindex="0" data-tip="Starting Resistance (defense &amp; stamina scaling)." data-tip-pt="Resistência inicial (defesa e estamina).">?</span></label><input id="erStatRES" type="number" min="1" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erStatVIT" class="label-with-tip"><span>VIT</span><span class="help-tip" tabindex="0" data-tip="Starting Vitality (max Health / HP)." data-tip-pt="Vitalidade inicial (Vida máxima / HP).">?</span></label><input id="erStatVIT" type="number" min="1" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erStatPWR" class="label-with-tip"><span>PWR</span><span class="help-tip" tabindex="0" data-tip="Starting Ki Power (Ki blast &amp; beam damage)." data-tip-pt="Poder de Ki inicial (dano de rajadas e ataques de energia).">?</span></label><input id="erStatPWR" type="number" min="1" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erStatENE" class="label-with-tip"><span>ENE</span><span class="help-tip" tabindex="0" data-tip="Starting Energy (max Ki pool)." data-tip-pt="Energia inicial (quantidade máxima de Ki).">?</span></label><input id="erStatENE" type="number" min="1" class="input-field input-modern" /></div>
+              </div>
+
+              <div class="text-xs" style="font-weight:700; color:#A78BFA; margin:10px 0 4px;">Stat Growth Multipliers (How Strongly Each Point Scales — Standard ≈ 0.6 to 1.2)</div>
+              <div class="grid-3">
+                <div class="field-group"><label for="erScaleSTR" class="label-with-tip"><span>Melee Scale (STR)</span><span class="help-tip" tabindex="0" data-tip="Melee damage gained per point of STR (Saiyan = 0.65). Watch the simulator above to avoid overpowered scaling." data-tip-pt="Dano físico ganho por ponto de STR (Saiyajin = 0.65). Acompanhe o simulador acima para manter o equilíbrio.">?</span></label><input id="erScaleSTR" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erScaleSKP" class="label-with-tip"><span>Strike Scale (SKP)</span><span class="help-tip" tabindex="0" data-tip="Special strike power gained per point of SKP (Saiyan = 0.90)." data-tip-pt="Poder de golpes especiais ganho por ponto de SKP (Saiyajin = 0.90).">?</span></label><input id="erScaleSKP" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erScaleSTM" class="label-with-tip"><span>Stamina Scale (STM)</span><span class="help-tip" tabindex="0" data-tip="Max Stamina gained per point of RES (Saiyan = 1.10)." data-tip-pt="Estamina máxima ganha por ponto de RES (Saiyajin = 1.10).">?</span></label><input id="erScaleSTM" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erScaleDEF" class="label-with-tip"><span>Defense Scale (DEF)</span><span class="help-tip" tabindex="0" data-tip="Base defense gained per point of RES (Saiyan = 0.60)." data-tip-pt="Defesa base ganha por ponto de RES (Saiyajin = 0.60).">?</span></label><input id="erScaleDEF" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erScaleDEFMax" class="label-with-tip"><span>Max Defense Scale</span><span class="help-tip" tabindex="0" data-tip="Upper defense scaling cap at high RES (Saiyan = 1.20)." data-tip-pt="Teto de escalonamento da defesa em RES elevado (Saiyajin = 1.20).">?</span></label><input id="erScaleDEFMax" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erScaleVIT" class="label-with-tip"><span>Health Scale (VIT)</span><span class="help-tip" tabindex="0" data-tip="Max HP gained per point of VIT (Saiyan = 0.95; Namekian/Majin higher)." data-tip-pt="Vida máxima ganha por ponto de VIT (Saiyajin = 0.95; Namekuseijin/Majin mais alto).">?</span></label><input id="erScaleVIT" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erScaleVITMax" class="label-with-tip"><span>Max Health Scale</span><span class="help-tip" tabindex="0" data-tip="Upper HP scaling cap at high VIT (Saiyan = 3.80)." data-tip-pt="Teto de escalonamento de Vida em VIT elevado (Saiyajin = 3.80).">?</span></label><input id="erScaleVITMax" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erScalePWR" class="label-with-tip"><span>Ki Damage Scale (PWR)</span><span class="help-tip" tabindex="0" data-tip="Ki blast &amp; beam damage gained per point of PWR (Saiyan = 0.60)." data-tip-pt="Dano de ataques de Ki ganho por ponto de PWR (Saiyajin = 0.60).">?</span></label><input id="erScalePWR" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erScaleENE" class="label-with-tip"><span>Max Ki Scale (ENE)</span><span class="help-tip" tabindex="0" data-tip="Max Ki energy pool gained per point of ENE (Saiyan = 1.00)." data-tip-pt="Reserva máxima de Ki ganha por ponto de ENE (Saiyajin = 1.00).">?</span></label><input id="erScaleENE" type="number" step="0.05" class="input-field input-modern" /></div>
+              </div>
+
+              <div class="text-xs" style="font-weight:700; color:#34D399; margin:10px 0 4px;">Natural Regen (per 5s) &amp; TP Progression Economy</div>
+              <div class="grid-4">
+                <div class="field-group"><label for="erBaseHp5" class="label-with-tip"><span>Base HP / 5s</span><span class="help-tip" tabindex="0" data-tip="Flat Health regenerated every 5 seconds." data-tip-pt="Vida base regenerada a cada 5 segundos.">?</span></label><input id="erBaseHp5" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erHp5Vit" class="label-with-tip"><span>HP Regen &times; VIT</span><span class="help-tip" tabindex="0" data-tip="Extra HP regenerated per 5s for each VIT point." data-tip-pt="Regeneração extra de Vida a cada 5s por ponto de VIT.">?</span></label><input id="erHp5Vit" type="number" step="0.005" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erBaseEp5" class="label-with-tip"><span>Base Ki / 5s</span><span class="help-tip" tabindex="0" data-tip="Flat Ki regenerated every 5 seconds." data-tip-pt="Ki base regenerado a cada 5 segundos.">?</span></label><input id="erBaseEp5" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erEp5Ene" class="label-with-tip"><span>Ki Regen &times; ENE</span><span class="help-tip" tabindex="0" data-tip="Extra Ki regenerated per 5s for each ENE point." data-tip-pt="Regeneração extra de Ki a cada 5s por ponto de ENE.">?</span></label><input id="erEp5Ene" type="number" step="0.005" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erBaseSp5" class="label-with-tip"><span>Base STM / 5s</span><span class="help-tip" tabindex="0" data-tip="Flat Stamina regenerated every 5 seconds." data-tip-pt="Estamina base regenerada a cada 5 segundos.">?</span></label><input id="erBaseSp5" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erSp5Stm" class="label-with-tip"><span>STM Regen &times; RES</span><span class="help-tip" tabindex="0" data-tip="Extra Stamina regenerated per 5s per RES point." data-tip-pt="Regeneração extra de Estamina a cada 5s por ponto de RES.">?</span></label><input id="erSp5Stm" type="number" step="0.005" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erTpCostMult" class="label-with-tip"><span>TP Cost Mult</span><span class="help-tip" tabindex="0" data-tip="Multiplier on stat upgrade TP costs (1.0 = normal; 0.85 = 15% cheaper stats; 1.25 = 25% more expensive)." data-tip-pt="Multiplicador no custo de TP para upar atributos (1.0 = normal; 0.85 = 15% mais barato; 1.25 = 25% mais caro).">?</span></label><input id="erTpCostMult" type="number" step="0.05" class="input-field input-modern" /></div>
+                <div class="field-group"><label for="erTpGainMult" class="label-with-tip"><span>TP Gain Mult</span><span class="help-tip" tabindex="0" data-tip="Multiplier on TP earned from training &amp; combat (1.0 = normal; 1.2 = +20% faster progression)." data-tip-pt="Multiplicador no ganho de TP em treinos e combate (1.0 = normal; 1.2 = progressão 20% mais rápida).">?</span></label><input id="erTpGainMult" type="number" step="0.05" class="input-field input-modern" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding-top:10px; border-top:1px solid #1E293B;">
+        <button id="btnCancelEditRace" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
+        <button id="btnSaveEditRace" type="button" class="btn btn-emerald" data-i18n="btn_save_race_cfg">Save Race Config</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 18: Form Line Generator (Multi-Stage Progression + Color Gradient) -->
+  <div id="lineGenModal" class="modal-backdrop">
+    <div class="modal-card modal-line-gen">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0; color:#FBBF24;" data-i18n="line_gen_title">Form Line Generator (2–10 Stages)</h3>
+          <p class="text-xs text-muted" style="margin:2px 0 0 0;" data-i18n="line_gen_desc">Generate an entire transformation tree in 1 click with interpolated multipliers, TP costs, drains &amp; color gradients.</p>
+        </div>
+        <button id="btnCloseLineGenHeader" type="button" class="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="line-gen-layout">
+        <div class="line-gen-controls">
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="lgRaceSelect">Target Race</label>
+              <select id="lgRaceSelect" class="select-field select-modern"></select>
+            </div>
+            <div class="field-group">
+              <label for="lgTreeName">Target .json File</label>
+              <input id="lgTreeName" type="text" value="shadowforms.json" class="input-field input-modern input-mono" placeholder="shadowforms.json" />
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:6px;">
+            <div class="field-group">
+              <label for="lgPrefix">Line Name Prefix</label>
+              <input id="lgPrefix" type="text" value="Shadow Power" class="input-field input-modern" />
+            </div>
+            <div class="field-group">
+              <label for="lgStagesCount">Stages (2–10)</label>
+              <input id="lgStagesCount" type="number" min="2" max="10" value="5" class="input-field input-modern" />
+            </div>
+            <div class="field-group">
+              <label for="lgStartLevel">Start Skill Lv</label>
+              <input id="lgStartLevel" type="number" min="1" max="20" value="1" class="input-field input-modern" />
+            </div>
+          </div>
+          <div class="field-group" style="margin-top:6px;">
+            <label for="lgCustomNames">Custom Stage Names (optional, comma-separated)</label>
+            <input id="lgCustomNames" type="text" class="input-field input-modern" placeholder="e.g. Awakened, Ascended, Overdrive, Perfected, Divinity" />
+          </div>
+
+          <div class="grid-3" style="margin-top:8px;">
+            <div class="field-group"><label for="lgStartMult">Start Mult (BP)</label><input id="lgStartMult" type="number" step="0.1" min="0.5" value="1.8" class="input-field input-modern" /></div>
+            <div class="field-group"><label for="lgMultGrowth">Growth / Stage</label><input id="lgMultGrowth" type="number" step="0.05" min="1.0" max="5.0" value="1.45" class="input-field input-modern" /></div>
+            <div class="field-group">
+              <label for="lgCurveMode">Curve</label>
+              <select id="lgCurveMode" class="select-field select-modern">
+                <option value="exponential">Exponential</option>
+                <option value="linear">Linear</option>
+              </select>
+            </div>
+            <div class="field-group"><label for="lgStartTp">Start TP Cost</label><input id="lgStartTp" type="number" step="250" min="0" value="3500" class="input-field input-modern" /></div>
+            <div class="field-group"><label for="lgTpGrowth">TP Growth &times;</label><input id="lgTpGrowth" type="number" step="0.1" min="1.0" max="8.0" value="2.1" class="input-field input-modern" /></div>
+            <div class="field-group"><label for="lgDefRatio">DEF Ratio</label><input id="lgDefRatio" type="number" step="0.05" min="0.2" max="2.0" value="0.85" class="input-field input-modern" /></div>
+            <div class="field-group"><label for="lgStartDrain">Start Ki Drain</label><input id="lgStartDrain" type="number" step="0.01" min="0" value="0.05" class="input-field input-modern" /></div>
+            <div class="field-group"><label for="lgDrainGrowth">Drain Growth &times;</label><input id="lgDrainGrowth" type="number" step="0.05" min="1.0" max="4.0" value="1.35" class="input-field input-modern" /></div>
+            <div class="field-group"><label for="lgLightFrom">Sparks From #</label><input id="lgLightFrom" type="number" min="0" max="11" value="3" class="input-field input-modern" title="0 = no sparks, 3 = stage 3 and above" /></div>
+          </div>
+
+          <div class="grid-4" style="margin-top:8px;">
+            <div class="field-group"><label for="lgStartAura">Aura Start</label><input id="lgStartAura" type="color" value="#38BDF8" class="color-picker-native" style="width:100%; height:28px;" /></div>
+            <div class="field-group"><label for="lgEndAura">Aura End</label><input id="lgEndAura" type="color" value="#EC4899" class="color-picker-native" style="width:100%; height:28px;" /></div>
+            <div class="field-group"><label for="lgStartHair">Hair Start</label><input id="lgStartHair" type="color" value="#67E8F9" class="color-picker-native" style="width:100%; height:28px;" /></div>
+            <div class="field-group"><label for="lgEndHair">Hair End</label><input id="lgEndHair" type="color" value="#F472B6" class="color-picker-native" style="width:100%; height:28px;" /></div>
+          </div>
+
+          <div class="grid-3" style="margin-top:8px;">
+            <div class="field-group">
+              <label for="lgHairType">Hair Type</label>
+              <select id="lgHairType" class="select-field select-modern">
+                <option value="base">base</option>
+                <option value="ssj1" selected>ssj1</option>
+                <option value="ssj2">ssj2</option>
+                <option value="ssj3">ssj3</option>
+                <option value="ssj4">ssj4</option>
+                <option value="beast">beast</option>
+              </select>
+            </div>
+            <div class="field-group"><label for="lgScaleStart">Scale Start</label><input id="lgScaleStart" type="number" step="0.05" min="0.5" max="3.0" value="0.94" class="input-field input-modern" /></div>
+            <div class="field-group"><label for="lgScaleEnd">Scale End</label><input id="lgScaleEnd" type="number" step="0.05" min="0.5" max="3.0" value="1.05" class="input-field input-modern" /></div>
+          </div>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <label class="toggle-row toggle-switch-row">
+              <span class="text-xs">Auto-chain formRequisite</span>
+              <span class="ios-switch-wrap"><input id="lgChainReqs" type="checkbox" class="ios-switch-input" checked /><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></span>
+            </label>
+            <label class="toggle-row toggle-switch-row">
+              <span class="text-xs">Replace existing .json</span>
+              <span class="ios-switch-wrap"><input id="lgReplaceTree" type="checkbox" class="ios-switch-input" /><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="line-gen-preview-col">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="text-xs" style="font-weight:700; color:#FBBF24;" data-i18n="line_gen_preview_title">Live Progression Preview</span>
+            <span id="lgPreviewBadge" class="badge badge-cyan">5 stages</span>
+          </div>
+          <div id="lgPreviewList" class="line-gen-preview-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; padding-top:10px; border-top:1px solid #1E293B;">
+        <button id="btnCancelLineGen" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
+        <button id="btnConfirmLineGen" type="button" class="btn btn-amber" data-i18n="btn_generate_line">Generate Form Line</button>
       </div>
     </div>
   </div>

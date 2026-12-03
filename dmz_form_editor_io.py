@@ -335,7 +335,9 @@ def atomic_save_json(target_path: str, data: Any, indent: int = 2) -> None:
 def _load_mod_translations(instance_dir: str | None) -> dict[str, str]:
     if not instance_dir or not os.path.isdir(instance_dir):
         return {}
-    merged: dict[str, str] = {}
+    en_merged: dict[str, str] = {}
+    pt_fallback: dict[str, str] = {}
+    ultra_form_names: dict[str, str] = {}
     mods_dir = os.path.join(instance_dir, "mods")
     if not os.path.isdir(mods_dir):
         return {}
@@ -347,15 +349,36 @@ def _load_mod_translations(instance_dir: str | None) -> dict[str, str]:
         try:
             with zipfile.ZipFile(jar_path, "r") as zf:
                 for member in zf.namelist():
-                    if member.endswith("en_us.json") or member.endswith("pt_br.json"):
+                    if member.endswith("en_us.json"):
                         try:
                             data = json.loads(zf.read(member))
                             if isinstance(data, dict):
-                                merged.update(data)
+                                en_merged.update(data)
+                        except (json.JSONDecodeError, UnicodeDecodeError):
+                            continue
+                    elif member.endswith("pt_br.json"):
+                        try:
+                            data = json.loads(zf.read(member))
+                            if isinstance(data, dict):
+                                pt_fallback.update(data)
+                        except (json.JSONDecodeError, UnicodeDecodeError):
+                            continue
+                    elif member == "assets/dmzultra/form_names.json":
+                        try:
+                            fn_doc = json.loads(zf.read(member))
+                            if isinstance(fn_doc, dict) and isinstance(fn_doc.get("forms"), dict):
+                                for fk, fv in fn_doc["forms"].items():
+                                    if isinstance(fv, str) and fv.strip():
+                                        ultra_form_names[f"__dmzultra_form__.{str(fk).lower()}"] = fv.strip()
                         except (json.JSONDecodeError, UnicodeDecodeError):
                             continue
         except (OSError, zipfile.BadZipFile):
             continue
+
+    # Canonical English takes priority over pt_br fallback so EN mode never leaks PT names
+    merged: dict[str, str] = dict(pt_fallback)
+    merged.update(en_merged)
+    merged.update(ultra_form_names)
     return merged
 
 
@@ -369,6 +392,8 @@ def _resolve_display_name(
         f"race.dragonminez.stack.form.{form_id}",
         f"form.dragonminez.{form_id}",
         f"skill.dragonminez.{form_id}",
+        f"__dmzultra_form__.{group.lower()}.{form_id.lower()}",
+        f"__dmzultra_form__.{form_id.lower()}",
     )
     for key in keys:
         if key in translations:
@@ -449,9 +474,17 @@ def _normalize_hex_str(raw: Any) -> str:
 
 
 def _normalize_race_defaults(cdoc: dict[str, Any]) -> dict[str, Any]:
-    """Extract normalized visual and body defaults from character.json."""
+    """Extract normalized visual and body defaults from character.json (full DMZ 2.2.1 coverage)."""
     if not isinstance(cdoc, dict):
         cdoc = {}
+    raw_ms = cdoc.get("defaultModelScaling")
+    if isinstance(raw_ms, (list, tuple)) and len(raw_ms) >= 3:
+        ms_vec = [round(float(raw_ms[i]), 4) for i in range(3)]
+    else:
+        ms_vec = [0.9375, 0.9375, 0.9375]
+    raw_hb = cdoc.get("headBones")
+    head_bones = [str(x).strip() for x in raw_hb if str(x).strip()] if isinstance(raw_hb, list) else ["hair"]
+    aura_3d = copy.deepcopy(cdoc.get("aura3DStyle")) if isinstance(cdoc.get("aura3DStyle"), dict) else {}
     return {
         "custom_model": str(cdoc.get("customModel") or ""),
         "body_type": int(cdoc.get("defaultBodyType") or 0),
@@ -460,6 +493,7 @@ def _normalize_race_defaults(cdoc: dict[str, Any]) -> dict[str, Any]:
         "eyes_type": int(cdoc.get("defaultEyesType") or 0),
         "nose_type": int(cdoc.get("defaultNoseType") or 0),
         "mouth_type": int(cdoc.get("defaultMouthType") or 0),
+        "tattoo_type": int(cdoc.get("defaultTattooType") or 0),
         "cor_pele": _normalize_hex_str(cdoc.get("defaultBodyColor")),
         "cor_pele_2": _normalize_hex_str(cdoc.get("defaultBodyColor2")),
         "cor_pele_3": _normalize_hex_str(cdoc.get("defaultBodyColor3")),
@@ -470,9 +504,13 @@ def _normalize_race_defaults(cdoc: dict[str, Any]) -> dict[str, Any]:
         "has_tail": bool(cdoc.get("hasSaiyanTail", False)),
         "is_layered": bool(cdoc.get("isLayered", True)),
         "use_vanilla_skin": bool(cdoc.get("useVanillaSkin", False)),
+        "head_bones": head_bones,
+        "default_model_scaling": ms_vec,
         "racial_skill": str(cdoc.get("racialSkill") or ""),
         "aura_type": str(cdoc.get("auraType") or "kakarot"),
         "aura_type_3d": str(cdoc.get("auraType3D") or "userPreference"),
+        "aura_3d_style": aura_3d,
+        "slim_body_types": list(cdoc.get("slimBodyTypes")) if isinstance(cdoc.get("slimBodyTypes"), list) else [],
     }
 
 
@@ -728,6 +766,14 @@ def load_catalog_from_modpack(
                 )
 
             if u_forms:
+                u_forms.sort(
+                    key=lambda f: (
+                        int(f.get("nivel_habilidade", 1)) if int(f.get("nivel_habilidade", 1)) >= 0 else 9999,
+                        int(f.get("categoria_poder", 1)),
+                        float(f.get("poder_base_original", 6.0)),
+                        str(f.get("id", "")),
+                    )
+                )
                 universal_map[stem] = {
                     "arquivo": fname,
                     "tipo": ftype,
@@ -928,6 +974,10 @@ def _strip_internal_catalog_fields(catalog: dict[str, Any]) -> dict[str, Any]:
     cleaned["caminho_modpack"] = ""
     for r_obj in cleaned.get("racas", {}).values():
         r_obj.pop("_groups_reordered", None)
+        r_obj.pop("_character_dirty", None)
+        r_obj.pop("_stats_dirty", None)
+        if isinstance(r_obj.get("defaults"), dict):
+            r_obj["defaults"].pop("_racial_skill_dirty", None)
         for t_obj in r_obj.get("arvores_de_transformacao", {}).values():
             for f in t_obj.get("formas", []):
                 f.pop("_dirty_fields", None)
@@ -1033,6 +1083,13 @@ def _baseline_visual_and_stats(base_raw: dict[str, Any]) -> dict[str, Any]:
         "hairColor": _normalize_hex_str(base_raw.get("hairColor")),
         "hairType": str(base_raw.get("hairType") or "base"),
         "forcedHairCode": str(base_raw.get("forcedHairCode") or ""),
+        "keepBaseFormHeadBones": bool(base_raw.get("keepBaseFormHeadBones", False)),
+        "transformationAnimation": str(base_raw.get("transformationAnimation") or "transf.generic"),
+        "extraFormLayer": str(base_raw.get("extraFormLayer") or ""),
+        "extraFormColor": _normalize_hex_str(base_raw.get("extraFormColor")),
+        "extraAuraLayer": int(base_raw.get("extraAuraLayer", -1) if base_raw.get("extraAuraLayer") is not None else -1),
+        "extraAuraColor": _normalize_hex_str(base_raw.get("extraAuraColor")),
+        "extraAuraType": str(base_raw.get("extraAuraType") or ""),
         "customModel": custom_m,
         "modelType": inferred_mt,
         "eye1Color": _normalize_hex_str(base_raw.get("eye1Color") or base_raw.get("eyeColor1")),
@@ -1239,6 +1296,34 @@ def _apply_entry_to_raw_form(
             new_fhc = str(vis["hair_code_forcado"] or "").strip()
             if new_fhc != base["forcedHairCode"] or "visual.hair_code_forcado" in dirty:
                 out["forcedHairCode"] = new_fhc
+        if "keep_base_head_bones" in vis:
+            new_kbh = bool(vis["keep_base_head_bones"])
+            if new_kbh != base["keepBaseFormHeadBones"] or "visual.keep_base_head_bones" in dirty:
+                out["keepBaseFormHeadBones"] = new_kbh
+        if "animacao_transformacao" in vis:
+            new_anim = str(vis["animacao_transformacao"] or "").strip()
+            if new_anim != base["transformationAnimation"] or "visual.animacao_transformacao" in dirty:
+                out["transformationAnimation"] = new_anim or "transf.generic"
+        if "extra_form_layer" in vis:
+            new_efl = str(vis["extra_form_layer"] or "").strip()
+            if new_efl != base["extraFormLayer"] or "visual.extra_form_layer" in dirty:
+                out["extraFormLayer"] = new_efl
+        if "extra_form_color" in vis:
+            new_efc = _normalize_hex_str(vis["extra_form_color"])
+            if new_efc != base["extraFormColor"] or "visual.extra_form_color" in dirty:
+                out["extraFormColor"] = new_efc
+        if "extra_aura_layer" in vis and vis["extra_aura_layer"] is not None:
+            new_eal = int(vis["extra_aura_layer"])
+            if new_eal != base["extraAuraLayer"] or "visual.extra_aura_layer" in dirty:
+                out["extraAuraLayer"] = new_eal
+        if "extra_aura_color" in vis:
+            new_eac = _normalize_hex_str(vis["extra_aura_color"])
+            if new_eac != base["extraAuraColor"] or "visual.extra_aura_color" in dirty:
+                out["extraAuraColor"] = new_eac
+        if "extra_aura_type" in vis:
+            new_eat = str(vis["extra_aura_type"] or "").strip()
+            if new_eat != base["extraAuraType"] or "visual.extra_aura_type" in dirty:
+                out["extraAuraType"] = new_eat
 
         new_cm = str(vis.get("modelo_custom") or "").strip()
         new_mt = str(vis.get("tipo_modelo") or "player").strip().lower()
@@ -1388,12 +1473,14 @@ def _create_raw_form_scaffold(entry: dict[str, Any]) -> dict[str, Any]:
         "unlockOnSkillLevel": int(_clamp_raw_num("unlockOnSkillLevel", max(1, int(entry.get("nivel_habilidade", 1) or 1)))),
         "formCombo": "",
         "customModel": raw_cm,
-        "keepBaseFormHeadBones": False,
+        "keepBaseFormHeadBones": bool(vis.get("keep_base_head_bones", False)),
         "hideTail": False if vis.get("has_tail") is not False else True,
-        "transformationAnimation": "transf.generic",
+        "transformationAnimation": str(vis.get("animacao_transformacao") or "transf.generic").strip() or "transf.generic",
         "bodyColor1": _normalize_hex_str(vis.get("cor_pele")),
         "bodyColor2": _normalize_hex_str(vis.get("cor_pele_2")),
         "bodyColor3": _normalize_hex_str(vis.get("cor_pele_3")),
+        "extraFormLayer": str(vis.get("extra_form_layer") or "").strip(),
+        "extraFormColor": _normalize_hex_str(vis.get("extra_form_color")),
         "hairType": raw_ht,
         "forcedHairCode": str(vis.get("hair_code_forcado") or ""),
         "hairColor": _normalize_hex_str(vis.get("cor_cabelo")) or "#FFFFFF",
@@ -1403,6 +1490,9 @@ def _create_raw_form_scaffold(entry: dict[str, Any]) -> dict[str, Any]:
         "auraType3D": str(vis.get("aura_3d_type") or "userPreference"),
         "auraLayer": 0,
         "auraColor": _normalize_hex_str(vis.get("cor_aura")) or "#FFFFFF",
+        "extraAuraLayer": int(vis.get("extra_aura_layer", -1) if vis.get("extra_aura_layer") is not None else -1),
+        "extraAuraColor": _normalize_hex_str(vis.get("extra_aura_color")),
+        "extraAuraType": str(vis.get("extra_aura_type") or "").strip(),
         "hasLightnings": bool(raios.get("ativo", False)),
         "lightningColor": _normalize_hex_str(raios.get("cor")) if raios.get("ativo") else "",
         "modelScaling": model_scaling,
@@ -1457,32 +1547,137 @@ def _build_new_race_character_scaffold(r_obj: dict[str, Any]) -> dict[str, Any]:
     ms = defs.get("default_model_scaling")
     if not (isinstance(ms, (list, tuple)) and len(ms) >= 3):
         ms = [0.9375, 0.9375, 0.9375]
-    return {
+    raw_hb = defs.get("head_bones")
+    head_bones = [str(x).strip() for x in raw_hb if str(x).strip()] if isinstance(raw_hb, list) and raw_hb else ["hair"]
+    use_vanilla = bool(defs.get("use_vanilla_skin", False))
+    out: dict[str, Any] = {
         "configVersion": "2.2.1",
         "hasGender": bool(defs.get("has_gender", True)),
-        "useVanillaSkin": bool(defs.get("use_vanilla_skin", False)),
-        "customModel": "" if bool(defs.get("use_vanilla_skin", False)) else str(defs.get("custom_model") or "").strip(),
-        "isLayered": bool(defs.get("is_layered", not bool(defs.get("use_vanilla_skin", False)))),
-        "headBones": ["hair"],
+        "useVanillaSkin": use_vanilla,
+        "customModel": "" if use_vanilla else str(defs.get("custom_model") or "").strip(),
+        "isLayered": bool(defs.get("is_layered", not use_vanilla)),
+        "headBones": head_bones,
         "racialSkill": str(defs.get("racial_skill") or "").strip(),
-        "hasSaiyanTail": bool(defs.get("has_saiyan_tail", False)),
+        "hasSaiyanTail": bool(defs.get("has_tail", defs.get("has_saiyan_tail", False))),
         "auraType": str(defs.get("aura_type") or "kakarot").strip() or "kakarot",
+        "auraType3D": str(defs.get("aura_type_3d") or "userPreference").strip() or "userPreference",
         "defaultModelScaling": [round(float(ms[i]), 4) for i in range(3)],
-        "defaultBodyType": int(defs.get("default_body_type", 0) or 0),
-        "defaultHairType": int(defs.get("default_hair_type", 0) or 0),
-        "defaultEyesType": int(defs.get("default_eyes_type", 0) or 0),
-        "defaultNoseType": int(defs.get("default_nose_type", 0) or 0),
-        "defaultMouthType": int(defs.get("default_mouth_type", 0) or 0),
-        "defaultTattooType": int(defs.get("default_tattoo_type", 0) or 0),
-        "defaultBodyColor": _normalize_hex_str(defs.get("default_body_color")) or "#FFE0BD",
-        "defaultBodyColor2": _normalize_hex_str(defs.get("default_body_color_2")) or "#D4A373",
-        "defaultBodyColor3": _normalize_hex_str(defs.get("default_body_color_3")) or "#C68642",
-        "defaultHairColor": _normalize_hex_str(defs.get("default_hair_color")) or "#1A1A2E",
-        "defaultEye1Color": _normalize_hex_str(defs.get("default_eye_1_color")) or "#00E5FF",
-        "defaultEye2Color": _normalize_hex_str(defs.get("default_eye_2_color")) or "#00E5FF",
-        "defaultAuraColor": _normalize_hex_str(defs.get("default_aura_color")) or "#38BDF8",
+        "defaultBodyType": int(defs.get("body_type", defs.get("default_body_type", 0)) or 0),
+        "defaultHairType": int(defs.get("hair_type", defs.get("default_hair_type", 0)) or 0),
+        "defaultEyesType": int(defs.get("eyes_type", defs.get("default_eyes_type", 0)) or 0),
+        "defaultNoseType": int(defs.get("nose_type", defs.get("default_nose_type", 0)) or 0),
+        "defaultMouthType": int(defs.get("mouth_type", defs.get("default_mouth_type", 0)) or 0),
+        "defaultTattooType": int(defs.get("tattoo_type", defs.get("default_tattoo_type", 0)) or 0),
+        "defaultBodyColor": _normalize_hex_str(defs.get("cor_pele") or defs.get("default_body_color")) or "#FFE0BD",
+        "defaultBodyColor2": _normalize_hex_str(defs.get("cor_pele_2") or defs.get("default_body_color_2")) or "#D4A373",
+        "defaultBodyColor3": _normalize_hex_str(defs.get("cor_pele_3") or defs.get("default_body_color_3")) or "#C68642",
+        "defaultHairColor": _normalize_hex_str(defs.get("hair_color") or defs.get("default_hair_color")) or "#1A1A2E",
+        "defaultEye1Color": _normalize_hex_str(defs.get("cor_olho_1") or defs.get("default_eye_1_color")) or "#00E5FF",
+        "defaultEye2Color": _normalize_hex_str(defs.get("cor_olho_2") or defs.get("default_eye_2_color")) or "#00E5FF",
+        "defaultAuraColor": _normalize_hex_str(defs.get("cor_aura") or defs.get("default_aura_color")) or "#38BDF8",
         "formSkillsCosts": {},
     }
+    if isinstance(defs.get("aura_3d_style"), dict) and defs["aura_3d_style"]:
+        out["aura3DStyle"] = copy.deepcopy(defs["aura_3d_style"])
+    return out
+
+
+def _merge_race_defaults_into_character_doc(
+    char_doc: dict[str, Any], defs: dict[str, Any]
+) -> tuple[dict[str, Any], bool]:
+    """Surgically merge edited `defaults` onto an existing character.json without touching unknown keys or formSkillsCosts."""
+    out = copy.deepcopy(char_doc)
+    changed = False
+
+    def _set(key: str, val: Any) -> None:
+        nonlocal changed
+        if out.get(key) != val:
+            out[key] = val
+            changed = True
+
+    use_vanilla = bool(defs.get("use_vanilla_skin", out.get("useVanillaSkin", False)))
+    _set("useVanillaSkin", use_vanilla)
+    _set("hasGender", bool(defs.get("has_gender", out.get("hasGender", True))))
+    _set("customModel", "" if use_vanilla else str(defs.get("custom_model") or "").strip())
+    _set("isLayered", bool(defs.get("is_layered", out.get("isLayered", True))))
+    _set("hasSaiyanTail", bool(defs.get("has_tail", defs.get("has_saiyan_tail", out.get("hasSaiyanTail", False)))))
+    if "racial_skill" in defs:
+        _set("racialSkill", str(defs.get("racial_skill") or "").strip())
+    if "aura_type" in defs:
+        _set("auraType", str(defs.get("aura_type") or "kakarot").strip() or "kakarot")
+    if "aura_type_3d" in defs:
+        _set("auraType3D", str(defs.get("aura_type_3d") or "userPreference").strip() or "userPreference")
+    if isinstance(defs.get("head_bones"), list):
+        _set("headBones", [str(x).strip() for x in defs["head_bones"] if str(x).strip()])
+    if isinstance(defs.get("default_model_scaling"), (list, tuple)) and len(defs["default_model_scaling"]) >= 3:
+        _set("defaultModelScaling", [round(float(defs["default_model_scaling"][i]), 4) for i in range(3)])
+
+    for d_k, alt_k, j_k in (
+        ("body_type", "default_body_type", "defaultBodyType"),
+        ("hair_type", "default_hair_type", "defaultHairType"),
+        ("eyes_type", "default_eyes_type", "defaultEyesType"),
+        ("nose_type", "default_nose_type", "defaultNoseType"),
+        ("mouth_type", "default_mouth_type", "defaultMouthType"),
+        ("tattoo_type", "default_tattoo_type", "defaultTattooType"),
+    ):
+        if d_k in defs or alt_k in defs:
+            _set(j_k, max(0, int(defs.get(d_k, defs.get(alt_k, 0)) or 0)))
+
+    for d_k, alt_k, j_k in (
+        ("cor_pele", "default_body_color", "defaultBodyColor"),
+        ("cor_pele_2", "default_body_color_2", "defaultBodyColor2"),
+        ("cor_pele_3", "default_body_color_3", "defaultBodyColor3"),
+        ("hair_color", "default_hair_color", "defaultHairColor"),
+        ("cor_olho_1", "default_eye_1_color", "defaultEye1Color"),
+        ("cor_olho_2", "default_eye_2_color", "defaultEye2Color"),
+        ("cor_aura", "default_aura_color", "defaultAuraColor"),
+    ):
+        if d_k in defs or alt_k in defs:
+            cv = _normalize_hex_str(defs.get(d_k) or defs.get(alt_k))
+            if cv:
+                _set(j_k, cv)
+
+    if isinstance(defs.get("aura_3d_style"), dict) and defs["aura_3d_style"]:
+        cur_a3d = copy.deepcopy(out.get("aura3DStyle") if isinstance(out.get("aura3DStyle"), dict) else {})
+        cur_a3d.update(copy.deepcopy(defs["aura_3d_style"]))
+        _set("aura3DStyle", cur_a3d)
+
+    return out, changed
+
+
+def _merge_race_stats_into_doc(
+    existing_doc: dict[str, Any], incoming_stats: dict[str, Any]
+) -> tuple[dict[str, Any], bool]:
+    """Surgically merge edited `stats.json` classes/baseStats/statScaling/regen without losing passives or unknown keys."""
+    out = copy.deepcopy(existing_doc) if isinstance(existing_doc, dict) else {"configVersion": "2.2.1", "classes": {}}
+    if not isinstance(out.get("classes"), dict):
+        out["classes"] = {}
+    inc_classes = incoming_stats.get("classes") if isinstance(incoming_stats.get("classes"), dict) else {"race": incoming_stats}
+    changed = False
+    for cls_k, cls_v in inc_classes.items():
+        if not isinstance(cls_v, dict):
+            continue
+        target_cls = copy.deepcopy(out["classes"].get(cls_k) if isinstance(out["classes"].get(cls_k), dict) else {})
+        for section_k in ("baseStats", "statScaling"):
+            if isinstance(cls_v.get(section_k), dict):
+                cur_sec = dict(target_cls.get(section_k) or {})
+                cur_sec.update(cls_v[section_k])
+                if target_cls.get(section_k) != cur_sec:
+                    target_cls[section_k] = cur_sec
+                    changed = True
+        for scalar_k in (
+            "baseHp5", "hp5VitScaling",
+            "baseEp5", "ep5EneScaling",
+            "baseSp5", "sp5StmScaling",
+            "tpCostMultiplier", "tpGainMultiplier",
+        ):
+            if scalar_k in cls_v and target_cls.get(scalar_k) != cls_v[scalar_k]:
+                target_cls[scalar_k] = cls_v[scalar_k]
+                changed = True
+        if out["classes"].get(cls_k) != target_cls:
+            out["classes"][cls_k] = target_cls
+            changed = True
+    return out, changed
 
 
 def _build_new_race_stats_scaffold(r_obj: dict[str, Any]) -> dict[str, Any]:
@@ -1555,6 +1750,16 @@ def _sync_race_files(
     if not os.path.isfile(stats_path):
         atomic_save_json(stats_path, _build_new_race_stats_scaffold(r_obj))
         updated += 1
+    elif r_obj.get("_stats_dirty") and isinstance(r_obj.get("stats"), dict):
+        try:
+            with open(stats_path, "r", encoding="utf-8") as fh:
+                cur_stats_doc = json.load(fh)
+        except Exception:
+            cur_stats_doc = _build_new_race_stats_scaffold(r_obj)
+        merged_stats, stats_changed = _merge_race_stats_into_doc(cur_stats_doc, r_obj["stats"])
+        if stats_changed:
+            atomic_save_json(stats_path, merged_stats)
+            updated += 1
 
     for t_key, t_obj in r_obj.get("arvores_de_transformacao", {}).items():
         fname = t_obj.get("arquivo") or f"{t_key}.json"
@@ -1654,6 +1859,11 @@ def _sync_race_files(
             char_doc["formLines"] = tree_keys
             char_modified = True
 
+    if char_doc is not None and r_obj.get("_character_dirty") and isinstance(r_obj.get("defaults"), dict):
+        char_doc, cd_changed = _merge_race_defaults_into_character_doc(char_doc, r_obj["defaults"])
+        if cd_changed:
+            char_modified = True
+
     if char_doc is not None and isinstance(r_obj.get("defaults"), dict) and r_obj["defaults"].get("_racial_skill_dirty"):
         new_rs = str(r_obj["defaults"].get("racial_skill") or "")
         if char_doc.get("racialSkill") != new_rs:
@@ -1665,6 +1875,122 @@ def _sync_race_files(
         updated += 1
 
     return updated
+
+
+# ==================== PER-RACE BACKUP & 1-CLICK RESTORE ====================
+
+
+def get_race_backup_dir(
+    dmz_config_dir: str, race_id: str, backups_dir: str | None = None
+) -> str:
+    """Return isolated studio backup folder for a specific race (`character.json` + `stats.json`)."""
+    clean_race = re.sub(r"[^a-z0-9_-]", "", str(race_id or "").strip().lower())
+    if not clean_race:
+        raise ValueError("Invalid race ID for backup.")
+    b_root = backups_dir or get_backups_dir()
+    dmz_norm = os.path.realpath(dmz_config_dir).lower() if dmz_config_dir else "default"
+    inst_hash = hashlib.sha256(dmz_norm.encode("utf-8")).hexdigest()[:10]
+    return os.path.join(b_root, "race_backups", inst_hash, clean_race)
+
+
+def get_race_backup_status(
+    dmz_config_dir: str, race_id: str, backups_dir: str | None = None
+) -> dict[str, Any]:
+    """Inspect whether a per-race backup exists and return its timestamp & backed-up filenames."""
+    if not dmz_config_dir:
+        return {"has_backup": False, "backup_time": "", "files": []}
+    try:
+        r_bdir = get_race_backup_dir(dmz_config_dir, race_id, backups_dir=backups_dir)
+    except ValueError:
+        return {"has_backup": False, "backup_time": "", "files": []}
+    if not os.path.isdir(r_bdir):
+        return {"has_backup": False, "backup_time": "", "files": []}
+    files = [fn for fn in ("character.json", "stats.json") if os.path.isfile(os.path.join(r_bdir, fn))]
+    if not files:
+        return {"has_backup": False, "backup_time": "", "files": []}
+    mtime = max(os.path.getmtime(os.path.join(r_bdir, fn)) for fn in files)
+    ts = datetime.fromtimestamp(mtime).strftime("%Y-%m-%d %H:%M:%S")
+    return {"has_backup": True, "backup_time": ts, "files": files, "backup_dir": r_bdir}
+
+
+def backup_race_files(
+    dmz_config_dir: str,
+    race_id: str,
+    allowed_roots: list[str] | None = None,
+    backups_dir: str | None = None,
+    force: bool = False,
+) -> dict[str, Any]:
+    """Snapshot a race's `character.json` and `stats.json` into the studio backups directory.
+    When `force=False`, keeps the pristine first backup intact so Restore returns to original modpack defaults."""
+    roots = allowed_roots if allowed_roots is not None else [dmz_config_dir, *default_allowed_roots()]
+    safe_dmz = validate_allowed_path(dmz_config_dir, allowed_roots=roots)
+    clean_race = re.sub(r"[^a-z0-9_-]", "", str(race_id or "").strip().lower())
+    if not clean_race:
+        raise ValueError("Invalid race ID.")
+    race_dir = validate_allowed_path(os.path.join(safe_dmz, "races", clean_race), allowed_roots=[safe_dmz])
+    r_bdir = get_race_backup_dir(safe_dmz, clean_race, backups_dir=backups_dir)
+    os.makedirs(r_bdir, exist_ok=True)
+
+    backed_up: list[str] = []
+    for fn in ("character.json", "stats.json"):
+        src = os.path.join(race_dir, fn)
+        dst = os.path.join(r_bdir, fn)
+        if os.path.isfile(src) and (force or not os.path.isfile(dst)):
+            shutil.copy2(src, dst)
+            backed_up.append(fn)
+
+    status = get_race_backup_status(safe_dmz, clean_race, backups_dir=backups_dir)
+    return {"ok": True, "copied_files": backed_up, **status}
+
+
+def restore_race_backup(
+    dmz_config_dir: str,
+    race_id: str,
+    allowed_roots: list[str] | None = None,
+    backups_dir: str | None = None,
+) -> dict[str, Any]:
+    """Restore a race's backed-up `character.json` and `stats.json` atomically back to the modpack
+    and return the freshly loaded normalized defaults & stats."""
+    roots = allowed_roots if allowed_roots is not None else [dmz_config_dir, *default_allowed_roots()]
+    safe_dmz = validate_allowed_path(dmz_config_dir, allowed_roots=roots)
+    clean_race = re.sub(r"[^a-z0-9_-]", "", str(race_id or "").strip().lower())
+    if not clean_race:
+        raise ValueError("Invalid race ID.")
+    race_dir = validate_allowed_path(os.path.join(safe_dmz, "races", clean_race), allowed_roots=[safe_dmz])
+    r_bdir = get_race_backup_dir(safe_dmz, clean_race, backups_dir=backups_dir)
+    if not os.path.isdir(r_bdir):
+        raise FileNotFoundError(f"No backup found for race '{clean_race}'.")
+
+    restored_files: list[str] = []
+    restored_defaults: dict[str, Any] | None = None
+    restored_stats: dict[str, Any] | None = None
+
+    char_bak = os.path.join(r_bdir, "character.json")
+    if os.path.isfile(char_bak):
+        with open(char_bak, "r", encoding="utf-8") as fh:
+            cdoc = json.load(fh)
+        atomic_save_json(os.path.join(race_dir, "character.json"), cdoc)
+        restored_defaults = _normalize_race_defaults(cdoc)
+        restored_files.append("character.json")
+
+    stats_bak = os.path.join(r_bdir, "stats.json")
+    if os.path.isfile(stats_bak):
+        with open(stats_bak, "r", encoding="utf-8") as fh:
+            sdoc = json.load(fh)
+        atomic_save_json(os.path.join(race_dir, "stats.json"), sdoc)
+        restored_stats = sdoc
+        restored_files.append("stats.json")
+
+    if not restored_files:
+        raise FileNotFoundError(f"Backup folder for race '{clean_race}' has no JSON files.")
+
+    return {
+        "ok": True,
+        "race_id": clean_race,
+        "restored_files": restored_files,
+        "defaults": restored_defaults,
+        "stats": restored_stats,
+    }
 
 
 def apply_catalog_to_modpack(
@@ -1691,6 +2017,15 @@ def apply_catalog_to_modpack(
         cp = os.path.join(race_dir, "character.json")
         if os.path.isfile(cp):
             files_to_backup.append(cp)
+        stp = os.path.join(race_dir, "stats.json")
+        if os.path.isfile(stp):
+            files_to_backup.append(stp)
+        if create_backup and (r_obj.get("_character_dirty") or r_obj.get("_stats_dirty")):
+            if os.path.isdir(race_dir):
+                try:
+                    backup_race_files(safe_dmz, r_key, allowed_roots=[safe_dmz], force=False)
+                except Exception:
+                    pass
         for t_key, t_obj in r_obj.get("arvores_de_transformacao", {}).items():
             fname = t_obj.get("arquivo") or f"{t_key}.json"
             fp = os.path.join(race_dir, "forms", fname)

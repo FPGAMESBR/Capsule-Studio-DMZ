@@ -1,14 +1,14 @@
 # Complete Technical Guide — Dragon Mine Z Transformations, Passives, Tiers (T1–T10), 3D Models & Auras
 
-This technical reference consolidates the real architecture extracted directly from the active modpack `.jar` bytecode and JSON/TOML configs (**DragonMineZ 2.2.1**, **DMZ Ultra 0.6.2**, **DMZ Revamp 2.2.4**, **DMZPassives+ 1.5.1**, and **DMZLayers 2.2.1**) and integrated into **Capsule Studio v2.4.1**.
+This technical reference consolidates the real architecture extracted directly from the active modpack `.jar` bytecode and JSON/TOML configs (**DragonMineZ 2.2.1**, **DMZ Ultra 0.7.0**, **DMZ Revamp 2.2.4**, **DMZPassives+ 1.5.1**, and **DMZLayers 2.2.1**) and integrated into **Capsule Studio v2.4.2**.
 
 ---
 
 ## 1. Bundled Modpack Ecosystem Overview
 
-- **23 built-in playable races** in `config/dragonminez/races/` (including `shinjin`, `tuffle`, and `yardrat` from `dmzultra-0.6.2`, plus full support for **custom races** created in Capsule Studio) and **Universal / Stack groups** in `config/dragonminez/forms/` (`kaioken`, `ultimate`, `ultrainstinct`, `ultraego`, `visoredmask`, `beast`, etc.).
+- **Playable races** in `config/dragonminez/races/` (including core DMZ races, `DMZ Ultra 0.7.0` races such as `shinjin`, `tuffle`, `yardrat`, `glind`, `bleach_*`, and `jjk_sorcerer`, plus **custom races** created in Capsule Studio's Beta Race Creator) and **Universal / Stack groups** in `config/dragonminez/forms/` (`kaioken`, `ultimate`, `ultrainstinct`, `ultraego`, `visoredmask`, `beast`, etc.).
 - **Offline Bundled Asset Cache (`assets/dmz_bundled_cache/`):**
-  - **171** hair/part geometries (`hairs/`), **216** `.geo.json` character bodies (`bodies/`), **1,430** skins (`skins/`), **1,562** overlays (`overlays/`), **1,915** `form_parts` rules (`form_parts_rules.json`), **800+ quests across 62 sagas** (`sagas_catalog.json`), **1,424 registered DMZ items** (`items_catalog.json`), **27** passive definitions (`passives_catalog.json`), `ultra_aura_bundle.json`, and 3D `VolumeAuras` shaders (`au3d_shell.fsh`, `au3d_ribbon.fsh`).
+  - Bundled GeckoLib `.geo.json` character bodies, hair/part geometries (including **Jujutsu Kaisen** & **Bleach** assets from `DMZ Ultra 0.7.0`), skins, overlays, `form_parts_rules.json`, **800+ quests across 62 sagas** (`sagas_catalog.json`), registered DMZ items (`items_catalog.json`), passive definitions (`passives_catalog.json`), `ultra_aura_bundle.json`, and 3D `VolumeAuras` shaders (`au3d_shell.fsh`, `au3d_ribbon.fsh`, `cinema_aura.fsh`, `vfx_ground.fsh`).
 
 ---
 
@@ -145,3 +145,15 @@ $$\text{Sum}_6 = \text{strMultiplier} + \text{skpMultiplier} + \text{defMultipli
    - `triggerItemCosts` / `durationItemCosts`: require or consume Minecraft / DMZ items (`dragonminez:*`, `dmzultra:*`, `minecraft:*`, `#forge:*`) when activating (`trigger`) or sustaining (`duration`) a transformation. Unchecking **Consume** makes the item act as a reusable required artifact/key.
 4. **Cosmetic Layers (`DMZLayers 2.2.1`):**
    - Configured via `config/dmz_layers/*.json`.
+
+---
+
+## 7. Race Config Studio (`character.json` & `stats.json` — BETA), CS1 Share Codes & Non-Destructive Addons
+
+1. **In-Game Effect of Race Config Studio Edits (verified against `dragonminez-2.2.1.jar`):**
+   - **Immediate for all players after reload/restart:** `customModel`, `useVanillaSkin`, `hasGender`, `isLayered`, `headBones`, `racialSkill`, `hasSaiyanTail`, `auraType`, `auraType3D`, `aura3DStyle` (all 19 native shader fields), `defaultModelScaling`, `statScaling`, `baseHp5..sp5StmScaling`, `tpCostMultiplier`, and `tpGainMultiplier`.
+   - **Character Creator initial defaults (new characters of that race):** `defaultBodyType`, `defaultHairType`, `defaultEyesType`, `defaultNoseType`, `defaultMouthType`, `defaultTattooType`, `defaultBodyColor..3`, `defaultHairColor`, `defaultEye1/2Color`, `defaultAuraColor`, and `baseStats`. Existing players retain their previously chosen appearance and starting points in player NBT until recreated or reset.
+2. **Compact Share Codes (`CS1:`):**
+   - Encodes selective form/race packages using zlib + URL-safe Base64 prefixed with `CS1:` (with anti-zip-bomb size guard on decode). Export via **Copy Share Code (CS1)** and import via **Paste Share Code (CS1)** or by pasting directly into the Import box.
+3. **Studio-Only Addon Filtering:**
+   - Toggling an addon in **DMZ Addons & Mods Manager** only hides or shows that addon's races, forms, models, items, and passive tabs inside Capsule Studio (saved in `capsule_studio_settings.json`). It never modifies or renames `.jar` files in the modpack's `mods/` directory.

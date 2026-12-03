@@ -36,27 +36,53 @@ LIVE_MODPACK_MODS_DIR = (
     / "curseforge"
     / "minecraft"
     / "Instances"
-    / "Dragon Mine Z - Definitive Edition"
+    / "Dragon Mine Z - Lite Definitive Edition"
     / "mods"
 )
 
 
-def _resolve_mod_jar(prefix: str, fallback_name: str) -> Path:
-    """Localiza o .jar do mod em `_referencia_dmz/mods/`, `_referencia_dmz/mods/principais/` ou na pasta live do CurseForge."""
-    search_dirs = (
+def _discover_mod_search_dirs() -> List[Path]:
+    """Retorna todos os diretórios de mods candidatos (referência local + instâncias CurseForge DMZ)."""
+    dirs: List[Path] = [
         REF_DIR / "mods",
         REF_DIR / "mods" / "principais",
         LIVE_MODPACK_MODS_DIR,
-    )
+    ]
+    cf_root = Path.home() / "curseforge" / "minecraft" / "Instances"
+    if cf_root.is_dir():
+        try:
+            for inst in sorted(cf_root.iterdir()):
+                if inst.is_dir() and "dragon mine z" in inst.name.lower():
+                    mdir = inst / "mods"
+                    if mdir.is_dir() and mdir not in dirs:
+                        dirs.append(mdir)
+        except OSError:
+            pass
+    return dirs
+
+
+def _jar_semver_key(jar_path: Path) -> Tuple[Tuple[int, ...], str]:
+    """Chave de ordenação por versão numérica extraída do nome do JAR (ex.: 0.7.0 > 0.6.2)."""
+    nums = tuple(int(m) for m in re.findall(r"\d+", jar_path.stem))
+    return (nums, jar_path.name.lower())
+
+
+def _resolve_mod_jar(prefix: str, fallback_name: str) -> Path:
+    """Localiza o .jar mais recente do mod entre `_referencia_dmz/mods/` e instâncias live do CurseForge."""
+    search_dirs = _discover_mod_search_dirs()
+    candidates: List[Path] = []
+    for folder in search_dirs:
+        if folder.is_dir():
+            for match in folder.glob(f"{prefix}*.jar"):
+                if match.is_file():
+                    candidates.append(match)
+    if candidates:
+        candidates.sort(key=_jar_semver_key)
+        return candidates[-1]
     for folder in search_dirs:
         exact_ref = folder / fallback_name
-        if exact_ref.exists():
+        if exact_ref.is_file():
             return exact_ref
-    for folder in search_dirs:
-        if folder.exists():
-            matches = sorted(folder.glob(f"{prefix}*.jar"))
-            if matches:
-                return matches[-1]
     return (REF_DIR / "mods") / fallback_name
 
 BASE62_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
@@ -888,10 +914,13 @@ def build_bundled_hairs(dmz_jar_path: Path, ultra_jar_path: Path, hairs_dir: Pat
             }
         )
 
-    # 3. Extrair TODAS as partes extras de forma (form_parts*.geo.json e subpastas form_parts/*.geo.json) dos JARs
+    # 3. Extrair TODAS as partes extras de forma (form_parts*.geo.json, form_parts/*.geo.json e bleach/*.geo.json)
     with zipfile.ZipFile(ultra_jar_path, "r") as zf:
         for entry in zf.namelist():
-            if entry.startswith("assets/dmzultra/geo/entity/form_parts") and entry.endswith(".geo.json"):
+            if (
+                entry.startswith("assets/dmzultra/geo/entity/form_parts")
+                or entry.startswith("assets/dmzultra/geo/entity/bleach/")
+            ) and entry.endswith(".geo.json"):
                 rel_after_entity = entry.split("assets/dmzultra/geo/entity/", 1)[1]
                 dest = hairs_dir / rel_after_entity
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -943,9 +972,18 @@ def extract_bodies_and_skins(dmz_jar_path: Path, ultra_jar_path: Path) -> Tuple[
         with zipfile.ZipFile(jar_path, "r") as zf:
             for entry in zf.namelist():
                 low = entry.lower()
-                # Corpos .geo.json (inclui raças + raceparts.geo.json da raiz de geo/entity)
+                # Corpos .geo.json (inclui raças + raceparts.geo.json + modelos JJK de sagas e entidades icônicas)
                 if (
-                    "/geo/entity/races/" in low or low.endswith("/geo/entity/raceparts.geo.json")
+                    "/geo/entity/races/" in low
+                    or low.endswith("/geo/entity/raceparts.geo.json")
+                    or (
+                        source_mod == "dmzultra"
+                        and (
+                            "/geo/entity/sagas/jjk_" in low
+                            or "/geo/entity/sagas/saga_jjk_" in low
+                            or low.startswith("assets/dmzultra/geo/entity/jjk_")
+                        )
+                    )
                 ) and low.endswith(".geo.json"):
                     fname = Path(entry).name
                     if fname.startswith("form_parts") or fname == "accesories.geo.json":
@@ -999,9 +1037,10 @@ def extract_bodies_and_skins(dmz_jar_path: Path, ultra_jar_path: Path) -> Tuple[
                             }
                         )
 
-                # Texturas de form_parts (raiz, form_parts_*.png e form_parts/*.png), evil veins e marcas raciais (tuffle/yardrat) do DMZ Ultra
+                # Texturas de form_parts (raiz, form_parts_*.png, form_parts/*.png e bleach/*.png), evil veins e marcas raciais do DMZ Ultra
                 elif source_mod == "dmzultra" and low.endswith(".png") and (
                     low.startswith("assets/dmzultra/textures/entity/form_parts")
+                    or low.startswith("assets/dmzultra/textures/entity/bleach/")
                     or "/textures/entity/evil/" in low
                     or "/textures/entity/tuffle/" in low
                     or "/textures/entity/yardrat/" in low
@@ -1015,6 +1054,22 @@ def extract_bodies_and_skins(dmz_jar_path: Path, ultra_jar_path: Path) -> Tuple[
                             "id": ("dmzultra_" + rel_ultra).replace("/", "_").replace(".png", ""),
                             "race": "dmzultra",
                             "file": f"overlays/dmzultra/{rel_ultra}",
+                            "source": source_mod,
+                        }
+                    )
+
+                # Texturas de entidades JJK do DMZ Ultra 0.7.0 (maldições, shikigamis, irmãos útero)
+                elif source_mod == "dmzultra" and low.startswith("assets/dmzultra/textures/entity/jjk_") and low.endswith(".png"):
+                    fname = Path(entry).name
+                    rel_out = f"dmzultra_entities/jjk/{fname}"
+                    dest = skins_dir / rel_out
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(zf.read(entry))
+                    skins_manifest.append(
+                        {
+                            "id": Path(entry).stem.lower(),
+                            "race": "jjk_sorcerer",
+                            "file": f"skins/{rel_out}",
                             "source": source_mod,
                         }
                     )
@@ -1059,14 +1114,19 @@ def extract_bodies_and_skins(dmz_jar_path: Path, ultra_jar_path: Path) -> Tuple[
                             )
                             break
 
-                # Texturas de chefes/mobs especiais usadas pelos modelos de transformação (Janemba / Saibaman)
+                # Texturas de chefes/mobs especiais usadas pelos modelos de transformação (Janemba / Saibaman / JJK)
                 elif "/textures/entity/sagas/" in low and low.endswith(".png"):
                     fname = Path(entry).name.lower()
-                    if fname.startswith(("saga_janemba", "saga_super_janemba", "saga_saibaman")):
+                    if fname.startswith(("saga_janemba", "saga_super_janemba", "saga_saibaman", "jjk_", "saga_jjk_")):
                         dest = skins_dir / "sagas" / Path(entry).name
                         dest.parent.mkdir(parents=True, exist_ok=True)
                         dest.write_bytes(zf.read(entry))
-                        race_alias = "janemba" if "janemba" in fname else "saibaman"
+                        if "jjk" in fname:
+                            race_alias = "jjk_sorcerer"
+                        elif "janemba" in fname:
+                            race_alias = "janemba"
+                        else:
+                            race_alias = "saibaman"
                         skins_manifest.append(
                             {
                                 "id": Path(entry).stem.lower(),
@@ -1265,7 +1325,7 @@ def extract_three_auras(
         },
         "dmzultra": {
             "id": "dmzultra",
-            "label": "Aura Ultra 3D (DMZ Ultra 0.6.2)",
+            "label": "Aura Ultra 3D (DMZ Ultra 0.7.0)",
             "description": "VolumeAuras (au3d_shell + au3d_ribbon) com chamas multi-camadas, faíscas/raios procedurais e 185+ estilos JSON em ultra_aura_bundle.json.",
             "definitions": [],
             "textures": [],
@@ -1634,11 +1694,7 @@ def _extract_sagas_and_passives_catalog(
         jar_quests: Dict[str, Dict[int, str]] = {}
         mods_dirs_to_scan = [
             p
-            for p in (
-                REF_DIR,
-                REF_DIR / "mods",
-                LIVE_MODPACK_MODS_DIR,
-            )
+            for p in [REF_DIR, *_discover_mod_search_dirs()]
             if p.exists() and p.is_dir()
         ]
         # Collect English translations from scanned JARs for clean quest titles
@@ -1796,7 +1852,7 @@ def ensure_bundled_cache_populated() -> Dict[str, Any]:
     """Garante que `assets/dmz_bundled_cache/` e `asset_manifest.json` existam e estejam atualizados com todos os mods."""
     manifest_path = CACHE_DIR / "asset_manifest.json"
     dmz_jar = _resolve_mod_jar("dragonminez-", "dragonminez-2.2.1.jar")
-    ultra_jar = _resolve_mod_jar("dmzultra-", "dmzultra-0.6.2.jar")
+    ultra_jar = _resolve_mod_jar("dmzultra-", "dmzultra-0.7.0.jar")
     sparking_jar = _resolve_mod_jar("dmzsparking-", "dmzsparking-1.5.0.9.1.jar")
     revamp_jar = _resolve_mod_jar("dmzrevamp-", "dmzrevamp-2.2.4.jar")
     passives_jar = _resolve_mod_jar("dmz_passives_plus-", "dmz_passives_plus-1.5.1.jar")
@@ -1825,6 +1881,60 @@ def ensure_bundled_cache_populated() -> Dict[str, Any]:
         layers_jar if layers_jar.exists() else None,
         CACHE_DIR,
     )
+
+    # Atualiza catálogo offline de itens (dragonminez + dmzultra 0.7.0 com itens JJK + dmzrevamp)
+    try:
+        from dmz_form_editor_sagas import VANILLA_POPULAR_ITEMS
+
+        items_map: Dict[str, Dict[str, str]] = {}
+        for vid, vname in VANILLA_POPULAR_ITEMS:
+            mod_ns = "tag" if vid.startswith("#") else "minecraft"
+            items_map[vid] = {"id": vid, "name": vname, "mod": mod_ns}
+        for jar_p in (dmz_jar, ultra_jar, revamp_jar):
+            if not (jar_p and jar_p.exists()):
+                continue
+            with zipfile.ZipFile(jar_p, "r") as zf_i:
+                names_i = zf_i.namelist()
+                lang_i: Dict[str, str] = {}
+                for mem in names_i:
+                    if mem.startswith("assets/") and mem.endswith("/lang/en_us.json"):
+                        try:
+                            raw_l = json.loads(zf_i.read(mem).decode("utf-8", errors="replace"))
+                            if isinstance(raw_l, dict):
+                                for lk, lv in raw_l.items():
+                                    if isinstance(lv, str):
+                                        lang_i[lk] = lv
+                        except Exception:
+                            pass
+                for mem in names_i:
+                    if not (mem.startswith("assets/") and "/models/item/" in mem and mem.endswith(".json")):
+                        continue
+                    parts_i = mem.split("/")
+                    if len(parts_i) != 5 or parts_i[2] != "models" or parts_i[3] != "item":
+                        continue
+                    ns_i = parts_i[1].strip()
+                    slug_i = parts_i[4][:-5].strip()
+                    if not ns_i or not slug_i or ns_i == "minecraft":
+                        continue
+                    full_id_i = f"{ns_i}:{slug_i}"
+                    raw_lbl = (
+                        lang_i.get(f"item.{ns_i}.{slug_i}")
+                        or lang_i.get(f"block.{ns_i}.{slug_i}")
+                        or slug_i.replace("_", " ").title()
+                    )
+                    clean_lbl = re.sub(r"§[0-9a-fk-or]", "", str(raw_lbl)).strip() or full_id_i
+                    items_map[full_id_i] = {"id": full_id_i, "name": clean_lbl, "mod": ns_i}
+        mod_prio = {"dragonminez": 0, "dmzultra": 1, "dmzrevamp": 2, "minecraft": 3, "tag": 4}
+        sorted_items = sorted(
+            items_map.values(),
+            key=lambda x: (mod_prio.get(x["mod"], 5), x["mod"], x["name"].lower(), x["id"]),
+        )
+        (CACHE_DIR / "items_catalog.json").write_text(
+            json.dumps(sorted_items, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
 
     generated_from = [dmz_jar.name, ultra_jar.name]
     for opt_jar in (revamp_jar, passives_jar, layers_jar, sparking_jar):

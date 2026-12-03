@@ -1,0 +1,40 @@
+{
+  "name": "Death Ball",
+  "kind": "invented",
+  "colors": {
+    "skin": "#8E2A8C",
+    "inner": "#E0306A",
+    "core": "#FFD8A8",
+    "edge": "#3A0A2A",
+    "edgeAmount": 0.5
+  },
+  "shape": {
+    "tongues": 1.2,
+    "rise": 0.6,
+    "peel": 0.3,
+    "wild": 0.45,
+    "smooth": 0.25
+  },
+  "particles": [
+    {
+      "kind": "ember",
+      "color": "#FF6A2A",
+      "rate": 0.35,
+      "life": 32
+    },
+    {
+      "kind": "spark",
+      "color": "#FF4A8A",
+      "rate": 0.15
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "orbit",
+      "color": "#FF3A3A",
+      "color2": "#FFB060",
+      "alpha": 0.8,
+      "size": 0.7
+    }
+  ]
+}

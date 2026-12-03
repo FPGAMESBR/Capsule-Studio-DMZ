@@ -1,0 +1,38 @@
+{
+  "name": "Final Spirit Cannon",
+  "kind": "invented",
+  "colors": {
+    "skin": "#8AC8FF",
+    "inner": "#CFE8FF",
+    "core": "#F4FBFF",
+    "edge": "#D8302A",
+    "edgeAmount": 0.24
+  },
+  "shape": {
+    "tongues": 1.2,
+    "lines": 1.1,
+    "speed": 1.2,
+    "calm": 0.35,
+    "wild": 0.3
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#D8EEFF",
+      "rate": 0.3
+    },
+    {
+      "kind": "mote",
+      "color": "#FF7A6A",
+      "rate": 0.12,
+      "rise": 0.06
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#BFE0FF",
+      "alpha": 0.26
+    }
+  ]
+}

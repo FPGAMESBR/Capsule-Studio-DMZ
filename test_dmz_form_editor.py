@@ -4300,3 +4300,716 @@ def test_v241_items_catalog_strict_modpack_filter(tmp_path: Path) -> None:
     assert "dmzultra:angel_staff" not in ids
     assert "dmzultra" not in mods
     assert "dmzrevamp" not in mods
+
+
+def test_v242_dmzultra_070_jjk_translations_and_cache(tmp_path: Path) -> None:
+    """DMZ Ultra 0.7.0 JJK support: race names, en_us > pt_br priority, form_names.json, and zero broken form_parts tables."""
+    from dmz_form_editor_core import CUSTOM_FORM_NAMES, detect_addon_origin, resolve_race_friendly_name
+    from dmz_form_editor_io import _load_mod_translations, _resolve_display_name
+
+    assert resolve_race_friendly_name("jjk_sorcerer", "en") == "Jujutsu Sorcerer"
+    assert "Jujutsu" in resolve_race_friendly_name("jjk_sorcerer", "pt")
+    assert detect_addon_origin("jjk_sukuna", "heian") == "DMZ Ultra"
+    assert detect_addon_origin("superforms", "solaris") == "DMZ Ultra"
+    assert CUSTOM_FORM_NAMES["giant"] == "Giant Namekian"
+    assert CUSTOM_FORM_NAMES["superfusedandroid"] == "Super Fused Android"
+
+    # en_us.json MUST take precedence over pt_br.json (no Portuguese leaks in EN mode)
+    inst = tmp_path / "inst"
+    mods = inst / "mods"
+    mods.mkdir(parents=True)
+    with zipfile.ZipFile(mods / "dmzultra-0.7.0.jar", "w") as zf:
+        zf.writestr(
+            "assets/dragonminez/lang/en_us.json",
+            json.dumps({"race.dragonminez.human.form.androidforms.superfusedandroid": "Super Fused Android"}),
+        )
+        zf.writestr(
+            "assets/dragonminez/lang/pt_br.json",
+            json.dumps({"race.dragonminez.human.form.androidforms.superfusedandroid": "Super Androide Fundido"}),
+        )
+        zf.writestr(
+            "assets/dmzultra/form_names.json",
+            json.dumps({"forms": {"jjk_sukuna.vessel": "Sukuna", "jjk_sukuna.heian": "Sukuna, Heian Form"}}),
+        )
+
+    trans = _load_mod_translations(str(inst))
+    assert _resolve_display_name(trans, "human", "androidforms", "superfusedandroid") == "Super Fused Android"
+    assert _resolve_display_name(trans, "stack", "jjk_sukuna", "vessel") == "Sukuna"
+    assert _resolve_display_name(trans, "stack", "jjk_sukuna", "heian") == "Sukuna, Heian Form"
+
+    # Bundled cache must include JJK 0.7.0 assets and 0 broken form_parts table references
+    cache = Path(__file__).resolve().parent / "assets" / "dmz_bundled_cache"
+    assert (cache / "bodies" / "jjk_sorcerer_male.geo.json").is_file()
+    assert (cache / "hairs" / "form_parts_jjk_sukuna.geo.json").is_file()
+    assert (cache / "overlays" / "dmzultra" / "form_parts_jjk_sukuna.png").is_file()
+    rules = json.loads((cache / "form_parts_rules.json").read_text(encoding="utf-8"))
+    for k in ("jjk/sukuna/vessel", "jjk/sukuna/four_eyes", "jjk/sukuna/heian"):
+        assert k in rules["forms"]
+    for tname, tmeta in rules.get("tables", {}).items():
+        if tmeta.get("model"):
+            assert (cache / tmeta["model"]).is_file(), f"Missing model for table {tname}: {tmeta['model']}"
+        if tmeta.get("texture"):
+            assert (cache / tmeta["texture"]).is_file(), f"Missing texture for table {tname}: {tmeta['texture']}"
+
+
+def test_v242_3d_hair_uv_srgb_colors_and_universal_stack_models() -> None:
+    """Verify 3D hair sideburn UV orientation, sRGB->linear color fix, and universal/stack model mapping."""
+    import shutil
+    import subprocess
+
+    node_bin = shutil.which("node")
+    if not node_bin:
+        pytest.skip("node not installed")
+
+    repo = Path(__file__).resolve().parent
+    script = r"""
+const fs = require("fs");
+const vm = require("vm");
+const path = require("path");
+const repo = process.argv[1];
+const cache = path.join(repo, "assets", "dmz_bundled_cache");
+const THREE = require(path.join(repo, "assets", "three.min.js"));
+const sandbox = {
+  window: { THREE }, THREE, console,
+  performance: { now: () => 0 },
+  document: { createElement: () => ({ getContext: () => ({}) }) },
+  Image: class {}, fetch: async () => ({ ok: false }),
+};
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(repo, "assets", "dmz_3d_engine.js"), "utf8"), sandbox);
+const eng = sandbox.window.DMZ3DEngine;
+const rules = JSON.parse(fs.readFileSync(path.join(cache, "form_parts_rules.json"), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(path.join(cache, "asset_manifest.json"), "utf8"));
+const bodySet = new Set((manifest.bodies || []).map(b => String(b.id || "").toLowerCase()));
+
+// 1. Linear sRGB conversion in Three.js r128
+const cBlack = eng.makeLinearColor("#222629");
+if (!(cBlack.r < 0.03 && cBlack.g < 0.03 && cBlack.b < 0.03)) process.exit(11);
+const cRed = eng.makeLinearColor("#E65332");
+if (!(cRed.r > 0.7 && cRed.g < 0.12 && cRed.b < 0.05)) process.exit(12);
+
+// 2. Box UV orientation on human.geo.json Head cube (fixes backwards hair sideburns)
+const humanGeo = JSON.parse(fs.readFileSync(path.join(cache, "bodies", "human.geo.json"), "utf8"));
+const grp = eng.buildBedrockGeoGroup(humanGeo, new THREE.MeshBasicMaterial(), { hideTail: true });
+const headMesh = grp.userData.boneMap.get("head").children.find(c => c.isMesh);
+const uv = headMesh.geometry.attributes.uv;
+if (Math.abs(uv.getX(0) - 0.375) > 1e-4 || Math.abs(uv.getX(1) - 0.25) > 1e-4) process.exit(13);
+if (Math.abs(uv.getX(4) - 0.125) > 1e-4 || Math.abs(uv.getX(5) - 0.0) > 1e-4) process.exit(14);
+
+// 3. Universal & Stack models + JJK Sukuna & Visored FormParts priority
+const cases = [
+  ["universal", "namekgiant", "giant", "namekian", "bodies/human.geo.json", null],
+  ["universal", "frostgodforms", "golden", "frostdemon", "bodies/frostdemon.geo.json", null],
+  ["universal", "friezabiodata", "goldenbioandroid", "bioandroid", "bodies/bioandroid_perfect.geo.json", null],
+  ["universal", "piccolobiodata", "orangebioandroid", "bioandroid", "bodies/bioandroid_perfect.geo.json", null],
+  ["universal", "visoredmask", "l1", "soulreaper", "bodies/soulreaper_male.geo.json", "bleach_visored_kit"],
+  ["universal", "jjk_sukuna", "vessel", "jjk_sorcerer", "bodies/jjk_sorcerer_male.geo.json", "jjk_sukuna"],
+  ["universal", "jjk_sukuna", "heian", "jjk_sorcerer", "bodies/jjk_sorcerer_male.geo.json", "jjk_sukuna"],
+];
+for (const [rr, g, fid, expR, expB, expSet] of cases) {
+  const sp = eng.resolveUniversalPreviewSpec(rr, g, fid);
+  if (sp.race !== expR) process.exit(21);
+  const body = eng.resolveBodyModelPath(sp.race, fid, "", { customModel: sp.defaultCustomModel, formGroup: g, manifestBodySet: bodySet });
+  if (body !== expB) process.exit(22);
+  const fp = eng.resolveFormPartsDef(rules, sp.race, g, fid, { bodyPath: body });
+  if (expSet && (!fp || fp._set !== expSet)) process.exit(23);
+}
+
+// 4. 4arms (Chou Shiyoken / Crane Ascendant), Glind Transcended/ears1/TimeHalo, SolarisSmoke, Demon layer4
+if (eng.resolveBodyModelPath("human", "chou_shiyoken", "", { customModel: "4arms", manifestBodySet: bodySet }) !== "bodies/h4arms.geo.json") process.exit(31);
+if (eng.resolveBodyModelPath("human", "craneascendant", "", { customModel: "4arms", manifestBodySet: bodySet }) !== "bodies/h4arms.geo.json") process.exit(32);
+if (eng.resolveBodyModelPath("glind", "transcended", "", { customModel: "trascended", manifestBodySet: bodySet }) !== "bodies/trascended.geo.json") process.exit(33);
+if (!Array.isArray(eng.RACE_MODEL_MAP.glind.raceParts) || !eng.RACE_MODEL_MAP.glind.raceParts.includes("ears1")) process.exit(34);
+if (!Array.isArray(eng.RACE_MODEL_MAP.demon.raceParts) || !eng.RACE_MODEL_MAP.demon.raceParts.includes("ears1")) process.exit(35);
+
+const solarisFx = eng.buildSolarisSmokeGroup();
+if (!solarisFx || solarisFx.children.length < 10 || !solarisFx.userData.shaderMaterials.length) process.exit(36);
+const haloFx = eng.buildTimeHaloGroup();
+if (!haloFx || haloFx.children.length < 1 || !haloFx.userData.shaderMaterials.length) process.exit(37);
+// Verify tickCharacterMotions updates uTime on shaderMaterials
+const dummyBody = new THREE.Group();
+dummyBody.userData = { shaderMaterials: [...solarisFx.userData.shaderMaterials, ...haloFx.userData.shaderMaterials], motionBindings: [] };
+eng.tickCharacterMotions(dummyBody, 4.25);
+if (Math.abs(solarisFx.userData.shaderMaterials[0].uniforms.uTime.value - 4.25) > 1e-4) process.exit(38);
+if (Math.abs(haloFx.userData.shaderMaterials[0].uniforms.uTime.value - 4.25) > 1e-4) process.exit(39);
+"""
+    proc = subprocess.run(
+        [node_bin, "-e", script, str(repo)],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        creationflags=0x08000000 if os.name == "nt" else 0,
+    )
+    assert proc.returncode == 0, f"Node 3D check failed (rc={proc.returncode}): {proc.stderr}"
+    html_src = (repo / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    ed_js = (repo / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    assert "threeScaleBadge" in html_src
+    assert "humanRefGhost" in ed_js
+
+
+def test_v242_staging_dock_upgrade_subset_allocate_and_batch_remove(
+    mock_modpack: Path,
+) -> None:
+    """Verify v2.4.2 Staging Dock upgrade: subset allocation with item_overrides,
+    batch removal, immutability, and upgraded drawer HTML/CSS/JS controls."""
+    from dmz_form_editor_core import (
+        allocate_all_from_staging,
+        import_to_staging,
+        remove_batch_from_staging,
+    )
+    from dmz_form_editor_gui import EditorController
+
+    cat = load_catalog_from_modpack(str(mock_modpack), allowed_roots=[str(mock_modpack.parent)])
+    raw_items = [
+        {
+            "id": "bio_stage_a",
+            "nome": "Bio Stage A",
+            "custo_tp": 12000,
+            "multiplicadores_detalhados": {"forca_str": 5.5},
+            "origin_hint": {"race": "bioandroid", "tree": "bioevolution", "diff_status": "new"},
+        },
+        {
+            "id": "bio_stage_b",
+            "nome": "Bio Stage B",
+            "custo_tp": 24000,
+            "multiplicadores_detalhados": {"forca_str": 9.2},
+            "origin_hint": {"race": "bioandroid", "tree": "bioevolution", "diff_status": "new"},
+        },
+        {
+            "id": "saiyan_keep_c",
+            "nome": "Saiyan Keep C",
+            "custo_tp": 50000,
+            "multiplicadores_detalhados": {"forca_str": 14.0},
+            "origin_hint": {"race": "saiyan", "tree": "superforms", "diff_status": "modified"},
+        },
+    ]
+    dock, count = import_to_staging([], raw_items)
+    assert count == 3
+    bio_ids = [it["staging_id"] for it in dock[:2]]
+    keep_id = dock[2]["staging_id"]
+
+    # 1. Subset batch allocate with per-item overrides leaves non-selected items in dock
+    cat_after, rem_dock, summary = allocate_all_from_staging(
+        cat,
+        dock,
+        options={
+            "staging_ids": bio_ids,
+            "item_overrides": {
+                bio_ids[0]: {
+                    "race": "saiyan",
+                    "tree_filename": "custom_group.json",
+                    "conflict_strategy": "overwrite",
+                },
+                bio_ids[1]: {
+                    "race": "saiyan",
+                    "tree_filename": "custom_group.json",
+                    "conflict_strategy": "overwrite",
+                },
+            },
+        },
+    )
+    assert summary["allocated"] == 2
+    assert len(rem_dock) == 1
+    assert rem_dock[0]["staging_id"] == keep_id
+    # Input dock was not mutated
+    assert len(dock) == 3
+    saiyan_trees = cat_after["racas"]["saiyan"]["arvores_de_transformacao"]
+    assert "custom_group" in saiyan_trees
+    assert {f["id"] for f in saiyan_trees["custom_group"]["formas"]} == {"bio_stage_a", "bio_stage_b"}
+
+    # 2. Pure immutable batch removal helper + controller endpoint
+    after_batch_rm = remove_batch_from_staging(dock, bio_ids)
+    assert len(after_batch_rm) == 1
+    assert after_batch_rm[0]["staging_id"] == keep_id
+    assert len(dock) == 3
+
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        allowed_roots=[str(mock_modpack.parent)],
+    )
+    imp = ctrl.import_to_staging({"data": raw_items})
+    assert len(imp["staging_dock"]) == 3
+    ctrl_rm_ids = [it["staging_id"] for it in imp["staging_dock"][:2]]
+    rm_res = ctrl.remove_from_staging({"staging_ids": ctrl_rm_ids})
+    assert rm_res["ok"] is True
+    assert rm_res["removed_count"] == 2
+    assert len(rm_res["staging_dock"]) == 1
+
+    # 3. Verify upgraded Staging Dock HTML, CSS & JS contracts
+    repo = Path(__file__).resolve().parent
+    html_src = (repo / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    css_src = (repo / "assets" / "dmz_form_editor.css").read_text(encoding="utf-8")
+    js_src = (repo / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    for elem_id in (
+        'id="stagingSearchInput"',
+        'id="stagingRaceFilter"',
+        'id="stagingStatusPills"',
+        'id="stagingBulkConflict"',
+        'id="btnExpandStagingDock"',
+        'id="btnAllocateFilteredStaging"',
+        'id="btnClearFilteredStaging"',
+        'id="btnStagingGroupToggle"',
+        'id="stagingSharedTreeDatalist"',
+    ):
+        assert elem_id in html_src, f"Missing {elem_id} in HTML"
+    assert "content-visibility: auto;" in css_src
+    assert "contain-intrinsic-size:" in css_src
+    assert "scrollbar-gutter: stable;" in css_src
+    assert "overscroll-behavior: contain;" in css_src
+    assert "bindStagingDockToolbar" in js_src
+    assert "_allocateStagingSubsetWithOverrides" in js_src
+
+
+def test_v242_share_codes_line_gen_race_editor_and_dmz221_fields(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Verify v2.4.2 feature pack:
+    1) CS1 Share Codes (encode/decode/Discord fences/export->import round-trip + safety bounds)
+    2) Form Line Generator (multi-stage gradient, BP/TP/drain curve, chained formRequisite)
+    3) DMZ 2.2.1 native form fields round-trip (keepBaseFormHeadBones, transformationAnimation, forcedHairCode, extraForm/Aura layers)
+    4) Existing Race Editor (character.json + aura3DStyle + stats.json) + Per-Race Backup & 1-Click Restore
+    5) Staging Dock centering alignment & frontend UI contracts.
+    """
+    from dmz_form_editor_core import (
+        decode_share_code,
+        encode_share_code,
+        generate_form_line,
+        is_share_code,
+    )
+    from dmz_form_editor_gui import EditorController
+    from dmz_form_editor_io import backup_race_files, restore_race_backup
+
+    # Ensure mock_modpack saiyan has a stats.json for full round-trip testing
+    saiyan_dir = mock_modpack / "races" / "saiyan"
+    orig_stats = {
+        "configVersion": "2.2.1",
+        "classes": {
+            "race": {
+                "baseStats": {"STR": 5, "SKP": 3, "RES": 2, "VIT": 1, "PWR": 1, "ENE": 1},
+                "statScaling": {
+                    "STR_scaling": 0.65, "SKP_scaling": 0.9, "STM_scaling": 1.1,
+                    "DEF_scaling": 0.6, "DEF_scaling_max": 1.2,
+                    "VIT_scaling": 0.95, "VIT_scaling_max": 3.8,
+                    "PWR_scaling": 0.6, "ENE_scaling": 1.0,
+                },
+                "baseHp5": 1.25, "hp5VitScaling": 0.04,
+                "baseEp5": 4.75, "ep5EneScaling": 0.095,
+                "baseSp5": 11.75, "sp5StmScaling": 0.11,
+                "tpCostMultiplier": 1.0, "tpGainMultiplier": 1.0,
+                "passive": {"enabled": True, "values": {}},
+            }
+        },
+    }
+    (saiyan_dir / "stats.json").write_text(json.dumps(orig_stats, indent=2), encoding="utf-8")
+
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        allowed_roots=[str(mock_modpack.parent), str(tmp_path)],
+    )
+
+    # --- 1. Share Codes (CS1:...) ---
+    exp_res = ctrl.export_selective({"selections": [{"race": "saiyan"}]})
+    code = exp_res["share_code"]
+    assert code.startswith("CS1:")
+    assert is_share_code(f"```\n{code}\n```") is True
+    decoded = decode_share_code(f"`{code[:20]}\n{code[20:]}`")
+    assert decoded["format"] == "capsule_studio_v2"
+    # Direct analysis of CS1 code through Import endpoint
+    an_res = ctrl.analyze_import({"raw_text": f"```{code}```"})
+    assert an_res["ok"] is True
+    assert an_res["total_forms"] >= 1
+    with pytest.raises(ValueError):
+        decode_share_code("INVALID:1234")
+
+    # --- 2. Form Line Generator (multi-stage gradient + chained requisites) ---
+    gen_res = ctrl.generate_form_line({
+        "race": "saiyan",
+        "tree_name": "shadowline.json",
+        "line_prefix": "Shadow",
+        "stages_count": 4,
+        "stage_names": "Umbra, Eclipse, Abyssal, Singularity",
+        "start_mult": 2.0,
+        "mult_growth": 1.5,
+        "curve_mode": "exponential",
+        "start_tp": 4000,
+        "tp_growth": 2.0,
+        "start_ki_drain": 0.05,
+        "drain_growth": 1.5,
+        "lightning_from_stage": 3,
+        "start_aura_color": "#0000FF",
+        "end_aura_color": "#FF0000",
+        "chain_requisites": True,
+    })
+    assert gen_res["created_count"] == 4
+    sh_forms = ctrl._catalog["racas"]["saiyan"]["arvores_de_transformacao"]["shadowline"]["formas"]
+    assert [f["id"] for f in sh_forms] == ["umbra", "eclipse", "abyssal", "singularity"]
+    assert sh_forms[0]["visual"]["cor_aura"] == "#0000FF"
+    assert sh_forms[-1]["visual"]["cor_aura"] == "#FF0000"
+    assert sh_forms[1]["visual"]["cor_aura"] != sh_forms[0]["visual"]["cor_aura"]
+    assert sh_forms[1]["requisitos"]["forma_previa"] == "shadowline.umbra"
+    assert sh_forms[2]["visual"]["raios"]["ativo"] is True
+    assert sh_forms[0]["visual"]["raios"]["ativo"] is False
+    assert sh_forms[3]["multiplicadores_detalhados"]["forca_str"] > sh_forms[0]["multiplicadores_detalhados"]["forca_str"]
+
+    # Pure helper immutability check
+    cat_copy = copy.deepcopy(ctrl._catalog)
+    _, created_pure = generate_form_line(cat_copy, {"race": "universal", "tree_name": "pureline", "stages_count": 3})
+    assert len(created_pure) == 3
+    assert "pureline" not in cat_copy.get("formas_universais_e_stack", {})
+
+    # --- 3. DMZ 2.2.1 Native Form Fields Round-Trip ---
+    s_trees = ctrl._catalog["racas"]["saiyan"]["arvores_de_transformacao"]
+    ss_tree_key = next(k for k in s_trees.keys() if k != "shadowline")
+    ss_file_name = s_trees[ss_tree_key].get("arquivo") or f"{ss_tree_key}.json"
+    first_ss = s_trees[ss_tree_key]["formas"][0]
+    ctrl.update_form({
+        "escopo": "raca",
+        "raca": "saiyan",
+        "arvore": ss_tree_key,
+        "id": first_ss["id"],
+        "visual": {
+            "keep_base_head_bones": True,
+            "animacao_transformacao": "transf.berserker",
+            "hair_code_forcado": "DMZ_HAIR_99",
+            "extra_form_layer": "custom_glow",
+            "extra_form_color": "#AA55FF",
+            "extra_aura_layer": 2,
+            "extra_aura_color": "#00EEFF",
+            "extra_aura_type": "god",
+        },
+        "_dirty_fields": [
+            "visual.keep_base_head_bones",
+            "visual.animacao_transformacao",
+            "visual.hair_code_forcado",
+            "visual.extra_form_layer",
+            "visual.extra_form_color",
+            "visual.extra_aura_layer",
+            "visual.extra_aura_color",
+            "visual.extra_aura_type",
+        ],
+    })
+
+    # --- 4. Existing Race Config Editor (character.json + aura3DStyle + stats.json) + Backup/Restore ---
+    bdir = tmp_path / "race_baks"
+    bak_info = backup_race_files(str(mock_modpack), "saiyan", allowed_roots=[str(mock_modpack.parent)], backups_dir=str(bdir), force=True)
+    assert bak_info["has_backup"] is True
+    assert set(bak_info["files"]) == {"character.json", "stats.json"}
+
+    rc_get = ctrl.get_race_config({"race_id": "saiyan"})
+    assert rc_get["ok"] is True
+    assert rc_get["race_id"] == "saiyan"
+
+    ctrl.update_race_config({
+        "race_id": "saiyan",
+        "character": {
+            "use_vanilla_skin": False,
+            "custom_model": "saiyan_custom",
+            "has_gender": True,
+            "has_tail": True,
+            "is_layered": True,
+            "racial_skill": "saiyanrevamp",
+            "aura_type": "god",
+            "aura_type_3d": "modern",
+            "head_bones": "hair, ears",
+            "default_model_scaling": [1.05, 1.05, 1.05],
+            "cor_pele": "#FFE1C6",
+            "cor_pele_2": "#C48A62",
+            "cor_pele_3": "#8C5A3C",
+            "hair_color": "#111827",
+            "cor_olho_1": "#38BDF8",
+            "cor_olho_2": "#F43F5E",
+            "cor_aura": "#FBBF24",
+            "body_type": 2,
+            "hair_type": 4,
+            "eyes_type": 3,
+            "nose_type": 1,
+            "mouth_type": 2,
+            "tattoo_type": 5,
+            "aura_3d_style": {
+                "size": [1.25, 1.3, 1.15],
+                "flamePeaks": 18,
+                "bloomIntensity": 1.6,
+                "rimColor": "#FF00AA",
+            },
+        },
+        "stats": {
+            "class_key": "race",
+            "baseStats": {"STR": 12, "SKP": 8, "RES": 7, "VIT": 6, "PWR": 9, "ENE": 10},
+            "statScaling": {"STR_scaling": 0.95, "PWR_scaling": 0.85},
+            "tpCostMultiplier": 1.25,
+            "tpGainMultiplier": 1.5,
+        },
+    })
+    diff = ctrl.get_diff()
+    diff_body = diff.get("diff", diff)
+    assert any(m.get("id") == "character_stats" for m in diff_body["modified"])
+
+    apply_res = ctrl.apply_to_modpack_and_json()
+    assert apply_res["ok"] is True
+
+    # Verify disk files on modpack
+    ss_disk = json.loads((saiyan_dir / "forms" / ss_file_name).read_text(encoding="utf-8"))
+    f_disk = ss_disk["forms"][first_ss["id"]]
+    assert f_disk["keepBaseFormHeadBones"] is True
+    assert f_disk["transformationAnimation"] == "transf.berserker"
+    assert f_disk["forcedHairCode"] == "DMZ_HAIR_99"
+    assert f_disk["extraFormLayer"] == "custom_glow"
+    assert f_disk["extraFormColor"] == "#AA55FF"
+    assert f_disk["extraAuraLayer"] == 2
+    assert f_disk["extraAuraColor"] == "#00EEFF"
+    assert f_disk["extraAuraType"] == "god"
+
+    char_disk = json.loads((saiyan_dir / "character.json").read_text(encoding="utf-8"))
+    assert char_disk["customModel"] == "saiyan_custom"
+    assert char_disk["headBones"] == ["hair", "ears"]
+    assert char_disk["defaultBodyColor2"] == "#C48A62"
+    assert char_disk["defaultEye2Color"] == "#F43F5E"
+    assert char_disk["defaultTattooType"] == 5
+    assert char_disk["aura3DStyle"]["flamePeaks"] == 18
+    assert char_disk["aura3DStyle"]["rimColor"] == "#FF00AA"
+    # formSkillsCosts preserved!
+    assert "formSkillsCosts" in char_disk
+
+    stats_disk = json.loads((saiyan_dir / "stats.json").read_text(encoding="utf-8"))
+    assert stats_disk["classes"]["race"]["baseStats"]["STR"] == 12
+    assert stats_disk["classes"]["race"]["tpCostMultiplier"] == 1.25
+    assert stats_disk["classes"]["race"]["passive"]["enabled"] is True
+
+    # Reload catalog and verify DMZ 2.2.1 form & race fields round-trip cleanly
+    reloaded = load_catalog_from_modpack(str(mock_modpack), allowed_roots=[str(mock_modpack.parent)])
+    rf = next(
+        f for f in reloaded["racas"]["saiyan"]["arvores_de_transformacao"][ss_tree_key]["formas"]
+        if f["id"] == first_ss["id"]
+    )
+    assert rf["visual"]["keep_base_head_bones"] is True
+    assert rf["visual"]["animacao_transformacao"] == "transf.berserker"
+    assert rf["visual"]["extra_form_layer"] == "custom_glow"
+    assert rf["visual"]["extra_aura_layer"] == 2
+    assert reloaded["racas"]["saiyan"]["defaults"]["aura_3d_style"]["flamePeaks"] == 18
+
+    # Restore race backup and verify original values come back
+    rest = restore_race_backup(str(mock_modpack), "saiyan", allowed_roots=[str(mock_modpack.parent)], backups_dir=str(bdir))
+    assert rest["ok"] is True
+    restored_stats = json.loads((saiyan_dir / "stats.json").read_text(encoding="utf-8"))
+    assert restored_stats["classes"]["race"]["baseStats"]["STR"] == 5
+    assert restored_stats["classes"]["race"]["tpCostMultiplier"] == 1.0
+
+    # --- 5. Frontend UI & Staging Dock Centering Contracts ---
+    repo = Path(__file__).resolve().parent
+    html_src = (repo / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js_src = (repo / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    for eid in (
+        'id="btnOpenEditRace"',
+        'id="btnOpenLineGen"',
+        'id="btnCopyShareCode"',
+        'id="editRaceModal"',
+        'id="lineGenModal"',
+        'id="visKeepBaseHeadBones"',
+        'id="visTransfAnim"',
+        'id="visForcedHairCode"',
+        'id="visExtraFormLayer"',
+        'id="visExtraAuraLayer"',
+    ):
+        assert eid in html_src, f"Missing {eid} in HTML"
+    assert "barCenterX" in js_src
+    assert "initEditRaceModal" in js_src
+    assert "initLineGenModal" in js_src
+    assert "handleCopyShareCode" in js_src
+
+
+def test_v242_race_studio_live_3d_aura_preview_stat_sim_and_wizard_ux() -> None:
+    """Verify Race Config Studio live 3D aura3DStyle WebGL shader, descriptive selects,
+    stat progression simulator, and Transformation Wizard UX upgrades."""
+    repo = Path(__file__).resolve().parent
+    html_src = (repo / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js_src = (repo / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+
+    # 1. Verify Race Studio 2-column live 3D preview, sliders, presets, descriptive dropdowns & stat simulator
+    for needle in (
+        'id="erPreviewCanvasWrap"',
+        'id="erRacialSkillSelect"',
+        'id="erStatsProgTable"',
+        'id="erStatsBalanceBadge"',
+        'class="er-range"',
+        'class="btn-color-chip er-aura-preset"',
+        'class="btn-color-chip er-copy-stats-btn"',
+        '<select id="erHairType"',
+        '<select id="erBodyType"',
+        '<select id="erEyesType"',
+        '<select id="erAuraType"',
+    ):
+        assert needle in html_src, f"Missing {needle} in HTML"
+
+    # 2. Verify Transformation Wizard UX upgrades + safe default Ki Drain (0.08, not 5.0!)
+    for needle in (
+        'id="wzLiveBalanceBar"',
+        'id="wzFinalSummary"',
+        'id="wzAuraColorPicker"',
+        'id="wzHairColorPicker"',
+        'class="btn-color-chip wz-tier-preset"',
+        'class="btn-color-chip wz-vis-preset"',
+        'id="wzDrainKi" type="number" step="0.01" min="0" value="0.08"',
+    ):
+        assert needle in html_src, f"Missing {needle} in Wizard HTML"
+
+    assert "updateLiveAura3DPreview" in js_src
+    assert "updateRaceStatsSimulator" in js_src
+    assert "updateWizardLiveBalance" in js_src
+
+    # 3. Verify buildCustomAura3DPreview & updateCustomAura3DUniforms in Node VM
+    import shutil
+    import subprocess
+    node_bin = shutil.which("node")
+    if not node_bin:
+        pytest.skip("node not installed")
+    script = r"""
+const fs = require("fs");
+const vm = require("vm");
+const path = require("path");
+const repo = process.argv[1];
+const THREE = require(path.join(repo, "assets", "three.min.js"));
+const sandbox = {
+  window: { THREE }, THREE, console,
+  performance: { now: () => 0 },
+  document: {
+    createElement: () => ({
+      width: 64, height: 64,
+      getContext: () => ({
+        createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: () => {},
+      }),
+    }),
+  },
+  Image: class {}, fetch: async () => ({ ok: false }),
+};
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(repo, "assets", "dmz_3d_engine.js"), "utf8"), sandbox);
+const eng = sandbox.window.DMZ3DEngine;
+const grp = eng.buildCustomAura3DPreview("#38BDF8", {
+  size: [1.4, 1.5, 1.3],
+  flamePeaks: 22,
+  waveSpeed: 9.5,
+  spikeDensity: 48,
+  bloomIntensity: 1.8,
+  rimColor: "#FF2A40",
+});
+if (!grp || !grp.userData.customAuraUniforms) process.exit(41);
+const u = grp.userData.customAuraUniforms;
+if (u.uFlamePeaks.value !== 22 || Math.abs(u.uWaveSpeed.value - 9.5) > 1e-4) process.exit(42);
+if (u.uSpikeDensity.value !== 48 || Math.abs(u.uBloom.value - 1.8) > 1e-4) process.exit(43);
+
+// Live 60fps in-place update without rebuilding geometry
+eng.updateCustomAura3DUniforms(grp, "#22C55E", {
+  size: [0.95, 1.05, 0.95],
+  flamePeaks: 6,
+  waveSpeed: 2.0,
+  spikeDensity: 0,
+  bloomIntensity: 0.85,
+  coreColor: "#FFFFFF",
+});
+if (u.uFlamePeaks.value !== 6 || u.uSpikeDensity.value !== 0) process.exit(44);
+eng.tickRealAura(grp, 3.75);
+if (Math.abs(u.uTime.value - 3.75) > 1e-4) process.exit(45);
+"""
+    proc = subprocess.run(
+        [node_bin, "-e", script, str(repo)],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        creationflags=0x08000000 if os.name == "nt" else 0,
+    )
+    assert proc.returncode == 0, f"Node custom aura3DStyle check failed (rc={proc.returncode}): {proc.stderr}"
+
+
+def test_v242_mini3d_new_race_cs1_import_and_nondestructive_addons(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Verify final v2.4.2 polish:
+    1) Shared createMiniRace3DPreview fixes missing character model (bodyGroup || group) and frames both Edit Race & + New Race.
+    2) + New Race upgraded with 3D preview, BETA badge, descriptive dropdowns, tooltips, and stats preset summary.
+    3) CS1 Share Code import works end-to-end in frontend (skips JSON.parse on CS1:) with dedicated Paste Share Code (CS1) button.
+    4) Addons Manager toggles Studio-only visibility WITHOUT renaming or modifying any .jar files on disk.
+    5) LICENSE uses FPGAMESBR only (no personal full name).
+    """
+    from dmz_form_editor_gui import EditorController
+
+    repo = Path(__file__).resolve().parent
+    html_src = (repo / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js_src = (repo / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    eng_src = (repo / "assets" / "dmz_3d_engine.js").read_text(encoding="utf-8")
+    lic_src = (repo / "LICENSE").read_text(encoding="utf-8")
+
+    # 1. Both Edit Race and + New Race have 3D preview, BETA pill, and fixed bodyGroup extraction
+    for elem_id in (
+        'id="erPreviewCanvasWrap"',
+        'id="nrPreviewCanvasWrap"',
+        'id="nrStatsPreviewBox"',
+        'id="nrRacialSkillSelect"',
+        'id="btnPasteShareCode"',
+        'class="beta-pill"',
+    ):
+        assert elem_id in html_src, f"Missing {elem_id} in HTML"
+
+    assert "function createMiniRace3DPreview(" in js_src
+    assert "const bodyMesh = built?.bodyGroup || built?.group;" in js_src
+    assert "group: bodyGroup," in eng_src
+    assert "/^CS1:/i.test(cleanText)" in js_src
+    assert 'el("btnPasteShareCode")?.addEventListener("click"' in js_src
+
+    # 2. LICENSE contains FPGAMESBR without real name
+    assert "FPGAMESBR" in lic_src
+    assert "Pereira" not in lic_src and "Barboza" not in lic_src
+
+    # 3. Non-destructive Studio-only Addons filtering (never renames .jar files in mods/)
+    inst_dir = mock_modpack.parent.parent
+    mods_dir = inst_dir / "mods"
+    mods_dir.mkdir(parents=True, exist_ok=True)
+    dmz_jar = mods_dir / "dragonminez-2.2.1.jar"
+    ultra_jar = mods_dir / "dmzultra-0.7.0.jar"
+    for p in (dmz_jar, ultra_jar):
+        with zipfile.ZipFile(p, "w") as zf:
+            mod_id = "dragonminez" if "dragonminez" in p.name else "dmzultra"
+            zf.writestr(
+                "META-INF/mods.toml",
+                f'modId="{mod_id}"\ndisplayName="{mod_id}"\nversion="1.0.0"\nauthors="Test"\n',
+            )
+
+    settings_file = tmp_path / "studio_settings.json"
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        allowed_roots=[str(inst_dir), str(tmp_path)],
+        settings_path=str(settings_file),
+    )
+
+    # Disabling dmzultra hides it in Studio ONLY — dmzultra-0.7.0.jar stays untouched on disk!
+    res_hide = ctrl.toggle_addon("dmzultra-0.7.0.jar", enable=False, mod_id="dmzultra")
+    assert res_hide["ok"] is True
+    assert res_hide["studio_enabled"] is False
+    assert "dmzultra" in res_hide["disabled_addons"]
+    assert ultra_jar.is_file(), "Modpack .jar MUST NOT be renamed or moved!"
+    assert not (mods_dir / "dmzultra-0.7.0.jar.disabled").exists()
+
+    # Core dragonminez cannot be disabled
+    res_core = ctrl.toggle_addon("dragonminez-2.2.1.jar", enable=False, mod_id="dragonminez")
+    assert res_core["studio_enabled"] is True
+    assert "dragonminez" not in res_core["disabled_addons"]
+    assert dmz_jar.is_file()
+
+    # Settings persistence preserves disabled_addons across restarts
+    ctrl2 = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        allowed_roots=[str(inst_dir), str(tmp_path)],
+        settings_path=str(settings_file),
+    )
+    st2 = ctrl2.get_state_payload()
+    assert "dmzultra" in st2["disabled_addons"]
+
+    # Re-enabling restores cleanly
+    res_show = ctrl2.toggle_addon("dmzultra-0.7.0.jar", enable=True, mod_id="dmzultra")
+    assert res_show["studio_enabled"] is True
+    assert "dmzultra" not in res_show["disabled_addons"]
+

@@ -2,7 +2,7 @@
   "schema_version": "2.2",
   "generated_from": [
     "dragonminez-2.2.1.jar",
-    "dmzultra-0.6.2.jar",
+    "dmzultra-0.7.0.jar",
     "dmzrevamp-2.2.4.jar",
     "dmz_passives_plus-1.5.1.jar",
     "dmzlayers-2.2.1.jar"
@@ -17,7 +17,7 @@
     "stat_factor": "1.0 + (mastery / maxMastery) * (maxStatMultiplier - 1.0)",
     "dmzultra_hash_algorithm": "sha256_hex_lowercase"
   },
-  "form_parts_count": 1915,
+  "form_parts_count": 1944,
   "sagas_count": 850,
   "passives_count": 27,
   "hairs": [
@@ -288,949 +288,1110 @@
       "source": "dragonminez-2.2.1.jar:HairPresets"
     },
     {
+      "id": "bleach_custom_bankai_armour",
+      "label": "Partes de Forma (bleach_custom_bankai_armour)",
+      "file": "hairs/bleach/custom_bankai_armour.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_custom_bankai_creature",
+      "label": "Partes de Forma (bleach_custom_bankai_creature)",
+      "file": "hairs/bleach/custom_bankai_creature.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_custom_bankai_domain",
+      "label": "Partes de Forma (bleach_custom_bankai_domain)",
+      "file": "hairs/bleach/custom_bankai_domain.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_custom_bankai_enhanced",
+      "label": "Partes de Forma (bleach_custom_bankai_enhanced)",
+      "file": "hairs/bleach/custom_bankai_enhanced.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_custom_creature_bird",
+      "label": "Partes de Forma (bleach_custom_creature_bird)",
+      "file": "hairs/bleach/custom_creature_bird.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_custom_creature_dragon",
+      "label": "Partes de Forma (bleach_custom_creature_dragon)",
+      "file": "hairs/bleach/custom_creature_dragon.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_custom_creature_giant",
+      "label": "Partes de Forma (bleach_custom_creature_giant)",
+      "file": "hairs/bleach/custom_creature_giant.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_custom_creature_serpent",
+      "label": "Partes de Forma (bleach_custom_creature_serpent)",
+      "file": "hairs/bleach/custom_creature_serpent.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_custom_domain",
+      "label": "Partes de Forma (bleach_custom_domain)",
+      "file": "hairs/bleach/custom_domain.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_fx_roster_sode_no_shirayuki_fx",
+      "label": "Partes de Forma (bleach_fx_roster_sode_no_shirayuki_fx)",
+      "file": "hairs/bleach/fx/roster_sode_no_shirayuki_fx.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_fx_roster_suzumebachi_fx",
+      "label": "Partes de Forma (bleach_fx_roster_suzumebachi_fx)",
+      "file": "hairs/bleach/fx/roster_suzumebachi_fx.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_roster_benihime",
+      "label": "Partes de Forma (bleach_roster_benihime)",
+      "file": "hairs/bleach/roster_benihime.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_roster_hyorinmaru",
+      "label": "Partes de Forma (bleach_roster_hyorinmaru)",
+      "file": "hairs/bleach/roster_hyorinmaru.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_roster_kyoka_suigetsu",
+      "label": "Partes de Forma (bleach_roster_kyoka_suigetsu)",
+      "file": "hairs/bleach/roster_kyoka_suigetsu.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_roster_senbonzakura",
+      "label": "Partes de Forma (bleach_roster_senbonzakura)",
+      "file": "hairs/bleach/roster_senbonzakura.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_roster_sode_no_shirayuki",
+      "label": "Partes de Forma (bleach_roster_sode_no_shirayuki)",
+      "file": "hairs/bleach/roster_sode_no_shirayuki.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_roster_suzumebachi",
+      "label": "Partes de Forma (bleach_roster_suzumebachi)",
+      "file": "hairs/bleach/roster_suzumebachi.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_tenken_armour",
+      "label": "Partes de Forma (bleach_tenken_armour)",
+      "file": "hairs/bleach/tenken_armour.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_tenken_dangai",
+      "label": "Partes de Forma (bleach_tenken_dangai)",
+      "file": "hairs/bleach/tenken_dangai.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "bleach_tenken_limb",
+      "label": "Partes de Forma (bleach_tenken_limb)",
+      "file": "hairs/bleach/tenken_limb.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
       "id": "form_parts",
       "label": "Partes de Forma (form_parts)",
       "file": "hairs/form_parts.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_angel",
       "label": "Partes de Forma (form_parts_race_evil_angel)",
       "file": "hairs/form_parts/race_evil_angel.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_frostdemon",
       "label": "Partes de Forma (form_parts_race_evil_frostdemon)",
       "file": "hairs/form_parts/race_evil_frostdemon.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_majin",
       "label": "Partes de Forma (form_parts_race_evil_majin)",
       "file": "hairs/form_parts/race_evil_majin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_namekian",
       "label": "Partes de Forma (form_parts_race_evil_namekian)",
       "file": "hairs/form_parts/race_evil_namekian.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_taimujin",
       "label": "Partes de Forma (form_parts_race_evil_taimujin)",
       "file": "hairs/form_parts/race_evil_taimujin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_arm",
       "label": "Partes de Forma (form_parts_bleach_fullbring_arm)",
       "file": "hairs/form_parts_bleach_fullbring_arm.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_badge",
       "label": "Partes de Forma (form_parts_bleach_fullbring_badge)",
       "file": "hairs/form_parts_bleach_fullbring_badge.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_bookmark",
       "label": "Partes de Forma (form_parts_bleach_fullbring_bookmark)",
       "file": "hairs/form_parts_bleach_fullbring_bookmark.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_boots",
       "label": "Partes de Forma (form_parts_bleach_fullbring_boots)",
       "file": "hairs/form_parts_bleach_fullbring_boots.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_cross",
       "label": "Partes de Forma (form_parts_bleach_fullbring_cross)",
       "file": "hairs/form_parts_bleach_fullbring_cross.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_dollhouse",
       "label": "Partes de Forma (form_parts_bleach_fullbring_dollhouse)",
       "file": "hairs/form_parts_bleach_fullbring_dollhouse.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_game",
       "label": "Partes de Forma (form_parts_bleach_fullbring_game)",
       "file": "hairs/form_parts_bleach_fullbring_game.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_luck",
       "label": "Partes de Forma (form_parts_bleach_fullbring_luck)",
       "file": "hairs/form_parts_bleach_fullbring_luck.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_fullbring_watch",
       "label": "Partes de Forma (form_parts_bleach_fullbring_watch)",
       "file": "hairs/form_parts_bleach_fullbring_watch.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_hollow",
       "label": "Partes de Forma (form_parts_bleach_hollow)",
       "file": "hairs/form_parts_bleach_hollow.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_hollow_race",
       "label": "Partes de Forma (form_parts_bleach_hollow_race)",
       "file": "hairs/form_parts_bleach_hollow_race.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_hollow_race_stages",
       "label": "Partes de Forma (form_parts_bleach_hollow_race_stages)",
       "file": "hairs/form_parts_bleach_hollow_race_stages.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_hollow_race_tattoo",
       "label": "Partes de Forma (form_parts_bleach_hollow_race_tattoo)",
       "file": "hairs/form_parts_bleach_hollow_race_tattoo.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits",
       "label": "Partes de Forma (form_parts_bleach_outfits)",
       "file": "hairs/form_parts_bleach_outfits.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_bioandroid",
       "label": "Partes de Forma (form_parts_bleach_outfits_bioandroid)",
       "file": "hairs/form_parts_bleach_outfits_bioandroid.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_bioandroid_perfect",
       "label": "Partes de Forma (form_parts_bleach_outfits_bioandroid_perfect)",
       "file": "hairs/form_parts_bleach_outfits_bioandroid_perfect.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_bioandroid_semi",
       "label": "Partes de Forma (form_parts_bleach_outfits_bioandroid_semi)",
       "file": "hairs/form_parts_bleach_outfits_bioandroid_semi.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_bioandroid_ultra",
       "label": "Partes de Forma (form_parts_bleach_outfits_bioandroid_ultra)",
       "file": "hairs/form_parts_bleach_outfits_bioandroid_ultra.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_bioandroid_xeno",
       "label": "Partes de Forma (form_parts_bleach_outfits_bioandroid_xeno)",
       "file": "hairs/form_parts_bleach_outfits_bioandroid_xeno.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_bioandroid_xenofp",
       "label": "Partes de Forma (form_parts_bleach_outfits_bioandroid_xenofp)",
       "file": "hairs/form_parts_bleach_outfits_bioandroid_xenofp.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_frostdemon",
       "label": "Partes de Forma (form_parts_bleach_outfits_frostdemon)",
       "file": "hairs/form_parts_bleach_outfits_frostdemon.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_frostdemon_female",
       "label": "Partes de Forma (form_parts_bleach_outfits_frostdemon_female)",
       "file": "hairs/form_parts_bleach_outfits_frostdemon_female.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_frostdemon_fifth",
       "label": "Partes de Forma (form_parts_bleach_outfits_frostdemon_fifth)",
       "file": "hairs/form_parts_bleach_outfits_frostdemon_fifth.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_frostdemon_fp",
       "label": "Partes de Forma (form_parts_bleach_outfits_frostdemon_fp)",
       "file": "hairs/form_parts_bleach_outfits_frostdemon_fp.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_frostdemon_metalcore",
       "label": "Partes de Forma (form_parts_bleach_outfits_frostdemon_metalcore)",
       "file": "hairs/form_parts_bleach_outfits_frostdemon_metalcore.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_frostdemon_second",
       "label": "Partes de Forma (form_parts_bleach_outfits_frostdemon_second)",
       "file": "hairs/form_parts_bleach_outfits_frostdemon_second.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_glinddark",
       "label": "Partes de Forma (form_parts_bleach_outfits_glinddark)",
       "file": "hairs/form_parts_bleach_outfits_glinddark.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_glindtrueform",
       "label": "Partes de Forma (form_parts_bleach_outfits_glindtrueform)",
       "file": "hairs/form_parts_bleach_outfits_glindtrueform.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_h4arms",
       "label": "Partes de Forma (form_parts_bleach_outfits_h4arms)",
       "file": "hairs/form_parts_bleach_outfits_h4arms.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_h4armsfem",
       "label": "Partes de Forma (form_parts_bleach_outfits_h4armsfem)",
       "file": "hairs/form_parts_bleach_outfits_h4armsfem.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_h4armsslim",
       "label": "Partes de Forma (form_parts_bleach_outfits_h4armsslim)",
       "file": "hairs/form_parts_bleach_outfits_h4armsslim.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_hbuffed_fem",
       "label": "Partes de Forma (form_parts_bleach_outfits_hbuffed_fem)",
       "file": "hairs/form_parts_bleach_outfits_hbuffed_fem.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_hbuffed_femg3",
       "label": "Partes de Forma (form_parts_bleach_outfits_hbuffed_femg3)",
       "file": "hairs/form_parts_bleach_outfits_hbuffed_femg3.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_hbuffedg3",
       "label": "Partes de Forma (form_parts_bleach_outfits_hbuffedg3)",
       "file": "hairs/form_parts_bleach_outfits_hbuffedg3.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_human",
       "label": "Partes de Forma (form_parts_bleach_outfits_human)",
       "file": "hairs/form_parts_bleach_outfits_human.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_human_slim",
       "label": "Partes de Forma (form_parts_bleach_outfits_human_slim)",
       "file": "hairs/form_parts_bleach_outfits_human_slim.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_janemba_fat",
       "label": "Partes de Forma (form_parts_bleach_outfits_janemba_fat)",
       "file": "hairs/form_parts_bleach_outfits_janemba_fat.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_janemba_imperfect",
       "label": "Partes de Forma (form_parts_bleach_outfits_janemba_imperfect)",
       "file": "hairs/form_parts_bleach_outfits_janemba_imperfect.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_janemba_super",
       "label": "Partes de Forma (form_parts_bleach_outfits_janemba_super)",
       "file": "hairs/form_parts_bleach_outfits_janemba_super.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_majin",
       "label": "Partes de Forma (form_parts_bleach_outfits_majin)",
       "file": "hairs/form_parts_bleach_outfits_majin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_majin_slim",
       "label": "Partes de Forma (form_parts_bleach_outfits_majin_slim)",
       "file": "hairs/form_parts_bleach_outfits_majin_slim.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_makaijin_female",
       "label": "Partes de Forma (form_parts_bleach_outfits_makaijin_female)",
       "file": "hairs/form_parts_bleach_outfits_makaijin_female.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_makaijin_pitlord_male",
       "label": "Partes de Forma (form_parts_bleach_outfits_makaijin_pitlord_male)",
       "file": "hairs/form_parts_bleach_outfits_makaijin_pitlord_male.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_namekian_female",
       "label": "Partes de Forma (form_parts_bleach_outfits_namekian_female)",
       "file": "hairs/form_parts_bleach_outfits_namekian_female.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_saibaman",
       "label": "Partes de Forma (form_parts_bleach_outfits_saibaman)",
       "file": "hairs/form_parts_bleach_outfits_saibaman.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_seiunjin_male",
       "label": "Partes de Forma (form_parts_bleach_outfits_seiunjin_male)",
       "file": "hairs/form_parts_bleach_outfits_seiunjin_male.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_seiunjin_slim_male",
       "label": "Partes de Forma (form_parts_bleach_outfits_seiunjin_slim_male)",
       "file": "hairs/form_parts_bleach_outfits_seiunjin_slim_male.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_sekhari_female",
       "label": "Partes de Forma (form_parts_bleach_outfits_sekhari_female)",
       "file": "hairs/form_parts_bleach_outfits_sekhari_female.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_sekhari_male",
       "label": "Partes de Forma (form_parts_bleach_outfits_sekhari_male)",
       "file": "hairs/form_parts_bleach_outfits_sekhari_male.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_soulreaper_female",
       "label": "Partes de Forma (form_parts_bleach_outfits_soulreaper_female)",
       "file": "hairs/form_parts_bleach_outfits_soulreaper_female.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_taimujin",
       "label": "Partes de Forma (form_parts_bleach_outfits_taimujin)",
       "file": "hairs/form_parts_bleach_outfits_taimujin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_taimujin_absolutetime",
       "label": "Partes de Forma (form_parts_bleach_outfits_taimujin_absolutetime)",
       "file": "hairs/form_parts_bleach_outfits_taimujin_absolutetime.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_taimujin_chronozenith",
       "label": "Partes de Forma (form_parts_bleach_outfits_taimujin_chronozenith)",
       "file": "hairs/form_parts_bleach_outfits_taimujin_chronozenith.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_taimujin_eternalassassin",
       "label": "Partes de Forma (form_parts_bleach_outfits_taimujin_eternalassassin)",
       "file": "hairs/form_parts_bleach_outfits_taimujin_eternalassassin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_taimujin_pureprogress",
       "label": "Partes de Forma (form_parts_bleach_outfits_taimujin_pureprogress)",
       "file": "hairs/form_parts_bleach_outfits_taimujin_pureprogress.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_taimujin_timebreaker",
       "label": "Partes de Forma (form_parts_bleach_outfits_taimujin_timebreaker)",
       "file": "hairs/form_parts_bleach_outfits_taimujin_timebreaker.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_taimujin_timesovereign",
       "label": "Partes de Forma (form_parts_bleach_outfits_taimujin_timesovereign)",
       "file": "hairs/form_parts_bleach_outfits_taimujin_timesovereign.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_outfits_trascended",
       "label": "Partes de Forma (form_parts_bleach_outfits_trascended)",
       "file": "hairs/form_parts_bleach_outfits_trascended.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_quincy",
       "label": "Partes de Forma (form_parts_bleach_quincy)",
       "file": "hairs/form_parts_bleach_quincy.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_quincy_forms",
       "label": "Partes de Forma (form_parts_bleach_quincy_forms)",
       "file": "hairs/form_parts_bleach_quincy_forms.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_quincy_gear",
       "label": "Partes de Forma (form_parts_bleach_quincy_gear)",
       "file": "hairs/form_parts_bleach_quincy_gear.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "form_parts_bleach_ranks",
+      "label": "Partes de Forma (form_parts_bleach_ranks)",
+      "file": "hairs/form_parts_bleach_ranks.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_roster5_nozarashi",
       "label": "Partes de Forma (form_parts_bleach_roster5_nozarashi)",
       "file": "hairs/form_parts_bleach_roster5_nozarashi.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_roster5_sakanade",
       "label": "Partes de Forma (form_parts_bleach_roster5_sakanade)",
       "file": "hairs/form_parts_bleach_roster5_sakanade.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_roster5_tachikaze",
       "label": "Partes de Forma (form_parts_bleach_roster5_tachikaze)",
       "file": "hairs/form_parts_bleach_roster5_tachikaze.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_roster_hyorinmaru",
       "label": "Partes de Forma (form_parts_bleach_roster_hyorinmaru)",
       "file": "hairs/form_parts_bleach_roster_hyorinmaru.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_roster_ryujin_jakka",
       "label": "Partes de Forma (form_parts_bleach_roster_ryujin_jakka)",
       "file": "hairs/form_parts_bleach_roster_ryujin_jakka.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_roster_senbonzakura",
       "label": "Partes de Forma (form_parts_bleach_roster_senbonzakura)",
       "file": "hairs/form_parts_bleach_roster_senbonzakura.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_roster_zabimaru",
       "label": "Partes de Forma (form_parts_bleach_roster_zabimaru)",
       "file": "hairs/form_parts_bleach_roster_zabimaru.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_uniforms",
       "label": "Partes de Forma (form_parts_bleach_uniforms)",
       "file": "hairs/form_parts_bleach_uniforms.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_bleach_visored_kit",
       "label": "Partes de Forma (form_parts_bleach_visored_kit)",
       "file": "hairs/form_parts_bleach_visored_kit.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_canon_sh",
       "label": "Partes de Forma (form_parts_canon_sh)",
       "file": "hairs/form_parts_canon_sh.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_ec_gear",
       "label": "Partes de Forma (form_parts_ec_gear)",
       "file": "hairs/form_parts_ec_gear.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_fm_kai",
       "label": "Partes de Forma (form_parts_fm_kai)",
       "file": "hairs/form_parts_fm_kai.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "form_parts_jjk_sukuna",
+      "label": "Partes de Forma (form_parts_jjk_sukuna)",
+      "file": "hairs/form_parts_jjk_sukuna.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
+    },
+    {
+      "id": "form_parts_jjk_tools_worn",
+      "label": "Partes de Forma (form_parts_jjk_tools_worn)",
+      "file": "hairs/form_parts_jjk_tools_worn.geo.json",
+      "category": "form_parts",
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_angel",
       "label": "Partes de Forma (form_parts_race_angel)",
       "file": "hairs/form_parts_race_angel.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_cerealian",
       "label": "Partes de Forma (form_parts_race_cerealian)",
       "file": "hairs/form_parts_race_cerealian.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_bioandroid",
       "label": "Partes de Forma (form_parts_race_evil_bioandroid)",
       "file": "hairs/form_parts_race_evil_bioandroid.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_glind",
       "label": "Partes de Forma (form_parts_race_evil_glind)",
       "file": "hairs/form_parts_race_evil_glind.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_human",
       "label": "Partes de Forma (form_parts_race_evil_human)",
       "file": "hairs/form_parts_race_evil_human.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_makaijin",
       "label": "Partes de Forma (form_parts_race_evil_makaijin)",
       "file": "hairs/form_parts_race_evil_makaijin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_saiyan",
       "label": "Partes de Forma (form_parts_race_evil_saiyan)",
       "file": "hairs/form_parts_race_evil_saiyan.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_seiunjin",
       "label": "Partes de Forma (form_parts_race_evil_seiunjin)",
       "file": "hairs/form_parts_race_evil_seiunjin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_sekhari",
       "label": "Partes de Forma (form_parts_race_evil_sekhari)",
       "file": "hairs/form_parts_race_evil_sekhari.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_shared",
       "label": "Partes de Forma (form_parts_race_evil_shared)",
       "file": "hairs/form_parts_race_evil_shared.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_evil_soulreaper",
       "label": "Partes de Forma (form_parts_race_evil_soulreaper)",
       "file": "hairs/form_parts_race_evil_soulreaper.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_extras",
       "label": "Partes de Forma (form_parts_race_extras)",
       "file": "hairs/form_parts_race_extras.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_extras_absorb",
       "label": "Partes de Forma (form_parts_race_extras_absorb)",
       "file": "hairs/form_parts_race_extras_absorb.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_extras_android",
       "label": "Partes de Forma (form_parts_race_extras_android)",
       "file": "hairs/form_parts_race_extras_android.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_extras_genome_frostdemon",
       "label": "Partes de Forma (form_parts_race_extras_genome_frostdemon)",
       "file": "hairs/form_parts_race_extras_genome_frostdemon.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_extras_genome_majin",
       "label": "Partes de Forma (form_parts_race_extras_genome_majin)",
       "file": "hairs/form_parts_race_extras_genome_majin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_extras_genome_taimujin",
       "label": "Partes de Forma (form_parts_race_extras_genome_taimujin)",
       "file": "hairs/form_parts_race_extras_genome_taimujin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_genome_divine",
       "label": "Partes de Forma (form_parts_race_genome_divine)",
       "file": "hairs/form_parts_race_genome_divine.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_genome_forged",
       "label": "Partes de Forma (form_parts_race_genome_forged)",
       "file": "hairs/form_parts_race_genome_forged.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_genome_human",
       "label": "Partes de Forma (form_parts_race_genome_human)",
       "file": "hairs/form_parts_race_genome_human.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_genome_makaijin",
       "label": "Partes de Forma (form_parts_race_genome_makaijin)",
       "file": "hairs/form_parts_race_genome_makaijin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_genome_namekian",
       "label": "Partes de Forma (form_parts_race_genome_namekian)",
       "file": "hairs/form_parts_race_genome_namekian.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_genome_saiyan",
       "label": "Partes de Forma (form_parts_race_genome_saiyan)",
       "file": "hairs/form_parts_race_genome_saiyan.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_genome_seiunjin",
       "label": "Partes de Forma (form_parts_race_genome_seiunjin)",
       "file": "hairs/form_parts_race_genome_seiunjin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_genome_sekhari",
       "label": "Partes de Forma (form_parts_race_genome_sekhari)",
       "file": "hairs/form_parts_race_genome_sekhari.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_heeter",
       "label": "Partes de Forma (form_parts_race_heeter)",
       "file": "hairs/form_parts_race_heeter.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_heeter_base",
       "label": "Partes de Forma (form_parts_race_heeter_base)",
       "file": "hairs/form_parts_race_heeter_base.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_makaijin",
       "label": "Partes de Forma (form_parts_race_makaijin)",
       "file": "hairs/form_parts_race_makaijin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_makaijin_base",
       "label": "Partes de Forma (form_parts_race_makaijin_base)",
       "file": "hairs/form_parts_race_makaijin_base.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_makaijin_lines",
       "label": "Partes de Forma (form_parts_race_makaijin_lines)",
       "file": "hairs/form_parts_race_makaijin_lines.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_mutant_angel",
       "label": "Partes de Forma (form_parts_race_mutant_angel)",
       "file": "hairs/form_parts_race_mutant_angel.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_mutant_makaijin",
       "label": "Partes de Forma (form_parts_race_mutant_makaijin)",
       "file": "hairs/form_parts_race_mutant_makaijin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_mutant_seiunjin",
       "label": "Partes de Forma (form_parts_race_mutant_seiunjin)",
       "file": "hairs/form_parts_race_mutant_seiunjin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_mutant_sekhari",
       "label": "Partes de Forma (form_parts_race_mutant_sekhari)",
       "file": "hairs/form_parts_race_mutant_sekhari.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_mutant_soulreaper",
       "label": "Partes de Forma (form_parts_race_mutant_soulreaper)",
       "file": "hairs/form_parts_race_mutant_soulreaper.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_mutant_taimujin",
       "label": "Partes de Forma (form_parts_race_mutant_taimujin)",
       "file": "hairs/form_parts_race_mutant_taimujin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_outfits",
       "label": "Partes de Forma (form_parts_race_outfits)",
       "file": "hairs/form_parts_race_outfits.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_seiunjin",
       "label": "Partes de Forma (form_parts_race_seiunjin)",
       "file": "hairs/form_parts_race_seiunjin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_seiunjin_base",
       "label": "Partes de Forma (form_parts_race_seiunjin_base)",
       "file": "hairs/form_parts_race_seiunjin_base.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_seiunjin_lines",
       "label": "Partes de Forma (form_parts_race_seiunjin_lines)",
       "file": "hairs/form_parts_race_seiunjin_lines.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_sekhari",
       "label": "Partes de Forma (form_parts_race_sekhari)",
       "file": "hairs/form_parts_race_sekhari.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_sekhari_base",
       "label": "Partes de Forma (form_parts_race_sekhari_base)",
       "file": "hairs/form_parts_race_sekhari_base.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_sekhari_lines",
       "label": "Partes de Forma (form_parts_race_sekhari_lines)",
       "file": "hairs/form_parts_race_sekhari_lines.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_sekhari_sphinx",
       "label": "Partes de Forma (form_parts_race_sekhari_sphinx)",
       "file": "hairs/form_parts_race_sekhari_sphinx.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_shadowdragon_base",
       "label": "Partes de Forma (form_parts_race_shadowdragon_base)",
       "file": "hairs/form_parts_race_shadowdragon_base.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_subrace_human",
       "label": "Partes de Forma (form_parts_race_subrace_human)",
       "file": "hairs/form_parts_race_subrace_human.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_subrace_namekian",
       "label": "Partes de Forma (form_parts_race_subrace_namekian)",
       "file": "hairs/form_parts_race_subrace_namekian.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_tuffle",
       "label": "Partes de Forma (form_parts_race_tuffle)",
       "file": "hairs/form_parts_race_tuffle.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_tuffle_base",
       "label": "Partes de Forma (form_parts_race_tuffle_base)",
       "file": "hairs/form_parts_race_tuffle_base.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_ultra",
       "label": "Partes de Forma (form_parts_race_ultra)",
       "file": "hairs/form_parts_race_ultra.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_race_yardrat",
       "label": "Partes de Forma (form_parts_race_yardrat)",
       "file": "hairs/form_parts_race_yardrat.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_subrace_bioandroid",
       "label": "Partes de Forma (form_parts_subrace_bioandroid)",
       "file": "hairs/form_parts_subrace_bioandroid.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_subrace_frostdemon",
       "label": "Partes de Forma (form_parts_subrace_frostdemon)",
       "file": "hairs/form_parts_subrace_frostdemon.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_subrace_majin",
       "label": "Partes de Forma (form_parts_subrace_majin)",
       "file": "hairs/form_parts_subrace_majin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_subrace_makaijin",
       "label": "Partes de Forma (form_parts_subrace_makaijin)",
       "file": "hairs/form_parts_subrace_makaijin.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "form_parts_subrace_soulreaper",
       "label": "Partes de Forma (form_parts_subrace_soulreaper)",
       "file": "hairs/form_parts_subrace_soulreaper.geo.json",
       "category": "form_parts",
-      "source": "dmzultra-0.6.2.jar"
+      "source": "dmzultra-0.7.0.jar"
     },
     {
       "id": "accesories",
@@ -1475,6 +1636,192 @@
       "label": "Weighted Items",
       "file": "bodies/weighted_items.geo.json",
       "source": "dragonminez"
+    },
+    {
+      "id": "jjk_cell_warden",
+      "label": "Jjk Cell Warden",
+      "file": "bodies/jjk_cell_warden.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_corpse_doll",
+      "label": "Jjk Corpse Doll",
+      "file": "bodies/jjk_corpse_doll.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_cursed_colossus",
+      "label": "Jjk Cursed Colossus",
+      "file": "bodies/jjk_cursed_colossus.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_dagon",
+      "label": "Jjk Dagon",
+      "file": "bodies/jjk_dagon.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_finger_bearer",
+      "label": "Jjk Finger Bearer",
+      "file": "bodies/jjk_finger_bearer.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_fly_head",
+      "label": "Jjk Fly Head",
+      "file": "bodies/jjk_fly_head.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_grasshopper_curse",
+      "label": "Jjk Grasshopper Curse",
+      "file": "bodies/jjk_grasshopper_curse.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_hanami",
+      "label": "Jjk Hanami",
+      "file": "bodies/jjk_hanami.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_jogo",
+      "label": "Jjk Jogo",
+      "file": "bodies/jjk_jogo.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_lurker",
+      "label": "Jjk Lurker",
+      "file": "bodies/jjk_lurker.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_mahito",
+      "label": "Jjk Mahito",
+      "file": "bodies/jjk_mahito.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_prison_gate",
+      "label": "Jjk Prison Gate",
+      "file": "bodies/jjk_prison_gate.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_rail_centipede",
+      "label": "Jjk Rail Centipede",
+      "file": "bodies/jjk_rail_centipede.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_rika",
+      "label": "Jjk Rika",
+      "file": "bodies/jjk_rika.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_roppongi_curse",
+      "label": "Jjk Roppongi Curse",
+      "file": "bodies/jjk_roppongi_curse.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_dog_black",
+      "label": "Jjk Shikigami Dog Black",
+      "file": "bodies/jjk_shikigami_dog_black.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_dog_white",
+      "label": "Jjk Shikigami Dog White",
+      "file": "bodies/jjk_shikigami_dog_white.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_elephant",
+      "label": "Jjk Shikigami Elephant",
+      "file": "bodies/jjk_shikigami_elephant.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_mahoraga",
+      "label": "Jjk Shikigami Mahoraga",
+      "file": "bodies/jjk_shikigami_mahoraga.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_nue",
+      "label": "Jjk Shikigami Nue",
+      "file": "bodies/jjk_shikigami_nue.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_serpent",
+      "label": "Jjk Shikigami Serpent",
+      "file": "bodies/jjk_shikigami_serpent.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_ward_curse",
+      "label": "Jjk Ward Curse",
+      "file": "bodies/jjk_ward_curse.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b4",
+      "label": "Jjk Womb Brother B4",
+      "file": "bodies/jjk_womb_brother_b4.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b5",
+      "label": "Jjk Womb Brother B5",
+      "file": "bodies/jjk_womb_brother_b5.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b6",
+      "label": "Jjk Womb Brother B6",
+      "file": "bodies/jjk_womb_brother_b6.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b7",
+      "label": "Jjk Womb Brother B7",
+      "file": "bodies/jjk_womb_brother_b7.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b8",
+      "label": "Jjk Womb Brother B8",
+      "file": "bodies/jjk_womb_brother_b8.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b9",
+      "label": "Jjk Womb Brother B9",
+      "file": "bodies/jjk_womb_brother_b9.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_choso",
+      "label": "Jjk Womb Brother Choso",
+      "file": "bodies/jjk_womb_brother_choso.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_eso",
+      "label": "Jjk Womb Brother Eso",
+      "file": "bodies/jjk_womb_brother_eso.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_kechizu",
+      "label": "Jjk Womb Brother Kechizu",
+      "file": "bodies/jjk_womb_brother_kechizu.geo.json",
+      "source": "dmzultra"
     },
     {
       "id": "demigra_1",
@@ -2023,6 +2370,18 @@
       "source": "dmzultra"
     },
     {
+      "id": "jjk_sorcerer_female",
+      "label": "Jjk Sorcerer Female",
+      "file": "bodies/jjk_sorcerer_female.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_male",
+      "label": "Jjk Sorcerer Male",
+      "file": "bodies/jjk_sorcerer_male.geo.json",
+      "source": "dmzultra"
+    },
+    {
       "id": "makaijin_female",
       "label": "Makaijin Female",
       "file": "bodies/makaijin_female.geo.json",
@@ -2542,6 +2901,102 @@
       "id": "yardrat_slim_male",
       "label": "Yardrat Slim Male",
       "file": "bodies/yardrat_slim_male.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sukuna_king",
+      "label": "Jjk Sukuna King",
+      "file": "bodies/jjk_sukuna_king.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_choso",
+      "label": "Saga Jjk Choso",
+      "file": "bodies/saga_jjk_choso.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_gojo",
+      "label": "Saga Jjk Gojo",
+      "file": "bodies/saga_jjk_gojo.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_gojo_unmasked",
+      "label": "Saga Jjk Gojo Unmasked",
+      "file": "bodies/saga_jjk_gojo_unmasked.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_ijichi",
+      "label": "Saga Jjk Ijichi",
+      "file": "bodies/saga_jjk_ijichi.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_inumaki",
+      "label": "Saga Jjk Inumaki",
+      "file": "bodies/saga_jjk_inumaki.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_maki",
+      "label": "Saga Jjk Maki",
+      "file": "bodies/saga_jjk_maki.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_megumi",
+      "label": "Saga Jjk Megumi",
+      "file": "bodies/saga_jjk_megumi.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_nanami",
+      "label": "Saga Jjk Nanami",
+      "file": "bodies/saga_jjk_nanami.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_nobara",
+      "label": "Saga Jjk Nobara",
+      "file": "bodies/saga_jjk_nobara.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_panda",
+      "label": "Saga Jjk Panda",
+      "file": "bodies/saga_jjk_panda.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_todo",
+      "label": "Saga Jjk Todo",
+      "file": "bodies/saga_jjk_todo.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_window",
+      "label": "Saga Jjk Window",
+      "file": "bodies/saga_jjk_window.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_yaga",
+      "label": "Saga Jjk Yaga",
+      "file": "bodies/saga_jjk_yaga.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_yuji",
+      "label": "Saga Jjk Yuji",
+      "file": "bodies/saga_jjk_yuji.geo.json",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_yuta",
+      "label": "Saga Jjk Yuta",
+      "file": "bodies/saga_jjk_yuta.geo.json",
       "source": "dmzultra"
     }
   ],
@@ -4629,6 +5084,396 @@
       "source": "dmzultra"
     },
     {
+      "id": "jjk_cell_warden",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_cell_warden.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_cell_warden_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_cell_warden_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_corpse_doll",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_corpse_doll.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_corpse_doll_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_corpse_doll_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_cursed_colossus",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_cursed_colossus.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_cursed_colossus_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_cursed_colossus_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_dagon",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_dagon.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_dagon_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_dagon_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_finger_bearer",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_finger_bearer.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_finger_bearer_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_finger_bearer_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_fly_head",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_fly_head.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_fly_head_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_fly_head_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_grasshopper_curse",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_grasshopper_curse.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_grasshopper_curse_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_grasshopper_curse_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_hanami",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_hanami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_hanami_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_hanami_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_jogo",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_jogo.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_jogo_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_jogo_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_lurker",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_lurker.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_lurker_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_lurker_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_mahito",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_mahito.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_mahito_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_mahito_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_prison_gate",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_prison_gate.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_prison_gate_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_prison_gate_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_rail_centipede",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_rail_centipede.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_rail_centipede_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_rail_centipede_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_rika",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_rika.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_rika_full",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_rika_full.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_rika_full_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_rika_full_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_rika_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_rika_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_roppongi_curse",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_roppongi_curse.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_roppongi_curse_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_roppongi_curse_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_dog_black",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_dog_black.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_dog_black_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_dog_black_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_dog_white",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_dog_white.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_dog_white_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_dog_white_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_elephant",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_elephant.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_elephant_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_elephant_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_mahoraga",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_mahoraga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_mahoraga_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_mahoraga_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_nue",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_nue.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_nue_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_nue_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_pool",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_pool.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_serpent",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_serpent.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_shikigami_serpent_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_shikigami_serpent_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_ward_curse",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_ward_curse.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_ward_curse_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_ward_curse_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b4",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b4.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b4_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b4_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b5",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b5.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b5_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b5_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b6",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b6.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b6_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b6_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b7",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b7.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b7_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b7_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b8",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b8.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b8_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b8_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b9",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b9.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_b9_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_b9_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_choso",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_choso.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_choso_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_choso_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_eso",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_eso.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_eso_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_eso_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_kechizu",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_kechizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_womb_brother_kechizu_glowmask",
+      "race": "jjk_sorcerer",
+      "file": "skins/dmzultra_entities/jjk/jjk_womb_brother_kechizu_glowmask.png",
+      "source": "dmzultra"
+    },
+    {
       "id": "alien_alien_female_0_layer1",
       "race": "alien",
       "file": "skins/alien/alien_female_0_layer1.png",
@@ -6576,6 +7421,78 @@
       "id": "heeter_heeter_male_2_layer3",
       "race": "heeter",
       "file": "skins/heeter/heeter_male_2_layer3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_female_0_layer1",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_female_0_layer1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_female_0_layer2",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_female_0_layer2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_female_0_layer3",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_female_0_layer3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_female_1_layer1",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_female_1_layer1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_female_1_layer2",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_female_1_layer2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_female_1_layer3",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_female_1_layer3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_male_0_layer1",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_male_0_layer1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_male_0_layer2",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_male_0_layer2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_male_0_layer3",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_male_0_layer3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_male_1_layer1",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_male_1_layer1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_male_1_layer2",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_male_1_layer2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_jjk_sorcerer_male_1_layer3",
+      "race": "jjk_sorcerer",
+      "file": "skins/jjk_sorcerer/jjk_sorcerer_male_1_layer3.png",
       "source": "dmzultra"
     },
     {
@@ -11125,6 +12042,102 @@
       "race": "yardrat",
       "file": "skins/yardrat/yardrat_male_5_layer3.png",
       "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sukuna_king",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/jjk_sukuna_king.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_choso",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_choso.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_gojo",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_gojo.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_gojo_unmasked",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_gojo_unmasked.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_ijichi",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_ijichi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_inumaki",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_inumaki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_maki",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_maki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_megumi",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_megumi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_nanami",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_nanami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_nobara",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_nobara.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_panda",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_panda.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_todo",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_todo.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_window",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_window.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_yaga",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_yaga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_yuji",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_yuji.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "saga_jjk_yuta",
+      "race": "jjk_sorcerer",
+      "file": "skins/sagas/saga_jjk_yuta.png",
+      "source": "dmzultra"
     }
   ],
   "overlays": [
@@ -12371,6 +13384,1344 @@
       "source": "dragonminez"
     },
     {
+      "id": "dmzultra_bleach_custom_bankai_armour_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_armour_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_armour_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_creature_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_creature_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_domain_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_domain_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_bankai_enhanced_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_bankai_enhanced_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_bird_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_bird_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_dragon_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_dragon_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_giant_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_giant_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_creature_serpent_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_creature_serpent_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_custom_domain_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/custom_domain_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_bh_burst",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/bh_burst.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_bh_crescent",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/bh_crescent.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_bh_net",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/bh_net.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_bh_shield",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/bh_shield.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_bh_stitch",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/bh_stitch.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_bh_thread",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/bh_thread.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_chiri",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_chiri.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_doku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_doku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_hibiki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_hibiki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_hikari",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_hikari.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_homura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_homura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_hyoga",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_hyoga.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_iwa",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_iwa.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_iyashi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_iyashi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_juryoku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_juryoku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_kagami",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_kagami.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_kage",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_kage.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_kaze",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_kaze.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_kemono",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_kemono.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_kido",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_kido.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_kurogane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_kurogane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_mizu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_mizu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_raiko",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_raiko.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_custom_flourish_sokubaku",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/custom_flourish_sokubaku.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_ks_field_ground",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/ks_field_ground.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_ks_field_pane",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/ks_field_pane.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_ks_mirror_crack",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/ks_mirror_crack.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_ks_shards",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/ks_shards.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_roster_sode_no_shirayuki_fx",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/roster_sode_no_shirayuki_fx.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_fx_roster_suzumebachi_fx",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/fx/roster_suzumebachi_fx.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_0_eye0",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_0_eye0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_0_eye1",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_0_eye1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_0_eye2",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_0_eye2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_0_eye3",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_0_eye3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_0_eye4",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_0_eye4.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_1_eye0",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_1_eye0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_1_eye1",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_1_eye1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_1_eye2",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_1_eye2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_1_eye3",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_1_eye3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_female_1_eye4",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_female_1_eye4.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_0_eye0",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_0_eye0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_0_eye1",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_0_eye1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_0_eye2",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_0_eye2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_0_eye3",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_0_eye3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_0_eye4",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_0_eye4.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_1_eye0",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_1_eye0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_1_eye1",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_1_eye1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_1_eye2",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_1_eye2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_1_eye3",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_1_eye3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_inner_hollow_male_1_eye4",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/inner_hollow_male_1_eye4.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_rope_sode_no_shirayuki_ribbon",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/rope_sode_no_shirayuki_ribbon.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_rope_suzumebachi_sash",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/rope_suzumebachi_sash.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_roster_benihime",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/roster_benihime.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_roster_hyorinmaru",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/roster_hyorinmaru.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_roster_kyoka_suigetsu",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/roster_kyoka_suigetsu.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_roster_senbonzakura",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/roster_senbonzakura.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_roster_sode_no_shirayuki",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/roster_sode_no_shirayuki.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_roster_suzumebachi",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/roster_suzumebachi.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_tenken_armour",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/tenken_armour.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_tenken_dangai",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/tenken_dangai.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_bleach_tenken_limb",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/bleach/tenken_limb.png",
+      "source": "dmzultra"
+    },
+    {
       "id": "dmzultra_evil_evil_veins_skin",
       "race": "dmzultra",
       "file": "overlays/dmzultra/evil/evil_veins_skin.png",
@@ -12527,6 +14878,12 @@
       "source": "dmzultra"
     },
     {
+      "id": "dmzultra_form_parts_bleach_ranks",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/form_parts_bleach_ranks.png",
+      "source": "dmzultra"
+    },
+    {
       "id": "dmzultra_form_parts_bleach_roster5_nozarashi",
       "race": "dmzultra",
       "file": "overlays/dmzultra/form_parts_bleach_roster5_nozarashi.png",
@@ -12596,6 +14953,18 @@
       "id": "dmzultra_form_parts_fm_kai",
       "race": "dmzultra",
       "file": "overlays/dmzultra/form_parts_fm_kai.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_form_parts_jjk_sukuna",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/form_parts_jjk_sukuna.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "dmzultra_form_parts_jjk_tools_worn",
+      "race": "dmzultra",
+      "file": "overlays/dmzultra/form_parts_jjk_tools_worn.png",
       "source": "dmzultra"
     },
     {
@@ -16220,6 +18589,150 @@
       "id": "heeter_faces_heeter_nose_1",
       "race": "heeter",
       "file": "overlays/heeter/faces/heeter_nose_1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_0_0",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_0_0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_0_1",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_0_1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_0_2",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_0_2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_0_3",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_0_3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_1_0",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_1_0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_1_1",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_1_1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_1_2",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_1_2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_1_3",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_1_3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_2_0",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_2_0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_2_1",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_2_1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_2_2",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_2_2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_2_3",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_2_3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_3_0",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_3_0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_3_1",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_3_1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_3_2",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_3_2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_3_3",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_3_3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_4_0",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_4_0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_4_1",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_4_1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_4_2",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_4_2.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_eye_4_3",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_4_3.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_mouth_0",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_mouth_0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_mouth_1",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_mouth_1.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_nose_0",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_nose_0.png",
+      "source": "dmzultra"
+    },
+    {
+      "id": "jjk_sorcerer_faces_jjk_sorcerer_nose_1",
+      "race": "jjk_sorcerer",
+      "file": "overlays/jjk_sorcerer/faces/jjk_sorcerer_nose_1.png",
       "source": "dmzultra"
     },
     {
@@ -20648,7 +23161,7 @@
     },
     "dmzultra": {
       "id": "dmzultra",
-      "label": "Aura Ultra 3D (DMZ Ultra 0.6.2)",
+      "label": "Aura Ultra 3D (DMZ Ultra 0.7.0)",
       "description": "VolumeAuras (au3d_shell + au3d_ribbon) com chamas multi-camadas, faíscas/raios procedurais e 185+ estilos JSON em ultra_aura_bundle.json.",
       "definitions": [
         "auras/dmzultra/forms.json",
@@ -20788,6 +23301,12 @@
         "auras/dmzultra/styles/rose_3.json",
         "auras/dmzultra/styles/rose_evolved.json",
         "auras/dmzultra/styles/rose_full_power.json",
+        "auras/dmzultra/styles/rx_cell_ssj2_sparks.json",
+        "auras/dmzultra/styles/rx_encore_final_spirit.json",
+        "auras/dmzultra/styles/rx_encore_good_half.json",
+        "auras/dmzultra/styles/rx_kefla_ssj2_sparks.json",
+        "auras/dmzultra/styles/rx_namek_death_ball.json",
+        "auras/dmzultra/styles/rx_spirit_bomb_glow.json",
         "auras/dmzultra/styles/saiyan_base.json",
         "auras/dmzultra/styles/seiunjin_base.json",
         "auras/dmzultra/styles/seiunjin_cosmos.json",
@@ -20866,6 +23385,12 @@
         "auras/dmzultra/flame_5.png",
         "auras/dmzultra/flame_6.png",
         "auras/dmzultra/flame_7.png",
+        "auras/dmzultra/jjk_flame_0.png",
+        "auras/dmzultra/jjk_flame_1.png",
+        "auras/dmzultra/jjk_flame_2.png",
+        "auras/dmzultra/jjk_flame_3.png",
+        "auras/dmzultra/jjk_flame_4.png",
+        "auras/dmzultra/jjk_flame_5.png",
         "auras/dmzultra/bolt_spark_0.png",
         "auras/dmzultra/bolt_spark_1.png",
         "auras/dmzultra/bolt_spark_2.png",

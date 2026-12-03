@@ -4539,6 +4539,253 @@
         "rate": 0.6
       }
     },
+    "rx_cell_ssj2_sparks": {
+      "name": "Cell Games Sparks",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFF0A8",
+        "inner": "#FFE36A",
+        "core": "#FFFDF0",
+        "edge": "#FFFFFF",
+        "edgeAmount": 0.18
+      },
+      "shape": {
+        "tongues": 1.3,
+        "lines": 1.25,
+        "speed": 1.3,
+        "calm": 0.3,
+        "wild": 0.35
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#9EEBFF",
+        "rate": 0.55
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#CFFBFF",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "#FFE98A",
+          "rate": 0.2,
+          "rise": 0.08
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#FFF3B0",
+          "alpha": 0.3
+        }
+      ]
+    },
+    "rx_encore_final_spirit": {
+      "name": "Final Spirit Cannon",
+      "kind": "invented",
+      "colors": {
+        "skin": "#8AC8FF",
+        "inner": "#CFE8FF",
+        "core": "#F4FBFF",
+        "edge": "#D8302A",
+        "edgeAmount": 0.24
+      },
+      "shape": {
+        "tongues": 1.2,
+        "lines": 1.1,
+        "speed": 1.2,
+        "calm": 0.35,
+        "wild": 0.3
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#D8EEFF",
+          "rate": 0.3
+        },
+        {
+          "kind": "mote",
+          "color": "#FF7A6A",
+          "rate": 0.12,
+          "rise": 0.06
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#BFE0FF",
+          "alpha": 0.26
+        }
+      ]
+    },
+    "rx_encore_good_half": {
+      "name": "The Good Half",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFB8DA",
+        "inner": "#FFD8EA",
+        "core": "#FFFFFF",
+        "edge": "#FF5FB4",
+        "edgeAmount": 0.3
+      },
+      "shape": {
+        "tongues": 0.85,
+        "rise": 0.5,
+        "peel": 0.15,
+        "wild": 0.1,
+        "smooth": 0.7
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#FFE4F4",
+          "rate": 0.35,
+          "life": 40
+        },
+        {
+          "kind": "spark",
+          "color": "#FF9ACB",
+          "rate": 0.12,
+          "life": 24
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#FFD0E8",
+          "alpha": 0.28
+        }
+      ]
+    },
+    "rx_kefla_ssj2_sparks": {
+      "name": "Potara Sparks",
+      "kind": "invented",
+      "colors": {
+        "skin": "#FFF2A0",
+        "inner": "#FFD84A",
+        "core": "#FFFBE6",
+        "edge": "#7FF08A",
+        "edgeAmount": 0.24
+      },
+      "shape": {
+        "tongues": 1.35,
+        "lines": 1.2,
+        "speed": 1.35,
+        "calm": 0.25,
+        "wild": 0.45
+      },
+      "lightning": {
+        "mode": "always",
+        "color": "#B8FFC4",
+        "rate": 0.6
+      },
+      "particles": [
+        {
+          "kind": "spark",
+          "color": "#D8FFD8",
+          "rate": 0.35
+        },
+        {
+          "kind": "mote",
+          "color": "#FFE36A",
+          "rate": 0.22,
+          "rise": 0.09
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#E8FFB0",
+          "alpha": 0.28
+        }
+      ]
+    },
+    "rx_namek_death_ball": {
+      "name": "Death Ball",
+      "kind": "invented",
+      "colors": {
+        "skin": "#8E2A8C",
+        "inner": "#E0306A",
+        "core": "#FFD8A8",
+        "edge": "#3A0A2A",
+        "edgeAmount": 0.5
+      },
+      "shape": {
+        "tongues": 1.2,
+        "rise": 0.6,
+        "peel": 0.3,
+        "wild": 0.45,
+        "smooth": 0.25
+      },
+      "particles": [
+        {
+          "kind": "ember",
+          "color": "#FF6A2A",
+          "rate": 0.35,
+          "life": 32
+        },
+        {
+          "kind": "spark",
+          "color": "#FF4A8A",
+          "rate": 0.15
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "orbit",
+          "color": "#FF3A3A",
+          "color2": "#FFB060",
+          "alpha": 0.8,
+          "size": 0.7
+        }
+      ]
+    },
+    "rx_spirit_bomb_glow": {
+      "name": "Spirit Bomb Glow",
+      "kind": "invented",
+      "colors": {
+        "skin": "#7CCBFF",
+        "inner": "#BFE8FF",
+        "core": "#F4FCFF",
+        "edge": "#2E6FD8",
+        "edgeAmount": 0.35
+      },
+      "shape": {
+        "tongues": 0.9,
+        "rise": 0.45,
+        "peel": 0.2,
+        "wild": 0.12,
+        "smooth": 0.65
+      },
+      "particles": [
+        {
+          "kind": "mote",
+          "color": "#DFF4FF",
+          "rate": 0.35,
+          "life": 40
+        },
+        {
+          "kind": "spark",
+          "color": "#9AD8FF",
+          "rate": 0.15,
+          "life": 26
+        }
+      ],
+      "ornaments": [
+        {
+          "kind": "haze",
+          "color": "#8FD0FF",
+          "alpha": 0.4
+        },
+        {
+          "kind": "orbit",
+          "color": "#E8F8FF",
+          "alpha": 0.6
+        }
+      ]
+    },
     "saiyan_base": {
       "name": "Saiyan ki",
       "kind": "fallback",

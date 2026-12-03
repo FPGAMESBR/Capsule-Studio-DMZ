@@ -680,6 +680,10 @@
       "set": "rose",
       "pitch": 0.9
     },
+    "rx_namek_death_ball": {
+      "set": "frost",
+      "pitch": 0.92
+    },
     "saiyan_base": {
       "set": "ki"
     },

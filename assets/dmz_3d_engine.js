@@ -151,7 +151,8 @@
       defaultBodyType: 1,
       defaultHairType: "7",
       defaultHairColor: "#FFFFFF",
-      defaultColors: { body1: "#9DC7EB", body2: "#4A6FA5", body3: "#1E293B", body4: "#F8FAFC", eye: "#D0C64F" },
+      defaultColors: { body1: "#9DC7EB", body2: "#4A6FA5", body3: "#1E293B", body4: "#9DC7EB", eye: "#D0C64F" },
+      raceParts: ["ears1"],
       tail: false,
       hasHair: true,
     },
@@ -185,6 +186,7 @@
       defaultHairType: "28",
       defaultHairColor: "#EDEDED",
       defaultColors: { body1: "#D2A3DA", body2: "#D2A3DA", body3: "#D2A3DA", eye: "#222629" },
+      raceParts: ["ears1"],
       tail: false,
       hasHair: true,
     },
@@ -446,6 +448,24 @@
       tail: false,
       hasHair: false,
     },
+    jjk_sorcerer: {
+      customModel: "jjk_sorcerer",
+      body: "bodies/jjk_sorcerer_male.geo.json",
+      skin: "skins/jjk_sorcerer/jjk_sorcerer_male_0_layer1.png",
+      layer2: "skins/jjk_sorcerer/jjk_sorcerer_male_0_layer2.png",
+      layer3: "skins/jjk_sorcerer/jjk_sorcerer_male_0_layer3.png",
+      eye0: "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_1_0.png",
+      eye1: "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_1_1.png",
+      eye2: "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_1_2.png",
+      eye3: "overlays/jjk_sorcerer/faces/jjk_sorcerer_eye_1_3.png",
+      mouth: "overlays/jjk_sorcerer/faces/jjk_sorcerer_mouth_0.png",
+      defaultBodyType: 0,
+      defaultHairType: "1",
+      defaultHairColor: "#1E1C24",
+      defaultColors: { body1: "#E8C1A0", body2: "#1C2233", body3: "#C9A646", eye: "#3C3A48" },
+      tail: false,
+      hasHair: true,
+    },
     oozaru: {
       customModel: "oozaru",
       body: "bodies/oozaru.geo.json",
@@ -527,6 +547,81 @@
   function isFourFrameSheetUrl(url) {
     const low = String(url || "").toLowerCase();
     return FOUR_FRAME_SHEET_NAMES.some((name) => low.endsWith(name));
+  }
+
+  // Mapeamento de grupos Universais & Stack -> raça/modelo canônico de preview 3D
+  const UNIVERSAL_PREVIEW_MAP = {
+    namekgiant: { race: "namekian", defaultCustomModel: "", defaultHairType: "bald" },
+    frostgodforms: { race: "frostdemon", defaultCustomModel: "", defaultHairType: "bald" },
+    friezabiodata: { race: "bioandroid", defaultCustomModel: "bioandroid_perfect", defaultHairType: "bald" },
+    piccolobiodata: { race: "bioandroid", defaultCustomModel: "bioandroid_perfect", defaultHairType: "bald" },
+    visoredmask: { race: "soulreaper", defaultCustomModel: "soulreaper", defaultHairType: "" },
+    jjk_sukuna: { race: "jjk_sorcerer", defaultCustomModel: "jjk_sorcerer", defaultHairType: "" },
+    beast: { race: "saiyan", defaultCustomModel: "", defaultHairType: "" },
+    ultimate: { race: "saiyan", defaultCustomModel: "", defaultHairType: "" },
+    ultrainstinct: { race: "saiyan", defaultCustomModel: "", defaultHairType: "" },
+    ultraego: { race: "saiyan", defaultCustomModel: "", defaultHairType: "" },
+    kaioken: { race: "saiyan", defaultCustomModel: "", defaultHairType: "" },
+    godki: { race: "saiyan", defaultCustomModel: "", defaultHairType: "" },
+  };
+
+  function resolveUniversalPreviewSpec(rawRace, formGroup, formId) {
+    const r = String(rawRace || "").trim().toLowerCase();
+    const g = String(formGroup || "")
+      .trim()
+      .toLowerCase()
+      .split("/")
+      .pop()
+      .replace(/\.json$/i, "");
+    const f = String(formId || "").trim().toLowerCase();
+    const isUniv = !r || r === "universal" || r === "all" || r === "formas_universais_e_stack";
+    if (!isUniv) {
+      return { race: r, defaultCustomModel: "", defaultHairType: "" };
+    }
+    if (g && UNIVERSAL_PREVIEW_MAP[g]) {
+      return UNIVERSAL_PREVIEW_MAP[g];
+    }
+    if (f.includes("bioandroid") || g.includes("biodata")) {
+      return { race: "bioandroid", defaultCustomModel: "bioandroid_perfect", defaultHairType: "bald" };
+    }
+    if (g.includes("namek") || f === "giant") {
+      return { race: "namekian", defaultCustomModel: "", defaultHairType: "bald" };
+    }
+    if (g.includes("frost")) {
+      return { race: "frostdemon", defaultCustomModel: "", defaultHairType: "bald" };
+    }
+    if (g.includes("visored")) {
+      return { race: "soulreaper", defaultCustomModel: "soulreaper", defaultHairType: "" };
+    }
+    if (g.includes("sukuna") || g.includes("jjk")) {
+      return { race: "jjk_sorcerer", defaultCustomModel: "jjk_sorcerer", defaultHairType: "" };
+    }
+    return { race: "saiyan", defaultCustomModel: "", defaultHairType: "" };
+  }
+
+  /**
+   * Converte cor hex sRGB para THREE.Color no espaço linear do renderer (corrige lavagem de cor no Three.js r128).
+   */
+  function makeLinearColor(hexOrColor, fallbackHex) {
+    if (!window.THREE) return null;
+    if (hexOrColor && hexOrColor.isColor) {
+      return hexOrColor.clone();
+    }
+    const c = new THREE.Color(hexOrColor || fallbackHex || "#FFFFFF");
+    const autoManaged = Boolean(THREE.ColorManagement && THREE.ColorManagement.enabled);
+    if (!autoManaged && typeof c.convertSRGBToLinear === "function") {
+      c.convertSRGBToLinear();
+    }
+    return c;
+  }
+
+  function hexPerceivedLuma(hex) {
+    const clean = String(hex || "").trim().replace(/^#/, "");
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return 0.5;
+    const r = parseInt(clean.slice(0, 2), 16) / 255.0;
+    const g = parseInt(clean.slice(2, 4), 16) / 255.0;
+    const b = parseInt(clean.slice(4, 6), 16) / 255.0;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
 
   function loadTextureCached(url, repeatWrap) {
@@ -640,20 +735,24 @@
     if (Array.isArray(uvConfig) && uvConfig.length >= 2) {
       const u = uvConfig[0];
       const v = uvConfig[1];
+      // Em Three.js BoxGeometry, os 4 lados verticais (+X, -X, +Z, -Z) percorrem o eixo horizontal
+      // no sentido inverso ao unwrap left-handed do Bedrock/Minecraft; flipV = !mirror alinha as costeletas
+      // (hair_base.png), rosto e costuras laterais com 100% de fidelidade ao jogo.
+      const flipV = !Boolean(mirror);
       // +X (East / Left side) e -X (West / Right side)
       if (mirror) {
-        setFaceUV(0, u, v + d, u + d, v + d + h, true);
-        setFaceUV(1, u + d + w, v + d, u + d + w + d, v + d + h, true);
+        setFaceUV(0, u, v + d, u + d, v + d + h, false);
+        setFaceUV(1, u + d + w, v + d, u + d + w + d, v + d + h, false);
       } else {
-        setFaceUV(0, u + d + w, v + d, u + d + w + d, v + d + h, false);
-        setFaceUV(1, u, v + d, u + d, v + d + h, false);
+        setFaceUV(0, u + d + w, v + d, u + d + w + d, v + d + h, true);
+        setFaceUV(1, u, v + d, u + d, v + d + h, true);
       }
       // +Y (Up / Top) e -Y (Down / Bottom)
-      setFaceUV(2, u + d, v, u + d + w, v + d, mirror);
-      setFaceUV(3, u + d + w, v, u + d + w + w, v + d, mirror);
+      setFaceUV(2, u + d, v, u + d + w, v + d, Boolean(mirror));
+      setFaceUV(3, u + d + w, v, u + d + w + w, v + d, Boolean(mirror));
       // +Z (South / Back) e -Z (North / Front)
-      setFaceUV(4, u + d + w + d, v + d, u + d + w + d + w, v + d + h, mirror);
-      setFaceUV(5, u + d, v + d, u + d + w, v + d + h, mirror);
+      setFaceUV(4, u + d + w + d, v + d, u + d + w + d + w, v + d + h, flipV);
+      setFaceUV(5, u + d, v + d, u + d + w, v + d + h, flipV);
     } else if (typeof uvConfig === "object") {
       // Mapeamento Per-Face UV do Blockbench / GeckoLib
       // Em Three.js BoxGeometry, os 4 lados verticais (east/west/south/north) percorrem o eixo horizontal
@@ -935,11 +1034,20 @@
     }
     if (cm === "glinddark") return "bodies/glinddark.geo.json";
     if (cm === "glindtrueform") return "bodies/glindtrueform.geo.json";
+    if (cm === "trascended") {
+      if (isSlimFlag && (!bodySet || bodySet.has("trascended_fem"))) return "bodies/trascended_fem.geo.json";
+      return "bodies/trascended.geo.json";
+    }
     if (cm === "namekian_demonkingyouth") return "bodies/namekian_demonkingyouth_male.geo.json";
     if (cm === "namekian_orange") return "bodies/human.geo.json";
     if (cm === "majin_kid" || cm === "majin_evil") return "bodies/majin_slim.geo.json";
-    if (cm === "h4arms" || cm === "h4armsslim") {
+    if (cm === "4arms" || cm === "fourarms" || cm === "h4arms" || cm === "h4armsslim") {
       return isSlimFlag ? "bodies/h4armsslim.geo.json" : "bodies/h4arms.geo.json";
+    }
+    if (cm && (cm.startsWith("jjk_") || cm.startsWith("saga_jjk_"))) {
+      if (bodySet && bodySet.has(cm)) return "bodies/" + cm + ".geo.json";
+      if (bodySet && bodySet.has(cm + "_male")) return "bodies/" + cm + "_male.geo.json";
+      if (!bodySet) return "bodies/" + (cm === "jjk_sorcerer" ? "jjk_sorcerer_male" : cm) + ".geo.json";
     }
 
     if (r === "demon") {
@@ -984,7 +1092,7 @@
       if (cm === "bioandroid_impfp" || f.includes("impfp")) return "bodies/bioandroid_impfp.geo.json";
       if (cm === "bioandroid_semi" || f.includes("semi")) return "bodies/bioandroid_semi.geo.json";
       if (cm === "bioandroid_ultra" || f.includes("super_perfect") || f.includes("ultra") || f.includes("max")) return "bodies/bioandroid_ultra.geo.json";
-      if (cm === "bioandroid_perfect" || f.includes("perfect")) return "bodies/bioandroid_perfect.geo.json";
+      if (cm === "bioandroid_perfect" || f.includes("perfect") || f.includes("bioandroid") || formGroup.includes("biodata")) return "bodies/bioandroid_perfect.geo.json";
       return "bodies/bioandroid.geo.json";
     }
     if (r === "majin") {
@@ -1329,6 +1437,31 @@
         tail: true,
       };
     }
+    if (slug === "jjk_sukuna_king" || slug.startsWith("saga_jjk_")) {
+      const sagaTex = pickExisting(["skins/sagas/" + slug + ".png"]);
+      if (sagaTex) {
+        return {
+          skin: sagaTex,
+          skipFaceOverlays: true,
+          preColored: true,
+          suppressHair: true,
+        };
+      }
+    }
+    if (slug.startsWith("jjk_") && !slug.startsWith("jjk_sorcerer")) {
+      const entTex = pickExisting([
+        "skins/dmzultra_entities/jjk/" + slug + ".png",
+        "skins/sagas/" + slug + ".png",
+      ]);
+      if (entTex) {
+        return {
+          skin: entTex,
+          skipFaceOverlays: true,
+          preColored: true,
+          suppressHair: true,
+        };
+      }
+    }
     const bleachMatch = slug.match(/^bleach_(adjuchas|arrancar|release|segunda|vasto)_([a-z0-9]+)_(male|female)$/);
     if (bleachMatch) {
       const stage = bleachMatch[1];
@@ -1434,7 +1567,6 @@
         layer2Shadow: "skins/glind/trueform_layer2_shadow.png",
         defaultColors: RACE_MODEL_MAP.glind.defaultColors,
         faceCfg: RACE_MODEL_MAP.glind,
-        suppressHair: true,
       };
     }
     if (r === "namekian" || slug.startsWith("namekian")) {
@@ -1518,7 +1650,7 @@
         layer3Shadow = "skins/frostdemon/thirdform_bodytype_0_layer3_shadow.png";
         layer4 = "skins/frostdemon/thirdform_bodytype_0_layer4.png";
         layer5 = "skins/frostdemon/thirdform_bodytype_0_layer5.png";
-      } else if (slug.includes("fp") || f.includes("final") || f.includes("full") || f.includes("golden") || f.includes("black") || f === "metal") {
+      } else if (slug.includes("fp") || f.includes("final") || f.includes("full") || f.includes("golden") || f.includes("black") || f === "metal" || String(extra.formGroup || "").toLowerCase().includes("frostgod")) {
         skin = "skins/frostdemon/finalform_bodytype_1_layer1.png";
         shadow = "skins/frostdemon/finalform_bodytype_1_layer1_shadow.png";
         layer2 = "skins/frostdemon/finalform_bodytype_1_layer2.png";
@@ -1569,7 +1701,7 @@
         layer3 = "skins/bioandroid/semiperfect_0_layer3.png";
         layer4 = "skins/bioandroid/semiperfect_0_layer4.png";
         layer5 = "skins/bioandroid/semiperfect_0_layer5.png";
-      } else if (slug.includes("perfect") || slug.includes("ultra") || f.includes("perfect") || f.includes("ultra")) {
+      } else if (slug.includes("perfect") || slug.includes("ultra") || f.includes("perfect") || f.includes("ultra") || f.includes("bioandroid") || String(extra.formGroup || "").toLowerCase().includes("biodata")) {
         skin = "skins/bioandroid/perfect_0_layer1.png";
         layer2 = "skins/bioandroid/perfect_0_layer2.png";
         layer3 = "skins/bioandroid/perfect_0_layer3.png";
@@ -1625,6 +1757,7 @@
         layer2: pickExisting([prefix + "_layer2.png", "skins/demon/bodytype_male_1_layer2.png"]),
         layer3: pickExisting([prefix + "_layer3.png", "skins/demon/bodytype_male_1_layer3.png"]),
         layer4: pickExisting([prefix + "_layer4.png", "skins/demon/bodytype_male_1_layer4.png"]),
+        layer4UseBody1: true,
         defaultColors: RACE_MODEL_MAP.demon.defaultColors,
         faceCfg: RACE_MODEL_MAP.demon,
       };
@@ -1647,6 +1780,7 @@
       "shinjin",
       "tuffle",
       "yardrat",
+      "jjk_sorcerer",
     ];
     const matchedFolder = ultraRacePrefixes.find((p) => slug.startsWith(p));
     if (matchedFolder) {
@@ -1920,7 +2054,11 @@
       drawShadowMask(ctx, img3Shadow, effectiveLayer3Color, w, h);
     }
     if (img4) {
-      const layer4Tint = (entOverride && entOverride.layer4UseHairColor) ? hairColor : body4Color;
+      const layer4Tint = (entOverride && entOverride.layer4UseHairColor)
+        ? hairColor
+        : (entOverride && entOverride.layer4UseBody1)
+          ? effectiveLayer1Color
+          : body4Color;
       drawTintedImage(ctx, img4, layer4Tint, w, h);
     }
     if (img5) {
@@ -2079,15 +2217,20 @@
       formId.includes("ultra") ||
       formId.includes("rose");
 
+    const resolvedHairHex = hairColor || "#0E1016";
+    const hairLuma = hexPerceivedLuma(resolvedHairHex);
+    const shouldGlowHair = isGlowingHair && hairLuma > 0.22;
+    const linearHairCol = makeLinearColor(resolvedHairHex, "#0E1016");
+
     const hairTex = loadTextureCached("skins/hair.png", false);
     const hairMat = new THREE.MeshStandardMaterial({
       map: hairTex,
       vertexColors: true,
-      color: new THREE.Color(hairColor || "#0E1016"),
-      roughness: isGlowingHair ? 0.45 : 0.68,
-      metalness: isGlowingHair ? 0.08 : 0.03,
-      emissive: new THREE.Color(hairColor || "#0E1016"),
-      emissiveIntensity: isGlowingHair ? 0.18 : 0.02,
+      color: linearHairCol,
+      roughness: shouldGlowHair ? 0.58 : 0.80,
+      metalness: shouldGlowHair ? 0.04 : 0.02,
+      emissive: linearHairCol.clone(),
+      emissiveIntensity: shouldGlowHair ? 0.14 : 0.0,
     });
 
     const hairGroup = buildBedrockGeoGroup(hairGeoJson, hairMat, {
@@ -2107,6 +2250,9 @@
   function resolveUltraAuraDefName(formId, raceSlug) {
     const f = String(formId || "").toLowerCase();
     const r = String(raceSlug || "saiyan").toLowerCase();
+    if (f.includes("solaris") || f.includes("supernova")) return "solaris.json";
+    if (f.includes("godfist") || f.includes("divinemartialist")) return "human_fist_god.json";
+    if (f.includes("fusedandroid")) return "fused_android.json";
     if (f.includes("ego")) return "ultra_ego.json";
     if (f.includes("ui") || f.includes("instinct") || f.includes("mui")) return "ui_mastered.json";
     if (f.includes("beast")) return "beast.json";
@@ -3309,7 +3455,7 @@
     if (!bundle || !bundle.styles) return null;
     const styles = bundle.styles;
     const r = String(raceSlug || "").toLowerCase();
-    const cleanGroup = String(formGroup || "").toLowerCase().split("/").slice(-1)[0];
+    const cleanGroup = String(formGroup || "").toLowerCase().split("/").slice(-1)[0].replace(/\.json$/i, "");
     const f = String(formId || "").toLowerCase();
 
     let styleKey = "";
@@ -3614,12 +3760,467 @@
   }
 
   /**
+   * Constrói o efeito oficial `SolarisSmokeRenderer` + shader `solaris_smoke.fsh` (DragonMineZ 2.2.1):
+   * colar celestial dourado ao redor do pescoço/ombros, pluma direita, mecha esquerda e anéis/chamas nos pulsos e tornozelos.
+   */
+  function createSolarisSmokeMaterial() {
+    const colorChunk = getOutputColorShaderChunk();
+    const vert = [
+      "attribute vec4 aInfo;",
+      "varying vec2 vUv;",
+      "varying vec4 vInfo;",
+      "void main() {",
+      "  vUv = uv;",
+      "  vInfo = aInfo;",
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
+      "}",
+    ].join("\n");
+
+    const fragLines = [
+      "varying vec2 vUv;",
+      "varying vec4 vInfo;",
+      "uniform float uTime;",
+      "const float RADIUS_SCALE = 8.0;",
+      "const float WARP_FREQ = 0.22;",
+      "const float WARP_AMOUNT = 2.2;",
+      "const float WARP_SPEED = 0.7;",
+      "const float PUFF_FREQ = 0.55;",
+      "const float PUFF_AMOUNT = 0.45;",
+      "const float PUFF_SPEED = 1.4;",
+      "const float END_FADE = 0.12;",
+      "const float CURL_SPACING = 9.0;",
+      "const float CURL_SIZE = 0.5;",
+      "const float CURL_TURNS = 1.7;",
+      "const float CURL_WIDTH = 0.09;",
+      "const float CURL_SPIN = 0.8;",
+      "const vec2 LIGHT_OFFSET = vec2(-0.55, 0.75);",
+      "const vec3 OUTLINE = vec3(0.788, 0.584, 0.282);",
+      "const vec3 DEEP = vec3(0.922, 0.780, 0.486);",
+      "const vec3 SHADOW = vec3(0.965, 0.902, 0.737);",
+      "const vec3 LIGHT = vec3(1.0, 0.992, 0.957);",
+      "const vec3 CURL = vec3(0.878, 0.741, 0.471);",
+      "float sHash(vec2 p) {",
+      "  p = fract(p * vec2(123.34, 456.21));",
+      "  p += dot(p, p + 45.32);",
+      "  return fract(p.x * p.y);",
+      "}",
+      "float sNoise(vec2 p) {",
+      "  vec2 i = floor(p); vec2 f = fract(p);",
+      "  vec2 s = f * f * (3.0 - 2.0 * f);",
+      "  float a = sHash(i), b = sHash(i + vec2(1.0, 0.0)), c = sHash(i + vec2(0.0, 1.0)), d = sHash(i + vec2(1.0, 1.0));",
+      "  return mix(mix(a, b, s.x), mix(c, d, s.x), s.y);",
+      "}",
+      "float sFbm(vec2 p) {",
+      "  float v = 0.0; float amp = 0.5;",
+      "  for (int i = 0; i < 3; i++) { v += sNoise(p) * amp; p *= 2.03; amp *= 0.5; }",
+      "  return v;",
+      "}",
+      "float sBillow(vec2 p) {",
+      "  float v = 0.0; float amp = 0.6;",
+      "  for (int i = 0; i < 2; i++) { v += (1.0 - abs(2.0 * sNoise(p) - 1.0)) * amp; p *= 2.1; amp *= 0.4; }",
+      "  return v;",
+      "}",
+      "float sField(vec2 uv, float radius, float along, float closed, float seed, float t) {",
+      "  vec2 q = vec2(uv.x, uv.y * radius) + seed * 17.0;",
+      "  vec2 warp = vec2(sFbm(q * WARP_FREQ + vec2(3.1, -t * WARP_SPEED)), sFbm(q * WARP_FREQ + vec2(-7.7, 5.0 - t * WARP_SPEED))) - 0.5;",
+      "  float v = uv.y + warp.y * WARP_AMOUNT / radius;",
+      "  float base = 1.0 - abs(v);",
+      "  if (closed < 0.5) {",
+      "    base -= (1.0 - smoothstep(0.0, END_FADE, along)) * 1.2;",
+      "    base -= smoothstep(1.0 - END_FADE, 1.0, along) * 1.2;",
+      "  }",
+      "  float puff = sBillow(vec2(q.x - t * PUFF_SPEED, q.y) * PUFF_FREQ + warp);",
+      "  return base + (puff - 0.55) * PUFF_AMOUNT;",
+      "}",
+      "bool sCurl(vec2 uv, float radius, float t) {",
+      "  if (radius < 1.1) return false;",
+      "  float cell = floor(uv.x / CURL_SPACING);",
+      "  vec2 c = vec2((cell + 0.5) * CURL_SPACING, 0.0);",
+      "  vec2 d = vec2(uv.x - c.x, uv.y * radius);",
+      "  float size = radius * CURL_SIZE;",
+      "  float rr = length(d);",
+      "  if (rr > size || rr < 0.12) return false;",
+      "  float k = size / (6.28318530718 * CURL_TURNS);",
+      "  float th = mod(atan(d.y, d.x) + 3.14159265 + t * CURL_SPIN, 6.28318530718);",
+      "  for (int n = 0; n < 3; n++) {",
+      "    if (abs(rr - k * (th + 6.28318530718 * float(n))) < CURL_WIDTH) return true;",
+      "  }",
+      "  return false;",
+      "}",
+      "void main() {",
+      "  float radius = max(vInfo.r * RADIUS_SCALE, 0.2);",
+      "  float seed = vInfo.g;",
+      "  float along = vInfo.b;",
+      "  float closed = vInfo.a;",
+      "  float t = uTime * 1.85;",
+      "  float val = sField(vUv, radius, along, closed, seed, t);",
+      "  if (val <= 0.0) discard;",
+      "  vec3 col;",
+      "  if (val < 0.085) {",
+      "    col = OUTLINE;",
+      "  } else {",
+      "    vec2 lightUv = vUv + vec2(LIGHT_OFFSET.x, LIGHT_OFFSET.y / radius);",
+      "    float facing = val - sField(lightUv, radius, along, closed, seed, t);",
+      "    if (val > 0.18 && sCurl(vUv, radius, t)) col = CURL;",
+      "    else if (facing < -0.2 && val < 0.22) col = DEEP;",
+      "    else if (facing < -0.09) col = SHADOW;",
+      "    else col = LIGHT;",
+      "  }",
+      "  vec3 linCol = pow(max(col, vec3(0.0)), vec3(2.2));",
+      "  gl_FragColor = vec4(linCol, 0.96);",
+      "  #include <tonemapping_fragment>",
+    ];
+    if (colorChunk) fragLines.push("  " + colorChunk);
+    fragLines.push("}");
+
+    return new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0.0 } },
+      vertexShader: vert,
+      fragmentShader: fragLines.join("\n"),
+      transparent: true,
+      depthWrite: true,
+      side: THREE.DoubleSide,
+    });
+  }
+
+  function buildSolarisSmokeGroup() {
+    if (!window.THREE) return null;
+    const grp = new THREE.Group();
+    grp.name = "solaris_smoke_fx";
+    const mat = createSolarisSmokeMaterial();
+    grp.userData.shaderMaterials = [mat];
+
+    const RIBBON_MARGIN = 1.6;
+    const RADIUS_SCALE = 8.0;
+
+    function buildCrossRibbonMesh(pts, radii, closed, seed) {
+      const n = pts.length;
+      if (n < 2) return null;
+      const segs = closed ? n : n - 1;
+      // Calcula distância acumulada ao longo da curva
+      const dists = [0.0];
+      let totalDist = 0.0;
+      for (let i = 1; i <= segs; i++) {
+        const a = pts[i - 1];
+        const b = pts[i % n];
+        totalDist += a.distanceTo(b);
+        dists.push(totalDist);
+      }
+      totalDist = Math.max(0.001, totalDist);
+
+      const positions = [];
+      const uvs = [];
+      const infos = [];
+      const indices = [];
+      let vCursor = 0;
+
+      // Gera 2 faixas ortogonais cruzadas ao longo do caminho (volumetria 360° sem desaparecer de lado)
+      for (let planeIdx = 0; planeIdx < 2; planeIdx++) {
+        const startCursor = vCursor;
+        for (let i = 0; i <= segs; i++) {
+          const idx = i % n;
+          const prev = pts[(idx - 1 + n) % n];
+          const curr = pts[idx];
+          const next = pts[(idx + 1) % n];
+          const tang = closed
+            ? next.clone().sub(prev)
+            : (i === 0 ? next.clone().sub(curr) : i === segs ? curr.clone().sub(prev) : next.clone().sub(prev));
+          if (tang.lengthSq() < 1e-6) tang.set(0, 1, 0);
+          else tang.normalize();
+
+          const refUp = Math.abs(tang.y) > 0.88 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+          const sideA = new THREE.Vector3().crossVectors(tang, refUp).normalize();
+          const sideB = new THREE.Vector3().crossVectors(tang, sideA).normalize();
+          const dir = planeIdx === 0 ? sideA : sideB;
+
+          const rad = radii[idx];
+          const halfW = rad * RIBBON_MARGIN;
+          const pPos = curr.clone().addScaledVector(dir, halfW);
+          const pNeg = curr.clone().addScaledVector(dir, -halfW);
+          const arcU = dists[i];
+          const along = closed ? 0.5 : (dists[i] / totalDist);
+          const radEnc = Math.min(1.0, rad / RADIUS_SCALE);
+
+          positions.push(pNeg.x, pNeg.y, pNeg.z, pPos.x, pPos.y, pPos.z);
+          uvs.push(arcU, -RIBBON_MARGIN, arcU, RIBBON_MARGIN);
+          infos.push(radEnc, seed, along, closed ? 1.0 : 0.0, radEnc, seed, along, closed ? 1.0 : 0.0);
+          vCursor += 2;
+        }
+        for (let i = 0; i < segs; i++) {
+          const a = startCursor + i * 2;
+          const b = a + 1;
+          const c = a + 2;
+          const d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setAttribute("aInfo", new THREE.Float32BufferAttribute(infos, 4));
+      geo.setIndex(indices);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.frustumCulled = false;
+      return mesh;
+    }
+
+    function sampleCurve(rawPts, rStart, rEnd, samples, seed) {
+      const vecs = rawPts.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+      const curve = new THREE.CatmullRomCurve3(vecs);
+      const sampled = curve.getPoints(samples);
+      const radii = sampled.map((_, idx) => rStart + (rEnd - rStart) * (idx / Math.max(1, samples)));
+      return buildCrossRibbonMesh(sampled, radii, false, seed);
+    }
+
+    // 1. Colar celestial (SolarisSmokeRenderer.collar)
+    const collarPts = [];
+    const collarRadii = [];
+    const COLLAR_SAMPLES = 48;
+    for (let i = 0; i < COLLAR_SAMPLES; i++) {
+      const a = Math.PI * 0.5 + (Math.PI * 2.0 * i) / COLLAR_SAMPLES;
+      collarPts.push(new THREE.Vector3(Math.cos(a) * 7.0, 24.6, 0.5 + Math.sin(a) * 4.2));
+      collarRadii.push(2.0 * (1.0 + 0.5 * Math.abs(Math.cos(a))));
+    }
+    const collarMesh = buildCrossRibbonMesh(collarPts, collarRadii, true, 0.11);
+    if (collarMesh) grp.add(collarMesh);
+
+    // 2. Pluma direita alta (SolarisSmokeRenderer.PLUME)
+    const plumeMesh = sampleCurve(
+      [
+        [4.5, 25.0, 2.0],
+        [8.5, 28.5, 4.0],
+        [10.5, 33.0, 5.0],
+        [8.5, 37.5, 5.5],
+        [9.5, 41.5, 6.0],
+        [13.5, 43.0, 6.0],
+        [15.5, 40.0, 6.0],
+        [13.5, 38.5, 6.0],
+      ],
+      3.0,
+      1.4,
+      44,
+      0.42
+    );
+    if (plumeMesh) grp.add(plumeMesh);
+
+    // 3. Mecha esquerda ascendente (SolarisSmokeRenderer.WISP)
+    const wispMesh = sampleCurve(
+      [
+        [-4.5, 25.0, 2.0],
+        [-9.0, 27.5, 3.5],
+        [-10.5, 31.0, 4.0],
+        [-9.0, 33.5, 4.5],
+      ],
+      2.0,
+      1.0,
+      28,
+      0.68
+    );
+    if (wispMesh) grp.add(wispMesh);
+
+    // 4. Anéis & chamas nos pulsos e tornozelos (SolarisSmokeRenderer.renderWrist)
+    const limbSpecs = [
+      { cx: 6.0, cy: 13.4, cz: 0.0, rx: 2.9, rz: 2.9, dir: 1, seed: 0.24 },
+      { cx: -6.0, cy: 13.4, cz: 0.0, rx: 2.9, rz: 2.9, dir: -1, seed: 0.82 },
+      { cx: 1.9, cy: 1.4, cz: 0.0, rx: 2.7, rz: 2.7, dir: 1, seed: 0.37 },
+      { cx: -1.9, cy: 1.4, cz: 0.0, rx: 2.7, rz: 2.7, dir: -1, seed: 0.91 },
+    ];
+    limbSpecs.forEach((ls) => {
+      const rPts = [];
+      const rRads = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (Math.PI * 2.0 * i) / 24;
+        rPts.push(new THREE.Vector3(ls.cx + Math.cos(a) * ls.rx, ls.cy, ls.cz + Math.sin(a) * ls.rz));
+        rRads.push(1.15);
+      }
+      const rMesh = buildCrossRibbonMesh(rPts, rRads, true, ls.seed);
+      if (rMesh) grp.add(rMesh);
+
+      const tailMesh = sampleCurve(
+        [
+          [ls.cx + ls.dir * 2.2, ls.cy + 0.4, ls.cz],
+          [ls.cx + ls.dir * 3.4, ls.cy + 2.2, ls.cz + 0.5],
+          [ls.cx + ls.dir * 2.8, ls.cy + 4.2, ls.cz + 1.0],
+          [ls.cx + ls.dir * 3.8, ls.cy + 5.8, ls.cz + 1.2],
+        ],
+        0.75,
+        0.35,
+        16,
+        ls.seed + 0.19
+      );
+      if (tailMesh) grp.add(tailMesh);
+    });
+
+    return grp;
+  }
+
+  /**
+   * Constrói o Halo Divino do Tempo oficial `TimeHaloRenderer` + shader `time_halo.fsh` (DragonMineZ 2.2.1)
+   * para Glind — Time Power: Realm of Light (`glind/legendaryforms/timepower_realmoflight`).
+   */
+  function buildTimeHaloGroup() {
+    if (!window.THREE) return null;
+    const grp = new THREE.Group();
+    grp.name = "time_halo_fx";
+    const colorChunk = getOutputColorShaderChunk();
+
+    const vert = [
+      "varying vec2 vHalo;",
+      "void main() {",
+      "  vHalo = vec2(mix(-1.64, 1.64, uv.x), mix(-1.22, 1.46, uv.y));",
+      "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);",
+      "}",
+    ].join("\n");
+
+    const fragLines = [
+      "varying vec2 vHalo;",
+      "uniform float uTime;",
+      "const float RING_INNER = 0.71;",
+      "const float RING_OUTER = 0.87;",
+      "const float TOOTH_OUTER = 1.0;",
+      "const float TOOTH_COUNT = 10.0;",
+      "const float TOOTH_HALF = 0.15;",
+      "const float TOOTH_ROUND = 0.012;",
+      "const float TOOTH_SINK = 0.06;",
+      "const float TOOTH_PHASE = 1.5707963;",
+      "const vec2 ARM_DIR = vec2(0.7431448, 0.6691306);",
+      "const float ARM_LENGTH = 1.85;",
+      "const float ARM_HALF = 0.105;",
+      "const float ARM_TAPER_START = 0.86;",
+      "const float ARM_TAPER_CURVE = 1.15;",
+      "const float STEM_HALF = 0.09;",
+      "const float STEM_BOTTOM = -0.82;",
+      "const float WOBBLE_FREQ = 3.2;",
+      "const float WOBBLE_AMOUNT = 0.022;",
+      "const float WOBBLE_RISE = 0.35;",
+      "const vec2 LICK_FREQ = vec2(2.1, 1.2);",
+      "const float LICK_LIFT = 0.03;",
+      "const float LICK_RISE = 0.55;",
+      "const float RIM_WIDTH = 0.048;",
+      "const float RIM_KEEP = 0.78;",
+      "const float CORE_FADE = 0.05;",
+      "const float GLOW_FALLOFF = 0.075;",
+      "const float GLOW_REACH = 0.24;",
+      "const float GLOW_STRENGTH = 0.82;",
+      "const float BEVEL_WIDTH = 0.05;",
+      "const float BEVEL_TILT = 1.6;",
+      "const vec3 BEVEL_LIGHT = vec3(-0.45, 0.7, 0.55);",
+      "const vec3 CORE_COL = vec3(1.0, 0.980, 0.851);",
+      "const vec3 EDGE_COL = vec3(1.0, 0.949, 0.604);",
+      "const vec3 RIM_COL = vec3(1.0, 0.933, 0.420);",
+      "const vec3 GLOW_COL = vec3(1.0, 0.902, 0.302);",
+      "float tHash(vec2 p) {",
+      "  vec3 p3 = fract(vec3(p.xyx) * 0.1031);",
+      "  p3 += dot(p3, p3.yzx + 33.33);",
+      "  return fract((p3.x + p3.y) * p3.z);",
+      "}",
+      "float tNoise(vec2 p) {",
+      "  vec2 i = floor(p); vec2 f = fract(p);",
+      "  vec2 u = f * f * (3.0 - 2.0 * f);",
+      "  return mix(mix(tHash(i), tHash(i + vec2(1.0, 0.0)), u.x), mix(tHash(i + vec2(0.0, 1.0)), tHash(i + vec2(1.0, 1.0)), u.x), u.y);",
+      "}",
+      "float sdBox2(vec2 p, vec2 b) {",
+      "  vec2 q = abs(p) - b;",
+      "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);",
+      "}",
+      "float sdGear(vec2 p) {",
+      "  float r = length(p);",
+      "  float ring = abs(r - 0.5 * (RING_INNER + RING_OUTER)) - 0.5 * (RING_OUTER - RING_INNER);",
+      "  float sector = 6.2831853 / TOOTH_COUNT;",
+      "  float angle = TOOTH_PHASE + floor((atan(p.y, p.x) - TOOTH_PHASE) / sector + 0.5) * sector;",
+      "  vec2 q = vec2(cos(angle) * p.x + sin(angle) * p.y, cos(angle) * p.y - sin(angle) * p.x);",
+      "  float base = RING_OUTER - TOOTH_SINK;",
+      "  vec2 extent = vec2(0.5 * (TOOTH_OUTER - base), TOOTH_HALF) - TOOTH_ROUND;",
+      "  float tooth = sdBox2(q - vec2(0.5 * (base + TOOTH_OUTER), 0.0), extent) - TOOTH_ROUND;",
+      "  return min(ring, tooth);",
+      "}",
+      "float sdArm(vec2 p) {",
+      "  vec2 w = vec2(abs(p.x), p.y);",
+      "  float s = clamp(dot(w, ARM_DIR), 0.0, ARM_LENGTH);",
+      "  float t = clamp((s - ARM_TAPER_START) / (ARM_LENGTH - ARM_TAPER_START), 0.0, 1.0);",
+      "  return length(w - ARM_DIR * s) - ARM_HALF * pow(1.0 - t, ARM_TAPER_CURVE);",
+      "}",
+      "float sdStem(vec2 p) {",
+      "  return sdBox2(p - vec2(0.0, 0.5 * STEM_BOTTOM), vec2(STEM_HALF, -0.5 * STEM_BOTTOM));",
+      "}",
+      "float sdHalo(vec2 p) {",
+      "  return min(sdGear(p), min(sdArm(p), sdStem(p)));",
+      "}",
+      "void main() {",
+      "  vec2 p = vHalo;",
+      "  float d = sdHalo(p);",
+      "  float aa = 0.012;",
+      "  float core = 1.0 - smoothstep(-aa, aa, d);",
+      "  vec2 q = p * WOBBLE_FREQ - vec2(0.0, uTime * WOBBLE_RISE);",
+      "  vec2 wobble = vec2(tNoise(q), tNoise(q + vec2(5.2, 1.3))) - 0.5;",
+      "  float lick = smoothstep(0.25, 0.85, tNoise(p * LICK_FREQ + vec2(11.0, -uTime * LICK_RISE)));",
+      "  vec2 warp = wobble * 2.0 * WOBBLE_AMOUNT - vec2(0.0, lick * LICK_LIFT);",
+      "  float dw = sdHalo(p + warp);",
+      "  float rim = max((1.0 - smoothstep(0.0, RIM_WIDTH * 0.7, d)) * RIM_KEEP, 1.0 - smoothstep(0.0, RIM_WIDTH, dw));",
+      "  rim = clamp(rim * (1.0 + 0.06 * sin(uTime * 2.3 + p.x * 3.0)), 0.0, 1.0);",
+      "  float glow = exp(-max(dw, 0.0) / GLOW_FALLOFF) * (1.0 - smoothstep(GLOW_REACH * 0.55, GLOW_REACH, d));",
+      "  glow *= GLOW_STRENGTH * (1.0 + 0.08 * sin(uTime * 1.7));",
+      "  vec2 grad = vec2(sdHalo(p + vec2(0.004, 0.0)) - d, sdHalo(p + vec2(0.0, 0.004)) - d);",
+      "  grad /= max(length(grad), 1.0e-5);",
+      "  float plateau = clamp(-d / BEVEL_WIDTH, 0.0, 1.0);",
+      "  vec3 n = normalize(vec3(grad * BEVEL_TILT * (1.0 - plateau), 1.0));",
+      "  vec3 l = normalize(BEVEL_LIGHT);",
+      "  float shade = clamp((dot(n, l) - l.z) * 2.2, -1.0, 1.0);",
+      "  vec3 body = mix(EDGE_COL, CORE_COL, smoothstep(0.0, CORE_FADE, -d));",
+      "  body = shade > 0.0 ? mix(body, vec3(1.0), shade * 0.55) : mix(body, RIM_COL, -shade * 0.7);",
+      "  vec3 col = GLOW_COL * glow;",
+      "  float alpha = glow;",
+      "  col = RIM_COL * rim + col * (1.0 - rim);",
+      "  alpha = rim + alpha * (1.0 - rim);",
+      "  col = body * core + col * (1.0 - core);",
+      "  alpha = core + alpha * (1.0 - core);",
+      "  if (alpha < 0.005) discard;",
+      "  vec3 linCol = pow(max(col / max(alpha, 1.0e-4), vec3(0.0)), vec3(2.2));",
+      "  gl_FragColor = vec4(linCol, clamp(alpha, 0.0, 1.0));",
+      "  #include <tonemapping_fragment>",
+    ];
+    if (colorChunk) fragLines.push("  " + colorChunk);
+    fragLines.push("}");
+
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0.0 } },
+      vertexShader: vert,
+      fragmentShader: fragLines.join("\n"),
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    grp.userData.shaderMaterials = [mat];
+
+    const HALO_SCALE = 13.65;
+    const planeW = (1.64 - -1.64) * HALO_SCALE;
+    const planeH = (1.46 - -1.22) * HALO_SCALE;
+    const centerY = 26.5 + 0.5 * (1.46 + -1.22) * HALO_SCALE;
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(planeW, planeH), mat);
+    quad.position.set(0.0, centerY, 11.0);
+    quad.frustumCulled = false;
+    grp.add(quad);
+    return grp;
+  }
+
+  /**
    * Aplica animações modulares (`sway`, `flap`, `bob`, `spin`, `flicker`, `spring`) de `form_parts_rules.json`
-   * de forma ADITIVA sobre a rotação/posição base do .geo.json (nunca sobrescreve o ângulo das asas).
+   * de forma ADITIVA sobre a rotação/posição base do .geo.json (nunca sobrescreve o ângulo das asas),
+   * além de atualizar shaders embutidos no personagem (SolarisSmokeRenderer / TimeHaloRenderer).
    */
   function tickCharacterMotions(bodyGroup, elapsedSeconds) {
-    if (!bodyGroup || !bodyGroup.userData || !Array.isArray(bodyGroup.userData.motionBindings)) return;
+    if (!bodyGroup || !bodyGroup.userData) return;
     const t = typeof elapsedSeconds === "number" ? elapsedSeconds : performance.now() * 0.001;
+    if (Array.isArray(bodyGroup.userData.shaderMaterials)) {
+      const shList = bodyGroup.userData.shaderMaterials;
+      for (let s = 0; s < shList.length; s++) {
+        if (shList[s] && shList[s].uniforms && shList[s].uniforms.uTime) {
+          shList[s].uniforms.uTime.value = t;
+        }
+      }
+    }
+    if (!Array.isArray(bodyGroup.userData.motionBindings)) return;
     const tick = t * 20.0;
     const bindings = bodyGroup.userData.motionBindings;
     for (let i = 0; i < bindings.length; i++) {
@@ -3809,7 +4410,12 @@
     const fpForms = formPartsRules.forms;
     const fpTables = formPartsRules.tables || {};
     const extra = opts || {};
-    const cleanGroup = formGroup.includes("/") ? formGroup.split("/").slice(-1)[0] : formGroup;
+    const cleanGroup = String(formGroup || "")
+      .toLowerCase()
+      .split("/")
+      .slice(-1)[0]
+      .replace(/\.json$/i, "");
+    const cleanFormId = String(formId || "").toLowerCase();
     const bodySlug = String(extra.bodyPath || "").split("/").pop().replace(/\.geo\.json$/i, "").toLowerCase();
     const rawBt = extra.bodyType !== undefined && extra.bodyType !== null ? String(extra.bodyType).trim() : "";
     const numBt = /^\d+$/.test(rawBt) ? rawBt : "";
@@ -3830,9 +4436,14 @@
     };
 
     let def =
-      tryKeys(raceSlug + "/" + cleanGroup + "/" + formId) ||
-      tryKeys(raceSlug + "/" + formGroup + "/" + formId) ||
-      tryKeys(raceSlug + "/base/base");
+      tryKeys(raceSlug + "/" + cleanGroup + "/" + cleanFormId) ||
+      tryKeys(raceSlug + "/" + formGroup + "/" + cleanFormId);
+
+    // Formas Universais/Stack com kits dedicados (devem ter prioridade sobre `<race>/base/base`)
+    if (!def && (cleanGroup === "jjk_sukuna" || cleanGroup === "sukuna")) {
+      const sukunaKey = "jjk/sukuna/" + (cleanFormId || "vessel");
+      def = tryKeys(sukunaKey) || fpForms[sukunaKey] || tryKeys("jjk/sukuna/vessel") || null;
+    }
 
     // Máscaras Visored universais (visoredmask/l1..l4 -> bleach_visored_kit em form_parts_rules.json)
     if (!def && cleanGroup === "visoredmask") {
@@ -3842,8 +4453,12 @@
         l3: "soulreaper/maskkit/skull_l3",
         l4: "soulreaper/maskkit/skull_l4_full",
       };
-      const vk = visMap[formId] || "soulreaper/maskkit/skull_l1";
+      const vk = visMap[cleanFormId] || "soulreaper/maskkit/skull_l1";
       def = tryKeys(vk) || fpForms[vk] || null;
+    }
+
+    if (!def) {
+      def = tryKeys(raceSlug + "/base/base");
     }
     if (!def) return null;
 
@@ -3862,14 +4477,19 @@
    */
   async function loadRaceBodyAndHair(options) {
     const opts = options || {};
-    const raceSlug = String(opts.race || "saiyan").toLowerCase();
-    const hairType = String(opts.hairType || "base").toLowerCase();
     const formId = String(opts.formId || "").toLowerCase();
     const formGroup = String(opts.formGroup || "").toLowerCase();
+    const univSpec = resolveUniversalPreviewSpec(opts.race, formGroup, formId);
+    const raceSlug = univSpec.race;
+    const hairType = String(opts.hairType || univSpec.defaultHairType || "base").toLowerCase();
     const raceCfg = RACE_MODEL_MAP[raceSlug] || RACE_MODEL_MAP.saiyan;
     const hairColor = opts.hairColor || raceCfg.defaultHairColor || "#0E1016";
     const modelType = String(opts.modelType || (opts.bodyType && !/^\d+$/.test(String(opts.bodyType)) ? opts.bodyType : "player") || "player").toLowerCase();
-    const effectiveCustomModel = String(opts.customModel !== undefined && opts.customModel !== null && opts.customModel !== "" ? opts.customModel : (raceCfg.customModel || "")).trim();
+    const effectiveCustomModel = String(
+      opts.customModel !== undefined && opts.customModel !== null && opts.customModel !== ""
+        ? opts.customModel
+        : (univSpec.defaultCustomModel || raceCfg.customModel || "")
+    ).trim();
     const bodyType = opts.bodyType !== undefined && opts.bodyType !== null && opts.bodyType !== ""
       ? String(opts.bodyType)
       : String(raceCfg.defaultBodyType ?? "0");
@@ -4060,12 +4680,13 @@
         : isSsj4Or5Tail
           ? (opts.bodyColor2 || (formId.includes("ssj5") || formId.includes("supersaiyan5") ? "#A9ADB8" : formId.includes("golden") ? "#FFD700" : "#9D1E31"))
           : (hasCustomNonSkinTailColor ? opts.bodyColor2 : "#7A3B20");
+      const linearTailCol = makeLinearColor(tailHex, "#7A3B20");
       tailMat = new THREE.MeshStandardMaterial({
         map: tailFurTex || null,
-        color: new THREE.Color(tailHex),
-        emissive: new THREE.Color(tailHex),
-        emissiveIntensity: 0.18,
-        roughness: 0.76,
+        color: linearTailCol,
+        emissive: linearTailCol.clone(),
+        emissiveIntensity: hexPerceivedLuma(tailHex) > 0.25 ? 0.10 : 0.0,
+        roughness: 0.78,
         metalness: 0.02,
       });
     }
@@ -4122,7 +4743,7 @@
           }
           const rpMat = new THREE.MeshStandardMaterial({
             map: rpTex,
-            color: rpImg ? 0xffffff : new THREE.Color(rpHex),
+            color: rpImg ? 0xffffff : makeLinearColor(rpHex, "#F2C6A0"),
             roughness: 0.72,
             metalness: 0.03,
             alphaTest: 0.08,
@@ -4186,20 +4807,21 @@
             else if (key === "t") tintHex = baseSecondHex;
             else if (key === "w") tintHex = "#FFFFFF";
 
+            const linearTint = makeLinearColor(tintHex, "#FFFFFF");
             const matOpts = {
               map: fpTex,
-              color: new THREE.Color(tintHex),
+              color: linearTint,
               transparent: true,
               alphaTest: 0.05,
-              roughness: 0.52,
-              metalness: 0.05,
+              roughness: 0.62,
+              metalness: 0.04,
               side: THREE.DoubleSide,
             };
             if (isEmissive) {
-              matOpts.color = new THREE.Color(tintHex).multiplyScalar(0.55);
-              matOpts.emissive = new THREE.Color(tintHex);
+              matOpts.color = linearTint.clone().multiplyScalar(0.55);
+              matOpts.emissive = linearTint.clone();
               matOpts.emissiveMap = fpTex;
-              matOpts.emissiveIntensity = 0.65;
+              matOpts.emissiveIntensity = 0.75;
             }
             const mat = new THREE.MeshStandardMaterial(matOpts);
             matCache.set(key, mat);
@@ -4290,7 +4912,7 @@
     // 4. Outline Shader (FormData.outlineShader — contorno luminoso limpo apenas nos ossos sólidos do corpo, sem caixas *_layer ou cauda estática)
     const olCfg = opts.outlineShader && typeof opts.outlineShader === "object" ? opts.outlineShader : null;
     if (bodyGroup && olCfg && olCfg.enabled) {
-      const olColor = new THREE.Color(olCfg.primaryColor || opts.auraColor || "#FFFFFF");
+      const olColor = makeLinearColor(olCfg.primaryColor || opts.auraColor || "#FFFFFF", "#FFFFFF");
       const olThick = Math.max(0.4, Math.min(2.2, Number(olCfg.outlineThickness || 1.0)));
       const olScale = 1.0 + 0.014 * olThick;
       const olMat = new THREE.MeshBasicMaterial({
@@ -4316,13 +4938,296 @@
       }
     }
 
+    // 5. Efeitos exclusivos do DragonMineZ 2.2.1 ligados ao corpo (SolarisSmokeRenderer & Glind TimeHaloRenderer)
+    if (bodyGroup) {
+      if (!Array.isArray(bodyGroup.userData.shaderMaterials)) {
+        bodyGroup.userData.shaderMaterials = [];
+      }
+      if (formId === "solaris") {
+        const solarisFx = buildSolarisSmokeGroup();
+        if (solarisFx) {
+          bodyGroup.add(solarisFx);
+          if (Array.isArray(solarisFx.userData.shaderMaterials)) {
+            bodyGroup.userData.shaderMaterials.push(...solarisFx.userData.shaderMaterials);
+          }
+        }
+      }
+      if (formId === "timepower_realmoflight" || (raceSlug === "glind" && formId.includes("realmoflight"))) {
+        const timeHaloFx = buildTimeHaloGroup();
+        if (timeHaloFx) {
+          bodyGroup.add(timeHaloFx);
+          if (Array.isArray(timeHaloFx.userData.shaderMaterials)) {
+            bodyGroup.userData.shaderMaterials.push(...timeHaloFx.userData.shaderMaterials);
+          }
+        }
+      }
+    }
+
     return {
+      group: bodyGroup,
       bodyGroup: bodyGroup,
       hairGroup: hairGroup,
       bodyMaterial: bodyMat,
       skinTexture: compositeTex,
       bodyPath: bodyPath,
     };
+  }
+
+  /**
+   * Constrói um sistema de Aura 3D interativo dirigido 100% pelos 19 parâmetros nativos
+   * de `character.json -> aura3DStyle` do DragonMineZ 2.2.1 (atualizável em 60 FPS sem reconstruir geometria).
+   */
+  function _readAuraStyleParams(auraColorHex, styleObj) {
+    const s = (styleObj && typeof styleObj === "object") ? styleObj : {};
+    const sz = Array.isArray(s.size) && s.size.length >= 3 ? s.size : [1.1, 1.17, 1.02];
+    const baseHex = /^#[0-9A-Fa-f]{6}$/.test(String(auraColorHex || "").trim()) ? String(auraColorHex).trim() : "#38BDF8";
+    const pickCol = (hexVal, fallbackHex) => {
+      const clean = String(hexVal || "").trim();
+      return makeLinearColor(/^#[0-9A-Fa-f]{6}$/.test(clean) ? clean : fallbackHex);
+    };
+    const baseCol = makeLinearColor(baseHex);
+    const coreCol = String(s.coreColor || "").trim()
+      ? pickCol(s.coreColor, baseHex)
+      : baseCol.clone().lerp(new THREE.Color(1, 1, 1), 0.55);
+    const rimCol = pickCol(s.rimColor, baseHex);
+    const noiseCol = String(s.noiseColor || "").trim()
+      ? pickCol(s.noiseColor, baseHex)
+      : rimCol.clone().lerp(new THREE.Color(1, 1, 1), 0.25);
+    const secondCol = String(s.secondBorderColor || "").trim()
+      ? pickCol(s.secondBorderColor, baseHex)
+      : rimCol.clone().multiplyScalar(0.7);
+    return {
+      sizeX: Math.max(0.3, Math.min(4.0, Number(sz[0] ?? 1.1) || 1.1)),
+      sizeY: Math.max(0.3, Math.min(4.0, Number(sz[1] ?? 1.17) || 1.17)),
+      sizeZ: Math.max(0.3, Math.min(4.0, Number(sz[2] ?? 1.02) || 1.02)),
+      flamePeaks: Math.max(1, Math.min(48, Number(s.flamePeaks ?? 12) || 12)),
+      waveFrequency: Math.max(0.1, Math.min(12.0, Number(s.waveFrequency ?? 2.0) || 2.0)),
+      waveSpeed: Math.max(0.0, Math.min(20.0, Number(s.waveSpeed ?? 5.0))),
+      waveAmplitude: Math.max(0.0, Math.min(3.5, Number(s.waveAmplitude ?? 0.75))),
+      noiseDetail: Math.max(0.0, Math.min(2.0, Number(s.noiseDetail ?? 0.1))),
+      upwardBias: Math.max(0.0, Math.min(2.0, Number(s.upwardBias ?? 0.54))),
+      coreAlpha: Math.max(0.0, Math.min(1.0, Number(s.coreAlpha ?? 0.05))),
+      rimAlpha: Math.max(0.0, Math.min(1.5, Number(s.rimAlpha ?? 1.0))),
+      rimPower: Math.max(0.4, Math.min(12.0, Number(s.rimPower ?? 4.0) || 4.0)),
+      rimThreshold: Math.max(0.0, Math.min(0.95, Number(s.rimThreshold ?? 0.05))),
+      bloomIntensity: Math.max(0.0, Math.min(3.5, Number(s.bloomIntensity ?? 1.0))),
+      bandStart: Math.max(0.0, Math.min(1.0, Number(s.bandStart ?? 0.5))),
+      spikeDensity: Math.max(0, Math.min(96, Number(s.spikeDensity ?? 32))),
+      spikeBurstRate: Math.max(0.0, Math.min(12.0, Number(s.spikeBurstRate ?? 3.0))),
+      spikeRarity: Math.max(0.4, Math.min(12.0, Number(s.spikeRarity ?? 3.0) || 3.0)),
+      baseCol,
+      coreCol,
+      rimCol,
+      noiseCol,
+      secondCol,
+    };
+  }
+
+  function updateCustomAura3DUniforms(auraGroup, auraColorHex, styleObj) {
+    if (!auraGroup || !auraGroup.userData || !auraGroup.userData.customAuraUniforms) return;
+    const p = _readAuraStyleParams(auraColorHex, styleObj);
+    const u = auraGroup.userData.customAuraUniforms;
+    u.uFlamePeaks.value = p.flamePeaks;
+    u.uWaveFreq.value = p.waveFrequency;
+    u.uWaveSpeed.value = p.waveSpeed;
+    u.uWaveAmp.value = p.waveAmplitude;
+    u.uNoiseDetail.value = p.noiseDetail;
+    u.uUpwardBias.value = p.upwardBias;
+    u.uCoreAlpha.value = p.coreAlpha;
+    u.uRimAlpha.value = p.rimAlpha;
+    u.uRimPower.value = p.rimPower;
+    u.uRimThreshold.value = p.rimThreshold;
+    u.uBloom.value = p.bloomIntensity;
+    u.uBandStart.value = p.bandStart;
+    u.uSpikeDensity.value = p.spikeDensity;
+    u.uSpikeBurst.value = p.spikeBurstRate;
+    u.uSpikeRarity.value = p.spikeRarity;
+    u.uBaseColor.value.copy(p.baseCol);
+    u.uCoreColor.value.copy(p.coreCol);
+    u.uRimColor.value.copy(p.rimCol);
+    u.uNoiseColor.value.copy(p.noiseCol);
+    u.uSecondBorderColor.value.copy(p.secondCol);
+    if (auraGroup.userData.shellRoot) {
+      auraGroup.userData.shellRoot.scale.set(p.sizeX / 1.1, p.sizeY / 1.17, p.sizeZ / 1.02);
+    }
+    if (auraGroup.userData.ringMesh && auraGroup.userData.ringMesh.material) {
+      auraGroup.userData.ringMesh.material.color.copy(p.rimCol);
+      auraGroup.userData.ringMesh.material.opacity = Math.min(0.85, 0.25 + p.bloomIntensity * 0.22);
+      auraGroup.userData.ringMesh.scale.set(p.sizeX / 1.1, p.sizeZ / 1.02, 1.0);
+    }
+  }
+
+  function buildCustomAura3DPreview(auraColorHex, styleObj) {
+    if (!window.THREE) return null;
+    const p = _readAuraStyleParams(auraColorHex, styleObj);
+    const noiseTex = getAuraNoiseTexture();
+    const sharedUniforms = {
+      uTime: { value: 0.0 },
+      uNoiseTex: { value: noiseTex },
+      uFlamePeaks: { value: p.flamePeaks },
+      uWaveFreq: { value: p.waveFrequency },
+      uWaveSpeed: { value: p.waveSpeed },
+      uWaveAmp: { value: p.waveAmplitude },
+      uNoiseDetail: { value: p.noiseDetail },
+      uUpwardBias: { value: p.upwardBias },
+      uCoreAlpha: { value: p.coreAlpha },
+      uRimAlpha: { value: p.rimAlpha },
+      uRimPower: { value: p.rimPower },
+      uRimThreshold: { value: p.rimThreshold },
+      uBloom: { value: p.bloomIntensity },
+      uBandStart: { value: p.bandStart },
+      uSpikeDensity: { value: p.spikeDensity },
+      uSpikeBurst: { value: p.spikeBurstRate },
+      uSpikeRarity: { value: p.spikeRarity },
+      uBaseColor: { value: p.baseCol.clone() },
+      uCoreColor: { value: p.coreCol.clone() },
+      uRimColor: { value: p.rimCol.clone() },
+      uNoiseColor: { value: p.noiseCol.clone() },
+      uSecondBorderColor: { value: p.secondCol.clone() },
+    };
+
+    const vert = [
+      "varying vec2 vUv;",
+      "varying vec3 vNormal;",
+      "varying vec3 vViewPos;",
+      "uniform float uTime;",
+      "uniform float uFlamePeaks;",
+      "uniform float uWaveFreq;",
+      "uniform float uWaveSpeed;",
+      "uniform float uWaveAmp;",
+      "uniform float uUpwardBias;",
+      "void main() {",
+      "  vUv = uv;",
+      "  vec3 pos = position;",
+      "  float theta = uv.x * 6.283185307;",
+      "  float t = uv.y;",
+      "  float env = smoothstep(0.04, 0.25, t) * (1.0 - smoothstep(0.84, 1.0, t));",
+      "  float peaks = sin(theta * uFlamePeaks - uTime * uWaveSpeed * 0.55 + t * uWaveFreq * 2.2);",
+      "  float rip = cos(theta * max(2.0, uFlamePeaks * 0.5) + uTime * uWaveSpeed * 0.35 - t * uWaveFreq * 3.1);",
+      "  float disp = (peaks * 0.65 + rip * 0.35) * uWaveAmp * 1.15 * env;",
+      "  vec2 rad = normalize(vec2(pos.x, pos.z) + vec2(1.0e-5, 0.0));",
+      "  pos.x += rad.x * disp;",
+      "  pos.z += rad.y * disp;",
+      "  pos.y += (0.5 + 0.5 * peaks) * uUpwardBias * 2.6 * t * smoothstep(0.35, 1.0, t);",
+      "  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);",
+      "  vNormal = normalize(normalMatrix * normal);",
+      "  vViewPos = -mvPos.xyz;",
+      "  gl_Position = projectionMatrix * mvPos;",
+      "}",
+    ].join("\n");
+
+    const frag = [
+      "varying vec2 vUv;",
+      "varying vec3 vNormal;",
+      "varying vec3 vViewPos;",
+      "uniform sampler2D uNoiseTex;",
+      "uniform float uTime;",
+      "uniform float uFlamePeaks;",
+      "uniform float uWaveFreq;",
+      "uniform float uWaveSpeed;",
+      "uniform float uNoiseDetail;",
+      "uniform float uUpwardBias;",
+      "uniform float uCoreAlpha;",
+      "uniform float uRimAlpha;",
+      "uniform float uRimPower;",
+      "uniform float uRimThreshold;",
+      "uniform float uBloom;",
+      "uniform float uBandStart;",
+      "uniform float uSpikeDensity;",
+      "uniform float uSpikeBurst;",
+      "uniform float uSpikeRarity;",
+      "uniform vec3 uBaseColor;",
+      "uniform vec3 uCoreColor;",
+      "uniform vec3 uRimColor;",
+      "uniform vec3 uNoiseColor;",
+      "uniform vec3 uSecondBorderColor;",
+      "void main() {",
+      "  vec3 N = normalize(vNormal);",
+      "  vec3 V = normalize(vViewPos);",
+      "  float front = abs(dot(V, N));",
+      "  float rimRaw = clamp(1.0 - front, 0.0, 1.0);",
+      "  float rim = pow(smoothstep(uRimThreshold, 1.0, rimRaw), max(0.35, uRimPower * 0.55));",
+      "  float t = vUv.y;",
+      "  float flow = uTime * max(0.15, uWaveSpeed * 0.14);",
+      "  float nFreq = 1.6 + uNoiseDetail * 9.0;",
+      "  float n1 = texture2D(uNoiseTex, vec2(vUv.x * max(1.0, uFlamePeaks * 0.25), t * uWaveFreq * 0.45 - flow)).r;",
+      "  float n2 = texture2D(uNoiseTex, vec2(vUv.x * nFreq + n1 * 0.22, t * nFreq * 0.45 - flow * 1.65)).g;",
+      "  float flameNoise = mix(n1, n2, clamp(uNoiseDetail * 1.4, 0.0, 0.85));",
+      "  float spikeSlot = fract(vUv.x * max(1.0, uSpikeDensity) + n1 * 0.18);",
+      "  float spikePulse = 0.5 + 0.5 * sin(uTime * max(0.2, uSpikeBurst * 1.4) + floor(vUv.x * max(1.0, uSpikeDensity)) * 3.7);",
+      "  float spikeShape = pow(max(0.0, 1.0 - abs(spikeSlot * 2.0 - 1.0)), max(1.0, uSpikeRarity * 1.35));",
+      "  float spikes = step(0.5, uSpikeDensity) * spikeShape * smoothstep(0.15, 0.95, spikePulse) * (1.0 - smoothstep(0.55, 0.98, t));",
+      "  float bandMask = 1.0 - smoothstep(uBandStart, 0.99, t);",
+      "  float topFade = 1.0 - smoothstep(0.62 + clamp(uUpwardBias * 0.18, 0.0, 0.30), 1.0, t);",
+      "  float bottomFade = smoothstep(0.0, 0.12, t);",
+      "  float frontClear = smoothstep(0.08, 0.72, rimRaw);",
+      "  float rimGlow = rim * uRimAlpha * (0.62 + 0.55 * flameNoise) * mix(0.45, 1.0, bandMask);",
+      "  float coreGlow = uCoreAlpha * (0.45 + 0.55 * flameNoise) * mix(0.28, 0.85, frontClear);",
+      "  float spikeGlow = spikes * 0.72 * (0.14 + 0.86 * rimRaw);",
+      "  float alpha = clamp((rimGlow + coreGlow + spikeGlow) * topFade * bottomFade, 0.0, 0.90);",
+      "  vec3 col = mix(uCoreColor, uNoiseColor, clamp(flameNoise, 0.0, 1.0));",
+      "  col = mix(col, uRimColor, clamp(rim * 1.25, 0.0, 1.0));",
+      "  float outerBorder = smoothstep(0.74, 0.96, rimRaw);",
+      "  col = mix(col, uSecondBorderColor, outerBorder * 0.65);",
+      "  col += uRimColor * spikes * 0.55;",
+      "  col *= (0.72 + uBloom * 0.50);",
+      "  gl_FragColor = vec4(col, alpha);",
+      "}",
+    ].join("\n");
+
+    const outerMat = new THREE.ShaderMaterial({
+      uniforms: sharedUniforms,
+      vertexShader: vert,
+      fragmentShader: frag,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+
+    const auraRoot = new THREE.Group();
+    auraRoot.name = "CustomAura3DStylePreview";
+    const shellRoot = new THREE.Group();
+    shellRoot.scale.set(p.sizeX / 1.1, p.sizeY / 1.17, p.sizeZ / 1.02);
+
+    const outerGeo = buildAuraDropletGeometry("god", 1.12, 1.04);
+    const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+    outerMesh.renderOrder = 22;
+    shellRoot.add(outerMesh);
+
+    const innerGeo = buildAuraDropletGeometry("smooth", 0.92, 0.94);
+    const innerMesh = new THREE.Mesh(innerGeo, outerMat);
+    innerMesh.renderOrder = 21;
+    shellRoot.add(innerMesh);
+
+    auraRoot.add(shellRoot);
+
+    const ringGeo = new THREE.RingGeometry(8.2, 10.6, 48);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: p.rimCol.clone(),
+      transparent: true,
+      opacity: Math.min(0.65, 0.18 + p.bloomIntensity * 0.14),
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.x = -Math.PI / 2;
+    ringMesh.position.y = 0.25;
+    ringMesh.renderOrder = 20;
+    auraRoot.add(ringMesh);
+
+    auraRoot.userData = {
+      style: "custom_aura3d",
+      shellRoot,
+      ringMesh,
+      customAuraUniforms: sharedUniforms,
+      animatedMaterials: [outerMat],
+      animatedMeshes: [],
+      frameTextures: [],
+      animatedMotes: [],
+    };
+    return auraRoot;
   }
 
   window.DMZ3DEngine = {
@@ -4335,6 +5240,8 @@
     buildCompositeRaceTexture: buildCompositeRaceTexture,
     buildBedrockGeoGroup: buildBedrockGeoGroup,
     resolveBodyModelPath: resolveBodyModelPath,
+    resolveUniversalPreviewSpec: resolveUniversalPreviewSpec,
+    makeLinearColor: makeLinearColor,
     applyBodyProportionOverride: applyBodyProportionOverride,
     resolveFormPartsDef: resolveFormPartsDef,
     resolveHairFileUrl: resolveHairFileUrl,
@@ -4345,6 +5252,10 @@
     loadRaceBodyAndHair: loadRaceBodyAndHair,
     buildModAura: buildRealAuraSystem,
     buildRealAuraSystem: buildRealAuraSystem,
+    buildCustomAura3DPreview: buildCustomAura3DPreview,
+    updateCustomAura3DUniforms: updateCustomAura3DUniforms,
+    buildSolarisSmokeGroup: buildSolarisSmokeGroup,
+    buildTimeHaloGroup: buildTimeHaloGroup,
     updateAuraAnimation: tickRealAura,
     tickRealAura: tickRealAura,
     tickCharacterMotions: tickCharacterMotions,

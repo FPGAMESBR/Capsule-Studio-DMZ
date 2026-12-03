@@ -1,0 +1,44 @@
+{
+  "name": "Spirit Bomb Glow",
+  "kind": "invented",
+  "colors": {
+    "skin": "#7CCBFF",
+    "inner": "#BFE8FF",
+    "core": "#F4FCFF",
+    "edge": "#2E6FD8",
+    "edgeAmount": 0.35
+  },
+  "shape": {
+    "tongues": 0.9,
+    "rise": 0.45,
+    "peel": 0.2,
+    "wild": 0.12,
+    "smooth": 0.65
+  },
+  "particles": [
+    {
+      "kind": "mote",
+      "color": "#DFF4FF",
+      "rate": 0.35,
+      "life": 40
+    },
+    {
+      "kind": "spark",
+      "color": "#9AD8FF",
+      "rate": 0.15,
+      "life": 26
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#8FD0FF",
+      "alpha": 0.4
+    },
+    {
+      "kind": "orbit",
+      "color": "#E8F8FF",
+      "alpha": 0.6
+    }
+  ]
+}

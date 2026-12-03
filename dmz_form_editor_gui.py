@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import subprocess
 import sys
@@ -50,32 +51,41 @@ from dmz_form_editor_core import (  # noqa: E402
     compute_state_diff,
     compute_stats_and_bars,
     create_race,
+    decode_share_code,
     default_allowed_roots,
     delete_form,
     detect_environment_paths,
     duplicate_form,
+    encode_share_code,
     execute_smart_import,
     export_selective_package,
+    generate_form_line,
     import_to_staging,
+    is_share_code,
     move_form,
+    remove_batch_from_staging,
     remove_from_staging,
     reorder_forms,
     reorder_groups,
+    update_race_config,
     update_race_racial_skill,
     validate_allowed_path,
     validate_integrity,
 )
 from dmz_form_editor_io import (  # noqa: E402
     apply_catalog_to_modpack,
+    backup_race_files,
     find_mods_directory,
     get_backups_dir,
     get_bundled_assets_manifest,
+    get_race_backup_status,
     list_backups,
     load_catalog_from_json,
     load_catalog_from_modpack,
     load_passives_config,
     read_mod_asset,
     restore_original_modpack,
+    restore_race_backup,
     save_catalog_to_json,
     save_passives_config,
     scan_dmz_addons,
@@ -99,7 +109,7 @@ _APP_DIR = (
     else _PROJECT_ROOT
 )
 ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
-APP_VERSION = "2.4.1"
+APP_VERSION = "2.4.2"
 GITHUB_REPO = "FPGAMESBR/Capsule-Studio-DMZ"
 DEFAULT_SETTINGS_PATH = os.path.join(
     _APP_DIR, "capsule_studio_settings.json"
@@ -341,13 +351,20 @@ class EditorController:
         self._dirty = False
         self._source = "unconfigured"
         self._language = "en"
+        self._disabled_addons: set[str] = set()
         self._desktop_json_format = _detect_json_format(self._desktop_json_path)
         self._update_cache: dict[str, Any] | None = None
         if self._settings_path:
             try:
-                saved_lang = load_editor_settings(self._settings_path).get("language", "en")
+                all_saved = load_editor_settings(self._settings_path)
+                saved_lang = all_saved.get("language", "en")
                 if saved_lang in ("pt", "en"):
                     self._language = saved_lang
+                raw_disabled = all_saved.get("disabled_addons", "")
+                for tok in str(raw_disabled or "").split(","):
+                    norm_tok = self._normalize_addon_id(tok)
+                    if norm_tok and norm_tok != "dragonminez":
+                        self._disabled_addons.add(norm_tok)
             except Exception:
                 pass
         self._catalog = self._initial_load()
@@ -433,6 +450,7 @@ class EditorController:
             "dmz_config_dir": self._dmz_config_dir,
             "default_dmz_config_dir": DEFAULT_DMZ_CONFIG_DIR,
             "language": self._language,
+            "disabled_addons": sorted(self._disabled_addons),
         }
         if extra:
             return {**base, **extra}
@@ -467,6 +485,7 @@ class EditorController:
                 if "racial_skill" in defs:
                     r_skills[r_id] = str(defs.get("racial_skill") or "")
             state["race_skills"] = r_skills
+            state["disabled_addons"] = sorted(self._disabled_addons)
             return state
 
     def get_items_catalog(self, force: bool = False) -> dict[str, Any]:
@@ -484,10 +503,19 @@ class EditorController:
             else:
                 items = extract_dmz_items_catalog(inst_dir if has_live_mods else None)
                 self._items_cache = (cache_key, items)
+            if self._disabled_addons:
+                filtered_items = []
+                for it in items:
+                    ns = str((it.get("id") if isinstance(it, dict) else it) or "").split(":", 1)[0]
+                    if self._is_addon_disabled_unlocked(ns):
+                        continue
+                    filtered_items.append(it)
+            else:
+                filtered_items = items
             return {
                 "ok": True,
-                "items": items,
-                "total": len(items),
+                "items": filtered_items,
+                "total": len(filtered_items),
                 "modpack_filtered": has_live_mods,
             }
 
@@ -588,14 +616,55 @@ class EditorController:
                     pass
             return self._build_state_unlocked()
 
+    @staticmethod
+    def _normalize_addon_id(raw: str) -> str:
+        """Normalize a DMZ addon mod_id or jar filename to its canonical studio key."""
+        clean = os.path.basename(str(raw or "").strip()).lower()
+        clean = re.sub(r"\.jar(\.disabled)?$", "", clean)
+        clean = re.split(r"[-.]\d", clean, maxsplit=1)[0].strip("_- ")
+        if clean in ("dmzpassivesplus", "dmz_passives_plus", "passivesplus", "dmzpassives"):
+            return "dmz_passives_plus"
+        if clean in ("dmz_ultra", "dmzultra"):
+            return "dmzultra"
+        if clean in ("dmz_revamp", "dmzrevamp"):
+            return "dmzrevamp"
+        if clean in ("dmz_layers", "dmzlayers"):
+            return "dmzlayers"
+        if clean in ("dragonminez", "dmz"):
+            return "dragonminez"
+        return clean
+
+    def _is_addon_disabled_unlocked(self, mod_id_or_name: str) -> bool:
+        norm = self._normalize_addon_id(mod_id_or_name)
+        if not norm or norm == "dragonminez":
+            return False
+        return norm in self._disabled_addons
+
+    def _get_addons_unlocked(self, force: bool = False) -> list[dict[str, Any]]:
+        inst_dir = (
+            os.path.dirname(os.path.dirname(self._dmz_config_dir))
+            if self._dmz_config_dir
+            else ""
+        )
+        raw_addons = scan_dmz_addons(inst_dir, force=force)
+        enriched: list[dict[str, Any]] = []
+        for item in raw_addons:
+            copy_item = dict(item)
+            norm_id = self._normalize_addon_id(copy_item.get("mod_id") or copy_item.get("filename") or "")
+            is_core = norm_id == "dragonminez"
+            disk_enabled = bool(copy_item.get("enabled", True))
+            studio_enabled = True if is_core else (norm_id not in self._disabled_addons)
+            copy_item["mod_id_normalized"] = norm_id
+            copy_item["is_core"] = is_core
+            copy_item["disk_enabled"] = disk_enabled
+            copy_item["studio_enabled"] = studio_enabled
+            copy_item["enabled"] = studio_enabled
+            enriched.append(copy_item)
+        return enriched
+
     def get_addons(self, force: bool = False) -> list[dict[str, Any]]:
         with self._lock:
-            inst_dir = (
-                os.path.dirname(os.path.dirname(self._dmz_config_dir))
-                if self._dmz_config_dir
-                else ""
-            )
-            return scan_dmz_addons(inst_dir, force=force)
+            return self._get_addons_unlocked(force=force)
 
     def open_mods_folder(self) -> dict[str, Any]:
         with self._lock:
@@ -616,21 +685,43 @@ class EditorController:
             except Exception as exc:
                 return {"ok": False, "error": str(exc)}
 
-    def toggle_addon(self, filename: str, enable: bool) -> dict[str, Any]:
+    def toggle_addon(self, filename: str, enable: bool, mod_id: str = "") -> dict[str, Any]:
+        """Toggle an addon strictly inside Capsule Studio without modifying or renaming modpack .jar files."""
         with self._lock:
-            inst_dir = (
-                os.path.dirname(os.path.dirname(self._dmz_config_dir))
-                if self._dmz_config_dir
-                else ""
-            )
-            if not inst_dir:
-                raise ValueError("No modpack folder configured.")
-            res = toggle_addon_mod(
-                inst_dir, filename, enable, allowed_roots=self._allowed_roots
-            )
+            norm_id = self._normalize_addon_id(mod_id or filename)
+            if not norm_id:
+                raise ValueError("Addon identifier is required.")
+            if norm_id == "dragonminez":
+                addons = self._get_addons_unlocked(force=False)
+                return {
+                    "ok": True,
+                    "is_core": True,
+                    "mod_id": "dragonminez",
+                    "studio_enabled": True,
+                    "disabled_addons": sorted(self._disabled_addons),
+                    "addons": addons,
+                }
+            if enable:
+                self._disabled_addons.discard(norm_id)
+            else:
+                self._disabled_addons.add(norm_id)
             self._items_cache = None
-            addons = scan_dmz_addons(inst_dir)
-            return {"ok": True, "res": res, "addons": addons}
+            if self._settings_path:
+                try:
+                    save_editor_settings(
+                        self._settings_path,
+                        {"disabled_addons": ",".join(sorted(self._disabled_addons))},
+                    )
+                except Exception:
+                    pass
+            addons = self._get_addons_unlocked(force=False)
+            return {
+                "ok": True,
+                "mod_id": norm_id,
+                "studio_enabled": bool(enable),
+                "disabled_addons": sorted(self._disabled_addons),
+                "addons": addons,
+            }
 
     def preview_connect_modpack(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Inspect a target modpack folder before connecting so UI can offer
@@ -1309,11 +1400,14 @@ class EditorController:
     def _extract_raw_import_data(self, payload: dict[str, Any]) -> Any:
         data = payload.get("data")
         if data is None and "raw_text" in payload:
-            try:
-                raw_txt = str(payload["raw_text"]).lstrip("\ufeff").strip()
-                data = json.loads(raw_txt)
-            except Exception as exc:
-                raise ValueError(f"Invalid JSON format: {exc}")
+            raw_txt = str(payload["raw_text"]).lstrip("\ufeff").strip()
+            if is_share_code(raw_txt):
+                data = decode_share_code(raw_txt)
+            else:
+                try:
+                    data = json.loads(raw_txt)
+                except Exception as exc:
+                    raise ValueError(f"Invalid JSON or CS1 Share Code format: {exc}")
         if data is None:
             data = payload
         return data
@@ -1485,9 +1579,15 @@ class EditorController:
 
     def remove_from_staging(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
+            raw_ids = payload.get("staging_ids")
+            if isinstance(raw_ids, list) and raw_ids:
+                before = len(self._staging_dock)
+                self._staging_dock = remove_batch_from_staging(self._staging_dock, [str(x) for x in raw_ids])
+                removed = before - len(self._staging_dock)
+                return {"ok": True, "removed_count": removed, "staging_dock": list(self._staging_dock)}
             staged_id = str(payload.get("staging_id") or payload.get("id") or payload.get("item_index", ""))
             self._staging_dock = remove_from_staging(self._staging_dock, staged_id)
-            return {"ok": True, "staging_dock": list(self._staging_dock)}
+            return {"ok": True, "removed_count": 1, "staging_dock": list(self._staging_dock)}
 
     def export_selective(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
@@ -1513,6 +1613,7 @@ class EditorController:
 
             pkg = export_selective_package(self._catalog, sel_list)
             pkg_json = json.dumps(pkg, indent=2, ensure_ascii=False)
+            share_code = encode_share_code(pkg)
 
         save_path = str(payload.get("save_path") or "").strip()
         use_save_dialog = bool(payload.get("save_dialog", False))
@@ -1576,6 +1677,8 @@ class EditorController:
             "dialog_available": dialog_available,
             "package": pkg,
             "package_json": pkg_json,
+            "share_code": share_code,
+            "share_code_length": len(share_code),
             "written_file": written_file,
         }
 
@@ -1656,6 +1759,22 @@ class EditorController:
             if not mods_dir:
                 return {"ok": True, "models": [], "textures": [], "mods_dir": "", "mods_scanned": 0, "models_count": 0, "textures_count": 0}
             assets = scan_mod_assets(mods_dir, force=force)
+            if self._disabled_addons:
+                models = [
+                    m for m in (assets.get("models") or [])
+                    if not self._is_addon_disabled_unlocked(m.get("jar") or m.get("source") or "")
+                ]
+                textures = [
+                    t for t in (assets.get("textures") or [])
+                    if not self._is_addon_disabled_unlocked(t.get("jar") or t.get("source") or "")
+                ]
+                assets = {
+                    **assets,
+                    "models": models,
+                    "textures": textures,
+                    "models_count": len(models),
+                    "textures_count": len(textures),
+                }
             return {"ok": True, "mods_dir": mods_dir, **assets}
 
     def get_mod_asset_model(self, jar: str, path: str) -> dict[str, Any] | None:
@@ -1733,6 +1852,112 @@ class EditorController:
             self._catalog = new_catalog
             self._dirty = True
             return self._build_state_unlocked({"created_race_id": created_id})
+
+    def generate_form_line(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            new_catalog, created = generate_form_line(self._catalog, payload)
+            self._push_undo_unlocked()
+            self._catalog = new_catalog
+            self._dirty = True
+            first_form = created[0] if created else {}
+            return self._build_state_unlocked(
+                {
+                    "created_count": len(created),
+                    "created_ids": [f.get("id") for f in created],
+                    "first_form_id": first_form.get("id", ""),
+                    "tree": first_form.get("arvore") or first_form.get("grupo") or "",
+                }
+            )
+
+    def get_race_config(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            r_id = str(payload.get("race_id") or payload.get("id") or "").strip().lower()
+            r_obj = (self._catalog.get("racas") or {}).get(r_id)
+            if not r_obj:
+                raise KeyError(f"Race not found: '{r_id}'.")
+            b_status = (
+                get_race_backup_status(self._dmz_config_dir, r_id)
+                if self._dmz_config_dir and os.path.isdir(self._dmz_config_dir)
+                else {"has_backup": False, "backup_time": "", "files": []}
+            )
+            return {
+                "ok": True,
+                "race_id": r_id,
+                "nome_exibicao": r_obj.get("nome_exibicao") or r_id,
+                "nome_exibicao_en": r_obj.get("nome_exibicao_en") or r_id,
+                "origem_custom": bool(r_obj.get("origem_custom", False)),
+                "defaults": copy.deepcopy(r_obj.get("defaults") or {}),
+                "stats": copy.deepcopy(r_obj.get("stats") or {}),
+                "backup_status": b_status,
+                "modpack_connected": bool(self._dmz_config_dir and os.path.isdir(self._dmz_config_dir)),
+            }
+
+    def update_race_config(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            r_id = str(payload.get("race_id") or payload.get("id") or "").strip().lower()
+            if self._dmz_config_dir and os.path.isdir(self._dmz_config_dir):
+                race_dir = os.path.join(self._dmz_config_dir, "races", r_id)
+                if os.path.isdir(race_dir):
+                    try:
+                        backup_race_files(
+                            self._dmz_config_dir,
+                            r_id,
+                            allowed_roots=self._allowed_roots,
+                            force=False,
+                        )
+                    except Exception:
+                        pass
+            new_catalog = update_race_config(self._catalog, payload)
+            self._push_undo_unlocked()
+            self._catalog = new_catalog
+            self._dirty = True
+            b_status = (
+                get_race_backup_status(self._dmz_config_dir, r_id)
+                if self._dmz_config_dir and os.path.isdir(self._dmz_config_dir)
+                else {"has_backup": False, "backup_time": "", "files": []}
+            )
+            return self._build_state_unlocked({"updated_race_id": r_id, "backup_status": b_status})
+
+    def backup_race_config(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            r_id = str(payload.get("race_id") or payload.get("id") or "").strip().lower()
+            if not self._dmz_config_dir or not os.path.isdir(self._dmz_config_dir):
+                raise ValueError("Connect a live DragonMineZ Modpack folder first to create a per-race backup.")
+            res = backup_race_files(
+                self._dmz_config_dir,
+                r_id,
+                allowed_roots=self._allowed_roots,
+                force=bool(payload.get("force", True)),
+            )
+            return res
+
+    def restore_race_config(self, payload: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            r_id = str(payload.get("race_id") or payload.get("id") or "").strip().lower()
+            if not self._dmz_config_dir or not os.path.isdir(self._dmz_config_dir):
+                raise ValueError("Connect a live DragonMineZ Modpack folder first to restore a race backup.")
+            res = restore_race_backup(
+                self._dmz_config_dir,
+                r_id,
+                allowed_roots=self._allowed_roots,
+            )
+            new_cat = copy.deepcopy(self._catalog)
+            r_obj = (new_cat.get("racas") or {}).get(r_id)
+            if r_obj:
+                if res.get("defaults") is not None:
+                    r_obj["defaults"] = res["defaults"]
+                if res.get("stats") is not None:
+                    r_obj["stats"] = res["stats"]
+                r_obj.pop("_character_dirty", None)
+                r_obj.pop("_stats_dirty", None)
+            self._push_undo_unlocked()
+            self._catalog = new_cat
+            if self._baseline_catalog and r_id in (self._baseline_catalog.get("racas") or {}):
+                if res.get("defaults") is not None:
+                    self._baseline_catalog["racas"][r_id]["defaults"] = copy.deepcopy(res["defaults"])
+                if res.get("stats") is not None:
+                    self._baseline_catalog["racas"][r_id]["stats"] = copy.deepcopy(res["stats"])
+            return self._build_state_unlocked({"restored_race_id": r_id, "restored_files": res.get("restored_files", [])})
 
     def check_github_update(self, force: bool = False) -> dict[str, Any]:
         """Query GitHub latest release with a short 3s timeout; always fails silently if offline."""
@@ -2137,6 +2362,16 @@ def create_http_server(
                     self._send_json(200, controller.set_race_racial_skill(body))
                 elif path == "/api/race/create":
                     self._send_json(200, controller.create_race(body))
+                elif path == "/api/race/get":
+                    self._send_json(200, controller.get_race_config(body))
+                elif path == "/api/race/update":
+                    self._send_json(200, controller.update_race_config(body))
+                elif path == "/api/race/backup":
+                    self._send_json(200, controller.backup_race_config(body))
+                elif path == "/api/race/restore":
+                    self._send_json(200, controller.restore_race_config(body))
+                elif path == "/api/form/generate-line":
+                    self._send_json(200, controller.generate_form_line(body))
                 elif path == "/api/form/duplicate":
                     self._send_json(200, controller.duplicate_form(body))
                 elif path == "/api/form/auto-scale":
@@ -2169,8 +2404,9 @@ def create_http_server(
                     self._send_json(200, controller.restore_modpack_backup(body))
                 elif path == "/api/addons/toggle":
                     fname = str(body.get("filename", "")).strip()
+                    mod_id = str(body.get("mod_id", "")).strip()
                     en = bool(body.get("enabled", True))
-                    self._send_json(200, controller.toggle_addon(fname, en))
+                    self._send_json(200, controller.toggle_addon(fname, en, mod_id=mod_id))
                 elif path == "/api/addons/open-folder":
                     self._send_json(200, controller.open_mods_folder())
                 elif path == "/api/language":

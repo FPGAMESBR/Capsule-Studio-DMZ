@@ -137,6 +137,9 @@
     "rose_3",
     "rose_evolved",
     "rose_full_power",
+    "rx_cell_ssj2_sparks",
+    "rx_kefla_ssj2_sparks",
+    "rx_namek_death_ball",
     "saiyan_base",
     "seiunjin_base",
     "seiunjin_cosmos",
@@ -202,7 +205,8 @@
     "wardrobe_ember_veil",
     "wardrobe_starlit_drift",
     "wardrobe_tidal_glass",
-    "wardrobe_verdant_bloom"
+    "wardrobe_verdant_bloom",
+    "rx_spirit_bomb_glow"
   ],
   "forms": {
     "*/beast/beast": "beast",

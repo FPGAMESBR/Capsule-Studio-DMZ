@@ -1,0 +1,43 @@
+{
+  "name": "Cell Games Sparks",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFF0A8",
+    "inner": "#FFE36A",
+    "core": "#FFFDF0",
+    "edge": "#FFFFFF",
+    "edgeAmount": 0.18
+  },
+  "shape": {
+    "tongues": 1.3,
+    "lines": 1.25,
+    "speed": 1.3,
+    "calm": 0.3,
+    "wild": 0.35
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#9EEBFF",
+    "rate": 0.55
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#CFFBFF",
+      "rate": 0.35
+    },
+    {
+      "kind": "mote",
+      "color": "#FFE98A",
+      "rate": 0.2,
+      "rise": 0.08
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#FFF3B0",
+      "alpha": 0.3
+    }
+  ]
+}

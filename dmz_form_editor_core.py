@@ -6,10 +6,12 @@ path-boundary validation against Path Traversal.
 
 from __future__ import annotations
 
+import base64
 import copy
 import os
 import re
 import secrets
+import zlib
 from typing import Any
 
 
@@ -87,18 +89,33 @@ def detect_environment_paths() -> dict[str, str]:
         except Exception:
             pass
 
-    # Sort candidates preferring "definitive" / "dragon mine z"
+    # Sort candidates preferring "definitive" / "dragon mine z", then richer/newer configs (e.g. 0.7.0 JJK)
     chosen_cfg = ""
     chosen_inst = ""
     if detected_configs:
-        def _score(p: Path) -> int:
+        def _score(p: Path) -> tuple[int, int, float]:
             name = str(p).lower()
             sc = 0
             if "definitive" in name:
                 sc += 10
             if "dragon mine z" in name:
                 sc += 5
-            return sc
+            races_p = p / "races"
+            forms_p = p / "forms"
+            entry_count = 0
+            latest_mt = 0.0
+            try:
+                if races_p.is_dir():
+                    entry_count += sum(1 for d in races_p.iterdir() if d.is_dir())
+                    latest_mt = max(latest_mt, races_p.stat().st_mtime)
+                if forms_p.is_dir():
+                    form_files = [f for f in forms_p.glob("*.json") if f.is_file()]
+                    entry_count += len(form_files)
+                    for ff in form_files:
+                        latest_mt = max(latest_mt, ff.stat().st_mtime)
+            except OSError:
+                pass
+            return (sc, entry_count, latest_mt)
 
         detected_configs.sort(key=_score, reverse=True)
         best = detected_configs[0]
@@ -153,6 +170,7 @@ RACE_FRIENDLY_NAMES: dict[str, str] = {
     "android": "Androide (Android)",
     "fullbringer": "Fullbringer (Bleach)",
     "half_saiyan": "Meio-Saiyajin (Half-Saiyan)",
+    "jjk_sorcerer": "Feiticeiro Jujutsu (JJK Sorcerer)",
     "kai": "Shin-jin / Kaioh (Kai)",
     "konatsian": "Konatsiano (Konatsian)",
     "makaijin": "Makaijin (Reino dos Demônios)",
@@ -187,6 +205,7 @@ RACE_FRIENDLY_NAMES_BILINGUAL: dict[str, dict[str, str]] = {
     "fullbringer": {"pt": "Fullbringer (Bleach)", "en": "Fullbringer (Bleach)"},
     "half_saiyan": {"pt": "Meio-Saiyajin (Half-Saiyan)", "en": "Half-Saiyan"},
     "heeter": {"pt": "Heeter", "en": "Heeter"},
+    "jjk_sorcerer": {"pt": "Feiticeiro Jujutsu (JJK Sorcerer)", "en": "Jujutsu Sorcerer"},
     "kai": {"pt": "Shin-jin / Kaioh (Kai)", "en": "Core Person / Kai"},
     "konatsian": {"pt": "Konatsiano (Konatsian)", "en": "Konatsian"},
     "makaijin": {"pt": "Makaijin (Reino dos Demônios)", "en": "Makaijin (Demon Realm)"},
@@ -220,7 +239,7 @@ def resolve_race_friendly_name(race_id: str, lang: str = "pt") -> str:
 def detect_addon_origin(file_stem: str, form_id: str = "") -> str:
     """Identify which DMZ addon or core mod is responsible for a transformation."""
     s = (str(file_stem or "") + "_" + str(form_id or "")).lower()
-    if any(k in s for k in ("ultra", "corrupted", "visored")):
+    if any(k in s for k in ("ultra", "corrupted", "visored", "jjk", "sukuna", "solaris", "fistforms", "twentyone")):
         return "DMZ Ultra"
     if "sparking" in s:
         return "DMZ Sparking"
@@ -263,72 +282,76 @@ CUSTOM_FORM_NAMES: dict[str, str] = {
     "supersaiyan4lb": "Super Saiyan 4 Limit Breaker",
     "falsesupersaiyan": "False Super Saiyan",
     "goldenoozaru": "Golden Oozaru",
-    "oozaru": "Oozaru (Macaco Gigante)",
+    "oozaru": "Oozaru (Great Ape)",
     "beast": "Beast",
     "ikari": "Ikari (Wrathful)",
     "ssjhybrid": "Super Saiyan Hybrid",
     "ssjfullpower": "Super Saiyan Full Power",
-    "ssjlegendary3": "Super Saiyan Lendário 3",
-    "ssjlegendary4": "Super Saiyan Lendário 4",
+    "ssjlegendary3": "Legendary Super Saiyan 3",
+    "ssjlegendary4": "Legendary Super Saiyan 4",
     "ultra": "Ultra Form 1",
     "ultrassj2": "Ultra Super Saiyan 2",
     "ultrassj3": "Ultra Super Saiyan 3",
     "ultrassj4": "Ultra Super Saiyan 4",
-    "sign": "Sign (Presságio)",
-    "mastered": "Mastered (Completo / Aperfeiçoado)",
-    "true": "True (Verdadeiro)",
-    "buffed": "Buffed (Muscular)",
-    "fullpower": "Full Power (Poder Total)",
+    "sign": "Sign",
+    "mastered": "Mastered",
+    "true": "True",
+    "buffed": "Buffed",
+    "fullpower": "Full Power",
     "overdrive": "Overdrive",
     "solaris": "Solaris",
-    "shiyoken": "Shiyoken (Quatro Braços)",
+    "superfusedandroid": "Super Fused Android",
+    "vessel": "Sukuna (Vessel)",
+    "four_eyes": "Sukuna (Four Eyes)",
+    "heian": "Sukuna (Heian Era)",
+    "shiyoken": "Shiyoken (Four Witches)",
     "shin_shiyoken": "Shin Shiyoken",
     "chou_shiyoken": "Chou Shiyoken",
-    "giant": "Gigante (Giant Namekian)",
-    "supernamekian": "Super Namekuseijin",
+    "giant": "Giant Namekian",
+    "supernamekian": "Super Namekian",
     "orangenamek": "Orange Namekian",
     "orange_giant": "Orange Giant Namekian",
     "cellmax": "Cell Max",
     "golden": "Golden Form",
     "black": "Black Form",
-    "rage_shenron": "Rage Shenron (5 Estrelas)",
-    "nuova_shenron": "Nuova Shenron (4 Estrelas)",
-    "syn_shenron": "Syn Shenron (1 Estrela)",
-    "omega_shenron": "Omega Shenron (7 Esferas)",
-    "baby_parasite": "Baby Parasita (Fase Inicial)",
+    "rage_shenron": "Rage Shenron (5-Star)",
+    "nuova_shenron": "Nuova Shenron (4-Star)",
+    "syn_shenron": "Syn Shenron (1-Star)",
+    "omega_shenron": "Omega Shenron (7-Star)",
+    "baby_parasite": "Baby Parasite",
     "super_baby_1": "Super Baby 1",
-    "super_baby_2": "Super Baby 2 (Vingança Tsufurujin)",
+    "super_baby_2": "Super Baby 2",
     "golden_oozaru_baby": "Golden Oozaru Baby",
-    "arcane_awakening": "Despertar Arcano (Magia Antiga)",
-    "babidi_sorcery": "Feitiçaria Suprema de Babidi",
-    "planet_eater_moro": "Moro Devorador de Planetas (Magia Vital)",
-    "angel_moro": "Moro Merus (Magia Angelical)",
-    "ocarina_guardian": "Guardião da Ocarina Sagrada",
-    "phantom_majin_slayer": "Espadachim Caçador de Hirudegarn",
-    "eternal_brave_sword": "Espada Brava Eterna (Lenda de Konats)",
-    "resolve": "Determinação de Konats (Resolve)",
-    "heroic_spirit": "Espírito Heroico (Heroic Spirit)",
-    "brave_heart": "Coração Valente (Brave Heart)",
-    "sword_master": "Mestre da Espada Brava",
-    "hirudegarn": "Receptáculo de Hirudegarn",
-    "partial": "Fullbring Parcial",
-    "fullbring": "Fullbring Maduro (Clad-Type)",
-    "complete": "Fullbring Completo (Armadura do Executor)",
-    "bringer_light": "Luz do Bringer",
-    "transcendent_fullbring": "Fullbring Transcendente",
-    "overclock": "Sobrecarga de Circuitos (Overclock)",
-    "neo_mutant": "Mutante Biológico Neo",
-    "arcane_initiate": "Iniciado Arcano",
-    "dark_seal": "Selo Arcano Negro",
-    "demonic_sorcery": "Alta Feitiçaria de Daima",
-    "haze_shenron": "Haze Shenron (2 Estrelas - Poluição)",
-    "eis_shenron": "Eis Shenron (3 Estrelas - Gelo)",
-    "oceanus_shenron": "Oceanus Shenron (6 Estrelas - Vento/Marés)",
-    "disciple_kai": "Discípulo Shin-jin",
-    "kaioh_awakening": "Despertar de Kaioh",
-    "supreme_kai": "Kaiohshin Sagrado",
-    "mystic_unlocked": "Potencial Sagrado Desbloqueado",
-    "grand_supreme_kai": "Grande Kaiohshin",
+    "arcane_awakening": "Arcane Awakening",
+    "babidi_sorcery": "Babidi's Sorcery",
+    "planet_eater_moro": "Planet-Eater Moro",
+    "angel_moro": "Angel Moro (Merus)",
+    "ocarina_guardian": "Ocarina Guardian",
+    "phantom_majin_slayer": "Phantom Majin Slayer",
+    "eternal_brave_sword": "Eternal Brave Sword",
+    "resolve": "Konatsian Resolve",
+    "heroic_spirit": "Heroic Spirit",
+    "brave_heart": "Brave Heart",
+    "sword_master": "Brave Sword Master",
+    "hirudegarn": "Hirudegarn Vessel",
+    "partial": "Partial Fullbring",
+    "fullbring": "Clad-Type Fullbring",
+    "complete": "Complete Fullbring",
+    "bringer_light": "Bringer Light",
+    "transcendent_fullbring": "Transcendent Fullbring",
+    "overclock": "Overclock",
+    "neo_mutant": "Neo Bio-Mutant",
+    "arcane_initiate": "Arcane Initiate",
+    "dark_seal": "Dark Arcane Seal",
+    "demonic_sorcery": "Daima High Sorcery",
+    "haze_shenron": "Haze Shenron (2-Star)",
+    "eis_shenron": "Eis Shenron (3-Star)",
+    "oceanus_shenron": "Oceanus Shenron (6-Star)",
+    "disciple_kai": "Core Person Disciple",
+    "kaioh_awakening": "Kai Awakening",
+    "supreme_kai": "Supreme Kai",
+    "mystic_unlocked": "Sacred Potential Unleashed",
+    "grand_supreme_kai": "Grand Supreme Kai",
 }
 
 MASTER_FRIENDLY_NAMES: dict[str, str] = {
@@ -961,6 +984,13 @@ def _build_form_entry(
             ),
             "fur_uses_hair_color": bool(fprops.get("furUsesHairColor", False)),
             "hair_code_forcado": str(fprops.get("forcedHairCode") or ""),
+            "keep_base_head_bones": bool(fprops.get("keepBaseFormHeadBones", False)),
+            "animacao_transformacao": str(fprops.get("transformationAnimation") or "transf.generic"),
+            "extra_form_layer": str(fprops.get("extraFormLayer") or ""),
+            "extra_form_color": normalize_hex_color(fprops.get("extraFormColor")),
+            "extra_aura_layer": int(fprops.get("extraAuraLayer", -1) if fprops.get("extraAuraLayer") is not None else -1),
+            "extra_aura_color": normalize_hex_color(fprops.get("extraAuraColor")),
+            "extra_aura_type": str(fprops.get("extraAuraType") or ""),
             "escala": _extract_model_scaling_list(fprops)[0],
             "model_scaling": _extract_model_scaling_list(fprops)[1],
             "raios": {
@@ -2873,6 +2903,21 @@ def create_race(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, A
     eye2_c = normalize_hex_color(payload.get("eye2_color") or eye1_c) or eye1_c
     aura_c = normalize_hex_color(payload.get("aura_color") or "#38BDF8") or "#38BDF8"
     aura_type = str(payload.get("aura_type") or "kakarot").strip() or "kakarot"
+    aura_type_3d = str(payload.get("aura_type_3d") or payload.get("auraType3D") or "userPreference").strip() or "userPreference"
+    raw_head_bones = payload.get("head_bones", payload.get("headBones", ["hair"]))
+    if isinstance(raw_head_bones, str):
+        head_bones = [b.strip() for b in raw_head_bones.split(",") if b.strip()] or ["hair"]
+    elif isinstance(raw_head_bones, list):
+        head_bones = [str(b).strip() for b in raw_head_bones if str(b).strip()] or ["hair"]
+    else:
+        head_bones = ["hair"]
+    default_body_type = max(0, int(payload.get("default_body_type", payload.get("body_type", 0)) or 0))
+    default_hair_type = max(0, int(payload.get("default_hair_type", payload.get("hair_type", 0)) or 0))
+    default_eyes_type = max(0, int(payload.get("default_eyes_type", payload.get("eyes_type", 0)) or 0))
+    default_nose_type = max(0, int(payload.get("default_nose_type", payload.get("nose_type", 0)) or 0))
+    default_mouth_type = max(0, int(payload.get("default_mouth_type", payload.get("mouth_type", 0)) or 0))
+    default_tattoo_type = max(0, int(payload.get("default_tattoo_type", payload.get("tattoo_type", 0)) or 0))
+    aura_3d_style = copy.deepcopy(payload.get("aura_3d_style")) if isinstance(payload.get("aura_3d_style"), dict) else {}
 
     # Copy base race stats from a reference race if chosen, else balanced DMZ 2.2.1 defaults
     ref_race = str(payload.get("stats_preset_race") or "saiyan").strip().lower()
@@ -2917,8 +2962,31 @@ def create_race(catalog: dict[str, Any], payload: dict[str, Any]) -> dict[str, A
             "has_gender": has_gender,
             "is_layered": is_layered,
             "has_saiyan_tail": has_saiyan_tail,
+            "has_tail": has_saiyan_tail,
+            "head_bones": head_bones,
             "aura_type": aura_type,
+            "aura_type_3d": aura_type_3d,
+            "aura_3d_style": aura_3d_style,
             "default_model_scaling": [scale, scale, scale],
+            "body_type": default_body_type,
+            "hair_type": default_hair_type,
+            "eyes_type": default_eyes_type,
+            "nose_type": default_nose_type,
+            "mouth_type": default_mouth_type,
+            "tattoo_type": default_tattoo_type,
+            "default_body_type": default_body_type,
+            "default_hair_type": default_hair_type,
+            "default_eyes_type": default_eyes_type,
+            "default_nose_type": default_nose_type,
+            "default_mouth_type": default_mouth_type,
+            "default_tattoo_type": default_tattoo_type,
+            "cor_pele": body_c1,
+            "cor_pele_2": body_c2,
+            "cor_pele_3": body_c3,
+            "hair_color": hair_c,
+            "cor_olho_1": eye1_c,
+            "cor_olho_2": eye2_c,
+            "cor_aura": aura_c,
             "default_body_color": body_c1,
             "default_body_color_2": body_c2,
             "default_body_color_3": body_c3,
@@ -4140,7 +4208,8 @@ def allocate_all_from_staging(
     staging_dock: list[dict[str, Any]],
     options: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
-    """Batch-allocate all staged items either to their original race/.json IDs or to a single target (default customforms.json)."""
+    """Batch-allocate all (or a filtered subset of) staged items either to their original race/.json IDs,
+    per-item overrides, or a single target (default customforms.json)."""
     opts = options if isinstance(options, dict) else {}
     target_mode = str(opts.get("target_mode") or "preserve_origin").strip().lower()
     if target_mode not in ("preserve_origin", "single_target"):
@@ -4158,6 +4227,16 @@ def allocate_all_from_staging(
     new_race_name = str(opts.get("new_race_name") or "").strip()
     tree_stem_opt, tree_file_opt = _sanitize_tree_filename(str(opts.get("tree_filename") or opts.get("target_tree") or "customforms"))
 
+    raw_subset = opts.get("staging_ids")
+    subset_set: set[str] | None = None
+    if isinstance(raw_subset, list) and len(raw_subset) > 0:
+        subset_set = {str(x).strip() for x in raw_subset if str(x).strip()}
+        if not subset_set:
+            subset_set = None
+
+    raw_overrides = opts.get("item_overrides")
+    item_overrides: dict[str, dict[str, Any]] = raw_overrides if isinstance(raw_overrides, dict) else {}
+
     new_cat = copy.deepcopy(catalog)
     racas_map = new_cat.setdefault("racas", {})
     univ_map = new_cat.setdefault("formas_universais_e_stack", {})
@@ -4172,10 +4251,39 @@ def allocate_all_from_staging(
         "races_created": 0,
     }
 
+    remaining_dock: list[dict[str, Any]] = []
+
     for raw_item in staging_dock:
+        stg_key = str(raw_item.get("staging_id") or "")
+        item_fid = str(raw_item.get("id") or "")
+        if subset_set is not None and stg_key not in subset_set and item_fid not in subset_set:
+            remaining_dock.append(copy.deepcopy(raw_item))
+            continue
+
         item = copy.deepcopy(raw_item)
         hint = item.get("origin_hint") or {}
-        if target_mode == "single_target":
+        ov = item_overrides.get(stg_key) or item_overrides.get(item_fid)
+        ov = ov if isinstance(ov, dict) else None
+
+        eff_conflict = conflict_strategy
+        eff_new_race_name = new_race_name if target_mode == "single_target" else ""
+        if ov and str(ov.get("conflict_strategy") or "").strip():
+            cand_cs = str(ov["conflict_strategy"]).strip().lower()
+            if cand_cs == "replace":
+                cand_cs = "overwrite"
+            if cand_cs in ("overwrite", "skip", "rename", "merge"):
+                eff_conflict = cand_cs
+
+        if ov and (str(ov.get("race") or "").strip() or str(ov.get("tree_filename") or "").strip()):
+            ov_r = str(ov.get("race") or hint.get("race") or fallback_race).strip()
+            t_race = "universal" if ov_r == "universal" else _sanitize_race_id(ov_r or fallback_race)
+            t_stem, t_file = _sanitize_tree_filename(
+                str(ov.get("tree_filename") or ov.get("tree") or hint.get("tree") or ""),
+                "customforms",
+            )
+            if str(ov.get("new_race_name") or "").strip():
+                eff_new_race_name = str(ov["new_race_name"]).strip()
+        elif target_mode == "single_target":
             t_race = "universal" if target_race_opt == "universal" else _sanitize_race_id(target_race_opt or fallback_race)
             t_stem, t_file = tree_stem_opt, tree_file_opt
         else:
@@ -4188,17 +4296,17 @@ def allocate_all_from_staging(
             forms_list = grp["formas"]
         else:
             if t_race not in racas_map:
-                if create_missing_races or target_mode == "single_target":
+                if create_missing_races or target_mode == "single_target" or bool(eff_new_race_name):
                     racas_map[t_race] = _make_race_shell(
                         t_race,
                         item.get("origin_race_meta"),
-                        custom_name=new_race_name if target_mode == "single_target" else "",
+                        custom_name=eff_new_race_name,
                     )
                     summary["races_created"] += 1
                 else:
                     t_race = fallback_race
                     racas_map.setdefault(t_race, _make_race_shell(t_race))
-            elif conflict_strategy == "merge" and (merge_sections is None or merge_sections.get("race_defaults", True)):
+            elif eff_conflict == "merge" and (merge_sections is None or merge_sections.get("race_defaults", True)):
                 rmeta = item.get("origin_race_meta")
                 if isinstance(rmeta, dict) and rmeta.get("defaults"):
                     cur_def = dict(racas_map[t_race].get("defaults") or {})
@@ -4213,15 +4321,15 @@ def allocate_all_from_staging(
         fid = str(item.get("id") or "")
         ex_idx = next((i for i, ef in enumerate(forms_list) if ef.get("id") == fid), None)
         if ex_idx is not None:
-            if conflict_strategy == "skip":
+            if eff_conflict == "skip":
                 summary["skipped"] += 1
-            elif conflict_strategy == "overwrite":
+            elif eff_conflict == "overwrite":
                 forms_list[ex_idx] = _prepare_overwrite_form(forms_list[ex_idx], item)
                 summary["overwritten"] += 1
-            elif conflict_strategy == "merge":
+            elif eff_conflict == "merge":
                 forms_list[ex_idx] = _merge_form_by_sections(forms_list[ex_idx], item, merge_sections)
                 summary["merged"] += 1
-            elif conflict_strategy == "rename":
+            elif eff_conflict == "rename":
                 cand = f"{fid}_custom"
                 ctr = 1
                 e_ids = {ef.get("id") for ef in forms_list}
@@ -4237,7 +4345,7 @@ def allocate_all_from_staging(
             summary["allocated"] += 1
 
     _recalculate_catalog_totals(new_cat)
-    return new_cat, [], summary
+    return new_cat, remaining_dock, summary
 
 
 def clear_staging_dock() -> list[dict[str, Any]]:
@@ -4252,6 +4360,20 @@ def remove_from_staging(
         f
         for f in staging_dock
         if f.get("staging_id") != staging_id and f.get("id") != staging_id
+    ]
+
+
+def remove_batch_from_staging(
+    staging_dock: list[dict[str, Any]], staging_ids: list[str]
+) -> list[dict[str, Any]]:
+    """Immutably remove multiple staged forms by staging_id or form id."""
+    targets = {str(x).strip() for x in (staging_ids or []) if str(x).strip()}
+    if not targets:
+        return list(staging_dock)
+    return [
+        f
+        for f in staging_dock
+        if str(f.get("staging_id") or "") not in targets and str(f.get("id") or "") not in targets
     ]
 
 
@@ -4694,6 +4816,48 @@ def compute_state_diff(
                 "arvore": t_id,
             })
 
+    # Also report Race character.json / stats.json edits in Visual Diff
+    base_racas = (baseline_catalog or {}).get("racas") or {}
+    curr_racas = (current_catalog or {}).get("racas") or {}
+    for r_id, r_obj in curr_racas.items():
+        if not isinstance(r_obj, dict):
+            continue
+        b_obj = base_racas.get(r_id) if isinstance(base_racas.get(r_id), dict) else None
+        race_diffs: list[dict[str, Any]] = []
+        if r_obj.get("_character_dirty") or (
+            b_obj is not None and r_obj.get("defaults") != b_obj.get("defaults")
+        ):
+            cur_def = r_obj.get("defaults") or {}
+            old_def = (b_obj or {}).get("defaults") or {}
+            for dk in (
+                "custom_model", "use_vanilla_skin", "has_gender", "has_tail", "is_layered",
+                "racial_skill", "aura_type", "aura_type_3d", "head_bones", "default_model_scaling",
+                "cor_pele", "cor_pele_2", "cor_pele_3", "hair_color", "cor_olho_1", "cor_olho_2",
+                "cor_aura", "body_type", "hair_type", "eyes_type", "nose_type", "mouth_type",
+                "tattoo_type", "aura_3d_style",
+            ):
+                if cur_def.get(dk) != old_def.get(dk):
+                    race_diffs.append({"field": f"character.{dk}", "before": old_def.get(dk), "after": cur_def.get(dk)})
+        if r_obj.get("_stats_dirty") or (
+            b_obj is not None and r_obj.get("stats") != b_obj.get("stats")
+        ):
+            race_diffs.append({"field": "stats.json", "before": "original", "after": "edited"})
+        if race_diffs:
+            rk = f"{r_id}:__race_config__:character_stats"
+            modified.append({
+                "key": rk,
+                "ui_key": f"{r_id}::__race_config__::character_stats",
+                "race": r_id,
+                "tree": "character.json / stats.json",
+                "form_id": "character_stats",
+                "form_name": f"{r_obj.get('nome_exibicao_en') or r_id} (Race Config)",
+                "id": "character_stats",
+                "nome": f"{r_obj.get('nome_exibicao') or r_id} (Config Raça)",
+                "arvore": "character.json / stats.json",
+                "changes": race_diffs,
+                "alteracoes": race_diffs,
+            })
+
     total_changes = len(added) + len(deleted) + len(modified)
     return {
         # Modern EN keys (frontend renderDiffTable)
@@ -4785,6 +4949,405 @@ def update_race_racial_skill(
     return new_cat
 
 
+# ==================== SHARE CODES (CS1:...) ====================
+
+SHARE_CODE_PREFIX = "CS1:"
+MAX_SHARE_CODE_DECOMPRESSED_BYTES = 2 * 1024 * 1024  # 2 MiB anti zip-bomb guard
+
+
+def _strip_share_code_wrapper(raw_text: str) -> str:
+    txt = str(raw_text or "").lstrip("\ufeff").strip()
+    if txt.startswith("```") and txt.endswith("```"):
+        lines = txt.splitlines()
+        if len(lines) >= 2:
+            txt = "\n".join(lines[1:-1]).strip()
+    txt = txt.strip("`").strip()
+    return txt
+
+
+def is_share_code(raw_text: str) -> bool:
+    """Return True if raw_text looks like a Capsule Studio CS1 share code."""
+    cleaned = _strip_share_code_wrapper(raw_text)
+    return cleaned.upper().startswith(SHARE_CODE_PREFIX)
+
+
+def encode_share_code(payload: Any) -> str:
+    """Serialize any JSON-compatible Capsule Studio export package into a compact `CS1:...` share code."""
+    raw_bytes = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    compressed = zlib.compress(raw_bytes, level=9)
+    b64 = base64.urlsafe_b64encode(compressed).decode("ascii").rstrip("=")
+    return f"{SHARE_CODE_PREFIX}{b64}"
+
+
+def decode_share_code(raw_code: str) -> Any:
+    """Decode and validate a `CS1:...` Capsule Studio share code with strict decompression bounds."""
+    cleaned = _strip_share_code_wrapper(raw_code)
+    if not cleaned.upper().startswith(SHARE_CODE_PREFIX):
+        raise ValueError(f"Invalid share code: expected '{SHARE_CODE_PREFIX}' prefix.")
+    b64_part = re.sub(r"\s+", "", cleaned[len(SHARE_CODE_PREFIX):])
+    if not b64_part:
+        raise ValueError("Share code payload is empty.")
+    pad_len = (-len(b64_part)) % 4
+    try:
+        compressed = base64.urlsafe_b64decode((b64_part + ("=" * pad_len)).encode("ascii"))
+    except Exception as exc:
+        raise ValueError(f"Corrupted share code (base64): {exc}") from exc
+    try:
+        decomp = zlib.decompressobj()
+        decompressed = decomp.decompress(compressed, MAX_SHARE_CODE_DECOMPRESSED_BYTES + 1)
+        if len(decompressed) > MAX_SHARE_CODE_DECOMPRESSED_BYTES or decomp.unconsumed_tail:
+            raise ValueError("Share code exceeds maximum safe size (2 MB).")
+        decompressed += decomp.flush()
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError(f"Corrupted share code (compression): {exc}") from exc
+    try:
+        parsed = json.loads(decompressed.decode("utf-8"))
+    except Exception as exc:
+        raise ValueError(f"Corrupted share code (JSON): {exc}") from exc
+    if not isinstance(parsed, (dict, list)):
+        raise ValueError("Share code did not decode to a valid JSON object or array.")
+    return parsed
+
+
+# ==================== FORM LINE GENERATOR ====================
+
+_ROMAN_NUMERALS = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
+
+
+def _parse_hex_rgb(hex_str: str, fallback: tuple[int, int, int] = (255, 215, 0)) -> tuple[int, int, int]:
+    h = normalize_hex_color(hex_str)
+    if len(h) == 7 and h.startswith("#"):
+        try:
+            return int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)
+        except ValueError:
+            pass
+    return fallback
+
+
+def _lerp_hex_color(start_hex: str, end_hex: str, t: float) -> str:
+    tt = max(0.0, min(1.0, float(t)))
+    r1, g1, b1 = _parse_hex_rgb(start_hex)
+    r2, g2, b2 = _parse_hex_rgb(end_hex, (r1, g1, b1))
+    r = int(round(r1 + (r2 - r1) * tt))
+    g = int(round(g1 + (g2 - g1) * tt))
+    b = int(round(b1 + (b2 - b1) * tt))
+    return f"#{r:02X}{g:02X}{b:02X}"
+
+
+def generate_form_line(
+    catalog: dict[str, Any], payload: dict[str, Any]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Immutably generate a multi-stage transformation line (2–10 stages) with interpolated
+    multipliers, TP costs, drains, and start->end color gradients."""
+    new_cat = copy.deepcopy(catalog)
+    race = str(payload.get("race") or payload.get("raca") or "saiyan").strip().lower()
+    raw_tree = str(payload.get("tree_name") or payload.get("tree") or "customline").strip()
+    t_stem, t_file = _sanitize_tree_filename(raw_tree, "customline")
+
+    stages_count = max(2, min(10, int(payload.get("stages_count", 4) or 4)))
+    raw_prefix = str(payload.get("line_prefix") or payload.get("prefix") or t_stem.replace("_", " ").title()).strip() or "Stage"
+    base_id_prefix = re.sub(r"[^a-z0-9_]", "", str(payload.get("id_prefix") or raw_prefix.lower().replace(" ", "_"))) or "stage"
+
+    raw_names = payload.get("stage_names")
+    custom_names: list[str] = []
+    if isinstance(raw_names, list):
+        custom_names = [str(x).strip() for x in raw_names if str(x).strip()]
+    elif isinstance(raw_names, str) and raw_names.strip():
+        custom_names = [x.strip() for x in re.split(r"[\n,;]+", raw_names) if x.strip()]
+
+    start_mult = max(0.2, min(500.0, float(payload.get("start_mult", 1.8) or 1.8)))
+    mult_growth = max(1.0, min(5.0, float(payload.get("mult_growth", 1.45) or 1.45)))
+    curve_mode = str(payload.get("curve_mode") or "exponential").strip().lower()
+    if curve_mode not in ("exponential", "linear"):
+        curve_mode = "exponential"
+    def_ratio = max(0.2, min(2.0, float(payload.get("def_ratio", 0.85) or 0.85)))
+    spd_start = max(0.5, min(5.0, float(payload.get("spd_start", 1.05) or 1.05)))
+    spd_step = max(0.0, min(1.0, float(payload.get("spd_step", 0.05) or 0.05)))
+
+    start_tp = max(0, int(payload.get("start_tp", 3500) if payload.get("start_tp") is not None else 3500))
+    tp_growth = max(1.0, min(10.0, float(payload.get("tp_growth", 2.0) or 2.0)))
+    start_skill_level = max(1, min(20, int(payload.get("start_skill_level", 1) or 1)))
+    buy_from_master = bool(payload.get("buy_from_master", False))
+
+    start_ki_drain = max(0.0, min(10.0, float(payload.get("start_ki_drain", 0.05) if payload.get("start_ki_drain") is not None else 0.05)))
+    drain_growth = max(1.0, min(4.0, float(payload.get("drain_growth", 1.35) or 1.35)))
+
+    start_aura = normalize_hex_color(payload.get("start_aura_color") or "#FFE600") or "#FFE600"
+    end_aura = normalize_hex_color(payload.get("end_aura_color") or "#FF3B30") or "#FF3B30"
+    start_hair = normalize_hex_color(payload.get("start_hair_color") or start_aura) or start_aura
+    end_hair = normalize_hex_color(payload.get("end_hair_color") or end_aura) or end_aura
+    lightning_from = max(0, min(stages_count + 1, int(payload.get("lightning_from_stage", 2) or 0)))
+    start_light = normalize_hex_color(payload.get("start_lightning_color") or "#38BDF8") or "#38BDF8"
+    end_light = normalize_hex_color(payload.get("end_lightning_color") or "#F472B6") or "#F472B6"
+
+    hair_type = str(payload.get("hair_type") or "ssj1").strip() or "ssj1"
+    aura_type = str(payload.get("aura_type") or "kakarot").strip() or "kakarot"
+    custom_model = str(payload.get("custom_model") or "").strip()
+    transf_anim = str(payload.get("transformation_animation") or "transf.generic").strip() or "transf.generic"
+    chain_reqs = bool(payload.get("chain_requisites", True))
+    scale_start = max(0.4, min(4.0, float(payload.get("scale_start", 0.9375) or 0.9375)))
+    scale_end = max(0.4, min(4.0, float(payload.get("scale_end", scale_start) or scale_start)))
+    replace_tree = bool(payload.get("replace_existing_tree", False))
+
+    is_univ = race in ("universal", "formas_universais_e_stack")
+    if is_univ:
+        univ_map = new_cat.setdefault("formas_universais_e_stack", {})
+        if replace_tree or t_stem not in univ_map:
+            univ_map[t_stem] = {"arquivo": t_file, "tipo": t_stem, "formas": []}
+        forms_list = univ_map[t_stem]["formas"]
+    else:
+        racas_map = new_cat.get("racas") or {}
+        if race not in racas_map:
+            raise KeyError(f"Race not found: '{race}'.")
+        trees = racas_map[race].setdefault("arvores_de_transformacao", {})
+        if replace_tree or t_stem not in trees:
+            trees[t_stem] = {
+                "arquivo": t_file,
+                "tipo_habilidade": t_stem,
+                "total_formas": 0,
+                "formas": [],
+            }
+        forms_list = trees[t_stem]["formas"]
+
+    existing_ids = {str(f.get("id") or "") for f in forms_list}
+    created: list[dict[str, Any]] = []
+    prev_form_id = ""
+
+    for i in range(stages_count):
+        t = (i / float(stages_count - 1)) if stages_count > 1 else 0.0
+        stage_num = i + 1
+        roman = _ROMAN_NUMERALS[i] if i < len(_ROMAN_NUMERALS) else str(stage_num)
+        disp_name = custom_names[i] if i < len(custom_names) else f"{raw_prefix} {roman}"
+
+        raw_slug = (
+            re.sub(r"[^a-z0-9_]", "", custom_names[i].lower().replace(" ", "_").replace("-", "_"))
+            if i < len(custom_names)
+            else f"{base_id_prefix}_{stage_num}"
+        ) or f"{base_id_prefix}_{stage_num}"
+        fid = validate_form_key(raw_slug)
+        if fid in existing_ids:
+            ctr = 2
+            while f"{fid}_{ctr}" in existing_ids:
+                ctr += 1
+            fid = f"{fid}_{ctr}"
+        existing_ids.add(fid)
+
+        if curve_mode == "linear":
+            step_delta = max(0.1, start_mult * (mult_growth - 1.0))
+            str_m = round(start_mult + step_delta * i, 3)
+        else:
+            str_m = round(start_mult * (mult_growth ** i), 3)
+        def_m = round(max(1.0, str_m * def_ratio), 3)
+        spd_m = round(min(4.0, spd_start + spd_step * i), 3)
+
+        if start_tp > 0:
+            raw_tp = start_tp * (tp_growth ** i)
+            tp_num = max(50, int(round(raw_tp / 50.0) * 50))
+        else:
+            tp_num = 0
+        ki_drain = round(start_ki_drain * (drain_growth ** i), 4)
+        sc = round(scale_start + (scale_end - scale_start) * t, 4)
+
+        aura_col = _lerp_hex_color(start_aura, end_aura, t)
+        hair_col = _lerp_hex_color(start_hair, end_hair, t)
+        has_light = lightning_from > 0 and stage_num >= lightning_from
+        light_col = _lerp_hex_color(start_light, end_light, t) if has_light else ""
+
+        fprops: dict[str, Any] = {
+            "name": fid,
+            "unlockOnSkillLevel": start_skill_level + i,
+            "customModel": custom_model,
+            "keepBaseFormHeadBones": False,
+            "transformationAnimation": transf_anim,
+            "hairType": hair_type,
+            "hairColor": hair_col,
+            "auraType": aura_type,
+            "auraColor": aura_col,
+            "hasLightnings": has_light,
+            "lightningColor": light_col,
+            "modelScaling": [sc, sc, sc],
+            "strMultiplier": str_m,
+            "skpMultiplier": str_m,
+            "pwrMultiplier": str_m,
+            "defMultiplier": def_m,
+            "stmMultiplier": 1.0,
+            "vitMultiplier": 1.0,
+            "eneMultiplier": 1.0,
+            "speedMultiplier": spd_m,
+            "attackSpeed": round(min(2.5, 1.0 + 0.04 * i), 3),
+            "energyDrain": ki_drain,
+            "staminaDrain": 0.0,
+            "healthDrain": 0.0,
+            "staminaDrainMultiplier": 1.0,
+            "formStackable": True,
+            "stackDrainMultiplier": 2.0,
+            "maxMastery": 100.0,
+            "masteryPerHitDealt": 0.04,
+            "masteryPerHitReceived": 0.04,
+            "passiveMasteryEveryFiveSeconds": 0.006,
+            "maxCostMultiplier": 0.75,
+            "maxStatsMultiplier": 1.5,
+            "instantTransformOnMastery": 40.0,
+            "formRequisite": f"{t_stem}.{prev_form_id}" if (chain_reqs and prev_form_id) else "",
+            "formRequisiteType": "all",
+        }
+
+        entry = _build_form_entry(
+            form_id=fid,
+            display_name=disp_name,
+            group_key=t_stem,
+            form_type=t_stem,
+            level=start_skill_level + i,
+            tp_num=tp_num,
+            buy_from_master=buy_from_master,
+            fprops=fprops,
+            is_universal=is_univ,
+        )
+        entry["origem_custom"] = True
+        entry["_force_full_sync"] = True
+        forms_list.append(entry)
+        created.append(entry)
+        prev_form_id = fid
+
+    _recalculate_catalog_totals(new_cat)
+    return new_cat, created
+
+
+# ==================== EXISTING RACE CONFIG EDITOR (character.json + stats.json) ====================
+
+
+def update_race_config(
+    catalog: dict[str, Any], payload: dict[str, Any]
+) -> dict[str, Any]:
+    """Immutably update an existing race's character.json defaults (including aura3DStyle)
+    and/or stats.json base stats, scalings, regen, and TP multipliers."""
+    new_cat = copy.deepcopy(catalog)
+    r_key = str(payload.get("race_id") or payload.get("id") or "").strip().lower()
+    race_obj = (new_cat.get("racas") or {}).get(r_key)
+    if not race_obj:
+        raise KeyError(f"Race not found: '{r_key}'.")
+
+    char_in = payload.get("character") if isinstance(payload.get("character"), dict) else None
+    if char_in is not None:
+        defs = copy.deepcopy(race_obj.get("defaults") or {})
+        use_vanilla = bool(char_in.get("use_vanilla_skin", defs.get("use_vanilla_skin", False)))
+        defs["use_vanilla_skin"] = use_vanilla
+        if "custom_model" in char_in:
+            defs["custom_model"] = "" if use_vanilla else str(char_in.get("custom_model") or "").strip()
+        elif use_vanilla:
+            defs["custom_model"] = ""
+        if "has_gender" in char_in:
+            defs["has_gender"] = bool(char_in["has_gender"])
+        if "has_tail" in char_in or "has_saiyan_tail" in char_in:
+            ht = bool(char_in.get("has_tail", char_in.get("has_saiyan_tail", False)))
+            defs["has_tail"] = ht
+            defs["has_saiyan_tail"] = ht
+        if "is_layered" in char_in:
+            defs["is_layered"] = bool(char_in["is_layered"])
+        if "racial_skill" in char_in:
+            defs["racial_skill"] = str(char_in["racial_skill"] or "").strip()
+            defs["_racial_skill_dirty"] = True
+        if "aura_type" in char_in:
+            defs["aura_type"] = str(char_in["aura_type"] or "kakarot").strip() or "kakarot"
+        if "aura_type_3d" in char_in:
+            defs["aura_type_3d"] = str(char_in["aura_type_3d"] or "userPreference").strip() or "userPreference"
+        if "head_bones" in char_in:
+            raw_hb = char_in["head_bones"]
+            if isinstance(raw_hb, str):
+                defs["head_bones"] = [b.strip() for b in raw_hb.split(",") if b.strip()]
+            elif isinstance(raw_hb, list):
+                defs["head_bones"] = [str(b).strip() for b in raw_hb if str(b).strip()]
+        if "default_model_scaling" in char_in:
+            raw_ms = char_in["default_model_scaling"]
+            if isinstance(raw_ms, (list, tuple)) and len(raw_ms) >= 3:
+                defs["default_model_scaling"] = [
+                    round(max(0.25, min(5.0, float(raw_ms[i] or 0.9375))), 4) for i in range(3)
+                ]
+        for k_norm, k_alt in (
+            ("body_type", "default_body_type"),
+            ("hair_type", "default_hair_type"),
+            ("eyes_type", "default_eyes_type"),
+            ("nose_type", "default_nose_type"),
+            ("mouth_type", "default_mouth_type"),
+            ("tattoo_type", "default_tattoo_type"),
+        ):
+            if k_norm in char_in or k_alt in char_in:
+                iv = max(0, int(char_in.get(k_norm, char_in.get(k_alt, 0)) or 0))
+                defs[k_norm] = iv
+                defs[k_alt] = iv
+        for k_norm, k_alt in (
+            ("cor_pele", "default_body_color"),
+            ("cor_pele_2", "default_body_color_2"),
+            ("cor_pele_3", "default_body_color_3"),
+            ("hair_color", "default_hair_color"),
+            ("cor_olho_1", "default_eye_1_color"),
+            ("cor_olho_2", "default_eye_2_color"),
+            ("cor_aura", "default_aura_color"),
+        ):
+            if k_norm in char_in or k_alt in char_in:
+                cv = normalize_hex_color(char_in.get(k_norm, char_in.get(k_alt, "")))
+                defs[k_norm] = cv
+                defs[k_alt] = cv
+        if isinstance(char_in.get("aura_3d_style"), dict):
+            cur_a3d = copy.deepcopy(defs.get("aura_3d_style") if isinstance(defs.get("aura_3d_style"), dict) else {})
+            for ak, av in char_in["aura_3d_style"].items():
+                if ak == "size" and isinstance(av, (list, tuple)) and len(av) >= 3:
+                    cur_a3d["size"] = [round(max(0.1, min(10.0, float(av[i] or 1.0))), 3) for i in range(3)]
+                elif ak in ("coreColor", "rimColor", "noiseColor", "secondBorderColor"):
+                    cur_a3d[ak] = normalize_hex_color(av) if str(av or "").strip() else ""
+                elif ak in ("flamePeaks", "spikeDensity"):
+                    cur_a3d[ak] = max(0, min(256, int(av or 0)))
+                elif av is not None and str(av).strip() != "":
+                    cur_a3d[ak] = round(float(av), 4)
+            defs["aura_3d_style"] = cur_a3d
+        race_obj["defaults"] = defs
+        race_obj["_character_dirty"] = True
+
+    stats_in = payload.get("stats") if isinstance(payload.get("stats"), dict) else None
+    if stats_in is not None:
+        cur_stats = copy.deepcopy(race_obj.get("stats") if isinstance(race_obj.get("stats"), dict) else {})
+        if not isinstance(cur_stats.get("classes"), dict):
+            cur_stats = {"configVersion": cur_stats.get("configVersion", "2.2.1"), "classes": {"race": cur_stats if cur_stats else {}}}
+        cls_key = str(stats_in.get("class_key") or next(iter(cur_stats["classes"].keys()), "race")).strip() or "race"
+        cls_doc = copy.deepcopy(cur_stats["classes"].get(cls_key) if isinstance(cur_stats["classes"].get(cls_key), dict) else {})
+
+        if isinstance(stats_in.get("baseStats"), dict):
+            bs = dict(cls_doc.get("baseStats") or {})
+            for sk in ("STR", "SKP", "RES", "VIT", "PWR", "ENE"):
+                if sk in stats_in["baseStats"] and stats_in["baseStats"][sk] is not None:
+                    bs[sk] = max(1, min(100000, int(stats_in["baseStats"][sk])))
+            cls_doc["baseStats"] = bs
+
+        if isinstance(stats_in.get("statScaling"), dict):
+            sc = dict(cls_doc.get("statScaling") or {})
+            for sk in (
+                "STR_scaling", "SKP_scaling", "STM_scaling",
+                "DEF_scaling", "DEF_scaling_max",
+                "VIT_scaling", "VIT_scaling_max",
+                "PWR_scaling", "ENE_scaling",
+            ):
+                if sk in stats_in["statScaling"] and stats_in["statScaling"][sk] is not None:
+                    sc[sk] = round(max(0.0, min(100.0, float(stats_in["statScaling"][sk]))), 4)
+            cls_doc["statScaling"] = sc
+
+        for rk in (
+            "baseHp5", "hp5VitScaling",
+            "baseEp5", "ep5EneScaling",
+            "baseSp5", "sp5StmScaling",
+            "tpCostMultiplier", "tpGainMultiplier",
+        ):
+            if rk in stats_in and stats_in[rk] is not None and str(stats_in[rk]).strip() != "":
+                cls_doc[rk] = round(max(0.0, min(1000.0, float(stats_in[rk]))), 4)
+
+        cur_stats["classes"][cls_key] = cls_doc
+        race_obj["stats"] = cur_stats
+        race_obj["_stats_dirty"] = True
+
+    return new_cat
+
+
 __all__ = [
     "CUSTOM_FORM_NAMES",
     "DEFAULT_DESKTOP_DIR",
@@ -4798,8 +5361,10 @@ __all__ = [
     "PRICELESS_LABEL",
     "RACE_FRIENDLY_NAMES",
     "RACE_FRIENDLY_NAMES_BILINGUAL",
+    "SHARE_CODE_PREFIX",
     "SecurityPathError",
     "add_form",
+    "allocate_all_from_staging",
     "allocate_from_staging",
     "apply_batch_balance",
     "apply_batch_scale",
@@ -4810,23 +5375,30 @@ __all__ = [
     "compute_main_attributes_sum",
     "compute_state_diff",
     "compute_stats_and_bars",
+    "create_race",
+    "decode_share_code",
     "default_allowed_roots",
     "delete_form",
     "detect_addon_origin",
     "detect_environment_paths",
     "duplicate_form",
+    "encode_share_code",
     "export_selective_package",
     "format_bp_string",
     "format_tp_display",
+    "generate_form_line",
     "import_to_staging",
+    "is_share_code",
     "move_form",
     "normalize_hex_color",
     "organize_catalog_by_tier",
     "parse_tp_numeric",
+    "remove_batch_from_staging",
     "remove_from_staging",
     "reorder_forms",
     "reorder_groups",
     "resolve_race_friendly_name",
+    "update_race_config",
     "update_race_racial_skill",
     "validate_allowed_path",
     "validate_form_key",

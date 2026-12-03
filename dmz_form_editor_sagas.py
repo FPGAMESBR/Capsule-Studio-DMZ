@@ -572,6 +572,10 @@ def load_editor_settings(settings_path: str) -> dict[str, str]:
 def save_editor_settings(settings_path: str, settings: dict[str, str]) -> None:
     if not settings_path:
         return
+    merged = load_editor_settings(settings_path)
+    for k, v in (settings or {}).items():
+        if isinstance(v, str):
+            merged[str(k)] = v
     os.makedirs(os.path.dirname(os.path.abspath(settings_path)), exist_ok=True)
     with open(settings_path, "w", encoding="utf-8") as fh:
-        json.dump(settings, fh, indent=2, ensure_ascii=False)
+        json.dump(merged, fh, indent=2, ensure_ascii=False)

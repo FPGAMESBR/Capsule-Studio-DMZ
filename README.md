@@ -1,4 +1,4 @@
-# Capsule Studio — Dragon Mine Z Transformation Studio (v2.4.1)
+# Capsule Studio — Dragon Mine Z Transformation Studio (v2.4.2)
 
 <div align="center">
   <img src="assets/capsule_logo.png" alt="Capsule Studio Logo" width="180" style="border-radius: 24px;" />
@@ -10,41 +10,45 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows_x64-0078D6?style=flat&logo=windows)](https://github.com/FPGAMESBR/Capsule-Studio-DMZ/releases)
 
-**Capsule Studio** is a standalone Windows desktop visual editor, real-time 3D GeckoLib previewer, custom race builder, and balancing suite for **Dragon Mine Z (DMZ)** and its core reference ecosystem (**DragonMineZ 2.2.1**, **DMZ Ultra 0.6.2**, **DMZ Revamp 2.2.4**, **DMZPassives+ 1.5.1**, and **DMZLayers 2.2.1**) in Minecraft 1.20.1 Forge.
+**Capsule Studio** is a standalone Windows desktop visual editor, real-time 3D GeckoLib previewer, custom race builder, and balancing suite for **Dragon Mine Z (DMZ)** and its core reference ecosystem (**DragonMineZ 2.2.1**, **DMZ Ultra 0.7.0**, **DMZ Revamp 2.2.4**, **DMZPassives+ 1.5.1**, and **DMZLayers 2.2.1**) in Minecraft 1.20.1 Forge.
 
 ---
 
 ## Bilingual Interface (English Default / Português)
 
-Capsule Studio launches in **English by default** and supports instant one-click toggling (`EN / PT`) in the top bar. Every panel, modal, tooltip, dynamic race name, saga name, and toast switches immediately.
+Capsule Studio launches in **English by default** and supports instant one-click toggling (`EN / PT`) in the top bar. Every panel, modal, tooltip (`?`), dynamic race name, saga name, and toast switches immediately.
 
 ---
 
-## Key Features (v2.4.1)
+## Key Features (v2.4.2)
 
-### 1. Real 3D GeckoLib Viewport, Categorized Model Picker & Volumetric Auras
-- Renders authentic `.geo.json` bodies, multi-layer skins, hair presets, tails, modular `form_parts` (wings, masks, halos, scarves), and outline shaders.
-- **Categorized 3D Character Model Picker**: Choose any in-game `.geo.json` model (`customModel`) organized by race category (with automatic recommendations for the selected race) when creating **Custom Races**, **New Forms**, or **Cloning** existing forms.
-- **Pure 3D Volumetric Auras**: `DMZ Ultra 0.6.2` 3D `VolumeAuras` (`au3d_shell.fsh`) and `DragonMineZ 2.2.1` 3D Auras (`aura_god.fsh` / `aura_sparking.fsh`) plus branching 3D lightning sparks.
+### 1. Real 3D GeckoLib Viewport, DMZ Ultra 0.7.0 Assets & Volumetric Auras
+- Renders authentic `.geo.json` bodies, multi-layer skins, 3D hair presets (with corrected sideburn UVs and sRGB color calibration), tails, modular `form_parts` (wings, masks, halos, scarves, Jujutsu Kaisen & Bleach accessories), outline shaders, `SolarisSmoke`, and `TimeHalo`.
+- **DMZ Ultra 0.7.0 Ready**: Full bundled 3D asset coverage including **Jujutsu Kaisen** (`jjk_sorcerer`, `jjk_sukuna_king`, curses, shikigami, saga NPCs, JJK flame aura frames) and **Bleach** ranks/models, plus fixed Universal & Stack preview models.
+- **Perceptible 3D Scale Reference**: Automatic 1.0x reference silhouette and live scale badge so enlarged and giant transformations are immediately visible in the 3D stage.
+- **Categorized 3D Character Model Picker**: Browse any in-game `.geo.json` model (`customModel`) organized by race category when creating or editing races, new forms, or clones.
 
-### 2. Custom Playable Race Creator & Form Cloning
-- **+ New Race**: Generates valid `character.json`, `stats.json`, and initial `forms/*.json` on Apply so newly designed races are playable directly in-game.
-- **Form Clone**: Clones any existing form with custom 3D appearance unlocked, leaving original vanilla/modpack forms untouched.
+### 2. Custom Race Creator (`+ New Race`) & Race Config Studio (`Edit Race`) — **BETA**
+> **Beta Notice:** The **Custom Race Creator (`+ New Race`)** and **Race Config Studio (`Edit Race`)** are currently in **BETA**. Always keep automatic backups enabled and test edited or newly created races in-game after clicking **Apply**.
 
-### 3. Smart Import, Linked Save JSON, Staging Dock & Visual Drag-and-Drop
-- **Direct Import + Linked Save**: Importing a JSON loads it directly into the workspace and remembers its source file path so **Save JSON** updates the linked file cleanly.
-- **Smart Modpack Connection**: When connecting a live modpack after editing an imported JSON, Capsule Studio diffs all forms (zero false positives) and lets you send **Only New & Different Forms**, **All Imported Forms**, or **Discard & Open Clean** to the **Staging Dock**.
-- **Visual Drag-and-Drop Allocation**: Drag staged forms directly onto any race tree or target form on the left to merge, overwrite, or insert below visually — or use **Allocate All** / **Clear Dock**.
+- **Live 3D Character & `aura3DStyle` Preview**: Interactive 3D viewport inside both **+ New Race** and **Edit Race** updates live as you adjust the 3D model, skin/hair/eye/aura colors, hair preset (`0–28`), tail, body scale, or any of the **19 native `aura3DStyle` shader sliders** (with 6 one-click Aura Presets: *Classic Kakarot*, *Divine God*, *Berserker Storm*, *Ultra Instinct*, *Destroyer Ego*, *Calm Ki*).
+- **Guided Controls & `?` Tooltips**: Human-readable dropdowns for hair/body/eyes/nose/mouth/tattoo presets, smart **Racial Skill** picker with passive descriptions, and bilingual `?` help tooltips on every field.
+- **Live Stat Progression & Balance Simulator (`stats.json`)**: Previews real Melee/Ki DMG, Defense, Max HP, Max Ki, HP Regen/5s, and TP Speed at **Base (Lv 1)**, **Mid (100 pts)**, and **Late (500 pts)** with a **Power Balance** indicator against your modpack average, 6 one-click **Copy Baseline** buttons, and automatic per-race backup & 1-click restore.
 
-### 4. 2-Step 800-Quest Saga Selector, Item Picker, Passives & 20 TPS Combat Simulator
-- **2-Step Saga & Mission Selector**: Browse all **62 sagas / 800+ real quests** (even offline without a modpack connected) by picking the Saga first, then the Mission dropdown or Quest `#`.
-- **Shared Mastery & Item Costs Pickers**: Interactive **Pick Forms...** checklist for `shareMasteryWith` and searchable **Browse Items...** modal with **1,450+ real Minecraft & DMZ items/tags** for `triggerItemCosts` / `durationItemCosts`.
-- **20 TPS Drain & Stack Simulator**: Live HP/KI/STM autonomy calculation with **Class Scaling** (auto-detects both DMZ Revamp and Vanilla DMZ), **Mastery** slider, and interactive **Stack Picker Modal** (test Kaioken, UI, Ultra Ego, Visored Mask, etc. live).
-- **Advanced Batch Balancing Studio**: Filter by race, tier, or search query, select specific transformations, and apply 7 configurable balancing rules with instant Undo (`Ctrl+Z`).
+### 3. Guided New Transformation Wizard & Form Line Generator
+- **+ New Form Wizard**: Simple 4-step creator with bilingual `?` tooltips on every field, Name → ID auto-slug, quick TP chips, 1-click Power Tier presets (`T1–T9`), safe default drains, live Tier/BP/Drain safety bar, classic Dragon Ball visual presets + Color Pickers, and a Step 4 summary card.
+- **Form Line Generator**: Generate complete 2–10 stage progression lines in one flow with interpolated colors, BP multipliers, TP costs, and drains.
+- **DMZ 2.2.1 Native Form Fields**: Full support for `keepBaseFormHeadBones`, `transformationAnimation`, `forcedHairCode`, `extraFormLayer/Color`, and `extraAuraLayer/Color/Type`.
 
-### 5. Built-in GitHub Update Checker, Addons Manager & Safe Backups
-- **Live Update Badge**: Checks GitHub Releases automatically and highlights in glowing emerald when a newer version is available, with formatted Markdown release notes.
-- **Reference Addons Manager & Atomic Backups**: Toggle DMZ reference `.jar` mods, inspect diffs before applying, create automatic `.zip` restore backups, and keep `.dmzultra_hash` in sync.
+### 4. Compact `CS1:` Share Codes, Smart Import & Upgraded Staging Dock
+- **CS1 Share Codes (Export & Import)**: Export any selection as a compact compressed `CS1:...` code for Discord/chat (`Copy Share Code (CS1)`), and import it back with one click using **`Paste Share Code (CS1)`** inside the Import modal.
+- **Smart Import + Linked Save JSON**: Import JSON packages or raw DMZ files, verify conflicts, link source files for **Save JSON**, or stage items safely.
+- **Upgraded Staging Dock**: Centered, expandable drawer with live search, race filter, status pills (`All` / `NEW` / `DIFF` / `EXISTS` / `SAME`), grouped view with 1-click **Allocate Group** / **Remove Group**, bulk conflict policy, and visual drag-and-drop onto any race tree.
+
+### 5. Non-Destructive Studio Addons Manager, Passives, Sagas & 20 TPS Simulator
+- **Non-Destructive Addons Filtering**: Toggle detected DMZ addons (`DMZ Ultra`, `DMZ Revamp`, `DMZ Passives+`, `DMZ Layers+`) ON/OFF **strictly inside Capsule Studio** — hiding or showing that addon's forms, races, models, items, and passive tabs in the editor **without ever renaming or touching `.jar` files in your modpack**.
+- **2-Step 800-Quest Saga Selector & Item Picker**: Browse 62 sagas / 800+ quests and 1,450+ Minecraft & DMZ items/tags for `triggerItemCosts` / `durationItemCosts`, plus `shareMasteryWith` pickers.
+- **20 TPS Combat & Stack Simulator + Batch Balancing Studio**: Real-time HP/KI/STM autonomy simulation with Class Scaling, Mastery slider, interactive Stack Picker, 7 batch balancing rules, atomic `.zip` backups, and built-in GitHub Update Checker.
 
 ---
 
@@ -53,7 +57,7 @@ Capsule Studio launches in **English by default** and supports instant one-click
 ```text
 Capsule-Studio-DMZ/
 ├── dmz_form_editor_gui.py          # Desktop WebView GUI & local HTTP API server (entry point)
-├── dmz_form_editor_core.py         # Core logic, validation, stats/drain math, staging & diff engine
+├── dmz_form_editor_core.py         # Core logic, validation, CS1 share codes, stats/drain math & staging
 ├── dmz_form_editor_io.py           # Modpack/JSON I/O, surgical diff-only writes, passives & backups
 ├── dmz_form_editor_sagas.py        # Bilingual Sagas (62 sagas / 800+ quests) & DMZ/Vanilla items catalog
 ├── balance_all_races.py            # Hardmode T1–T10 balancing rules
@@ -66,7 +70,7 @@ Capsule-Studio-DMZ/
 └── README.md
 ```
 
-For full technical details on formulas, `FormValidator` ranges, T1–T10 tiers, passives, and shaders, see **[docs/TRANSFORMATION_GUIDE.md](docs/TRANSFORMATION_GUIDE.md)**.
+For full technical details on formulas, `FormValidator` ranges, T1–T10 tiers, race configs, passives, and shaders, see **[docs/TRANSFORMATION_GUIDE.md](docs/TRANSFORMATION_GUIDE.md)**.
 
 ---
 

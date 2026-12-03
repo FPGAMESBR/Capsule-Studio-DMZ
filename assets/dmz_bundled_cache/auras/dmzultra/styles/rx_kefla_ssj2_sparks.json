@@ -1,0 +1,43 @@
+{
+  "name": "Potara Sparks",
+  "kind": "invented",
+  "colors": {
+    "skin": "#FFF2A0",
+    "inner": "#FFD84A",
+    "core": "#FFFBE6",
+    "edge": "#7FF08A",
+    "edgeAmount": 0.24
+  },
+  "shape": {
+    "tongues": 1.35,
+    "lines": 1.2,
+    "speed": 1.35,
+    "calm": 0.25,
+    "wild": 0.45
+  },
+  "lightning": {
+    "mode": "always",
+    "color": "#B8FFC4",
+    "rate": 0.6
+  },
+  "particles": [
+    {
+      "kind": "spark",
+      "color": "#D8FFD8",
+      "rate": 0.35
+    },
+    {
+      "kind": "mote",
+      "color": "#FFE36A",
+      "rate": 0.22,
+      "rise": 0.09
+    }
+  ],
+  "ornaments": [
+    {
+      "kind": "haze",
+      "color": "#E8FFB0",
+      "alpha": 0.28
+    }
+  ]
+}
