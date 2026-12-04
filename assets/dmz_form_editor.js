@@ -3,9 +3,171 @@
 
   const csrfToken = document.body.dataset.csrfToken || "";
 
+  // ==================== UNIVERSAL DECIMAL LOCALE ENGINE ('.' & ',' SAFE FOR EN & PT) ====================
+  const _nativeParseFloat = Number.parseFloat;
+
+  function normalizeLocaleDecimalString(raw) {
+    if (typeof raw === "number") return Number.isFinite(raw) ? String(raw) : "";
+    let s = String(raw ?? "").trim().replace(/\s+/g, "");
+    if (!s) return "";
+    const hasComma = s.includes(",");
+    const hasDot = s.includes(".");
+    if (hasComma && hasDot) {
+      if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else {
+        s = s.replace(/,/g, "");
+      }
+    } else if (hasComma) {
+      const parts = s.split(",");
+      if (parts.length === 2) {
+        s = `${parts[0]}.${parts[1]}`;
+      } else {
+        s = parts.join("");
+      }
+    }
+    return s;
+  }
+
+  function parseLocaleFloat(raw) {
+    if (typeof raw === "number") return raw;
+    return _nativeParseFloat(normalizeLocaleDecimalString(raw));
+  }
+
+  // Shadow global parseFloat inside IIFE so every numeric read accepts both '.' and ',' seamlessly
+  // while always producing pure IEEE-754 JS numbers (RFC 8259 JSON-safe with '.'!)
+  function parseFloat(raw) {
+    return parseLocaleFloat(raw);
+  }
+
+  function formatDecimalForLanguage(rawVal, lang = state?.language || "en") {
+    if (rawVal === null || rawVal === undefined) return "";
+    const rawStr = String(rawVal).trim();
+    if (!rawStr) return "";
+    const norm = normalizeLocaleDecimalString(rawStr);
+    const num = _nativeParseFloat(norm);
+    if (!Number.isFinite(num)) return rawStr;
+    // Keep clean canonical decimal representation without scientific notation for normal ranges
+    const canonical = String(num);
+    return lang === "pt" ? canonical.replace(".", ",") : canonical;
+  }
+
+  const _nativeInputValueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+
+  function upgradeDecimalInput(inp) {
+    if (!inp || inp.nodeName !== "INPUT" || inp.dataset.decimalInput === "1") return;
+    if (inp.type !== "number") return;
+    const stepAttr = String(inp.getAttribute("step") || "").trim().toLowerCase();
+    if (!stepAttr || (!stepAttr.includes(".") && stepAttr !== "any")) return;
+
+    const minAttr = inp.getAttribute("min");
+    const maxAttr = inp.getAttribute("max");
+    const initVal = inp.value;
+
+    inp.dataset.decimalInput = "1";
+    inp.dataset.decStep = stepAttr;
+    if (minAttr !== null) inp.dataset.decMin = minAttr;
+    if (maxAttr !== null) inp.dataset.decMax = maxAttr;
+
+    inp.type = "text";
+    inp.setAttribute("inputmode", "decimal");
+    inp.setAttribute("autocomplete", "off");
+    inp.setAttribute("spellcheck", "false");
+
+    if (_nativeInputValueDesc && _nativeInputValueDesc.get && _nativeInputValueDesc.set) {
+      Object.defineProperty(inp, "value", {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return _nativeInputValueDesc.get.call(this);
+        },
+        set(v) {
+          const formatted = document.activeElement === this
+            ? String(v ?? "")
+            : formatDecimalForLanguage(v, state?.language || "en");
+          _nativeInputValueDesc.set.call(this, formatted);
+        },
+      });
+    }
+
+    if (initVal !== "") {
+      inp.value = initVal;
+    }
+
+    // Format visual separator cleanly on blur without changing numeric value
+    inp.addEventListener("blur", () => {
+      const raw = _nativeInputValueDesc ? _nativeInputValueDesc.get.call(inp) : inp.value;
+      const trimmed = String(raw ?? "").trim();
+      if (!trimmed) return;
+      const num = parseLocaleFloat(trimmed);
+      if (Number.isFinite(num) && _nativeInputValueDesc?.set) {
+        _nativeInputValueDesc.set.call(inp, formatDecimalForLanguage(num, state?.language || "en"));
+      }
+    });
+
+    // Preserve ArrowUp / ArrowDown step ergonomics like native number inputs
+    inp.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      const rawStep = inp.dataset.decStep === "any" ? 0.1 : parseLocaleFloat(inp.dataset.decStep || "0.1");
+      const step = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 0.1;
+      const stepDecimals = String(step).includes(".") ? String(step).split(".")[1].length : 0;
+      const cur = parseLocaleFloat(inp.value);
+      const base = Number.isFinite(cur) ? cur : 0;
+      let next = base + (e.key === "ArrowUp" ? step : -step);
+      if (inp.dataset.decMin !== undefined && inp.dataset.decMin !== "") {
+        const minV = parseLocaleFloat(inp.dataset.decMin);
+        if (Number.isFinite(minV)) next = Math.max(minV, next);
+      }
+      if (inp.dataset.decMax !== undefined && inp.dataset.decMax !== "") {
+        const maxV = parseLocaleFloat(inp.dataset.decMax);
+        if (Number.isFinite(maxV)) next = Math.min(maxV, next);
+      }
+      const rounded = Number(next.toFixed(Math.min(6, Math.max(stepDecimals, 4))));
+      if (_nativeInputValueDesc?.set) {
+        _nativeInputValueDesc.set.call(inp, formatDecimalForLanguage(rounded, state?.language || "en"));
+      } else {
+        inp.value = formatDecimalForLanguage(rounded, state?.language || "en");
+      }
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+
+  function reformatAllDecimalInputs(lang = state?.language || "en") {
+    document.querySelectorAll('input[data-decimal-input="1"]').forEach((inp) => {
+      if (document.activeElement === inp) return;
+      const raw = _nativeInputValueDesc ? _nativeInputValueDesc.get.call(inp) : inp.value;
+      if (String(raw ?? "").trim() === "") return;
+      const num = parseLocaleFloat(raw);
+      if (Number.isFinite(num) && _nativeInputValueDesc?.set) {
+        _nativeInputValueDesc.set.call(inp, formatDecimalForLanguage(num, lang));
+      }
+    });
+  }
+
+  function initLocaleDecimalInputs() {
+    document.querySelectorAll('input[type="number"]').forEach(upgradeDecimalInput);
+    if (typeof MutationObserver === "function" && document.body) {
+      const obs = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          m.addedNodes.forEach((node) => {
+            if (!node || node.nodeType !== 1) return;
+            if (node.nodeName === "INPUT" && node.type === "number") {
+              upgradeDecimalInput(node);
+            } else if (typeof node.querySelectorAll === "function") {
+              node.querySelectorAll('input[type="number"]').forEach(upgradeDecimalInput);
+            }
+          });
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   // State Management
   const state = {
-    appVersion: "2.4.3",
+    appVersion: "2.4.4",
     catalog: null,
     source: "modpack",
     language: localStorage.getItem("capsule_lang") || "en",
@@ -622,6 +784,7 @@
       btn_new_race_clear: "+ Nova Raça",
       btn_batch_clear: "Balancear em Lote",
       opt_no_mission: "— Missão —",
+      diff_realism_notice: "Aviso — Realism Mode (DragonMineZ): Se você ativar o Realism Mode (\"Inimigos mais fortes, menos TP\") ao criar um mundo novo, o DragonMineZ sobrescreve automaticamente os arquivos de transformações na primeira inicialização do mundo. Desative o Realism Mode ao criar o mundo ou re-aplique pelo Capsule Studio após o mundo abrir.",
     },
     en: {
       app_title: "Capsule Studio",
@@ -1021,6 +1184,7 @@
       btn_new_race_clear: "+ New Race",
       btn_batch_clear: "Batch Balance",
       opt_no_mission: "— Mission —",
+      diff_realism_notice: "Notice — Realism Mode (DragonMineZ): If you activate Realism Mode (\"Tougher foes, less TP\") when creating a new world, DragonMineZ automatically overwrites transformation files on the first world load. Disable Realism Mode during world creation, or re-apply via Capsule Studio after the world loads.",
     },
   };
 
@@ -1146,6 +1310,7 @@
       auraBtn.textContent = state.three.auraVisible ? "Aura: ON" : "Aura: OFF";
     }
     // Re-render dynamic runtime UI strings so toggling translates 100% immediately
+    reformatAllDecimalInputs(state.language);
     applyStudioAddonVisibility();
     if (state.catalog) {
       updateTopbarStatusI18n();
@@ -5576,6 +5741,26 @@ function renderTreeAccordion() {
     el("btnCancelDiff")?.addEventListener("click", () => (el("diffModal").style.display = "none"));
 
     el("btnConfirmApplyModpack")?.addEventListener("click", async () => {
+      const confirmed = await showConfirmDialog({
+        title: tr(
+          "Confirm Apply to Modpack (Realism Mode Notice)",
+          "Confirmar Aplicação no Modpack (Aviso: Realism Mode)"
+        ),
+        message: tr(
+          "Write all changes to your Modpack (an automatic .zip backup will be created first)?\n\n" +
+          "⚠️ IMPORTANT — DragonMineZ Realism Mode:\n" +
+          "If you activate Realism Mode (\"Tougher foes, less TP\") when creating a new world, DragonMineZ automatically overwrites transformation JSON files on the first world initialization.\n\n" +
+          "Recommendation: Keep Realism Mode disabled during world creation, or click Apply again in Capsule Studio after your new world finishes loading.",
+          "Gravar todas as alterações no seu Modpack (um backup .zip automático será criado antes)?\n\n" +
+          "⚠️ IMPORTANTE — Realism Mode do DragonMineZ:\n" +
+          "Se você ativar o Realism Mode (\"Inimigos mais fortes, menos TP\") ao criar um novo mundo, o DragonMineZ sobrescreve automaticamente os arquivos de transformações na primeira inicialização do mundo.\n\n" +
+          "Recomendação: Deixe o Realism Mode desativado ao criar o mundo ou clique em Aplicar novamente no Capsule Studio depois que o mundo carregar."
+        ),
+        confirmText: tr("Understood — Apply to Modpack", "Entendi — Aplicar no Modpack"),
+        danger: false,
+      });
+      if (!confirmed) return;
+
       try {
         await withLoadingOverlay(
           tr("Applying to Modpack...", "Aplicando no Modpack..."),
@@ -6375,6 +6560,49 @@ function populateReorderList() {
           `${checkedForms.length} de ${totalPossible} formas selecionadas`
         );
       }
+      const modsPrevEl = el("exportModsPreview");
+      if (modsPrevEl) {
+        if (checkedForms.length === 0) {
+          modsPrevEl.innerHTML = `<span class="text-muted">${tr("Select forms above to preview the Mods & Addons metadata embedded in the exported JSON.", "Selecione formas acima para visualizar os Mods & Addons gravados no JSON exportado.")}</span>`;
+        } else {
+          const detectedSet = new Set(["DragonMineZ (Core)"]);
+          const selectedRaces = new Set();
+          checkedForms.forEach((chk) => {
+            const r = String(chk.dataset.race || "").toLowerCase();
+            const t = String(chk.dataset.tree || "");
+            const fid = String(chk.dataset.form || "");
+            selectedRaces.add(r);
+            let formObj = null;
+            if (r === "universal") {
+              formObj = (state.catalog?.formas_universais_e_stack?.[t]?.formas || []).find((x) => x.id === fid);
+            } else {
+              formObj = (state.catalog?.racas?.[r]?.arvores_de_transformacao?.[t]?.formas || []).find((x) => x.id === fid);
+            }
+            const origin = String(formObj?.addon_origem || formObj?.source_addon || "").toLowerCase();
+            if (origin.includes("ultra") || DMZ_ULTRA_KNOWN_RACES.has(r) || r.startsWith("bleach_") || r.startsWith("jjk_")) {
+              detectedSet.add("DMZ Ultra");
+            }
+            const layer = String(formObj?.visual?.extra_form_layer || "").toLowerCase();
+            if (layer.startsWith("dmzlayers")) detectedSet.add("DMZ Layers+");
+          });
+          selectedRaces.forEach((r) => {
+            const rObj = state.catalog?.racas?.[r];
+            if (!rObj) return;
+            const rs = String(rObj?.defaults?.racial_skill || "").toLowerCase();
+            const cls = rObj?.stats?.classes || {};
+            if (rs.endsWith("revamp") || ("race" in cls && !("warrior" in cls))) {
+              detectedSet.add("DMZ Revamp");
+            } else if (["rage_mode", "self_destruction", "ki_master", "long_reach", "cold_blood", "parasitism", "ki_absorption", "tenacity"].includes(rs)) {
+              detectedSet.add("DMZ Passives+");
+            }
+          });
+          const modLabels = Array.from(detectedSet);
+          const summaryStr = modLabels.length === 1
+            ? `${modLabels[0]} (${tr("Vanilla — No Addons", "Vanilla — Sem Addons")})`
+            : modLabels.join(" + ");
+          modsPrevEl.innerHTML = `<b>${tr("Mods & Addons embedded in JSON:", "Mods & Addons gravados no JSON:")}</b> ${escapeHtml(summaryStr)}`;
+        }
+      }
     }
 
     function applyExportSearchFilter() {
@@ -7036,11 +7264,16 @@ function populateReorderList() {
       }
 
       if (countersBox) {
+        const modsSum = String(analysis.mods_summary || "").trim();
+        const modsPill = modsSum
+          ? `<span class="verify-pill" style="background:rgba(56,189,248,0.16); color:#7DD3FC; border:1px solid rgba(56,189,248,0.38);" title="${escapeHtml(modsSum)}">${tr("Mods:", "Mods:")} ${escapeHtml(modsSum)}</span>`
+          : "";
         countersBox.innerHTML = `
           <span class="verify-pill new-race">${rNew.length} ${tr("New Race(s)", "Nova(s) Raça(s)")}</span>
           <span class="verify-pill exist-race">${rExist.length} ${tr("Existing Race(s)", "Raça(s) Existente(s)")}</span>
           <span class="verify-pill new-form">${fNew.length} ${tr("New Form(s)", "Nova(s) Forma(s)")}</span>
           <span class="verify-pill conflict">${fConf.length} ${tr("ID Conflict(s)", "Conflito(s) de ID")}</span>
+          ${modsPill}
         `;
       }
 
@@ -11269,6 +11502,7 @@ function populateReorderList() {
   // Bootstrapping
   window.addEventListener("DOMContentLoaded", async () => {
     try {
+      initLocaleDecimalInputs();
       initThreePreview();
       bindInputEvents();
       bindModals();

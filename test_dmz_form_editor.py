@@ -5290,4 +5290,234 @@ def test_v243_search_filters_and_ui_addon_gating_contracts() -> None:
     assert pt_keys == en_keys
 
 
+def test_v244_locale_decimal_parsing_and_json_safety(tmp_path: Path) -> None:
+    """Verify both '.' (US) and ',' (BR/EU) decimals parse cleanly in Python & JS and never corrupt JSON."""
+    import subprocess
+    from dmz_form_editor_core import (
+        apply_form_update,
+        parse_locale_float,
+        parse_tp_numeric,
+        update_race_config,
+    )
+
+    assert parse_locale_float("4.5") == 4.5
+    assert parse_locale_float("4,5") == 4.5
+    assert parse_locale_float("0,025") == 0.025
+    assert parse_locale_float("-0,15") == -0.15
+    assert parse_locale_float("1.250,50") == 1250.5
+    assert parse_locale_float("1,250.50") == 1250.5
+    assert parse_locale_float("", default=1.0) == 1.0
+    assert parse_tp_numeric("10.000") == 10000
+    assert parse_tp_numeric("10,000") == 10000
+
+    # apply_form_update & update_race_config with comma strings must persist pure floats (valid JSON)
+    cat = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "defaults": {"default_model_scaling": [0.9375, 0.9375, 0.9375]},
+                "stats": {"classes": {"race": {"baseStats": {"STR": 5}, "statScaling": {"STR_scaling": 0.65}}}},
+                "arvores_de_transformacao": {
+                    "supersaiyan": {
+                        "arquivo": "supersaiyan.json",
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            {
+                                "id": "ssj1",
+                                "nome": "SSJ1",
+                                "tipo_habilidade": "superforms",
+                                "nivel_habilidade": 1,
+                                "custo_tp_numerico": 10000,
+                                "custo_tp": 10000,
+                                "multiplicadores_detalhados": {
+                                    "forca_str": 1.5,
+                                    "poder_ki_pwr": 1.5,
+                                    "defesa_def": 1.3,
+                                    "golpe_skp": 1.5,
+                                    "estamina_stm": 1.0,
+                                    "vitalidade_vit": 1.0,
+                                    "energia_ene": 1.0,
+                                    "velocidade_spd": 1.0,
+                                    "velocidade_ataque": 1.0,
+                                },
+                                "drenos": {"energia_ki": 0.1, "estamina": 0.0, "vida": 0.0, "acumulavel": True},
+                                "maestria": {"maestria_maxima": 100.0, "ganho_golpe_dado": 0.025},
+                                "visual": {},
+                                "requisitos": {},
+                            }
+                        ],
+                    }
+                },
+            }
+        },
+        "formas_universais_e_stack": {},
+    }
+    updated = apply_form_update(
+        cat,
+        {
+            "escopo": "raca",
+            "raca": "saiyan",
+            "arvore": "supersaiyan",
+            "id": "ssj1",
+            "multiplicadores_detalhados": {"forca_str": "4,75", "poder_ki_pwr": "4.25"},
+            "drenos": {"energia_ki": "0,35"},
+            "maestria": {"ganho_golpe_dado": "0,04"},
+        },
+    )
+    fm = updated["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][0]
+    assert fm["multiplicadores_detalhados"]["forca_str"] == 4.75
+    assert fm["multiplicadores_detalhados"]["poder_ki_pwr"] == 4.25
+    assert fm["drenos"]["energia_ki"] == 0.35
+    assert fm["maestria"]["ganho_golpe_dado"] == 0.04
+
+    updated2 = update_race_config(
+        updated,
+        {
+            "race_id": "saiyan",
+            "character": {"default_model_scaling": ["0,95", "1,15", "0,95"]},
+            "stats": {"class_key": "race", "statScaling": {"STR_scaling": "0,85"}, "tpCostMultiplier": "1,25"},
+        },
+    )
+    assert updated2["racas"]["saiyan"]["defaults"]["default_model_scaling"] == [0.95, 1.15, 0.95]
+    assert updated2["racas"]["saiyan"]["stats"]["classes"]["race"]["statScaling"]["STR_scaling"] == 0.85
+    assert updated2["racas"]["saiyan"]["stats"]["classes"]["race"]["tpCostMultiplier"] == 1.25
+    # Must serialize as clean RFC-8259 JSON
+    dumped = json.dumps(updated2)
+    assert "4.75" in dumped and '"4,75"' not in dumped
+
+    # Verify JS decimal engine helpers via Node.js directly
+    js_text = (Path(__file__).resolve().parent / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    start_idx = js_text.index("function normalizeLocaleDecimalString(")
+    end_idx = js_text.index("const _nativeInputValueDesc")
+    snippet = "(() => { 'use strict'; const _nativeParseFloat = Number.parseFloat; const state = { language: 'en' };\n" + js_text[start_idx:end_idx] + """
+if (parseFloat('4,5') !== 4.5) throw new Error('comma fail');
+if (parseFloat('4.5') !== 4.5) throw new Error('dot fail');
+if (parseLocaleFloat('0,9375') !== 0.9375) throw new Error('scale comma fail');
+if (parseLocaleFloat('1.250,5') !== 1250.5) throw new Error('br thousands fail');
+if (parseLocaleFloat('1,250.5') !== 1250.5) throw new Error('us thousands fail');
+if (formatDecimalForLanguage(4.5, 'pt') !== '4,5') throw new Error('pt format fail');
+if (formatDecimalForLanguage('4,5', 'en') !== '4.5') throw new Error('en format fail');
+console.log('JS_DECIMAL_OK');
+})();
+"""
+    proc = subprocess.run(["node", "-e", snippet], capture_output=True, text=True, check=True)
+    assert "JS_DECIMAL_OK" in proc.stdout
+
+
+def test_v244_export_mods_metadata_and_legacy_json_upgrade_roundtrip(tmp_path: Path) -> None:
+    """Verify exported JSON embeds required_mods_and_addons + mods_summary strictly for selected forms,
+    and importing a legacy v2.4.2 JSON then re-exporting automatically upgrades it to v2.4.4."""
+    from dmz_form_editor_core import analyze_import_payload, export_selective_package
+    from dmz_form_editor_io import load_catalog_from_json
+
+    # 1. Simulate a legacy v2.4.2 JSON (NO capsule_studio_version, NO required_mods_and_addons, old inaccurate Core tag on soulreaper)
+    legacy_path = tmp_path / "legacy_v242.json"
+    legacy_doc = {
+        "title": "Capsule Studio - Dragon Mine Z Exported Package",
+        "format": "capsule_studio_v2",
+        "modpack_version": "Dragon Mine Z 1.20.1",
+        "races": {
+            "saiyan": {
+                "race_id": "saiyan",
+                "display_name": "Saiyan",
+                "defaults": {"racial_skill": "saiyan"},
+                "trees": {
+                    "supersaiyan": {
+                        "file": "supersaiyan.json",
+                        "skill_type": "superforms",
+                        "forms": [
+                            {
+                                "id": "ssj1",
+                                "name": "Super Saiyan",
+                                "skill_level": 1,
+                                "tp_cost": 10000,
+                                "multipliers": {"str": 1.8, "pwr": 1.65, "def": 1.4, "skp": 1.75},
+                                "source_addon": "DMZ Ultra",  # old misclassified tag!
+                            }
+                        ],
+                    }
+                },
+            },
+            "soulreaper": {
+                "race_id": "soulreaper",
+                "display_name": "Soul Reaper (Bleach)",
+                "defaults": {"racial_skill": "saiyanrevamp"},
+                "trees": {
+                    "zanpakutoforms": {
+                        "file": "zanpakutoforms.json",
+                        "skill_type": "superforms",
+                        "forms": [
+                            {
+                                "id": "bankai",
+                                "name": "Bankai",
+                                "skill_level": 2,
+                                "tp_cost": 20000,
+                                "multipliers": {"str": 4.2, "pwr": 4.1, "def": 3.8, "skp": 4.0},
+                                "source_addon": "Dragon Mine Z (Core)",  # old misclassified tag!
+                            }
+                        ],
+                    }
+                },
+            },
+        },
+        "universal_forms": {},
+        "total_races": 2,
+        "total_forms": 2,
+    }
+    legacy_path.write_text(json.dumps(legacy_doc), encoding="utf-8")
+
+    # Import analysis on legacy JSON must already detect required mods & summary
+    analysis = analyze_import_payload({"racas": {}, "formas_universais_e_stack": {}}, legacy_doc)
+    assert "DragonMineZ (Core)" in analysis["mods_summary"]
+    assert "DMZ Ultra" in analysis["mods_summary"]
+    assert any(m["mod_id"] == "dmzrevamp" for m in analysis["required_mods_and_addons"])
+
+    # Load legacy JSON and re-export ALL -> automatically upgraded to v2.4.4 metadata & exact origins!
+    loaded = load_catalog_from_json(str(legacy_path))
+    reexported_all = export_selective_package(
+        loaded,
+        [{"race": "saiyan"}, {"race": "soulreaper"}],
+        installed_addons=[
+            {"mod_id_normalized": "dragonminez", "display_name": "DragonMineZ", "version": "2.2.1"},
+            {"mod_id_normalized": "dmzultra", "display_name": "DMZ Ultra", "version": "0.7.0"},
+            {"mod_id_normalized": "dmzrevamp", "display_name": "Dragon Mine Z: Overhaul", "version": "2.2.4"},
+        ],
+        app_version="2.4.4",
+    )
+    assert reexported_all["capsule_studio_version"] == "2.4.4"
+    req_ids = [m["mod_id"] for m in reexported_all["required_mods_and_addons"]]
+    assert req_ids == ["dragonminez", "dmzultra", "dmzrevamp"]
+    assert "DragonMineZ v2.2.1" in reexported_all["mods_summary"]
+    assert "DMZ Ultra v0.7.0" in reexported_all["mods_summary"]
+    # Reclassified accurately!
+    assert reexported_all["races"]["saiyan"]["trees"]["supersaiyan"]["forms"][0]["source_addon"] == "Dragon Mine Z (Core)"
+    assert reexported_all["races"]["soulreaper"]["trees"]["zanpakutoforms"]["forms"][0]["source_addon"] == "DMZ Ultra"
+
+    # Selective export of ONLY Vanilla Saiyan MUST list ONLY dragonminez (no DMZ Ultra leak!)
+    reexported_vanilla = export_selective_package(loaded, [{"race": "saiyan"}], app_version="2.4.4")
+    assert [m["mod_id"] for m in reexported_vanilla["required_mods_and_addons"]] == ["dragonminez"]
+    assert "Vanilla" in reexported_vanilla["mods_summary"]
+
+
+def test_v244_realism_mode_warning_and_ui_contracts() -> None:
+    """Verify Realism Mode notice & confirmation on Apply, export mods preview, decimal engine hooks, and v2.4.4 version."""
+    from dmz_form_editor_gui import APP_VERSION
+
+    assert APP_VERSION == "2.4.4"
+    root = Path(__file__).resolve().parent
+    html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+
+    assert 'id="diffRealismNotice"' in html
+    assert 'data-i18n="diff_realism_notice"' in html
+    assert 'id="exportModsPreview"' in html
+    assert ">v2.4.4<" in html
+    assert 'appVersion: "2.4.4"' in js
+    assert "Realism Mode" in js
+    assert "initLocaleDecimalInputs()" in js
+    assert "reformatAllDecimalInputs(" in js
+    assert "upgradeDecimalInput(" in js
+
+
+
 

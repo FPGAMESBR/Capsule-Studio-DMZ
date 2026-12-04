@@ -902,7 +902,7 @@ def load_catalog_from_json(
                 for f in t_forms_raw:
                     if not isinstance(f, dict):
                         continue
-                    conv = _convert_english_export_form(f, is_universal=False, race_id=race_id) if _is_english_export_form_dict(f) else f
+                    conv = _convert_english_export_form(f, is_universal=False, race_id=race_id, tree_id=t_id) if _is_english_export_form_dict(f) else f
                     norm_forms.append(_normalize_loaded_entry(conv, is_universal=False, race_id=race_id))
                 trees_out[t_id] = {
                     "arquivo": str(t_obj.get("file") or t_obj.get("arquivo") or f"{t_id}.json"),
@@ -935,7 +935,7 @@ def load_catalog_from_json(
             for f in g_forms_raw:
                 if not isinstance(f, dict):
                     continue
-                conv = _convert_english_export_form(f, is_universal=True, race_id="universal") if _is_english_export_form_dict(f) else f
+                conv = _convert_english_export_form(f, is_universal=True, race_id="universal", tree_id=g_id) if _is_english_export_form_dict(f) else f
                 norm_u.append(_normalize_loaded_entry(conv, is_universal=True, race_id="universal"))
             univ_map[g_id] = {
                 "arquivo": str(g_obj.get("file") or g_obj.get("arquivo") or f"{g_id}.json"),
@@ -1012,21 +1012,37 @@ def save_catalog_to_json(
     json_paths: list[str],
     allowed_roots: list[str] | None = None,
     export_format: str = "pt",
+    installed_addons: list[dict[str, Any]] | None = None,
+    app_version: str = "2.4.4",
 ) -> list[str]:
     """Persist catalog JSON to one or more whitelisted file paths.
     When `export_format` is `'en'` or `'capsule_studio_v2'`, serializes using the English `capsule_studio_v2` schema."""
+    from dmz_form_editor_core import build_export_mods_metadata, export_selective_package
+
     fmt = str(export_format or "pt").strip().lower()
     if fmt in ("en", "capsule_studio_v2"):
-        from dmz_form_editor_core import export_selective_package
-
         all_items: list[dict[str, Any]] = [
             {"race": r_id} for r_id in (catalog.get("racas") or {}).keys()
         ]
         if catalog.get("formas_universais_e_stack"):
             all_items.append({"race": "universal"})
-        payload_to_write: Any = export_selective_package(catalog, all_items)
+        payload_to_write: Any = export_selective_package(
+            catalog,
+            all_items,
+            installed_addons=installed_addons,
+            app_version=app_version,
+        )
     else:
-        payload_to_write = _strip_internal_catalog_fields(catalog)
+        cleaned = _strip_internal_catalog_fields(catalog)
+        req_mods, mods_summary = build_export_mods_metadata(
+            cleaned, installed_addons=installed_addons
+        )
+        payload_to_write = {
+            "capsule_studio_version": str(app_version or "2.4.4"),
+            "mods_summary": mods_summary,
+            "required_mods_and_addons": req_mods,
+            **cleaned,
+        }
     written: list[str] = []
     for path in json_paths:
         if not path or not str(path).strip():

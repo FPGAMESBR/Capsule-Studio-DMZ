@@ -18,7 +18,7 @@
         <div class="brand-title">
           <div class="brand-title-line">
             <h1 data-i18n="app_title">Capsule Studio</h1>
-            <button id="btnUpdateBadge" type="button" class="update-pill" title="Check GitHub for Capsule Studio updates">v2.4.3</button>
+            <button id="btnUpdateBadge" type="button" class="update-pill" title="Check GitHub for Capsule Studio updates">v2.4.4</button>
           </div>
           <div class="brand-meta">
             <span id="statusSourcePill" class="status-pill modpack">Loading...</span>
@@ -1606,6 +1606,10 @@
         <span id="diffStatsCount" class="text-xs text-muted">0 modifications detected</span>
       </div>
 
+      <div id="diffRealismNotice" style="margin:8px 0 10px 0; padding:9px 12px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.42); color:#FDE68A; font-size:11.5px; line-height:1.45;">
+        <span data-i18n="diff_realism_notice">Notice — Realism Mode (DragonMineZ): If you activate Realism Mode ("Tougher foes, less TP") when creating a new world, DragonMineZ automatically overwrites transformation files on the first world load. Disable Realism Mode during world creation, or re-apply via Capsule Studio after the world loads.</span>
+      </div>
+
       <div class="diff-table-wrap">
         <table class="forms-table">
           <thead>
@@ -1882,6 +1886,10 @@
 
       <div class="export-selection-tree" id="exportSelectionTree" style="max-height:360px; overflow-y:auto; background:#0B0F19; border:1px solid #1E293B; border-radius:6px; padding:10px;">
         <!-- Checkboxes for races, trees, and forms -->
+      </div>
+
+      <div id="exportModsPreview" style="margin-top:8px; padding:7px 10px; border-radius:6px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); color:#BAE6FD; font-size:11px; line-height:1.4;">
+        <!-- Live summary of Mods & Addons embedded in exported JSON -->
       </div>
 
       <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:8px;">
@@ -3309,7 +3317,7 @@
         <h3 id="confirmModalTitle" style="margin:0; color:#F8FAFC;">Confirm Action</h3>
         <button id="btnCloseConfirmModalHeader" type="button" class="btn-close-modal">&times;</button>
       </div>
-      <p id="confirmModalMessage" style="margin:12px 0 16px 0; font-size:13px; color:#CBD5E1; line-height:1.5;"></p>
+      <p id="confirmModalMessage" style="margin:12px 0 16px 0; font-size:13px; color:#CBD5E1; line-height:1.5; white-space:pre-line;"></p>
       <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
         <button id="btnConfirmModalCancel" type="button" class="btn">Cancel</button>
         <button id="btnConfirmModalOk" type="button" class="btn btn-primary">Confirm</button>

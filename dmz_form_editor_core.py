@@ -548,11 +548,19 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
     if not isinstance(catalog, dict):
         return []
 
-    racas = catalog.get("racas") if isinstance(catalog.get("racas"), dict) else {}
+    racas = (
+        catalog.get("racas")
+        if isinstance(catalog.get("racas"), dict)
+        else (catalog.get("races") if isinstance(catalog.get("races"), dict) else {})
+    )
     univ = (
         catalog.get("formas_universais_e_stack")
         if isinstance(catalog.get("formas_universais_e_stack"), dict)
-        else {}
+        else (
+            catalog.get("universal_forms")
+            if isinstance(catalog.get("universal_forms"), dict)
+            else {}
+        )
     )
 
     core_races = 0
@@ -586,10 +594,16 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
         if "race" in st_cls and "warrior" not in st_cls:
             revamp_signals += 1
 
-        for t_key, t_obj in (r_obj.get("arvores_de_transformacao") or {}).items():
+        trees_map = (
+            r_obj.get("arvores_de_transformacao")
+            if isinstance(r_obj.get("arvores_de_transformacao"), dict)
+            else (r_obj.get("trees") if isinstance(r_obj.get("trees"), dict) else {})
+        )
+        for t_key, t_obj in trees_map.items():
             if not isinstance(t_obj, dict):
                 continue
-            for fm in t_obj.get("formas") or []:
+            forms_arr = t_obj.get("formas") if isinstance(t_obj.get("formas"), list) else (t_obj.get("forms") or [])
+            for fm in forms_arr:
                 if not isinstance(fm, dict):
                     continue
                 origin = detect_addon_origin(
@@ -602,8 +616,15 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
                     core_forms += 1
                 if str(vis.get("extra_form_layer") or "").lower().startswith("dmzlayers"):
                     layers_signals += 1
-                custos = fm.get("custos_itens") if isinstance(fm.get("custos_itens"), dict) else {}
-                for arr in (custos.get("ativacao") or [], custos.get("duracao") or []):
+                custos = (
+                    fm.get("custos_itens")
+                    if isinstance(fm.get("custos_itens"), dict)
+                    else (fm.get("item_costs") if isinstance(fm.get("item_costs"), dict) else {})
+                )
+                for arr in (
+                    custos.get("ativacao") or custos.get("trigger") or [],
+                    custos.get("duracao") or custos.get("duration") or [],
+                ):
                     for it in arr:
                         iid = str((it.get("itemId") if isinstance(it, dict) else it) or "").lower()
                         if iid.startswith("dmzultra:"):
@@ -618,7 +639,8 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
     for g_key, g_obj in univ.items():
         if not isinstance(g_obj, dict):
             continue
-        for fm in g_obj.get("formas") or []:
+        forms_arr = g_obj.get("formas") if isinstance(g_obj.get("formas"), list) else (g_obj.get("forms") or [])
+        for fm in forms_arr:
             if not isinstance(fm, dict):
                 continue
             origin = detect_addon_origin(
@@ -706,6 +728,81 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
             }
         )
     return detected
+
+
+def build_export_mods_metadata(
+    catalog_or_pkg: dict[str, Any] | None,
+    installed_addons: list[dict[str, Any]] | None = None,
+) -> tuple[list[dict[str, Any]], str]:
+    """Build clean human-readable `required_mods_and_addons` list and one-line `mods_summary`
+    strictly for the races/forms actually present in the exported JSON package."""
+    detected = detect_addons_from_catalog(catalog_or_pkg)
+    installed_map: dict[str, dict[str, Any]] = {}
+    for item in installed_addons or []:
+        if not isinstance(item, dict):
+            continue
+        mid = str(item.get("mod_id_normalized") or item.get("mod_id") or "").strip().lower()
+        if mid:
+            installed_map[mid] = item
+
+    required_mods: list[dict[str, Any]] = []
+    summary_parts: list[str] = []
+    for det in detected:
+        mid = str(det.get("mod_id") or "").strip().lower()
+        inst = installed_map.get(mid) or {}
+        name = str(inst.get("display_name") or det.get("display_name") or mid).strip()
+        version = str(inst.get("version") or det.get("version") or "").strip()
+        authors = str(inst.get("authors") or det.get("authors") or "").strip()
+        summary_txt = str(det.get("detected_summary") or "").strip()
+        role = "core" if mid == "dragonminez" else "addon"
+        entry: dict[str, Any] = {
+            "mod_id": mid,
+            "name": name,
+            "version": version,
+            "role": role,
+            "detected": summary_txt,
+        }
+        if authors:
+            entry["authors"] = authors
+        required_mods.append(entry)
+        summary_parts.append(f"{name} v{version}" if version else name)
+
+    if len(required_mods) == 1 and required_mods[0]["mod_id"] == "dragonminez":
+        mods_summary = f"{summary_parts[0]} (Vanilla — No Addons)"
+    else:
+        mods_summary = " + ".join(summary_parts) if summary_parts else "DragonMineZ (Core)"
+    return required_mods, mods_summary
+
+
+def parse_locale_float(value: Any, default: float = 0.0) -> float:
+    """Parse float safely accepting both US dot (`4.5`) and BR/EU comma (`4,5`) decimal separators.
+    Always returns a pure Python float (RFC 8259 JSON-safe)."""
+    if isinstance(value, bool):
+        return float(default)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if value is None:
+        return float(default)
+    s = str(value).strip().replace(" ", "")
+    if not s:
+        return float(default)
+    has_comma = "," in s
+    has_dot = "." in s
+    if has_comma and has_dot:
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif has_comma:
+        parts = s.split(",")
+        if len(parts) == 2:
+            s = f"{parts[0]}.{parts[1]}"
+        else:
+            s = "".join(parts)
+    try:
+        return float(s)
+    except ValueError:
+        return float(default)
 
 CUSTOM_FORM_NAMES: dict[str, str] = {
     "supersaiyan1": "Super Saiyan 1",
@@ -1242,7 +1339,11 @@ def parse_tp_numeric(value: Any) -> int:
         if "inato" in low or "gratuito" in low or "free" in low or "innate" in low:
             return 0
         try:
-            num = int(float(stripped))
+            clean_num = stripped.replace(" ", "")
+            # Allow integer thousands separators like "10,000" or "10.000" safely
+            if re.fullmatch(r"-?\d{1,3}([.,]\d{3})+", clean_num):
+                clean_num = clean_num.replace(".", "").replace(",", "")
+            num = int(parse_locale_float(clean_num, default=-1.0))
             return -1 if num < 0 else num
         except ValueError:
             return -1
@@ -1745,7 +1846,7 @@ def _merge_single_form_changes(
         mults = dict(updated["multiplicadores_detalhados"])
         for k, v in payload["multiplicadores_detalhados"].items():
             if k in mults and v is not None:
-                new_m = round(float(v), 4)
+                new_m = round(parse_locale_float(v, mults.get(k, 1.0)), 4)
                 _mark(f"multiplicadores_detalhados.{k}", mults.get(k), new_m)
                 mults[k] = new_m
         updated["multiplicadores_detalhados"] = mults
@@ -1760,7 +1861,7 @@ def _merge_single_form_changes(
                 _mark(f"drenos.{k}", drenos.get(k), new_b)
                 drenos[k] = new_b
             elif k in drenos and v is not None:
-                new_d = round(float(v), 4)
+                new_d = round(parse_locale_float(v, drenos.get(k, 0.0)), 4)
                 _mark(f"drenos.{k}", drenos.get(k), new_d)
                 drenos[k] = new_d
         updated["drenos"] = drenos
@@ -1773,7 +1874,7 @@ def _merge_single_form_changes(
                 _mark("maestria.compartilhar_com", maestria.get("compartilhar_com"), new_share)
                 maestria["compartilhar_com"] = new_share
             elif k in maestria and v is not None:
-                new_mv = round(float(v), 4)
+                new_mv = round(parse_locale_float(v, maestria.get(k, 0.0)), 4)
                 if k == "maestria_maxima":
                     new_mv = max(1.0, new_mv)
                 _mark(f"maestria.{k}", maestria.get(k), new_mv)
@@ -3985,11 +4086,16 @@ def _convert_english_export_form(
     *,
     is_universal: bool = False,
     race_id: str = "",
+    tree_id: str = "",
 ) -> dict[str, Any]:
     """Convert a Capsule Studio English exported form object back into internal catalog format."""
     src = copy.deepcopy(item)
     hint = src.get("origin_hint") if isinstance(src.get("origin_hint"), dict) else {}
-    tree_id = str(src.get("tree") or src.get("group") or hint.get("tree") or "customforms").strip() or "customforms"
+    resolved_tree_id = (
+        str(src.get("tree") or src.get("group") or hint.get("tree") or tree_id or "customforms").strip()
+        or "customforms"
+    )
+    tree_id = resolved_tree_id
     fid = str(src.get("id") or validate_form_key(str(src.get("name") or "imported_form"))).strip()
     display_name = str(src.get("name") or src.get("nome") or fid.replace("_", " ").title()).strip()
 
@@ -4301,15 +4407,19 @@ def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
         origin_hint = copy.deepcopy(item.get("origin_hint") or {})
         origin_race_meta = copy.deepcopy(item.get("origin_race_meta")) if isinstance(item.get("origin_race_meta"), dict) else None
         is_univ = bool(origin_hint.get("race") == "universal")
+        hint_race = str(origin_hint.get("race") or origin_hint.get("race_id") or "")
+        hint_tree = str(origin_hint.get("tree") or origin_hint.get("tree_id") or "")
         if _is_english_export_form_dict(item):
-            item = _convert_english_export_form(item, is_universal=is_univ)
+            item = _convert_english_export_form(
+                item, is_universal=is_univ, race_id=hint_race, tree_id=hint_tree
+            )
         elif _is_raw_dmz_form_dict(item):
-            item = _convert_raw_dmz_form(str(item.get("name") or item.get("id") or "imported_form"), item, group_key=str(origin_hint.get("tree") or "customforms"))
+            item = _convert_raw_dmz_form(str(item.get("name") or item.get("id") or "imported_form"), item, group_key=str(hint_tree or "customforms"))
         if not item.get("id") and item.get("name"):
             item = dict(item)
             item["id"] = validate_form_key(str(item["name"]))
         if item.get("id"):
-            norm = _normalize_loaded_entry(item, is_universal=is_univ)
+            norm = _normalize_loaded_entry(item, is_universal=is_univ, race_id=hint_race)
             if origin_hint:
                 norm["origin_hint"] = {
                     "race": str(origin_hint.get("race") or origin_hint.get("race_id") or ""),
@@ -4381,6 +4491,34 @@ def analyze_import_payload(catalog: dict[str, Any], items_or_json: Any) -> dict[
         else:
             forms_new.append(entry_info)
 
+    # Detect required mods & addons inside the imported package (works on both legacy & v2.4.4+ JSONs)
+    if isinstance(items_or_json, dict) and (
+        isinstance(items_or_json.get("races"), dict)
+        or isinstance(items_or_json.get("racas"), dict)
+        or isinstance(items_or_json.get("universal_forms"), dict)
+        or isinstance(items_or_json.get("formas_universais_e_stack"), dict)
+    ):
+        req_mods, mods_summary = build_export_mods_metadata(items_or_json)
+    else:
+        temp_cat: dict[str, Any] = {"racas": {}, "formas_universais_e_stack": {}}
+        for r_id, r_meta in bundle["races"].items():
+            temp_cat["racas"][r_id] = {
+                "id_raca": r_id,
+                "defaults": r_meta.get("defaults") or {},
+                "stats": r_meta.get("stats") or {},
+                "arvores_de_transformacao": {},
+            }
+        for f in bundle["forms"]:
+            hint = f.get("origin_hint") or {}
+            r_id = str(hint.get("race") or "").strip().lower()
+            t_id = str(hint.get("tree") or "customforms").strip()
+            if r_id == "universal":
+                temp_cat["formas_universais_e_stack"].setdefault(t_id, {"formas": []})["formas"].append(f)
+            elif r_id:
+                r_ent = temp_cat["racas"].setdefault(r_id, {"id_raca": r_id, "arvores_de_transformacao": {}})
+                r_ent["arvores_de_transformacao"].setdefault(t_id, {"formas": []})["formas"].append(f)
+        req_mods, mods_summary = build_export_mods_metadata(temp_cat)
+
     return {
         "ok": True,
         "total_races": len(bundle["races"]),
@@ -4392,6 +4530,8 @@ def analyze_import_payload(catalog: dict[str, Any], items_or_json: Any) -> dict[
         "universal_groups": list(bundle["universal_groups"].keys()),
         "has_races": len(bundle["races"]) > 0,
         "has_conflicts": len(forms_conflicts) > 0 or len(races_existing) > 0,
+        "required_mods_and_addons": req_mods,
+        "mods_summary": mods_summary,
     }
 
 
@@ -4843,13 +4983,21 @@ def remove_batch_from_staging(
 
 
 def export_selective_package(
-    catalog: dict[str, Any], selected_items: list[dict[str, Any]]
+    catalog: dict[str, Any],
+    selected_items: list[dict[str, Any]],
+    installed_addons: list[dict[str, Any]] | None = None,
+    app_version: str = "2.4.4",
 ) -> dict[str, Any]:
-    """Generate a clean, 100% English self-contained JSON package of user-selected forms, trees, or races."""
+    """Generate a clean, 100% English self-contained JSON package of user-selected forms, trees, or races.
+    Automatically embeds `capsule_studio_version`, `mods_summary`, and `required_mods_and_addons`
+    computed strictly from the exported transformations so users without Capsule Studio can read them directly."""
     pkg: dict[str, Any] = {
         "title": "Capsule Studio - Dragon Mine Z Exported Package",
         "format": "capsule_studio_v2",
+        "capsule_studio_version": str(app_version or "2.4.4"),
         "modpack_version": _sanitize_export_modpack_version(catalog.get("versao_modpack")),
+        "mods_summary": "",
+        "required_mods_and_addons": [],
         "races": {},
         "universal_forms": {},
         "total_races": 0,
@@ -4951,6 +5099,9 @@ def export_selective_package(
 
     pkg["total_races"] = len(pkg["races"])
     pkg["total_forms"] = total_count
+    req_mods, mods_summary = build_export_mods_metadata(pkg, installed_addons=installed_addons)
+    pkg["mods_summary"] = mods_summary
+    pkg["required_mods_and_addons"] = req_mods
     return pkg
 
 
@@ -5728,7 +5879,7 @@ def update_race_config(
             raw_ms = char_in["default_model_scaling"]
             if isinstance(raw_ms, (list, tuple)) and len(raw_ms) >= 3:
                 defs["default_model_scaling"] = [
-                    round(max(0.25, min(5.0, float(raw_ms[i] or 0.9375))), 4) for i in range(3)
+                    round(max(0.25, min(5.0, parse_locale_float(raw_ms[i], 0.9375))), 4) for i in range(3)
                 ]
         for k_norm, k_alt in (
             ("body_type", "default_body_type"),
@@ -5759,13 +5910,13 @@ def update_race_config(
             cur_a3d = copy.deepcopy(defs.get("aura_3d_style") if isinstance(defs.get("aura_3d_style"), dict) else {})
             for ak, av in char_in["aura_3d_style"].items():
                 if ak == "size" and isinstance(av, (list, tuple)) and len(av) >= 3:
-                    cur_a3d["size"] = [round(max(0.1, min(10.0, float(av[i] or 1.0))), 3) for i in range(3)]
+                    cur_a3d["size"] = [round(max(0.1, min(10.0, parse_locale_float(av[i], 1.0))), 3) for i in range(3)]
                 elif ak in ("coreColor", "rimColor", "noiseColor", "secondBorderColor"):
                     cur_a3d[ak] = normalize_hex_color(av) if str(av or "").strip() else ""
                 elif ak in ("flamePeaks", "spikeDensity"):
-                    cur_a3d[ak] = max(0, min(256, int(av or 0)))
+                    cur_a3d[ak] = max(0, min(256, int(parse_locale_float(av, 0.0))))
                 elif av is not None and str(av).strip() != "":
-                    cur_a3d[ak] = round(float(av), 4)
+                    cur_a3d[ak] = round(parse_locale_float(av, 0.0), 4)
             defs["aura_3d_style"] = cur_a3d
         race_obj["defaults"] = defs
         race_obj["_character_dirty"] = True
@@ -5794,7 +5945,7 @@ def update_race_config(
                 "PWR_scaling", "ENE_scaling",
             ):
                 if sk in stats_in["statScaling"] and stats_in["statScaling"][sk] is not None:
-                    sc[sk] = round(max(0.0, min(100.0, float(stats_in["statScaling"][sk]))), 4)
+                    sc[sk] = round(max(0.0, min(100.0, parse_locale_float(stats_in["statScaling"][sk], 0.0))), 4)
             cls_doc["statScaling"] = sc
 
         for rk in (
@@ -5804,7 +5955,7 @@ def update_race_config(
             "tpCostMultiplier", "tpGainMultiplier",
         ):
             if rk in stats_in and stats_in[rk] is not None and str(stats_in[rk]).strip() != "":
-                cls_doc[rk] = round(max(0.0, min(1000.0, float(stats_in[rk]))), 4)
+                cls_doc[rk] = round(max(0.0, min(1000.0, parse_locale_float(stats_in[rk], 0.0))), 4)
 
         cur_stats["classes"][cls_key] = cls_doc
         race_obj["stats"] = cur_stats
@@ -5835,6 +5986,7 @@ __all__ = [
     "apply_batch_scale",
     "apply_form_update",
     "auto_scale_tree",
+    "build_export_mods_metadata",
     "clamp_validator_field",
     "compute_drain_rates_and_autonomy",
     "compute_main_attributes_sum",
@@ -5865,6 +6017,7 @@ __all__ = [
     "move_form",
     "normalize_hex_color",
     "organize_catalog_by_tier",
+    "parse_locale_float",
     "parse_tp_numeric",
     "remove_batch_from_staging",
     "remove_from_staging",

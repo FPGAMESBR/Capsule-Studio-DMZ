@@ -110,7 +110,7 @@ _APP_DIR = (
     else _PROJECT_ROOT
 )
 ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
-APP_VERSION = "2.4.3"
+APP_VERSION = "2.4.4"
 GITHUB_REPO = "FPGAMESBR/Capsule-Studio-DMZ"
 DEFAULT_SETTINGS_PATH = os.path.join(
     _APP_DIR, "capsule_studio_settings.json"
@@ -1385,18 +1385,23 @@ class EditorController:
                         },
                     )
 
+            installed_addons = self._get_addons_unlocked(force=False)
             if self._desktop_json_path and self._desktop_json_path.strip():
                 saved = save_catalog_to_json(
                     self._catalog,
                     [self._desktop_json_path],
                     allowed_roots=self._allowed_roots,
                     export_format=self._desktop_json_format,
+                    installed_addons=installed_addons,
+                    app_version=APP_VERSION,
                 )
             else:
                 saved = save_catalog_to_json(
                     self._catalog,
                     self._target_json_paths(),
                     allowed_roots=self._allowed_roots,
+                    installed_addons=installed_addons,
+                    app_version=APP_VERSION,
                 )
 
             if self._source == "json" or not self._dmz_config_dir:
@@ -1715,7 +1720,13 @@ class EditorController:
             else:
                 sel_list = []
 
-            pkg = export_selective_package(self._catalog, sel_list)
+            installed_addons = self._get_addons_unlocked(force=False)
+            pkg = export_selective_package(
+                self._catalog,
+                sel_list,
+                installed_addons=installed_addons,
+                app_version=APP_VERSION,
+            )
             pkg_json = json.dumps(pkg, indent=2, ensure_ascii=False)
             share_code = encode_share_code(pkg)
 
