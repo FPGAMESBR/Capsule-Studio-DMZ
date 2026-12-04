@@ -110,7 +110,7 @@ _APP_DIR = (
     else _PROJECT_ROOT
 )
 ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
-APP_VERSION = "2.4.2"
+APP_VERSION = "2.4.3"
 GITHUB_REPO = "FPGAMESBR/Capsule-Studio-DMZ"
 DEFAULT_SETTINGS_PATH = os.path.join(
     _APP_DIR, "capsule_studio_settings.json"

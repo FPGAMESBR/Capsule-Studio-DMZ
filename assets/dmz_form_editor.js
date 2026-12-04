@@ -5,7 +5,7 @@
 
   // State Management
   const state = {
-    appVersion: "2.4.2",
+    appVersion: "2.4.3",
     catalog: null,
     source: "modpack",
     language: localStorage.getItem("capsule_lang") || "en",

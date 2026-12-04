@@ -1,4 +1,4 @@
-# Capsule Studio — Dragon Mine Z Transformation Studio (v2.4.2)
+# Capsule Studio — Dragon Mine Z Transformation Studio (v2.4.3)
 
 <div align="center">
   <img src="assets/capsule_logo.png" alt="Capsule Studio Logo" width="180" style="border-radius: 24px;" />
@@ -20,7 +20,7 @@ Capsule Studio launches in **English by default** and supports instant one-click
 
 ---
 
-## Key Features (v2.4.2)
+## Key Features (v2.4.3)
 
 ### 1. Real 3D GeckoLib Viewport, DMZ Ultra 0.7.0 Assets & Volumetric Auras
 - Renders authentic `.geo.json` bodies, multi-layer skins, 3D hair presets (with corrected sideburn UVs and sRGB color calibration), tails, modular `form_parts` (wings, masks, halos, scarves, Jujutsu Kaisen & Bleach accessories), outline shaders, `SolarisSmoke`, and `TimeHalo`.
@@ -45,10 +45,12 @@ Capsule Studio launches in **English by default** and supports instant one-click
 - **Smart Import + Linked Save JSON**: Import JSON packages or raw DMZ files, verify conflicts, link source files for **Save JSON**, or stage items safely.
 - **Upgraded Staging Dock**: Centered, expandable drawer with live search, race filter, status pills (`All` / `NEW` / `DIFF` / `EXISTS` / `SAME`), grouped view with 1-click **Allocate Group** / **Remove Group**, bulk conflict policy, and visual drag-and-drop onto any race tree.
 
-### 5. Non-Destructive Studio Addons Manager, Passives, Sagas & 20 TPS Simulator
-- **Non-Destructive Addons Filtering**: Toggle detected DMZ addons (`DMZ Ultra`, `DMZ Revamp`, `DMZ Passives+`, `DMZ Layers+`) ON/OFF **strictly inside Capsule Studio** — hiding or showing that addon's forms, races, models, items, and passive tabs in the editor **without ever renaming or touching `.jar` files in your modpack**.
-- **2-Step 800-Quest Saga Selector & Item Picker**: Browse 62 sagas / 800+ quests and 1,450+ Minecraft & DMZ items/tags for `triggerItemCosts` / `durationItemCosts`, plus `shareMasteryWith` pickers.
-- **20 TPS Combat & Stack Simulator + Batch Balancing Studio**: Real-time HP/KI/STM autonomy simulation with Class Scaling, Mastery slider, interactive Stack Picker, 7 batch balancing rules, atomic `.zip` backups, and built-in GitHub Update Checker.
+### 5. Exact Vanilla vs. Addon Detection, Universal Search, Passives, Sagas & 20 TPS Simulator
+- **Automatic Addon Detection (Modpack & JSON-Only Mode)**: Detects `DragonMineZ 2.2.1 (Core)`, `DMZ Ultra 0.7.0`, `DMZ Revamp`, `DMZ Passives+`, and `DMZ Layers+` both from your Minecraft `mods/` folder **and directly from imported JSON packages** — so Studio filters work even without connecting a modpack.
+- **Non-Destructive Studio Addon Gating**: Toggle detected addons ON/OFF **strictly inside Capsule Studio** without ever renaming or touching `.jar` files. Pure Vanilla **DragonMineZ 2.2.1** instances cleanly display only the **7 Core races** (including `Glind`), **9 Core sagas**, native `OutlineShader`, Core racial skills, and Vanilla/DMZ items with zero addon leaks.
+- **Universal Accent-Insensitive Search & Filters**: Live search across the sidebar tree (`#treeSearchInput` with clear button & `Escape`), Staging Dock, Export modal, Batch Balance, Model Picker, Simulator Stack Picker, Item Picker, and Share Mastery Picker.
+- **2-Step Saga Selector, Item Picker & 20 TPS Simulator**: Browse up to 62 sagas / 800+ quests (scoped to active addons) and 1,450+ Minecraft & DMZ items/tags for `triggerItemCosts` / `durationItemCosts`, plus real-time 20 TPS HP/KI/STM simulation, 7 batch balancing rules, atomic `.zip` backups, and built-in GitHub Update Checker.
+- **Ready-to-Use Balancing Presets**: Download **`capsule_studio_forms_Vanilla.json`** (pure DMZ 2.2.1 Vanilla), **`capsule_studio_forms_EASY_v0.7.json`**, or **`capsule_studio_forms_HARD_v0.7.json`** (DMZ Ultra 0.7.0 + Revamp) directly from [GitHub Releases](https://github.com/FPGAMESBR/Capsule-Studio-DMZ/releases).
 
 ---
 
