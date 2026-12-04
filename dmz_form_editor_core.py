@@ -236,28 +236,476 @@ def resolve_race_friendly_name(race_id: str, lang: str = "pt") -> str:
     return r_low.replace("_", " ").replace("-", " ").title()
 
 
-def detect_addon_origin(file_stem: str, form_id: str = "") -> str:
+VANILLA_DMZ_CORE_RACES: frozenset[str] = frozenset({
+    "bioandroid",
+    "frostdemon",
+    "glind",
+    "human",
+    "majin",
+    "namekian",
+    "saiyan",
+})
+
+# Exact vanilla DragonMineZ 2.2.1 core trees & forms (verified directly against dragonminez-2.2.1.jar)
+VANILLA_DMZ_CORE_FORMS: dict[str, dict[str, frozenset[str]]] = {
+    "bioandroid": {
+        "bioevolution": frozenset({"semiperfect", "perfect", "superperfect", "ultraperfect"}),
+        "legendaryforms": frozenset({"xeno", "xenofp", "xenomax"}),
+    },
+    "frostdemon": {
+        "evolutionforms": frozenset({"second", "third", "final", "fullpower", "fifth"}),
+        "legendaryforms": frozenset({"mecha", "metal", "metalcore"}),
+    },
+    "glind": {
+        "superforms": frozenset({"absorption", "buffed", "outofcontrol", "super", "trueform"}),
+        "legendaryforms": frozenset({"darkking", "timepower_darkking", "timepower_realmoflight", "transcended"}),
+    },
+    "human": {
+        "superforms": frozenset({"buffed", "fullpower", "overdrive", "solaris"}),
+        "androidforms": frozenset({"androidbase", "superandroid", "fusedandroid"}),
+        "legendaryforms": frozenset({"shiyoken", "shin_shiyoken", "chou_shiyoken"}),
+    },
+    "majin": {
+        "pureforms": frozenset({"kid", "evil", "super", "ultra"}),
+        "legendaryforms": frozenset({"innocencedemon", "giantinnocencedemon", "superdemon"}),
+    },
+    "namekian": {
+        "superforms": frozenset({"giant", "fullpower", "supernamekian"}),
+        "legendaryforms": frozenset({"buffednamek", "evilnamek", "evilgiantnamek"}),
+    },
+    "saiyan": {
+        "falseform": frozenset({"falsesupersaiyan"}),
+        "godritual": frozenset({"supersaiyangodritual"}),
+        "legendaryforms": frozenset({"ikari", "ssjhybrid", "ssjfullpower"}),
+        "oozaru": frozenset({"oozaru", "goldenoozaru", "supersaiyan4"}),
+        "ssgrades": frozenset({"supersaiyan", "supersaiyangrade2", "supersaiyangrade3"}),
+        "supersaiyan": frozenset({"supersaiyanmastered", "supersaiyan2", "supersaiyan3", "supersaiyan4"}),
+    },
+}
+
+VANILLA_DMZ_CORE_UNIVERSAL: dict[str, frozenset[str]] = {
+    "kaioken": frozenset({"x2", "x3", "x4", "x10", "x20"}),
+    "ultimate": frozenset({"ultimate"}),
+}
+
+DMZ_ULTRA_KNOWN_RACES: frozenset[str] = frozenset({
+    "angel",
+    "bleach_hollow",
+    "bleach_quincy",
+    "cerealian",
+    "demon",
+    "fullbringer",
+    "heeter",
+    "jjk_sorcerer",
+    "makaijin",
+    "seiunjin",
+    "sekhari",
+    "shinjin",
+    "soulreaper",
+    "sphinxian",
+    "taimujin",
+    "tuffle",
+    "yardrat",
+})
+
+DMZ_ULTRA_KNOWN_UNIVERSAL: frozenset[str] = frozenset({
+    "beast",
+    "friezabiodata",
+    "frostgodforms",
+    "godki",
+    "jjk_sukuna",
+    "namekgiant",
+    "piccolobiodata",
+    "ultraego",
+    "ultrainstinct",
+    "visoredmask",
+})
+
+DMZ_ULTRA_EXTRA_TREES: frozenset[str] = frozenset({
+    "biogodforms",
+    "cellmax",
+    "coreforms",
+    "geneticforms",
+    "parasiteforms",
+    "emperorforms",
+    "glacierforms",
+    "tyrantforms",
+    "kishinforms",
+    "fistforms",
+    "gammaframeforms",
+    "godclassforms",
+    "sageforms",
+    "thrallforms",
+    "twentyoneforms",
+    "chaosforms",
+    "grandkaiforms",
+    "maliceforms",
+    "miraforms",
+    "reflectionforms",
+    "shapeupforms",
+    "daimaoforms",
+    "divineforms",
+    "dragonforms",
+    "elderforms",
+    "giant",
+    "beastforms",
+    "corruptedforms",
+    "evildivineforms",
+    "godforms",
+    "ultraforms",
+    "zanpakutoforms",
+    "truezanpakutoforms",
+    "hogyokuforms",
+    "predatorforms",
+    "devourerforms",
+    "angelforms",
+    "severedforms",
+    "hollowforms",
+    "quincyforms",
+    "fullbringforms",
+    "sorcererforms",
+    "cursedforms",
+})
+
+DMZ_ULTRA_EXTRA_FORMS_IN_CORE_TREES: dict[tuple[str, str], frozenset[str]] = {
+    ("bioandroid", "bioevolution"): frozenset({"hyperperfect"}),
+    ("frostdemon", "evolutionforms"): frozenset({"fifthfullpower"}),
+    ("human", "androidforms"): frozenset({"superfusedandroid"}),
+    ("human", "superforms"): frozenset({"supernova"}),
+    ("majin", "pureforms"): frozenset({"primalmajin"}),
+    ("namekian", "superforms"): frozenset({"dragonclan", "supernamekian2", "ultranamekian"}),
+    ("saiyan", "legendaryforms"): frozenset({"ssjlegendary3", "ssjlegendary4"}),
+    ("saiyan", "oozaru"): frozenset({"supersaiyan4fp", "supersaiyan4lb", "supersaiyan5"}),
+    ("saiyan", "supersaiyan"): frozenset({"supersaiyan"}),
+    ("universal", "kaioken"): frozenset({"x100"}),
+}
+
+DMZ_PASSIVES_PLUS_SKILLS: frozenset[str] = frozenset({
+    "rage_mode",
+    "self_destruction",
+    "ki_master",
+    "long_reach",
+    "cold_blood",
+    "parasitism",
+    "ki_absorption",
+    "tenacity",
+})
+
+DMZ_REVAMP_SKILLS: frozenset[str] = frozenset({
+    "saiyanrevamp",
+    "humanrevamp",
+    "namekianrevamp",
+    "frostdemonrevamp",
+    "bioandroidrevamp",
+    "majinrevamp",
+})
+
+_LEGACY_RECLASSIFY_ORIGINS: frozenset[str] = frozenset({
+    "",
+    "dragon mine z (core)",
+    "dmz super",
+    "dmz ultra",
+    "unofficial dmz addon",
+    "core",
+    "dragonminez",
+})
+
+
+def detect_addon_origin(
+    file_stem: str,
+    form_id: str = "",
+    race_id: str = "",
+    is_universal: bool = False,
+) -> str:
     """Identify which DMZ addon or core mod is responsible for a transformation."""
-    s = (str(file_stem or "") + "_" + str(form_id or "")).lower()
-    if any(k in s for k in ("ultra", "corrupted", "visored", "jjk", "sukuna", "solaris", "fistforms", "twentyone")):
+    stem = str(file_stem or "").strip().lower()
+    if stem.endswith(".json"):
+        stem = stem[:-5]
+    fid = str(form_id or "").strip().lower()
+    rid = str(race_id or "").strip().lower()
+    if is_universal:
+        rid = "universal"
+
+    # 1. Explicit DMZ Ultra races
+    if rid in DMZ_ULTRA_KNOWN_RACES or rid.startswith(("bleach_", "jjk_")):
         return "DMZ Ultra"
-    if "sparking" in s:
+
+    # 2. Universal / Stack forms
+    if rid == "universal":
+        if stem in VANILLA_DMZ_CORE_UNIVERSAL:
+            if not fid or fid in VANILLA_DMZ_CORE_UNIVERSAL[stem]:
+                return "Dragon Mine Z (Core)"
+            if fid in DMZ_ULTRA_EXTRA_FORMS_IN_CORE_TREES.get(("universal", stem), ()):
+                return "DMZ Ultra"
+        if stem in DMZ_ULTRA_KNOWN_UNIVERSAL or stem.startswith(("jjk_", "bleach_")):
+            return "DMZ Ultra"
+
+    # 3. Core DragonMineZ 2.2.1 races — exact table check first
+    if rid in VANILLA_DMZ_CORE_RACES:
+        core_trees = VANILLA_DMZ_CORE_FORMS.get(rid, {})
+        if stem in core_trees:
+            if not fid or fid in core_trees[stem]:
+                return "Dragon Mine Z (Core)"
+            if fid in DMZ_ULTRA_EXTRA_FORMS_IN_CORE_TREES.get((rid, stem), ()):
+                return "DMZ Ultra"
+        if stem.startswith("genome") or stem in DMZ_ULTRA_EXTRA_TREES:
+            return "DMZ Ultra"
+
+    # 4. Fallback heuristics when race_id is omitted or custom
+    combined = f"{rid}_{stem}_{fid}".lower()
+    if "sparking" in combined:
         return "DMZ Sparking"
-    if "ragnarok" in s:
+    if "ragnarok" in combined:
         return "DMZ Ragnarok"
-    if any(k in s for k in ("kaipath", "kai_")):
+    if any(k in combined for k in ("kaipath", "kai_")):
         return "DMZ Kai Path"
-    if any(k in s for k in ("super", "divinerose", "evildivine", "godritual")):
-        return "DMZ Super"
-    if "plus" in s:
-        return "DMZ Plus"
-    if any(k in s for k in ("custom", "created")):
-        return "DMZ Custom Forms"
-    if any(k in s for k in ("bleach", "soulreaper", "fullbringer", "hollow")):
-        return "Unofficial DMZ Addon"
-    if "realistic" in s:
+    if "realistic" in combined:
         return "DMZ Realistic"
+    if stem in ("customforms", "custom") or any(k in stem for k in ("custom_", "created")):
+        return "Custom Form"
+
+    # Check if this matches a core vanilla form even when race_id was omitted
+    if not rid:
+        if stem in VANILLA_DMZ_CORE_UNIVERSAL and (not fid or fid in VANILLA_DMZ_CORE_UNIVERSAL[stem]):
+            return "Dragon Mine Z (Core)"
+        for c_trees in VANILLA_DMZ_CORE_FORMS.values():
+            if stem in c_trees and (not fid or fid in c_trees[stem]):
+                return "Dragon Mine Z (Core)"
+
+    if (
+        stem.startswith("genome")
+        or stem in DMZ_ULTRA_KNOWN_UNIVERSAL
+        or stem in DMZ_ULTRA_EXTRA_TREES
+        or any(
+            k in combined
+            for k in (
+                "dmzultra",
+                "ultrainstinct",
+                "ultraego",
+                "ultraforms",
+                "corrupted",
+                "visored",
+                "jjk",
+                "sukuna",
+                "bleach",
+                "soulreaper",
+                "fullbringer",
+                "zanpakuto",
+                "hogyoku",
+                "hollow",
+                "quincy",
+                "sekhari",
+                "sphinxian",
+                "makaijin",
+                "taimujin",
+                "seiunjin",
+                "tuffle",
+                "yardrat",
+                "shinjin",
+                "cerealian",
+                "heeter",
+                "cellmax",
+                "fistforms",
+                "twentyone",
+                "gammaframe",
+                "thrallforms",
+                "godclass",
+                "sageforms",
+                "frostgod",
+                "friezabiodata",
+                "piccolobiodata",
+                "namekgiant",
+                "godki",
+                "evildivine",
+                "divinerose",
+                "beastforms",
+                "supersaiyan5",
+                "supersaiyan4fp",
+                "supersaiyan4lb",
+                "ssjlegendary3",
+                "ssjlegendary4",
+                "supernova",
+                "superfusedandroid",
+                "hyperperfect",
+                "fifthfullpower",
+                "primalmajin",
+                "ultranamekian",
+                "supernamekian2",
+            )
+        )
+    ):
+        return "DMZ Ultra"
+
     return "Dragon Mine Z (Core)"
+
+
+def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Detect which DMZ ecosystem mods/addons are represented inside a loaded catalog or JSON.
+
+    Allows the Addons Manager and Studio filters to work even when NO modpack folder
+    is connected (JSON-only mode) and helps cross-check imported packages against live modpacks.
+    """
+    if not isinstance(catalog, dict):
+        return []
+
+    racas = catalog.get("racas") if isinstance(catalog.get("racas"), dict) else {}
+    univ = (
+        catalog.get("formas_universais_e_stack")
+        if isinstance(catalog.get("formas_universais_e_stack"), dict)
+        else {}
+    )
+
+    core_races = 0
+    core_forms = 0
+    ultra_races = 0
+    ultra_forms = 0
+    revamp_signals = 0
+    passives_plus_signals = 0
+    layers_signals = 0
+
+    for r_id, r_obj in racas.items():
+        if not isinstance(r_obj, dict):
+            continue
+        r_low = str(r_id or "").strip().lower()
+        is_custom = bool(r_obj.get("_custom_race"))
+        if r_low in DMZ_ULTRA_KNOWN_RACES or r_low.startswith(("bleach_", "jjk_")):
+            ultra_races += 1
+        elif r_low in VANILLA_DMZ_CORE_RACES:
+            core_races += 1
+
+        defs = r_obj.get("defaults") if isinstance(r_obj.get("defaults"), dict) else {}
+        r_skill = str(defs.get("racial_skill") or "").strip().lower()
+        if r_skill in DMZ_REVAMP_SKILLS or r_skill.endswith("revamp"):
+            revamp_signals += 1
+        elif r_skill in DMZ_PASSIVES_PLUS_SKILLS:
+            passives_plus_signals += 1
+
+        # DMZRevamp uses single `"race"` class entry inside stats.json -> classes
+        st_doc = r_obj.get("stats") if isinstance(r_obj.get("stats"), dict) else {}
+        st_cls = st_doc.get("classes") if isinstance(st_doc.get("classes"), dict) else {}
+        if "race" in st_cls and "warrior" not in st_cls:
+            revamp_signals += 1
+
+        for t_key, t_obj in (r_obj.get("arvores_de_transformacao") or {}).items():
+            if not isinstance(t_obj, dict):
+                continue
+            for fm in t_obj.get("formas") or []:
+                if not isinstance(fm, dict):
+                    continue
+                origin = detect_addon_origin(
+                    t_key, str(fm.get("id") or ""), race_id=r_low, is_universal=False
+                )
+                vis = fm.get("visual") if isinstance(fm.get("visual"), dict) else {}
+                if origin == "DMZ Ultra":
+                    ultra_forms += 1
+                else:
+                    core_forms += 1
+                if str(vis.get("extra_form_layer") or "").lower().startswith("dmzlayers"):
+                    layers_signals += 1
+                custos = fm.get("custos_itens") if isinstance(fm.get("custos_itens"), dict) else {}
+                for arr in (custos.get("ativacao") or [], custos.get("duracao") or []):
+                    for it in arr:
+                        iid = str((it.get("itemId") if isinstance(it, dict) else it) or "").lower()
+                        if iid.startswith("dmzultra:"):
+                            ultra_forms = max(ultra_forms, 1)
+                        elif iid.startswith("dmzrevamp:"):
+                            revamp_signals += 1
+                        elif iid.startswith(("dmz_passives_plus:", "dmzpassivesplus:")):
+                            passives_plus_signals += 1
+                        elif iid.startswith("dmzlayers:"):
+                            layers_signals += 1
+
+    for g_key, g_obj in univ.items():
+        if not isinstance(g_obj, dict):
+            continue
+        for fm in g_obj.get("formas") or []:
+            if not isinstance(fm, dict):
+                continue
+            origin = detect_addon_origin(
+                g_key, str(fm.get("id") or ""), race_id="universal", is_universal=True
+            )
+            if origin == "DMZ Ultra":
+                ultra_forms += 1
+            else:
+                core_forms += 1
+
+    detected: list[dict[str, Any]] = []
+    if core_races > 0 or core_forms > 0 or racas or univ:
+        detected.append(
+            {
+                "mod_id": "dragonminez",
+                "display_name": "DragonMineZ (Core)",
+                "version": "2.2.1",
+                "authors": "Yuseix300 & ezShokkoh",
+                "filename": f"Detected in JSON ({core_races} races, {core_forms} forms)",
+                "size_mb": 0.0,
+                "enabled": True,
+                "category": "principal",
+                "detected_from_catalog": True,
+                "detected_summary": f"{core_races} races · {core_forms} forms",
+            }
+        )
+    if ultra_races > 0 or ultra_forms > 0:
+        detected.append(
+            {
+                "mod_id": "dmzultra",
+                "display_name": "DMZ Ultra",
+                "version": "0.7.0",
+                "authors": "DarkForest / Luigga",
+                "filename": f"Detected in JSON ({ultra_races} races, {ultra_forms} forms)",
+                "size_mb": 0.0,
+                "enabled": True,
+                "category": "principal",
+                "detected_from_catalog": True,
+                "detected_summary": f"{ultra_races} races · {ultra_forms} forms",
+            }
+        )
+    if revamp_signals > 0:
+        detected.append(
+            {
+                "mod_id": "dmzrevamp",
+                "display_name": "Dragon Mine Z: Overhaul (Revamp)",
+                "version": "2.2.4",
+                "authors": "Lirou",
+                "filename": f"Detected in JSON ({revamp_signals} revamp racial/stat configs)",
+                "size_mb": 0.0,
+                "enabled": True,
+                "category": "principal",
+                "detected_from_catalog": True,
+                "detected_summary": f"{revamp_signals} revamp configs",
+            }
+        )
+    if passives_plus_signals > 0:
+        detected.append(
+            {
+                "mod_id": "dmz_passives_plus",
+                "display_name": "DragonMine Z: Passives Plus",
+                "version": "1.5.1",
+                "authors": "facub8",
+                "filename": f"Detected in JSON ({passives_plus_signals} passives)",
+                "size_mb": 0.0,
+                "enabled": True,
+                "category": "principal",
+                "detected_from_catalog": True,
+                "detected_summary": f"{passives_plus_signals} passives",
+            }
+        )
+    if layers_signals > 0:
+        detected.append(
+            {
+                "mod_id": "dmzlayers",
+                "display_name": "DMZ Layers+",
+                "version": "2.2.1",
+                "authors": "InmortalPx",
+                "filename": f"Detected in JSON ({layers_signals} layer configs)",
+                "size_mb": 0.0,
+                "enabled": True,
+                "category": "principal",
+                "detected_from_catalog": True,
+                "detected_summary": f"{layers_signals} layers",
+            }
+        )
+    return detected
 
 CUSTOM_FORM_NAMES: dict[str, str] = {
     "supersaiyan1": "Super Saiyan 1",
@@ -842,9 +1290,13 @@ def _build_form_entry(
     buy_from_master: bool,
     fprops: dict[str, Any],
     is_universal: bool = False,
+    race_id: str = "",
     mestre: str = "",
     mestre_nome: str = "",
 ) -> dict[str, Any]:
+    detected_origin = detect_addon_origin(
+        group_key, form_id, race_id=race_id, is_universal=is_universal
+    )
     mults = {
         "forca_str": round(float(fprops.get("strMultiplier", 1.0)), 3),
         "poder_ki_pwr": round(float(fprops.get("pwrMultiplier", 1.0)), 3),
@@ -956,8 +1408,8 @@ def _build_form_entry(
                 fprops.get("auraStyle")
                 or (
                     "dmzultra"
-                    if "ultra" in detect_addon_origin(group_key, form_id).lower()
-                    else ("dmzsparking" if "sparking" in detect_addon_origin(group_key, form_id).lower() else "dragonminez")
+                    if "ultra" in detected_origin.lower()
+                    else ("dmzsparking" if "sparking" in detected_origin.lower() else "dragonminez")
                 )
             ),
             "tipo_aura": str(fprops.get("auraType") or "kakarot"),
@@ -1024,7 +1476,7 @@ def _build_form_entry(
                 "bodyGlow": 0.0,
             },
         },
-        "addon_origem": detect_addon_origin(group_key, form_id),
+        "addon_origem": detected_origin,
         "_raw_payload": copy.deepcopy(fprops),
     }
     pinfo = compute_power_tier(res)
@@ -1037,7 +1489,7 @@ def _build_form_entry(
 
 
 def _normalize_loaded_entry(
-    entry: dict[str, Any], is_universal: bool
+    entry: dict[str, Any], is_universal: bool, race_id: str = ""
 ) -> dict[str, Any]:
     """Ensure backwards compatibility when opening older exported JSONs."""
     cloned = copy.deepcopy(entry)
@@ -1064,13 +1516,16 @@ def _normalize_loaded_entry(
         "tipo_habilidade",
         cloned.get("arvore" if not is_universal else "grupo", ""),
     )
-    cloned.setdefault(
-        "addon_origem",
-        detect_addon_origin(
+    cur_origin = str(cloned.get("addon_origem") or "").strip()
+    if cur_origin.lower() in _LEGACY_RECLASSIFY_ORIGINS:
+        cloned["addon_origem"] = detect_addon_origin(
             cloned.get("arvore" if not is_universal else "grupo", ""),
             cloned.get("id", ""),
-        ),
-    )
+            race_id=race_id,
+            is_universal=is_universal,
+        )
+    else:
+        cloned["addon_origem"] = cur_origin
 
     mults = dict(cloned.get("multiplicadores_detalhados", {}))
     base_val = float(
@@ -3529,6 +3984,7 @@ def _convert_english_export_form(
     item: dict[str, Any],
     *,
     is_universal: bool = False,
+    race_id: str = "",
 ) -> dict[str, Any]:
     """Convert a Capsule Studio English exported form object back into internal catalog format."""
     src = copy.deepcopy(item)
@@ -3678,7 +4134,16 @@ def _convert_english_export_form(
         "efeitos_passivos": copy.deepcopy(src.get("passive_effects") or []),
         "custos_itens": custos_itens,
         "visual": visual_internal,
-        "addon_origem": str(src.get("source_addon") or detect_addon_origin(tree_id, fid)),
+        "addon_origem": (
+            detect_addon_origin(
+                tree_id,
+                fid,
+                race_id=race_id or str(hint.get("race") or ""),
+                is_universal=is_universal,
+            )
+            if str(src.get("source_addon") or "").strip().lower() in _LEGACY_RECLASSIFY_ORIGINS
+            else str(src.get("source_addon")).strip()
+        ),
         "_raw_payload": copy.deepcopy(src.get("raw_dmz_data") or src.get("_raw_payload") or {}),
     }
     if hint:
@@ -5378,8 +5843,16 @@ __all__ = [
     "create_race",
     "decode_share_code",
     "default_allowed_roots",
+    "DMZ_PASSIVES_PLUS_SKILLS",
+    "DMZ_REVAMP_SKILLS",
+    "DMZ_ULTRA_KNOWN_RACES",
+    "DMZ_ULTRA_KNOWN_UNIVERSAL",
+    "VANILLA_DMZ_CORE_FORMS",
+    "VANILLA_DMZ_CORE_RACES",
+    "VANILLA_DMZ_CORE_UNIVERSAL",
     "delete_form",
     "detect_addon_origin",
+    "detect_addons_from_catalog",
     "detect_environment_paths",
     "duplicate_form",
     "encode_share_code",

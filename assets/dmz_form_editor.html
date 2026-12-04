@@ -142,8 +142,9 @@
             <!-- Populated 100% dynamically from scanned race directories -->
           </select>
         </div>
-        <div class="search-box-wrap">
-          <input id="treeSearchInput" type="text" class="input-field input-sm" placeholder="Filter groups and stages..." data-i18n-ph="search_placeholder" />
+        <div class="search-box-wrap" style="position:relative;">
+          <input id="treeSearchInput" type="search" class="input-field input-sm" style="padding-right:26px;" placeholder="Filter groups and stages..." data-i18n-ph="search_placeholder" />
+          <button id="btnClearTreeSearch" type="button" class="staging-search-clear" style="display:none; position:absolute; right:6px; top:50%; transform:translateY(-50%);" title="Clear search">&times;</button>
         </div>
       </div>
 
@@ -414,8 +415,8 @@
                 </div>
                 <div class="field-group stat-field stat-skp">
                   <label for="mult_spd" class="label-with-tip">
-                    <span data-i18n="lbl_spd">Strike Power / SPD (SKP)</span>
-                    <span class="help-tip" tabindex="0" data-tip="In DragonMineZ this is the SPD combat stat (Strike Power / skpMultiplier), NOT walking speed. Walking speed is Movement Speed below.">?</span>
+                    <span id="lblMultSkp" data-i18n="lbl_spd">Strike Power / SPD (SKP)</span>
+                    <span class="help-tip" tabindex="0" data-tip="In DragonMineZ this is Strike Power (skpMultiplier — renamed to SPD by DMZ Revamp), NOT walking speed. Walking speed is Movement Speed below.">?</span>
                   </label>
                   <div class="input-unit-wrap">
                     <input id="mult_spd" type="number" step="0.05" min="0" class="input-field input-modern" />
@@ -679,7 +680,7 @@
                 <label for="visAuraStyle" data-i18n="lbl_aura_style">3D Volumetric Aura Engine</label>
                 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                   <select id="visAuraStyle" class="select-field" style="flex:1; min-width:180px;">
-                    <option value="dmzultra" data-i18n="opt_aura_ultra">3D VolumeAuras (DMZ Ultra 0.6.2 — Shell &amp; Ribbons)</option>
+                    <option value="dmzultra" data-i18n="opt_aura_ultra">3D VolumeAuras (DMZ Ultra 0.7.0 — Shell &amp; Ribbons)</option>
                     <option value="dragonminez" data-i18n="opt_aura_dmz">3D Aura (DragonMineZ 2.2.1 — God / Smooth / Storm)</option>
                   </select>
                   <button type="button" class="btn btn-xs btn-cyan btn-aura-preset" data-aura-style="dmzultra" data-i18n="btn_aura_ultra">Ultra 3D</button>
@@ -994,11 +995,11 @@
             <!-- Passiva Racial da Raça Ativa -->
             <div class="card">
               <div class="card-title">
-                <span data-i18n="sec_racial_passive">1. Active Race Passive (character.json)</span>
+                <span id="inspRacialPassiveTitle" data-i18n="sec_racial_passive">1. Active Race Passive (character.json)</span>
                 <button id="btnOpenPassivesFromTab" type="button" class="btn btn-xs btn-emerald-outline" data-i18n="btn_passives_studio">Passives Studio</button>
               </div>
               <div class="field-group">
-                <label for="inspRaceRacialSkill" data-i18n="lbl_racial_skill">Racial Passive (racialSkill — DMZPassives+ / DMZRevamp)</label>
+                <label id="inspRacialSkillLabel" for="inspRaceRacialSkill" data-i18n="lbl_racial_skill">Current Race racialSkill (character.json)</label>
                 <div style="display:flex; gap:6px; align-items:center;">
                   <select id="inspRaceRacialSkill" class="select-field" style="flex:1;">
                     <option value="">— None / Mod Default —</option>
@@ -1871,7 +1872,8 @@
         <button id="btnCloseExportHeader" class="btn-close-modal">&times;</button>
       </div>
 
-      <div class="export-actions-bar" style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <div class="export-actions-bar" style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+        <input id="exportSearchInput" type="search" class="input-field input-sm" style="flex:1; min-width:180px;" placeholder="Filter races, trees, or forms..." data-i18n-ph="ph_filter_forms" />
         <button id="btnExportSelectAll" type="button" class="btn btn-xs btn-cyan" data-i18n="btn_select_all">Select All</button>
         <button id="btnExportDeselectAll" type="button" class="btn btn-xs" data-i18n="btn_deselect_all">Deselect All</button>
         <button id="btnExportExpandAll" type="button" class="btn btn-xs" data-i18n="btn_expand_all">Expand All</button>
@@ -2170,15 +2172,15 @@
         </div>
 
         <div id="passivesTabUltra" class="passives-tab-panel">
-          <div class="card" style="margin-bottom:10px;">
+          <div id="passivesUltraCard" class="card" style="margin-bottom:10px;">
             <div class="card-title">
-              <span>DMZUltra 0.6.2 — <code>[linepassives]</code> (<code>dmzultra-common.toml</code>)</span>
+              <span>DMZUltra 0.7.0 — <code>[linepassives]</code> (<code>dmzultra-common.toml</code>)</span>
               <span id="ultraLinePassivesStatus" class="badge badge-bp">Loading...</span>
             </div>
             <div id="ultraLinePassivesGrid" class="passives-switches-grid"></div>
           </div>
 
-          <div class="card">
+          <div id="passivesRevampCard" class="card">
             <div class="card-title">
               <span data-i18n="revamp_ref_title">DMZRevamp 2.2.4 — Custom Class Passives Reference</span>
             </div>

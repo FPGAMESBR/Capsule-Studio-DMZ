@@ -54,6 +54,7 @@ from dmz_form_editor_core import (  # noqa: E402
     decode_share_code,
     default_allowed_roots,
     delete_form,
+    detect_addons_from_catalog,
     detect_environment_paths,
     duplicate_form,
     encode_share_code,
@@ -432,6 +433,23 @@ class EditorController:
             (self._desktop_json_path and os.path.isfile(self._desktop_json_path))
             or (self._instance_json_path and os.path.isfile(self._instance_json_path))
         )
+        addons_list = self._get_addons_unlocked(force=False)
+        detected_addon_ids = sorted(
+            {
+                str(a.get("mod_id_normalized") or "")
+                for a in addons_list
+                if a.get("mod_id_normalized")
+            }
+            | {"dragonminez"}
+        )
+        active_addon_ids = sorted(
+            {
+                str(a.get("mod_id_normalized") or "")
+                for a in addons_list
+                if a.get("studio_enabled") and a.get("mod_id_normalized")
+            }
+            | {"dragonminez"}
+        )
         base: dict[str, Any] = {
             "ok": True,
             "app_version": APP_VERSION,
@@ -451,6 +469,8 @@ class EditorController:
             "default_dmz_config_dir": DEFAULT_DMZ_CONFIG_DIR,
             "language": self._language,
             "disabled_addons": sorted(self._disabled_addons),
+            "detected_addons": detected_addon_ids,
+            "active_addons": active_addon_ids,
         }
         if extra:
             return {**base, **extra}
@@ -485,7 +505,12 @@ class EditorController:
                 if "racial_skill" in defs:
                     r_skills[r_id] = str(defs.get("racial_skill") or "")
             state["race_skills"] = r_skills
+            addons_list = self._get_addons_unlocked(force=False)
             state["disabled_addons"] = sorted(self._disabled_addons)
+            state["active_addons"] = sorted(
+                {str(a.get("mod_id_normalized") or "") for a in addons_list if a.get("studio_enabled")}
+                | {"dragonminez"}
+            )
             return state
 
     def get_items_catalog(self, force: bool = False) -> dict[str, Any]:
@@ -503,15 +528,24 @@ class EditorController:
             else:
                 items = extract_dmz_items_catalog(inst_dir if has_live_mods else None)
                 self._items_cache = (cache_key, items)
-            if self._disabled_addons:
-                filtered_items = []
-                for it in items:
-                    ns = str((it.get("id") if isinstance(it, dict) else it) or "").split(":", 1)[0]
-                    if self._is_addon_disabled_unlocked(ns):
-                        continue
-                    filtered_items.append(it)
-            else:
-                filtered_items = items
+            known_dmz_addons = {"dmzultra", "dmzrevamp", "dmz_passives_plus", "dmzlayers"}
+            has_loaded_context = has_live_mods or bool(
+                (self._catalog or {}).get("total_transformacoes")
+            )
+            addons_list = self._get_addons_unlocked(force=False)
+            active_set = {
+                str(a.get("mod_id_normalized") or "")
+                for a in addons_list
+                if a.get("studio_enabled")
+            } | {"dragonminez"}
+            filtered_items = []
+            for it in items:
+                ns = self._normalize_addon_id(str((it.get("id") if isinstance(it, dict) else it) or "").split(":", 1)[0])
+                if has_loaded_context and ns in known_dmz_addons and ns not in active_set:
+                    continue
+                if self._is_addon_disabled_unlocked(ns):
+                    continue
+                filtered_items.append(it)
             return {
                 "ok": True,
                 "items": filtered_items,
@@ -640,26 +674,76 @@ class EditorController:
             return False
         return norm in self._disabled_addons
 
+    def _is_addon_active_unlocked(self, mod_id_or_name: str) -> bool:
+        norm = self._normalize_addon_id(mod_id_or_name)
+        if not norm or norm == "dragonminez":
+            return True
+        if norm in self._disabled_addons:
+            return False
+        addons = self._get_addons_unlocked(force=False)
+        for a in addons:
+            if a.get("mod_id_normalized") == norm:
+                return bool(a.get("studio_enabled"))
+        return False
+
     def _get_addons_unlocked(self, force: bool = False) -> list[dict[str, Any]]:
         inst_dir = (
             os.path.dirname(os.path.dirname(self._dmz_config_dir))
             if self._dmz_config_dir
             else ""
         )
-        raw_addons = scan_dmz_addons(inst_dir, force=force)
-        enriched: list[dict[str, Any]] = []
-        for item in raw_addons:
+        raw_disk_addons = scan_dmz_addons(inst_dir, force=force) if inst_dir else []
+        catalog_addons = detect_addons_from_catalog(self._catalog)
+
+        by_norm: dict[str, dict[str, Any]] = {}
+        for item in raw_disk_addons:
             copy_item = dict(item)
             norm_id = self._normalize_addon_id(copy_item.get("mod_id") or copy_item.get("filename") or "")
+            if not norm_id:
+                continue
             is_core = norm_id == "dragonminez"
             disk_enabled = bool(copy_item.get("enabled", True))
-            studio_enabled = True if is_core else (norm_id not in self._disabled_addons)
+            # If the .jar itself is .disabled on disk, default inactive unless present in catalog
+            studio_enabled = True if is_core else (disk_enabled and norm_id not in self._disabled_addons)
             copy_item["mod_id_normalized"] = norm_id
             copy_item["is_core"] = is_core
             copy_item["disk_enabled"] = disk_enabled
             copy_item["studio_enabled"] = studio_enabled
             copy_item["enabled"] = studio_enabled
-            enriched.append(copy_item)
+            copy_item["source_mode"] = "modpack"
+            by_norm[norm_id] = copy_item
+
+        # Merge addons detected from the loaded catalog/JSON (essential when no modpack is connected,
+        # OR when an imported JSON brings addon forms into a vanilla modpack)
+        for citem in catalog_addons:
+            norm_id = self._normalize_addon_id(citem.get("mod_id") or "")
+            if not norm_id:
+                continue
+            if norm_id in by_norm:
+                by_norm[norm_id]["detected_from_catalog"] = True
+                by_norm[norm_id]["detected_summary"] = citem.get("detected_summary", "")
+                by_norm[norm_id]["source_mode"] = "modpack+json"
+            else:
+                copy_c = dict(citem)
+                is_core = norm_id == "dragonminez"
+                studio_enabled = True if is_core else (norm_id not in self._disabled_addons)
+                copy_c["mod_id_normalized"] = norm_id
+                copy_c["is_core"] = is_core
+                copy_c["disk_enabled"] = True
+                copy_c["studio_enabled"] = studio_enabled
+                copy_c["enabled"] = studio_enabled
+                copy_c["source_mode"] = "json"
+                by_norm[norm_id] = copy_c
+
+        # Stable ordering: Core first, then installed modpack addons, then JSON-detected addons
+        enriched = list(by_norm.values())
+        enriched.sort(
+            key=lambda a: (
+                0 if a.get("is_core") else 1,
+                0 if a.get("source_mode", "").startswith("modpack") else 1,
+                str(a.get("display_name") or "").lower(),
+            )
+        )
         return enriched
 
     def get_addons(self, force: bool = False) -> list[dict[str, Any]]:
@@ -691,14 +775,24 @@ class EditorController:
             norm_id = self._normalize_addon_id(mod_id or filename)
             if not norm_id:
                 raise ValueError("Addon identifier is required.")
+            addons = self._get_addons_unlocked(force=False)
+            active_addon_ids = sorted(
+                {str(a.get("mod_id_normalized") or "") for a in addons if a.get("studio_enabled")}
+                | {"dragonminez"}
+            )
+            detected_addon_ids = sorted(
+                {str(a.get("mod_id_normalized") or "") for a in addons if a.get("mod_id_normalized")}
+                | {"dragonminez"}
+            )
             if norm_id == "dragonminez":
-                addons = self._get_addons_unlocked(force=False)
                 return {
                     "ok": True,
                     "is_core": True,
                     "mod_id": "dragonminez",
                     "studio_enabled": True,
                     "disabled_addons": sorted(self._disabled_addons),
+                    "active_addons": active_addon_ids,
+                    "detected_addons": detected_addon_ids,
                     "addons": addons,
                 }
             if enable:
@@ -715,11 +809,21 @@ class EditorController:
                 except Exception:
                     pass
             addons = self._get_addons_unlocked(force=False)
+            active_addon_ids = sorted(
+                {str(a.get("mod_id_normalized") or "") for a in addons if a.get("studio_enabled")}
+                | {"dragonminez"}
+            )
+            detected_addon_ids = sorted(
+                {str(a.get("mod_id_normalized") or "") for a in addons if a.get("mod_id_normalized")}
+                | {"dragonminez"}
+            )
             return {
                 "ok": True,
                 "mod_id": norm_id,
                 "studio_enabled": bool(enable),
                 "disabled_addons": sorted(self._disabled_addons),
+                "active_addons": active_addon_ids,
+                "detected_addons": detected_addon_ids,
                 "addons": addons,
             }
 
@@ -2264,7 +2368,33 @@ def create_http_server(
 
             if path == "/api/addons":
                 force = "force=1" in self.path or "reload=1" in self.path
-                self._send_json(200, {"ok": True, "addons": controller.get_addons(force=force)})
+                addons_list = controller.get_addons(force=force)
+                active_ids = sorted(
+                    {
+                        str(a.get("mod_id_normalized") or "")
+                        for a in addons_list
+                        if a.get("studio_enabled") and a.get("mod_id_normalized")
+                    }
+                    | {"dragonminez"}
+                )
+                detected_ids = sorted(
+                    {
+                        str(a.get("mod_id_normalized") or "")
+                        for a in addons_list
+                        if a.get("mod_id_normalized")
+                    }
+                    | {"dragonminez"}
+                )
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "addons": addons_list,
+                        "disabled_addons": sorted(controller._disabled_addons),
+                        "active_addons": active_ids,
+                        "detected_addons": detected_ids,
+                    },
+                )
                 return
 
             if path == "/api/backups/list":

@@ -55,6 +55,8 @@
     },
     addonsList: [],
     disabledAddons: new Set(),
+    activeAddons: new Set(["dragonminez"]),
+    detectedAddons: new Set(["dragonminez"]),
     three: {
       scene: null,
       camera: null,
@@ -72,12 +74,29 @@
   };
   window.state = state;
 
-  // ==================== STUDIO-ONLY ADDON VISIBILITY FILTERING (NON-DESTRUCTIVE) ====================
-  const CORE_DMZ_RACES = new Set(["saiyan", "human", "namekian", "frostdemon", "bioandroid", "majin"]);
+  // ==================== STUDIO-ONLY ADDON VISIBILITY & UNIVERSAL SEARCH HELPERS ====================
+  const CORE_DMZ_RACES = new Set(["saiyan", "human", "namekian", "frostdemon", "bioandroid", "majin", "glind"]);
   const DMZ_ULTRA_KNOWN_RACES = new Set([
-    "shinjin", "tuffle", "yardrat", "demon", "angel", "glind", "cerealian", "heeter",
-    "seiunjin", "taimujin", "shadowdragon", "bleach_hollow", "bleach_quincy", "jjk_sorcerer",
+    "angel", "bleach_hollow", "bleach_quincy", "cerealian", "demon", "fullbringer",
+    "heeter", "jjk_sorcerer", "makaijin", "seiunjin", "sekhari", "shinjin",
+    "soulreaper", "sphinxian", "taimujin", "tuffle", "yardrat", "shadowdragon",
   ]);
+  const MANAGED_STUDIO_ADDONS = new Set(["dmzultra", "dmzrevamp", "dmz_passives_plus", "dmzlayers"]);
+
+  function normalizeSearchText(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  }
+
+  function matchesSearchQuery(haystack, query) {
+    const cleanQ = normalizeSearchText(query).trim();
+    if (!cleanQ) return true;
+    const normHay = normalizeSearchText(haystack);
+    const tokens = cleanQ.split(/\s+/).filter(Boolean);
+    return tokens.every((tok) => normHay.includes(tok));
+  }
 
   function normalizeStudioAddonId(raw) {
     let s = String(raw || "").trim().toLowerCase();
@@ -87,51 +106,113 @@
     if (s.includes("ultra")) return "dmzultra";
     if (s.includes("revamp")) return "dmzrevamp";
     if (s.includes("layer")) return "dmzlayers";
-    if (s === "dragonminez" || s === "dmz" || s.includes("core")) return "dragonminez";
+    if (s === "dragonminez" || s === "dmz" || s.includes("core") || s === "custom form" || s === "custom") return "dragonminez";
     return s;
   }
 
-  function isAddonDisabledInStudio(modIdOrSource) {
+  function isAddonActiveInStudio(modIdOrSource) {
     const norm = normalizeStudioAddonId(modIdOrSource);
-    if (!norm || norm === "dragonminez") return false;
-    return state.disabledAddons instanceof Set && state.disabledAddons.has(norm);
+    if (!norm || norm === "dragonminez") return true;
+    if (state.disabledAddons instanceof Set && state.disabledAddons.has(norm)) return false;
+    if (MANAGED_STUDIO_ADDONS.has(norm)) {
+      return state.activeAddons instanceof Set && state.activeAddons.has(norm);
+    }
+    return true;
+  }
+
+  function isAddonDisabledInStudio(modIdOrSource) {
+    return !isAddonActiveInStudio(modIdOrSource);
   }
 
   function isRaceHiddenByDisabledAddons(raceId, raceObj = null) {
-    if (!(state.disabledAddons instanceof Set) || state.disabledAddons.size === 0) return false;
     const rid = String(raceId || "").toLowerCase();
     if (!rid || CORE_DMZ_RACES.has(rid)) return false;
     if (raceObj && raceObj._custom_race) return false;
-    if (isAddonDisabledInStudio("dmzultra")) {
-      if (DMZ_ULTRA_KNOWN_RACES.has(rid) || rid.startsWith("bleach_") || rid.startsWith("jjk_")) {
-        return true;
-      }
+    if (DMZ_ULTRA_KNOWN_RACES.has(rid) || rid.startsWith("bleach_") || rid.startsWith("jjk_")) {
+      return !isAddonActiveInStudio("dmzultra");
     }
     return false;
   }
 
   function isFormHiddenByDisabledAddons(formObj) {
-    if (!formObj || !(state.disabledAddons instanceof Set) || state.disabledAddons.size === 0) return false;
+    if (!formObj) return false;
     const origin = String(formObj.addon_origem || formObj.source_addon || "").trim();
     if (!origin) return false;
-    return isAddonDisabledInStudio(origin);
+    const norm = normalizeStudioAddonId(origin);
+    if (norm === "dragonminez") return false;
+    return !isAddonActiveInStudio(norm);
   }
 
   function applyStudioAddonVisibility() {
-    // Sync Passives modal sub-tabs with Studio-enabled addons
+    const ultraActive = isAddonActiveInStudio("dmzultra");
+    const revampActive = isAddonActiveInStudio("dmzrevamp");
+    const plusActive = isAddonActiveInStudio("dmz_passives_plus");
+
+    // 1. Visual & 3D Tab: DMZ Ultra VolumeAuras option & quick preset button
+    const auraSel = el("visAuraStyle");
+    if (auraSel) {
+      const ultraOpt = auraSel.querySelector('option[value="dmzultra"]');
+      if (ultraOpt) {
+        ultraOpt.hidden = !ultraActive;
+        ultraOpt.disabled = !ultraActive;
+      }
+      if (!ultraActive && auraSel.value === "dmzultra") {
+        auraSel.value = "dragonminez";
+      }
+    }
+    document.querySelectorAll('.btn-aura-preset[data-aura-style="dmzultra"]').forEach((btn) => {
+      btn.style.display = ultraActive ? "" : "none";
+    });
+
+    // 2. Stats & BP Tab: SKP vs DMZRevamp SPD label
+    const lblSkp = el("lblMultSkp");
+    if (lblSkp) {
+      lblSkp.textContent = revampActive
+        ? tr("Strike Power / SPD (SKP)", "Poder de Golpe / SPD (SKP)")
+        : tr("Strike Power (SKP)", "Poder de Golpe (SKP)");
+    }
+
+    // 3. Passives & FX Tab: header + dynamic racialSkill dropdown
+    const rTitle = el("inspRacialPassiveTitle");
+    if (rTitle) {
+      const parts = ["DragonMineZ 2.2.1"];
+      if (plusActive) parts.push("DMZPassives+");
+      if (revampActive) parts.push("DMZRevamp");
+      rTitle.textContent = tr(
+        `1. RACIAL PASSIVE (${parts.join(" · ")})`,
+        `1. PASSIVA RACIAL (${parts.join(" · ")})`
+      );
+    }
+    if (typeof populateInspectorRacialSkill === "function" && state.selectedRace) {
+      populateInspectorRacialSkill(state.selectedRace);
+    }
+
+    // 4. Passives Studio Modal tabs, title & cards
     const dialog = el("passivesModal");
     if (dialog) {
-      const plusDisabled = isAddonDisabledInStudio("dmz_passives_plus");
-      const ultraDisabled = isAddonDisabledInStudio("dmzultra");
-      const revampDisabled = isAddonDisabledInStudio("dmzrevamp");
+      const pTitle = el("passivesModalTitle");
+      if (pTitle) {
+        const parts = ["DragonMineZ 2.2.1"];
+        if (plusActive) parts.push("DMZPassives+");
+        if (ultraActive) parts.push("DMZUltra");
+        if (revampActive) parts.push("DMZRevamp");
+        pTitle.textContent = tr(
+          `Passives Studio (${parts.join(" · ")})`,
+          `Studio de Passivas (${parts.join(" · ")})`
+        );
+      }
       const plusBtn = dialog.querySelector('.passives-tab-btn[data-ptab="passivesplus"]');
       const ultraBtn = dialog.querySelector('.passives-tab-btn[data-ptab="linepassives"]');
-      if (plusBtn) plusBtn.style.display = plusDisabled ? "none" : "";
-      if (ultraBtn) ultraBtn.style.display = (ultraDisabled && revampDisabled) ? "none" : "";
-      if (plusDisabled && el("passivesTabPlus")?.classList.contains("active")) {
+      const ultraCard = el("passivesUltraCard");
+      const revampCard = el("passivesRevampCard");
+      if (plusBtn) plusBtn.style.display = plusActive ? "" : "none";
+      if (ultraCard) ultraCard.style.display = ultraActive ? "" : "none";
+      if (revampCard) revampCard.style.display = revampActive ? "" : "none";
+      if (ultraBtn) ultraBtn.style.display = (ultraActive || revampActive) ? "" : "none";
+      if (!plusActive && el("passivesTabPlus")?.classList.contains("active")) {
         dialog.querySelector('.passives-tab-btn[data-ptab="races"]')?.click();
       }
-      if (ultraDisabled && revampDisabled && el("passivesTabUltra")?.classList.contains("active")) {
+      if (!ultraActive && !revampActive && el("passivesTabUltra")?.classList.contains("active")) {
         dialog.querySelector('.passives-tab-btn[data-ptab="races"]')?.click();
       }
     }
@@ -187,7 +268,7 @@
       sec_modeling_title: "1. MODELAGEM 3D & CABELOS (BLOCKBENCH / GECKOLIB)",
       sec_colors_title: "2. PALETA DE CORES & TEXTURAS",
       sec_fx_title: "3. EFEITOS ESPECIAIS & PARTÍCULAS EM TEMPO REAL",
-      sec_racial_passive: "1. PASSIVA RACIAL (DMZPassives+ / DMZRevamp)",
+      sec_racial_passive: "1. PASSIVA RACIAL (DragonMineZ 2.2.1)",
       sec_mob_effects: "2. EFEITOS PASSIVOS DA FORMA (mobEffects — DMZ 2.2.1)",
       sec_shared_mastery: "3. MAESTRIA COMPARTILHADA & CUSTOS DE ITENS (DMZ 2.2.1)",
       sec_reqs_title: "REQUISITOS DE DESBLOQUEIO & ASCENSÃO",
@@ -338,7 +419,7 @@
       opt_model_giant: "Gigante (Escala 1.8x - 2.5x)",
       opt_model_buff: "Musculoso / Buff (Grau 3)",
       lbl_aura_style: "Estilo de Aura 3D (Shaders Volumétricos Reais)",
-      opt_aura_ultra: "3D VolumeAuras (DMZ Ultra 0.6.2)",
+      opt_aura_ultra: "3D VolumeAuras (DMZ Ultra 0.7.0)",
       opt_aura_dmz: "3D Aura (DragonMineZ 2.2.1)",
       btn_aura_ultra: "Ultra 3D",
       btn_aura_dmz: "DMZ 3D",
@@ -365,7 +446,7 @@
       lbl_cloak_fx: "Ativar Manto de Ki (Ki Cloak / Ultra Instinct)",
       lbl_cloak_color: "Cor do Manto",
       lbl_cloak_opacity: "Opacidade do Manto",
-      lbl_outline_fx: "Ativar Contorno Shader 3D (OutlineShader — DMZUltra 0.6.2)",
+      lbl_outline_fx: "Ativar Contorno Shader 3D (OutlineShader — DragonMineZ 2.2.1)",
       lbl_outline_mode: "Modo de Cor do Outline",
       lbl_outline_thick: "Espessura (thickness)",
       lbl_outline_primary: "Cor Primária Outline",
@@ -586,7 +667,7 @@
       sec_modeling_title: "1. 3D MODELING & HAIR (BLOCKBENCH / GECKOLIB)",
       sec_colors_title: "2. COLOR PALETTE & TEXTURES",
       sec_fx_title: "3. SPECIAL EFFECTS & REAL-TIME PARTICLES",
-      sec_racial_passive: "1. RACIAL PASSIVE (DMZPassives+ / DMZRevamp)",
+      sec_racial_passive: "1. RACIAL PASSIVE (DragonMineZ 2.2.1)",
       sec_mob_effects: "2. FORM PASSIVE EFFECTS (mobEffects — DMZ 2.2.1)",
       sec_shared_mastery: "3. SHARED MASTERY & ITEM COSTS (DMZ 2.2.1)",
       sec_reqs_title: "UNLOCK & ASCENSION REQUIREMENTS",
@@ -737,7 +818,7 @@
       opt_model_giant: "Giant (Scale 1.8x - 2.5x)",
       opt_model_buff: "Buff / Muscular (Grade 3)",
       lbl_aura_style: "3D Aura Style (Real Volumetric Shaders)",
-      opt_aura_ultra: "3D VolumeAuras (DMZ Ultra 0.6.2)",
+      opt_aura_ultra: "3D VolumeAuras (DMZ Ultra 0.7.0)",
       opt_aura_dmz: "3D Aura (DragonMineZ 2.2.1)",
       btn_aura_ultra: "Ultra 3D",
       btn_aura_dmz: "DMZ 3D",
@@ -764,7 +845,7 @@
       lbl_cloak_fx: "Enable Ki Cloak (Ultra Instinct / Aura Mantle)",
       lbl_cloak_color: "Cloak Color",
       lbl_cloak_opacity: "Cloak Opacity",
-      lbl_outline_fx: "Enable 3D Outline Shader (OutlineShader — DMZUltra 0.6.2)",
+      lbl_outline_fx: "Enable 3D Outline Shader (OutlineShader — DragonMineZ 2.2.1)",
       lbl_outline_mode: "Outline Color Mode",
       lbl_outline_thick: "Thickness",
       lbl_outline_primary: "Primary Outline Color",
@@ -1001,7 +1082,34 @@
     }
     const countsEl = el("statusCounts");
     if (countsEl && state.catalog) {
-      countsEl.textContent = `${state.catalog.total_racas || 0} ${tr("races", "raças")} · ${state.catalog.total_transformacoes || 0} ${tr("forms", "formas")}`;
+      let visibleRaces = 0;
+      let visibleForms = 0;
+      let totalForms = 0;
+      Object.entries(state.catalog.racas || {}).forEach(([rKey, rObj]) => {
+        const raceHidden = isRaceHiddenByDisabledAddons(rKey, rObj);
+        let raceVisForms = 0;
+        Object.values(rObj?.arvores_de_transformacao || {}).forEach((tObj) => {
+          (tObj?.formas || []).forEach((f) => {
+            totalForms += 1;
+            if (!raceHidden && !isFormHiddenByDisabledAddons(f)) {
+              raceVisForms += 1;
+              visibleForms += 1;
+            }
+          });
+        });
+        if (!raceHidden) visibleRaces += 1;
+      });
+      Object.values(state.catalog.formas_universais_e_stack || {}).forEach((gObj) => {
+        (gObj?.formas || []).forEach((f) => {
+          totalForms += 1;
+          if (!isFormHiddenByDisabledAddons(f)) visibleForms += 1;
+        });
+      });
+      const hiddenForms = Math.max(0, totalForms - visibleForms);
+      const hiddenSuffix = hiddenForms > 0
+        ? ` (${hiddenForms} ${tr("hidden", "ocultas")})`
+        : "";
+      countsEl.textContent = `${visibleRaces} ${tr("races", "raças")} · ${visibleForms} ${tr("forms", "formas")}${hiddenSuffix}`;
     }
   }
 
@@ -1038,6 +1146,7 @@
       auraBtn.textContent = state.three.auraVisible ? "Aura: ON" : "Aura: OFF";
     }
     // Re-render dynamic runtime UI strings so toggling translates 100% immediately
+    applyStudioAddonVisibility();
     if (state.catalog) {
       updateTopbarStatusI18n();
       renderRaceDropdown();
@@ -1993,7 +2102,10 @@
     const hasTailFlag = visObj.has_tail;
     const furUsesHairColor = Boolean(visObj.fur_uses_hair_color);
     const emissiveOn = Boolean(el("visEmissiveToggle")?.checked);
-    const auraStyle = el("visAuraStyle")?.value || visObj.estilo_aura || "dmzultra";
+    const rawAuraStyle = el("visAuraStyle")?.value || visObj.estilo_aura || "dragonminez";
+    const auraStyle = (!isAddonActiveInStudio("dmzultra") && rawAuraStyle === "dmzultra")
+      ? "dragonminez"
+      : rawAuraStyle;
     const outlineShaderCfg = visObj.outline_shader || null;
     const charKey = [
       raceSlug,
@@ -2705,9 +2817,15 @@
       );
 
     races.forEach((r) => {
+      let visibleCount = 0;
+      Object.values(r.arvores_de_transformacao || {}).forEach((tObj) => {
+        (tObj?.formas || []).forEach((f) => {
+          if (!isFormHiddenByDisabledAddons(f)) visibleCount += 1;
+        });
+      });
       const opt = document.createElement("option");
       opt.value = r.id_raca;
-      opt.textContent = `${getRaceDisplayName(r, r.id_raca)} (${r.total_formas || 0})`;
+      opt.textContent = `${getRaceDisplayName(r, r.id_raca)} (${visibleCount})`;
       sel.appendChild(opt);
     });
 
@@ -2731,6 +2849,36 @@
         autoSelectFirstFormOfRace(sel.value);
       });
     }
+
+    // Bind sidebar tree search input + clear button (once)
+    const treeSearchInp = el("treeSearchInput");
+    const treeClearBtn = el("btnClearTreeSearch");
+    if (treeSearchInp && !treeSearchInp.dataset.boundSearch) {
+      treeSearchInp.dataset.boundSearch = "true";
+      let treeSearchTimer = null;
+      const syncClearBtn = () => {
+        if (treeClearBtn) treeClearBtn.style.display = treeSearchInp.value ? "inline-flex" : "none";
+      };
+      treeSearchInp.addEventListener("input", () => {
+        syncClearBtn();
+        clearTimeout(treeSearchTimer);
+        treeSearchTimer = setTimeout(() => renderTreeAccordion(), 80);
+      });
+      treeSearchInp.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && treeSearchInp.value) {
+          treeSearchInp.value = "";
+          syncClearBtn();
+          renderTreeAccordion();
+        }
+      });
+      treeClearBtn?.addEventListener("click", () => {
+        treeSearchInp.value = "";
+        syncClearBtn();
+        renderTreeAccordion();
+        treeSearchInp.focus();
+      });
+      syncClearBtn();
+    }
   }
 
   function autoSelectFirstFormOfRace(raceKey) {
@@ -2741,11 +2889,13 @@
 
     if (targetRace === "all") {
       for (const [rKey, rObj] of Object.entries(state.catalog.racas || {})) {
+        if (isRaceHiddenByDisabledAddons(rKey, rObj)) continue;
         for (const [tKey, tObj] of Object.entries(rObj.arvores_de_transformacao || {})) {
-          if (tObj.formas && tObj.formas.length > 0) {
+          const visForms = (tObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+          if (visForms.length > 0) {
             targetRace = rKey;
             targetTree = tKey;
-            targetFormId = tObj.formas[0].id;
+            targetFormId = visForms[0].id;
             break;
           }
         }
@@ -2753,19 +2903,21 @@
       }
     } else if (targetRace === "universal") {
       for (const [tKey, tObj] of Object.entries(state.catalog.formas_universais_e_stack || {})) {
-        if (tObj.formas && tObj.formas.length > 0) {
+        const visForms = (tObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+        if (visForms.length > 0) {
           targetTree = tKey;
-          targetFormId = tObj.formas[0].id;
+          targetFormId = visForms[0].id;
           break;
         }
       }
     } else {
       const rObj = state.catalog.racas?.[targetRace];
-      if (rObj) {
+      if (rObj && !isRaceHiddenByDisabledAddons(targetRace, rObj)) {
         for (const [tKey, tObj] of Object.entries(rObj.arvores_de_transformacao || {})) {
-          if (tObj.formas && tObj.formas.length > 0) {
+          const visForms = (tObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+          if (visForms.length > 0) {
             targetTree = tKey;
-            targetFormId = tObj.formas[0].id;
+            targetFormId = visForms[0].id;
             break;
           }
         }
@@ -2848,27 +3000,32 @@ function renderTreeAccordion() {
       return;
     }
 
+    let renderedGroups = 0;
+
     groupsToRender.forEach((grp) => {
       const forms = (grp.treeObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
       if (forms.length === 0) return;
       const matchingForms = forms.filter((f) => {
         if (!filterText) return true;
-        const hay = `${f.id} ${f.nome} ${grp.treeKey} ${grp.raceName}`.toLowerCase();
-        return hay.includes(filterText);
+        const fTier = parseInt(f.categoria_poder || f.tier || computeClientPowerTier(f.multiplicadores_detalhados || {}), 10) || 1;
+        const hay = `${f.id || ""} ${f.nome || ""} ${grp.treeKey || ""} ${grp.treeObj.arquivo || ""} ${grp.raceName || ""} ${grp.raceKey || ""} ${f.addon_origem || ""} t${fTier} tier${fTier}`;
+        return matchesSearchQuery(hay, filterText);
       });
 
       if (filterText && matchingForms.length === 0) return;
+      renderedGroups += 1;
 
       const groupCard = document.createElement("div");
       groupCard.className = "tree-group";
 
       const header = document.createElement("div");
       header.className = "tree-group-header";
+      const countLabel = filterText ? `${matchingForms.length}/${forms.length}` : `${forms.length}`;
       header.innerHTML = `
         <div class="tree-group-title">
           <span class="tree-group-arrow">v</span>
           <span class="tree-group-name">${escapeHtml(grp.treeObj.arquivo || `${grp.treeKey}.json`)}</span>
-          <span class="badge" style="background:#1E293B; font-size:9.5px;">${forms.length}</span>
+          <span class="badge" style="background:#1E293B; font-size:9.5px;">${countLabel}</span>
         </div>
         <div class="tree-group-actions" style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
           ${selectedRaceKey === "all" ? `<span class="text-xs text-muted" style="margin-right:2px; white-space:nowrap;">${escapeHtml(grp.raceName)}</span>` : ""}
@@ -3087,6 +3244,19 @@ function renderTreeAccordion() {
       groupCard.appendChild(stageList);
       container.appendChild(groupCard);
     });
+
+    if (renderedGroups === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding:22px 12px; color:var(--text-muted); font-size:12px;">
+          <div>${tr("No transformations matched this filter.", "Nenhuma transformação encontrada neste filtro.")}</div>
+          ${filterText ? `<button id="btnResetTreeFilterEmpty" type="button" class="btn btn-xs btn-cyan" style="margin-top:8px;">${tr("Clear Search", "Limpar Busca")}</button>` : ""}
+        </div>`;
+      el("btnResetTreeFilterEmpty")?.addEventListener("click", () => {
+        if (el("treeSearchInput")) el("treeSearchInput").value = "";
+        if (el("btnClearTreeSearch")) el("btnClearTreeSearch").style.display = "none";
+        renderTreeAccordion();
+      });
+    }
   }
 
   function _findCatalogForm(catalog, raceKey, treeKey, formId) {
@@ -3182,6 +3352,7 @@ function renderTreeAccordion() {
     if (moveRaceSel && moveTreeSel && state.catalog) {
       moveRaceSel.innerHTML = "";
       Object.entries(state.catalog.racas || {}).forEach(([rId, rObj]) => {
+        if (rId !== raceKey && isRaceHiddenByDisabledAddons(rId, rObj)) return;
         const opt = document.createElement("option");
         opt.value = rId;
         opt.textContent = getRaceDisplayName(rObj, rId);
@@ -3200,6 +3371,8 @@ function renderTreeAccordion() {
         moveTreeSel.innerHTML = "";
         if (selectedRId === "universal") {
           Object.entries(state.catalog.formas_universais_e_stack || {}).forEach(([gId, gData]) => {
+            const visForms = (gData?.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+            if (visForms.length === 0 && !(raceKey === "universal" && gId === treeKey)) return;
             const opt = document.createElement("option");
             opt.value = gId;
             opt.textContent = gData.arquivo || `${gId}.json`;
@@ -3211,6 +3384,8 @@ function renderTreeAccordion() {
         const rData = state.catalog.racas?.[selectedRId];
         if (rData) {
           Object.entries(rData.arvores_de_transformacao || {}).forEach(([tId, tData]) => {
+            const visForms = (tData?.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+            if (visForms.length === 0 && !(selectedRId === raceKey && tId === treeKey)) return;
             const opt = document.createElement("option");
             opt.value = tId;
             opt.textContent = tData.arquivo || `${tId}.json`;
@@ -3252,14 +3427,18 @@ function renderTreeAccordion() {
       customModelSection.style.display = isCustomForm ? "block" : "none";
     }
 
-    // Master dropdown
+    // Master dropdown (respects active Studio addons while keeping current master if already linked)
     const mSel = el("inpMasterSelect");
+    const curMasterLow = String(form.mestre || "").trim().toLowerCase();
     mSel.innerHTML = `<option value="">${tr("— No master linked —", "— Nenhum mestre vinculado —")}</option>`;
     (state.catalog.opcoes_mestres || []).forEach((m) => {
+      const mSrc = m.addon_source || "dragonminez";
+      const isCur = curMasterLow && curMasterLow.split(",").map((x) => x.trim()).includes(m.id.toLowerCase());
+      if (!isCur && !isAddonActiveInStudio(mSrc)) return;
       const opt = document.createElement("option");
       opt.value = m.id;
       opt.textContent = m.nome;
-      if (form.mestre && form.mestre.toLowerCase() === m.id.toLowerCase()) {
+      if (curMasterLow && curMasterLow === m.id.toLowerCase()) {
         opt.selected = true;
       }
       mSel.appendChild(opt);
@@ -3299,8 +3478,9 @@ function renderTreeAccordion() {
     const effectiveRace = previewSpec.race || raceKey;
     const raceDefs = getMergedRaceDefaults(raceKey, treeKey, form.id);
     if (el("visAuraStyle")) {
-      const rawStyle = String(vis.estilo_aura || "dmzultra").toLowerCase();
-      el("visAuraStyle").value = rawStyle === "dragonminez" ? "dragonminez" : "dmzultra";
+      const rawStyle = String(vis.estilo_aura || "dragonminez").toLowerCase();
+      const ultraOn = isAddonActiveInStudio("dmzultra");
+      el("visAuraStyle").value = (ultraOn && rawStyle !== "dragonminez") ? "dmzultra" : "dragonminez";
     }
     el("visHairType").value = normalizeHairTypeSelectValue(vis.tipo_cabelo, form.id, effectiveRace);
     const rawModelVal = String(vis.tipo_modelo || "").trim();
@@ -3442,6 +3622,9 @@ function renderTreeAccordion() {
     let matched = false;
 
     (state.catalog?.opcoes_sagas || []).forEach((s) => {
+      const sagaAddon = String(s?.addon_source || "dragonminez");
+      const matchesCur = Boolean(curLow && s?.id && (curLow === String(s.id).toLowerCase() || curLow.startsWith(`${String(s.id).toLowerCase()}:`)));
+      if (!matchesCur && !isAddonActiveInStudio(sagaAddon)) return;
       const quests = Array.isArray(s.quests) ? s.quests : [];
       if (quests.length > 0) {
         const og = document.createElement("optgroup");
@@ -3490,7 +3673,12 @@ function renderTreeAccordion() {
     let matched = false;
 
     const addGroupOpts = (groupLabel, groupKey, formsList) => {
-      const validForms = (formsList || []).filter((pf) => pf && pf.id && pf.id !== currentFormId);
+      const validForms = (formsList || []).filter((pf) => {
+        if (!pf || !pf.id || pf.id === currentFormId) return false;
+        const canonical = `${groupKey}.${pf.id}`.toLowerCase();
+        const isCurrentSel = Boolean(sel && (selLow === canonical || selLow === String(pf.id).toLowerCase()));
+        return isCurrentSel || !isFormHiddenByDisabledAddons(pf);
+      });
       if (validForms.length === 0) return;
       const og = document.createElement("optgroup");
       og.label = groupLabel;
@@ -4419,8 +4607,8 @@ function renderTreeAccordion() {
           item.origin_hint?.tree || "",
           cfg.tree || "",
           multStr,
-        ].join(" ").toLowerCase();
-        if (!hay.includes(q)) return false;
+        ].join(" ");
+        if (!matchesSearchQuery(hay, q)) return false;
       }
       return true;
     });
@@ -4432,6 +4620,7 @@ function renderTreeAccordion() {
     const parts = [];
     if (state.catalog?.racas) {
       Object.entries(state.catalog.racas).forEach(([rKey, rObj]) => {
+        if (isRaceHiddenByDisabledAddons(rKey, rObj)) return;
         parts.push(`<option value="${escapeHtml(rKey)}">${escapeHtml(getRaceDisplayName(rObj, rKey))}</option>`);
       });
     }
@@ -5483,6 +5672,7 @@ function renderTreeAccordion() {
 
     // Export Modal
     const openExportModal = () => {
+      if (el("exportSearchInput")) el("exportSearchInput").value = "";
       populateExportSelectionTree();
       el("exportModal").style.display = "flex";
     };
@@ -5724,6 +5914,7 @@ function renderTreeAccordion() {
     }
     rSel.innerHTML = "";
     Object.values(state.catalog.racas || {}).forEach((r) => {
+      if (isRaceHiddenByDisabledAddons(r.id_raca, r)) return;
       const opt = document.createElement("option");
       opt.value = r.id_raca;
       opt.textContent = getRaceDisplayName(r, r.id_raca);
@@ -5736,7 +5927,9 @@ function renderTreeAccordion() {
       tSel.innerHTML = "";
       const rObj = state.catalog.racas?.[rKey];
       if (rObj) {
-        Object.keys(rObj.arvores_de_transformacao || {}).forEach((tKey) => {
+        Object.entries(rObj.arvores_de_transformacao || {}).forEach(([tKey, tObj]) => {
+          const visForms = (tObj?.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+          if (visForms.length === 0 && (tObj?.formas || []).length > 0) return;
           const opt = document.createElement("option");
           opt.value = tKey;
           opt.textContent = tKey;
@@ -6043,14 +6236,20 @@ function populateReorderList() {
   // ==================== GRANULAR 3-TIER EXPORT MODAL ====================
 
   function _appendExportRaceSection(container, rKey, displayName, treesEntries, isUniversal) {
+    const visibleTrees = [];
+    let rFormCount = 0;
+    treesEntries.forEach(([tKey, tObj]) => {
+      const visForms = (tObj?.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+      if (visForms.length === 0) return;
+      rFormCount += visForms.length;
+      visibleTrees.push([tKey, tObj, visForms]);
+    });
+    if (rFormCount === 0) return 0;
+
     const rBox = document.createElement("div");
     rBox.className = "export-race-node";
+    rBox.dataset.search = `${displayName} ${rKey}`;
     rBox.style.cssText = "margin-bottom:8px; border-bottom:1px solid #1E293B; padding-bottom:6px;";
-
-    let rFormCount = 0;
-    treesEntries.forEach(([, tObj]) => {
-      rFormCount += (tObj.formas || []).length;
-    });
 
     const rHeader = document.createElement("div");
     rHeader.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px;";
@@ -6068,11 +6267,12 @@ function populateReorderList() {
     treesContainer.className = "export-trees-container";
     treesContainer.style.cssText = "margin-left:20px; margin-top:4px;";
 
-    treesEntries.forEach(([tKey, tObj]) => {
+    visibleTrees.forEach(([tKey, tObj, forms]) => {
       const tBox = document.createElement("div");
+      tBox.className = "export-tree-node";
+      tBox.dataset.search = `${displayName} ${rKey} ${tKey} ${tObj.arquivo || ""}`;
       tBox.style.cssText = "margin-bottom:4px;";
 
-      const forms = tObj.formas || [];
       const tHeader = document.createElement("div");
       tHeader.style.cssText = "display:flex; align-items:center; justify-content:space-between; gap:6px;";
       tHeader.innerHTML = `
@@ -6090,6 +6290,8 @@ function populateReorderList() {
 
       forms.forEach((f) => {
         const fBox = document.createElement("div");
+        fBox.className = "export-form-row";
+        fBox.dataset.search = `${displayName} ${rKey} ${tKey} ${tObj.arquivo || ""} ${f.nome || ""} ${f.id || ""}`;
         fBox.style.cssText = "display:flex; align-items:center; gap:6px; font-size:11px; color:#CBD5E1; padding:2px 0;";
         fBox.innerHTML = `
           <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
@@ -6134,6 +6336,7 @@ function populateReorderList() {
     let totalFormCount = 0;
 
     Object.entries(racas).forEach(([rKey, rObj]) => {
+      if (isRaceHiddenByDisabledAddons(rKey, rObj)) return;
       const trees = Object.entries(rObj.arvores_de_transformacao || {});
       totalFormCount += _appendExportRaceSection(
         container,
@@ -6172,6 +6375,66 @@ function populateReorderList() {
           `${checkedForms.length} de ${totalPossible} formas selecionadas`
         );
       }
+    }
+
+    function applyExportSearchFilter() {
+      const q = String(el("exportSearchInput")?.value || "").trim();
+      const raceNodes = container.querySelectorAll(".export-race-node");
+      let anyVisible = false;
+      raceNodes.forEach((rNode) => {
+        const raceMatches = q ? matchesSearchQuery(rNode.dataset.search || "", q) : true;
+        let raceHasVisible = false;
+        rNode.querySelectorAll(".export-tree-node").forEach((tNode) => {
+          const treeMatches = q ? (raceMatches || matchesSearchQuery(tNode.dataset.search || "", q)) : true;
+          let treeHasVisible = false;
+          tNode.querySelectorAll(".export-form-row").forEach((fRow) => {
+            const showRow = !q || treeMatches || matchesSearchQuery(fRow.dataset.search || "", q);
+            fRow.style.display = showRow ? "flex" : "none";
+            if (showRow) treeHasVisible = true;
+          });
+          tNode.style.display = treeHasVisible ? "" : "none";
+          if (q && treeHasVisible) {
+            const fc = tNode.querySelector(".export-forms-container");
+            const btn = tNode.querySelector(".export-toggle-btn");
+            if (fc) fc.style.display = "block";
+            if (btn) btn.textContent = "v";
+          }
+          if (treeHasVisible) raceHasVisible = true;
+        });
+        rNode.style.display = raceHasVisible ? "" : "none";
+        if (q && raceHasVisible) {
+          const tc = rNode.querySelector(".export-trees-container");
+          const btn = rNode.querySelector(".export-toggle-btn");
+          if (tc) tc.style.display = "block";
+          if (btn) btn.textContent = "v";
+        }
+        if (raceHasVisible) anyVisible = true;
+      });
+
+      let emptyMsg = container.querySelector(".export-search-empty");
+      if (!anyVisible && q) {
+        if (!emptyMsg) {
+          emptyMsg = document.createElement("div");
+          emptyMsg.className = "export-search-empty text-xs text-muted";
+          emptyMsg.style.cssText = "text-align:center; padding:18px;";
+          container.appendChild(emptyMsg);
+        }
+        emptyMsg.textContent = tr("No races or forms match this search.", "Nenhuma raça ou forma encontrada nesta busca.");
+        emptyMsg.style.display = "block";
+      } else if (emptyMsg) {
+        emptyMsg.style.display = "none";
+      }
+    }
+
+    const searchInp = el("exportSearchInput");
+    if (searchInp) {
+      searchInp.oninput = applyExportSearchFilter;
+      searchInp.onkeydown = (e) => {
+        if (e.key === "Escape" && searchInp.value) {
+          searchInp.value = "";
+          applyExportSearchFilter();
+        }
+      };
     }
 
     container.querySelectorAll(".export-race-chk").forEach((rChk) => {
@@ -6218,10 +6481,28 @@ function populateReorderList() {
       });
     });
 
+    const syncParentCheckboxes = () => {
+      container.querySelectorAll(".export-tree-chk").forEach((tChk) => {
+        const forms = container.querySelectorAll(`.export-form-chk[data-race="${tChk.dataset.race}"][data-tree="${tChk.dataset.tree}"]`);
+        tChk.checked = Array.from(forms).some((c) => c.checked);
+      });
+      container.querySelectorAll(".export-race-chk").forEach((rChk) => {
+        const forms = container.querySelectorAll(`.export-form-chk[data-race="${rChk.dataset.race}"]`);
+        rChk.checked = Array.from(forms).some((c) => c.checked);
+      });
+    };
+
     const btnAll = el("btnExportSelectAll");
     if (btnAll) {
       btnAll.onclick = () => {
-        container.querySelectorAll(".export-chk").forEach((c) => (c.checked = true));
+        const hasSearch = Boolean(String(el("exportSearchInput")?.value || "").trim());
+        container.querySelectorAll(".export-form-row").forEach((row) => {
+          if (!hasSearch || row.style.display !== "none") {
+            const c = row.querySelector(".export-form-chk");
+            if (c) c.checked = true;
+          }
+        });
+        syncParentCheckboxes();
         updateExportCount();
       };
     }
@@ -6229,7 +6510,14 @@ function populateReorderList() {
     const btnNone = el("btnExportDeselectAll");
     if (btnNone) {
       btnNone.onclick = () => {
-        container.querySelectorAll(".export-chk").forEach((c) => (c.checked = false));
+        const hasSearch = Boolean(String(el("exportSearchInput")?.value || "").trim());
+        container.querySelectorAll(".export-form-row").forEach((row) => {
+          if (!hasSearch || row.style.display !== "none") {
+            const c = row.querySelector(".export-form-chk");
+            if (c) c.checked = false;
+          }
+        });
+        syncParentCheckboxes();
         updateExportCount();
       };
     }
@@ -6425,6 +6713,7 @@ function populateReorderList() {
       selectEl.appendChild(keepOpt);
     }
     Object.entries(state.catalog?.racas || {}).forEach(([rKey, rObj]) => {
+      if (isRaceHiddenByDisabledAddons(rKey, rObj)) return;
       const opt = document.createElement("option");
       opt.value = rKey;
       opt.textContent = getRaceDisplayName(rObj, rKey);
@@ -6927,14 +7216,23 @@ function populateReorderList() {
 
   async function reloadAddonsTable(force = false) {
     const tbody = el("addonsTableBody");
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-muted);">${tr("Scanning mods folder...", "Escaneando pasta mods...")}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-muted);">${tr("Scanning modpack & loaded forms...", "Escaneando modpack e formas carregadas...")}</td></tr>`;
     try {
       const res = await apiGet(`/api/addons?force=${force ? "1" : "0"}`);
       const addons = res.addons || [];
+      if (Array.isArray(res?.disabled_addons)) {
+        state.disabledAddons = new Set(res.disabled_addons);
+      }
+      if (Array.isArray(res?.active_addons)) {
+        state.activeAddons = new Set(res.active_addons);
+      }
+      if (Array.isArray(res?.detected_addons)) {
+        state.detectedAddons = new Set(res.detected_addons);
+      }
       tbody.innerHTML = "";
 
       if (addons.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-muted);">${tr("No supported DMZ reference mods found in mods folder.", "Nenhum mod DMZ de referência encontrado na pasta mods.")}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-muted);">${tr("No DMZ mods or addon forms detected yet. Connect a modpack or import a JSON.", "Nenhum mod DMZ ou forma de addon detectado ainda. Conecte um modpack ou importe um JSON.")}</td></tr>`;
         return;
       }
 
@@ -6943,6 +7241,7 @@ function populateReorderList() {
         const isCore = Boolean(add.is_core) || normalizeStudioAddonId(add.mod_id || add.filename) === "dragonminez";
         const studioOn = isCore ? true : Boolean(add.studio_enabled ?? add.enabled);
         const diskOff = add.disk_enabled === false;
+        const srcMode = String(add.source_mode || "modpack");
         let statusBadge;
         if (isCore) {
           statusBadge = `<span class="badge" style="background:rgba(56,189,248,0.22); color:#7DD3FC; border:1px solid rgba(56,189,248,0.45);">${tr("Core (Always On)", "Core (Sempre Ativo)")}</span>`;
@@ -6954,14 +7253,26 @@ function populateReorderList() {
         const diskNote = diskOff
           ? `<div class="text-xs text-muted" style="margin-top:2px;">${tr("(.disabled in modpack)", "(.disabled no modpack)")}</div>`
           : "";
+        let srcBadge = "";
+        if (srcMode === "json") {
+          srcBadge = `<span class="badge" style="background:rgba(167,139,250,0.2); color:#C4B5FD; border:1px solid rgba(167,139,250,0.4); font-size:9.5px; margin-left:6px;">${tr("Detected in JSON", "Detectado no JSON")}</span>`;
+        } else if (srcMode === "modpack+json") {
+          srcBadge = `<span class="badge" style="background:rgba(16,185,129,0.16); color:#6EE7B7; border:1px solid rgba(16,185,129,0.35); font-size:9.5px; margin-left:6px;">Modpack + JSON</span>`;
+        } else {
+          srcBadge = `<span class="badge" style="background:rgba(56,189,248,0.14); color:#7DD3FC; border:1px solid rgba(56,189,248,0.3); font-size:9.5px; margin-left:6px;">Modpack</span>`;
+        }
+        const summaryNote = add.detected_summary
+          ? `<div class="text-xs text-muted" style="margin-top:2px;">${escapeHtml(add.detected_summary)}</div>`
+          : "";
+        const sizeLabel = Number(add.size_mb || 0) > 0 ? `${add.size_mb} MB` : "—";
 
         row.innerHTML = `
           <td>${statusBadge}${diskNote}</td>
-          <td><b>${escapeHtml(add.display_name)}</b></td>
-          <td>${escapeHtml(add.version)}</td>
-          <td>${escapeHtml(add.authors)}</td>
-          <td style="font-family:var(--font-mono); font-size:11px;">${escapeHtml(add.filename)}</td>
-          <td>${add.size_mb} MB</td>
+          <td><b>${escapeHtml(add.display_name)}</b>${srcBadge}${summaryNote}</td>
+          <td>${escapeHtml(add.version || "—")}</td>
+          <td>${escapeHtml(add.authors || "—")}</td>
+          <td style="font-family:var(--font-mono); font-size:11px;">${escapeHtml(add.filename || "—")}</td>
+          <td>${sizeLabel}</td>
         `;
 
         if (isCore) {
@@ -6983,10 +7294,36 @@ function populateReorderList() {
               if (Array.isArray(toggleRes?.disabled_addons)) {
                 state.disabledAddons = new Set(toggleRes.disabled_addons);
               }
+              if (Array.isArray(toggleRes?.active_addons)) {
+                state.activeAddons = new Set(toggleRes.active_addons);
+              }
+              if (Array.isArray(toggleRes?.detected_addons)) {
+                state.detectedAddons = new Set(toggleRes.detected_addons);
+              }
               cachedPassivesData = null;
+              state.itemsCatalog = null;
               applyStudioAddonVisibility();
+              updateTopbarStatusI18n();
               renderRaceDropdown();
               renderTreeAccordion();
+              populateModModelSelect();
+
+              // Refresh inspector or switch away if the active race/form is now hidden
+              const curRaceObj = state.selectedRace && state.selectedRace !== "universal" && state.selectedRace !== "all"
+                ? state.catalog?.racas?.[state.selectedRace]
+                : null;
+              const activeHidden = (curRaceObj && isRaceHiddenByDisabledAddons(state.selectedRace, curRaceObj))
+                || (state.activeForm && isFormHiddenByDisabledAddons(state.activeForm));
+              if (activeHidden) {
+                state.selectedFormKey = null;
+                state.activeForm = null;
+                autoSelectFirstFormOfRace(el("raceSelectDropdown")?.value || "all");
+              } else if (state.selectedRace && state.selectedTree && state.activeForm?.id) {
+                selectForm(state.selectedRace, state.selectedTree, state.activeForm.id);
+              } else {
+                updateThreeColorsAndTexture();
+              }
+
               await reloadAddonsTable(false);
               showToast(
                 tr(
@@ -7022,8 +7359,21 @@ function populateReorderList() {
     }
   }
 
+  const CORE_DMZ_RACIAL_SKILLS = [
+    { id: "saiyan", label: "Saiyan — Zenkai Boost", desc_en: "Boosts stats after recovering from near-death combat (DragonMineZ Core).", desc_pt: "Aumenta status ao se recuperar de combate próximo da morte (DragonMineZ Core)." },
+    { id: "human", label: "Human — Ki Mastery", desc_en: "Balanced Ki regeneration and faster martial mastery (DragonMineZ Core).", desc_pt: "Regeneração de Ki equilibrada e maestria marcial acelerada (DragonMineZ Core)." },
+    { id: "namekian", label: "Namekian — Regeneration", desc_en: "Passive HP regeneration and Namekian vitality (DragonMineZ Core).", desc_pt: "Regeneração passiva de vida e vitalidade Namekuseijin (DragonMineZ Core)." },
+    { id: "frostdemon", label: "Frost Demon — Cold Endurance", desc_en: "Space survival and suppressed-form energy reserve (DragonMineZ Core).", desc_pt: "Sobrevivência espacial e reserva energética (DragonMineZ Core)." },
+    { id: "bioandroid", label: "Bio-Android — Bio Absorption", desc_en: "Absorb energy and adapt DNA traits from foes (DragonMineZ Core).", desc_pt: "Absorção de energia e adaptação genética (DragonMineZ Core)." },
+    { id: "majin", label: "Majin — Elastic Regeneration", desc_en: "High HP pool, elastic resilience and absorption (DragonMineZ Core).", desc_pt: "Vida alta, elasticidade corporal e absorção (DragonMineZ Core)." },
+    { id: "glind", label: "Glind — Kaioshin Spirit", desc_en: "Native Glind / Shinjin divine racial skill (DragonMineZ 2.2.1 Core).", desc_pt: "Passiva racial divina nativa de Glind / Shinjin (DragonMineZ 2.2.1 Core)." },
+  ];
+
   function buildRacialSkillOptionsHtml(selectedVal = "") {
     const cat = cachedPassivesData?.catalog || {};
+    const plusActive = isAddonActiveInStudio("dmz_passives_plus");
+    const revampActive = isAddonActiveInStudio("dmzrevamp");
+
     const plusList = Array.isArray(cat.dmz_passives_plus) && cat.dmz_passives_plus.length > 0
       ? cat.dmz_passives_plus
       : [
@@ -7036,7 +7386,7 @@ function populateReorderList() {
           { id: "ki_absorption", name: "Ki Absorption" },
           { id: "tenacity", name: "Tenacity" },
         ];
-    const revampList = Array.isArray(cat.dmz_revamp_racials) && cat.dmz_revamp_racials.length > 0
+    const rawRevamp = Array.isArray(cat.dmz_revamp_racials) && cat.dmz_revamp_racials.length > 0
       ? cat.dmz_revamp_racials
       : [
           { id: "saiyanrevamp", label: "Saiyan Revamp" },
@@ -7045,23 +7395,41 @@ function populateReorderList() {
           { id: "frostdemonrevamp", label: "Frost Demon Revamp" },
           { id: "majinrevamp", label: "Majin Revamp" },
           { id: "bioandroidrevamp", label: "Bio-Android Revamp" },
-          { id: "glind", label: "Glind / Shinjin" },
         ];
+    // glind is a native DragonMineZ 2.2.1 Core racial skill, NOT DMZRevamp
+    const revampList = rawRevamp.filter((r) => String(r?.id || "").toLowerCase() !== "glind");
 
     const cur = String(selectedVal || "").trim();
-    const knownIds = new Set(["", ...plusList.map((p) => p.id), ...revampList.map((r) => r.id)]);
+    const visibleIds = new Set([""]);
     let html = `<option value="">${tr("— None / Default —", "— Nenhuma / Padrão —")}</option>`;
-    html += `<optgroup label="${tr("DMZPassives+ (8 Passives)", "DMZPassives+ (8 Passivas)")}">`;
-    plusList.forEach((p) => {
-      html += `<option value="${escapeHtml(p.id)}"${cur === p.id ? " selected" : ""}>${escapeHtml(p.name || p.id)} (${escapeHtml(p.id)})</option>`;
-    });
-    html += `</optgroup><optgroup label="${tr("DMZRevamp (Racial Passives)", "DMZRevamp (Passivas Raciais)")}">`;
-    revampList.forEach((r) => {
-      html += `<option value="${escapeHtml(r.id)}"${cur === r.id ? " selected" : ""}>${escapeHtml(r.label || r.id)} (${escapeHtml(r.id)})</option>`;
+
+    html += `<optgroup label="${tr("DragonMineZ 2.2.1 (Core Racial Skills)", "DragonMineZ 2.2.1 (Passivas Raciais Core)")}">`;
+    CORE_DMZ_RACIAL_SKILLS.forEach((c) => {
+      visibleIds.add(c.id);
+      html += `<option value="${escapeHtml(c.id)}"${cur === c.id ? " selected" : ""}>${escapeHtml(c.label)} (${escapeHtml(c.id)})</option>`;
     });
     html += `</optgroup>`;
-    if (cur && !knownIds.has(cur)) {
-      html += `<optgroup label="Custom (Modpack)"><option value="${escapeHtml(cur)}" selected>${escapeHtml(cur)}</option></optgroup>`;
+
+    if (plusActive) {
+      html += `<optgroup label="${tr("DMZPassives+ (8 Passives)", "DMZPassives+ (8 Passivas)")}">`;
+      plusList.forEach((p) => {
+        visibleIds.add(p.id);
+        html += `<option value="${escapeHtml(p.id)}"${cur === p.id ? " selected" : ""}>${escapeHtml(p.name || p.id)} (${escapeHtml(p.id)})</option>`;
+      });
+      html += `</optgroup>`;
+    }
+
+    if (revampActive) {
+      html += `<optgroup label="${tr("DMZRevamp (6 Racial Passives)", "DMZRevamp (6 Passivas Raciais)")}">`;
+      revampList.forEach((r) => {
+        visibleIds.add(r.id);
+        html += `<option value="${escapeHtml(r.id)}"${cur === r.id ? " selected" : ""}>${escapeHtml(r.label || r.id)} (${escapeHtml(r.id)})</option>`;
+      });
+      html += `</optgroup>`;
+    }
+
+    if (cur && !visibleIds.has(cur)) {
+      html += `<optgroup label="${tr("Current / Custom Value", "Valor Atual / Custom")}"><option value="${escapeHtml(cur)}" selected>${escapeHtml(cur)}</option></optgroup>`;
     }
     return html;
   }
@@ -7069,10 +7437,12 @@ function populateReorderList() {
   function describeRacialSkill(skillId) {
     const clean = String(skillId || "").trim();
     if (!clean) return tr("No explicit racial passive defined in character.json.", "Nenhuma passiva racial explícita definida no character.json.");
+    const hitCore = CORE_DMZ_RACIAL_SKILLS.find((c) => c.id === clean.toLowerCase());
+    if (hitCore) return state.language === "pt" ? hitCore.desc_pt : hitCore.desc_en;
     const cat = cachedPassivesData?.catalog || {};
     const hitPlus = (cat.dmz_passives_plus || []).find((p) => p.id === clean);
     if (hitPlus) return `DMZPassives+: ${state.language === "pt" ? (hitPlus.desc || hitPlus.desc_en || hitPlus.name) : (hitPlus.desc_en || hitPlus.desc || hitPlus.name)}`;
-    const hitRev = (cat.dmz_revamp_racials || []).find((r) => r.id === clean);
+    const hitRev = (cat.dmz_revamp_racials || []).find((r) => r.id === clean && String(r.id).toLowerCase() !== "glind");
     if (hitRev) return `DMZRevamp: ${hitRev.label}`;
     return `${tr("Custom skill configured in modpack", "Skill custom configurada no modpack")}: ${clean}`;
   }
@@ -7213,6 +7583,7 @@ function populateReorderList() {
 
       allRaceIds.forEach((rId) => {
         const rObj = state.catalog?.racas?.[rId];
+        if (isRaceHiddenByDisabledAddons(rId, rObj)) return;
         const rLabel = getRaceDisplayName(rObj, rId);
         const curSkill = rObj?.defaults?.racial_skill ?? raceSkills[rId] ?? "";
         const card = document.createElement("div");
@@ -7510,8 +7881,20 @@ function populateReorderList() {
     if (data.dmz_config_dir !== undefined) state.dmzConfigDir = data.dmz_config_dir || "";
     if (data.desktop_json !== undefined) state.desktopJson = data.desktop_json || "";
     if (data.desktop_json_format) state.desktopJsonFormat = data.desktop_json_format;
+    const prevActiveSig = Array.from(state.activeAddons || []).sort().join(",");
     if (Array.isArray(data.disabled_addons)) {
       state.disabledAddons = new Set(data.disabled_addons);
+    }
+    if (Array.isArray(data.active_addons)) {
+      state.activeAddons = new Set(data.active_addons);
+    }
+    if (Array.isArray(data.detected_addons)) {
+      state.detectedAddons = new Set(data.detected_addons);
+    }
+    const nextActiveSig = Array.from(state.activeAddons || []).sort().join(",");
+    if (prevActiveSig !== nextActiveSig) {
+      state.itemsCatalog = null;
+      cachedPassivesData = null;
     }
     applyStudioAddonVisibility();
 
@@ -7536,15 +7919,32 @@ function populateReorderList() {
     renderTreeAccordion();
     renderStagingDock();
 
-    // Auto-select first form if none selected (prefer Saiyan if available)
-    if (!state.selectedFormKey && state.catalog) {
-      const firstRace = state.catalog.racas?.saiyan || Object.values(state.catalog.racas || {})[0];
-      if (firstRace) {
-        const firstTreeKey = Object.keys(firstRace.arvores_de_transformacao || {})[0];
-        const firstTree = firstRace.arvores_de_transformacao?.[firstTreeKey];
-        if (firstTree && firstTree.formas && firstTree.formas.length > 0) {
-          selectForm(firstRace.id_raca, firstTreeKey, firstTree.formas[0].id);
+    // Auto-select first visible form if none selected (or if current race/form became hidden)
+    const activeRaceObj = state.selectedRace && state.selectedRace !== "universal" && state.selectedRace !== "all"
+      ? state.catalog?.racas?.[state.selectedRace]
+      : null;
+    const currentIsHidden = (activeRaceObj && isRaceHiddenByDisabledAddons(state.selectedRace, activeRaceObj))
+      || (state.activeForm && isFormHiddenByDisabledAddons(state.activeForm));
+
+    if ((!state.selectedFormKey || currentIsHidden) && state.catalog) {
+      const visibleRaces = Object.values(state.catalog.racas || {})
+        .filter((r) => !isRaceHiddenByDisabledAddons(r.id_raca, r));
+      const preferredRace = visibleRaces.find((r) => r.id_raca === "saiyan") || visibleRaces[0];
+      if (preferredRace) {
+        let picked = false;
+        for (const [tKey, tObj] of Object.entries(preferredRace.arvores_de_transformacao || {})) {
+          const visForms = (tObj?.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+          if (visForms.length > 0) {
+            selectForm(preferredRace.id_raca, tKey, visForms[0].id);
+            picked = true;
+            break;
+          }
         }
+        if (!picked) {
+          autoSelectFirstFormOfRace("all");
+        }
+      } else {
+        autoSelectFirstFormOfRace("universal");
       }
     }
   }
@@ -7609,28 +8009,35 @@ function populateReorderList() {
     if (!sel) return;
     sel.innerHTML = `<option value="">${tr("(Auto by Race / Real .geo.json Model)", "(Automático da Raça / Modelo .geo.json Real)")}</option>`;
 
-    // Include all bundled .geo.json bodies/entities from manifest in #visModModelSelect
+    // Include only bundled .geo.json bodies/entities whose source addon is active in Studio
     try {
       if (window.DMZ3DEngine) {
         const manifest = await window.DMZ3DEngine.loadBundledManifest();
         if (manifest && Array.isArray(manifest.bodies) && manifest.bodies.length > 0) {
-          const bg = document.createElement("optgroup");
-          bg.label = tr("Extracted Bodies & Races (.geo.json)", "Corpos & Raças Extraídos (.geo.json)");
-          const sortedBodies = [...manifest.bodies].sort((a, b) =>
-            String(a.label || a.name || a.id || "").localeCompare(
-              String(b.label || b.name || b.id || "")
-            )
-          );
-          sortedBodies.forEach((b) => {
-            const opt = document.createElement("option");
-            const bPath = b.file || b.path || "";
-            const bLabel = b.label || b.name || b.id || "";
-            const bSrc = String(b.source || b.source_jar || "dmz").split("-")[0];
-            opt.value = JSON.stringify({ bundledPath: bPath, id: b.id, category: "body" });
-            opt.textContent = `${bLabel} (${bSrc})`;
-            bg.appendChild(opt);
-          });
-          sel.appendChild(bg);
+          const activeBodies = manifest.bodies
+            .filter((b) => {
+              const bSrc = String(b.source || b.source_jar || "dragonminez");
+              return isAddonActiveInStudio(bSrc);
+            })
+            .sort((a, b) =>
+              String(a.label || a.name || a.id || "").localeCompare(
+                String(b.label || b.name || b.id || "")
+              )
+            );
+          if (activeBodies.length > 0) {
+            const bg = document.createElement("optgroup");
+            bg.label = tr("Extracted Bodies & Races (.geo.json)", "Corpos & Raças Extraídos (.geo.json)");
+            activeBodies.forEach((b) => {
+              const opt = document.createElement("option");
+              const bPath = b.file || b.path || "";
+              const bLabel = b.label || b.name || b.id || "";
+              const bSrc = String(b.source || b.source_jar || "dmz").split("-")[0];
+              opt.value = JSON.stringify({ bundledPath: bPath, id: b.id, category: "body" });
+              opt.textContent = `${bLabel} (${bSrc})`;
+              bg.appendChild(opt);
+            });
+            sel.appendChild(bg);
+          }
         }
       }
     } catch {
@@ -7638,7 +8045,7 @@ function populateReorderList() {
     }
 
     const models = (state.modAssets?.models || []).filter(
-      (m) => (m.category || "other") !== "hair"
+      (m) => (m.category || "other") !== "hair" && isAddonActiveInStudio((m.jar || "").split("-")[0] || "dragonminez")
     );
     if (models.length === 0) {
       if (curVal && Array.from(sel.options).some((o) => o.value === curVal)) {
@@ -7749,12 +8156,12 @@ function populateReorderList() {
     { id: "namekian", labelEn: "Namekian", labelPt: "Namekian" },
     { id: "majin", labelEn: "Majin & Janemba", labelPt: "Majin & Janemba" },
     { id: "glind", labelEn: "Glind / Shinjin", labelPt: "Glind / Shinjin" },
-    { id: "angel", labelEn: "Angel", labelPt: "Angel" },
-    { id: "demon", labelEn: "Demon / Makaijin", labelPt: "Demon / Makaijin" },
-    { id: "sphinxian", labelEn: "Sphinxian / Sekhari", labelPt: "Sphinxian / Sekhari" },
-    { id: "ultra_races", labelEn: "DMZ Ultra Races", labelPt: "Raças DMZ Ultra" },
-    { id: "bleach", labelEn: "Bleach / Crossover", labelPt: "Bleach / Crossover" },
-    { id: "jjk", labelEn: "Jujutsu Kaisen (JJK)", labelPt: "Jujutsu Kaisen (JJK)" },
+    { id: "angel", labelEn: "Angel", labelPt: "Angel", addon: "dmzultra" },
+    { id: "demon", labelEn: "Demon / Makaijin", labelPt: "Demon / Makaijin", addon: "dmzultra" },
+    { id: "sphinxian", labelEn: "Sphinxian / Sekhari", labelPt: "Sphinxian / Sekhari", addon: "dmzultra" },
+    { id: "ultra_races", labelEn: "DMZ Ultra Races", labelPt: "Raças DMZ Ultra", addon: "dmzultra" },
+    { id: "bleach", labelEn: "Bleach / Crossover", labelPt: "Bleach / Crossover", addon: "dmzultra" },
+    { id: "jjk", labelEn: "Jujutsu Kaisen (JJK)", labelPt: "Jujutsu Kaisen (JJK)", addon: "dmzultra" },
     { id: "other", labelEn: "Other / Special", labelPt: "Outros / Especiais" },
   ];
 
@@ -7874,13 +8281,16 @@ function populateReorderList() {
     const preview = el("modelPickerSelectedPreview");
     if (!tabsBox || !grid) return;
 
-    const search = String(el("modelPickerSearch")?.value || "").trim().toLowerCase();
+    const search = String(el("modelPickerSearch")?.value || "").trim();
     const recCat = mapRaceToModelCategory(_modelPickerCtx.targetRace);
     const hasRec = Boolean(_modelPickerCtx.targetRace && recCat !== "all");
+    const visibleCatIds = new Set();
 
     tabsBox.innerHTML = "";
     MODEL_CATEGORIES.forEach((cat) => {
       if (cat.id === "recommended" && !hasRec) return;
+      if (cat.addon && !isAddonActiveInStudio(cat.addon)) return;
+      visibleCatIds.add(cat.id);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "model-cat-pill"
@@ -7894,10 +8304,14 @@ function populateReorderList() {
       tabsBox.appendChild(btn);
     });
 
+    if (!visibleCatIds.has(_modelPickerCtx.activeCat)) {
+      _modelPickerCtx.activeCat = "all";
+    }
+
     const raceLow = _modelPickerCtx.targetRace.toLowerCase();
     const filtered = _modelPickerCtx.allModels.filter((m) => {
       if (search) {
-        return m.key.toLowerCase().includes(search) || m.label.toLowerCase().includes(search) || m.cat.includes(search);
+        return matchesSearchQuery(`${m.key} ${m.label} ${m.cat} ${m.source || ""}`, search);
       }
       if (_modelPickerCtx.activeCat === "all") return true;
       if (_modelPickerCtx.activeCat === "recommended") {
@@ -8047,18 +8461,27 @@ function populateReorderList() {
   // ---- Shared Racial Skills Catalog & Reusable Live Mini 3D Race Previewer ----
   const KNOWN_RACIAL_SKILLS = [
     { id: "", label: "— None / Mod Default —", desc: "Uses DMZ's built-in default behavior for this race.", addon: "" },
-    { id: "saiyan", label: "saiyan — Zenkai Boost", desc: "Boosts power after recovering from near-death combat.", addon: "" },
+    { id: "saiyan", label: "saiyan — Zenkai Boost", desc: "Boosts power after recovering from near-death combat (DragonMineZ Core).", addon: "" },
+    { id: "human", label: "human — Ki Mastery / Potential", desc: "Balanced Ki regeneration and faster martial mastery (DragonMineZ Core).", addon: "" },
+    { id: "namekian", label: "namekian — Namekian Regeneration", desc: "Passive HP regeneration and Namekian vitality (DragonMineZ Core).", addon: "" },
+    { id: "frostdemon", label: "frostdemon — Space Survival & Reserve", desc: "Cold endurance and suppressed-form energy conservation (DragonMineZ Core).", addon: "" },
+    { id: "bioandroid", label: "bioandroid — Bio Absorption", desc: "Absorb energy & adapt DNA traits from enemies (DragonMineZ Core).", addon: "" },
+    { id: "majin", label: "majin — Elastic Regeneration", desc: "High HP pool, elastic body resilience & absorption (DragonMineZ Core).", addon: "" },
+    { id: "glind", label: "glind — Kaioshin Spirit", desc: "Native Glind / Shinjin divine racial skill (DragonMineZ 2.2.1 Core).", addon: "" },
     { id: "saiyanrevamp", label: "saiyanrevamp — Revamp Zenkai", desc: "Enhanced Saiyan Zenkai & combat scaling (DMZRevamp).", addon: "dmzrevamp" },
-    { id: "human", label: "human — Ki Mastery / Potential", desc: "Balanced Ki regeneration and faster martial mastery.", addon: "" },
     { id: "humanrevamp", label: "humanrevamp — Revamp Human Spirit", desc: "Upgraded Human resilience & Ki efficiency (DMZRevamp).", addon: "dmzrevamp" },
-    { id: "namekian", label: "namekian — Namekian Regeneration", desc: "Passive HP regeneration and Namekian vitality.", addon: "" },
     { id: "namekianrevamp", label: "namekianrevamp — Revamp Regeneration", desc: "Enhanced passive regeneration & limb recovery (DMZRevamp).", addon: "dmzrevamp" },
-    { id: "frostdemon", label: "frostdemon — Space Survival & Reserve", desc: "Cold endurance and suppressed-form energy conservation.", addon: "" },
     { id: "frostdemonrevamp", label: "frostdemonrevamp — Revamp Tyrant", desc: "Upgraded Frost Demon combat & reserve passive (DMZRevamp).", addon: "dmzrevamp" },
-    { id: "bioandroid", label: "bioandroid — Bio Absorption", desc: "Absorb energy & adapt DNA traits from enemies.", addon: "" },
     { id: "bioandroidrevamp", label: "bioandroidrevamp — Revamp Bio-Cell", desc: "Enhanced bio-regeneration & absorption (DMZRevamp).", addon: "dmzrevamp" },
-    { id: "majin", label: "majin — Elastic Regeneration", desc: "High HP pool, elastic body resilience & absorption.", addon: "" },
     { id: "majinrevamp", label: "majinrevamp — Revamp Majin", desc: "Upgraded Majin recovery & endurance (DMZRevamp).", addon: "dmzrevamp" },
+    { id: "rage_mode", label: "rage_mode — Rage Mode", desc: "Combat fury damage scaling passive (DMZPassives+).", addon: "dmz_passives_plus" },
+    { id: "self_destruction", label: "self_destruction — Self Destruction", desc: "Explosive last-resort passive (DMZPassives+).", addon: "dmz_passives_plus" },
+    { id: "ki_master", label: "ki_master — Ki Master", desc: "Enhanced Ki generation & control (DMZPassives+).", addon: "dmz_passives_plus" },
+    { id: "long_reach", label: "long_reach — Long Reach", desc: "Extended melee attack reach (DMZPassives+).", addon: "dmz_passives_plus" },
+    { id: "cold_blood", label: "cold_blood — Cold Blood", desc: "Survival & low-drain composure passive (DMZPassives+).", addon: "dmz_passives_plus" },
+    { id: "parasitism", label: "parasitism — Parasitism", desc: "Life/energy drain on combat hits (DMZPassives+).", addon: "dmz_passives_plus" },
+    { id: "ki_absorption", label: "ki_absorption — Ki Absorption", desc: "Absorb incoming Ki attacks into reserve (DMZPassives+).", addon: "dmz_passives_plus" },
+    { id: "tenacity", label: "tenacity — Tenacity", desc: "Endurance & survival resistance at low HP (DMZPassives+).", addon: "dmz_passives_plus" },
   ];
 
   function getVisibleRacialSkills() {
@@ -9311,7 +9734,7 @@ function populateReorderList() {
 
     const openEditRace = async () => {
       const racas = state.catalog?.racas || {};
-      const keys = Object.keys(racas);
+      const keys = Object.keys(racas).filter((rk) => !isRaceHiddenByDisabledAddons(rk, racas[rk]));
       if (keys.length === 0) {
         showToast(tr("No races loaded yet.", "Nenhuma raça carregada ainda."), true);
         return;
@@ -9323,7 +9746,7 @@ function populateReorderList() {
         sel.innerHTML = keys
           .map((rk) => `<option value="${escapeHtml(rk)}">${escapeHtml(getRaceDisplayName(racas[rk], rk))} (${escapeHtml(rk)})</option>`)
           .join("");
-        const preferred = (state.selectedRace && racas[state.selectedRace]) ? state.selectedRace : keys[0];
+        const preferred = (state.selectedRace && keys.includes(state.selectedRace)) ? state.selectedRace : keys[0];
         sel.value = preferred;
         await loadRaceIntoModal(preferred);
       }
@@ -9577,12 +10000,13 @@ function populateReorderList() {
       const sel = el("lgRaceSelect");
       if (sel && state.catalog) {
         const racas = state.catalog.racas || {};
-        const opts = Object.entries(racas).map(
+        const visibleRaces = Object.entries(racas).filter(([rk, ro]) => !isRaceHiddenByDisabledAddons(rk, ro));
+        const opts = visibleRaces.map(
           ([rk, ro]) => `<option value="${escapeHtml(rk)}">${escapeHtml(getRaceDisplayName(ro, rk))}</option>`
         );
         opts.push(`<option value="universal">${escapeHtml(tr("Universal & Stack", "Universal & Stack"))}</option>`);
         sel.innerHTML = opts.join("");
-        if (state.selectedRace && (state.selectedRace === "universal" || racas[state.selectedRace])) {
+        if (state.selectedRace && (state.selectedRace === "universal" || visibleRaces.some(([rk]) => rk === state.selectedRace))) {
           sel.value = state.selectedRace;
         }
       }
@@ -9623,9 +10047,9 @@ function populateReorderList() {
   function getEffectiveSimStackForm() {
     if (state.selectedSimStack) return state.selectedSimStack;
     const univ = state.catalog?.formas_universais_e_stack || {};
-    // Auto-select Kaioken (first available stack form) as sensible fallback when toggle is switched ON
+    // Auto-select Kaioken (first available visible stack form) as sensible fallback when toggle is switched ON
     for (const [gKey, gObj] of Object.entries(univ)) {
-      const forms = gObj.formas || [];
+      const forms = (gObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
       if (gKey.toLowerCase().includes("kaioken") && forms.length > 0) {
         const f = forms[0];
         return {
@@ -9638,7 +10062,7 @@ function populateReorderList() {
       }
     }
     for (const [gKey, gObj] of Object.entries(univ)) {
-      const forms = gObj.formas || [];
+      const forms = (gObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
       if (forms.length > 0) {
         const f = forms[0];
         return {
@@ -9656,17 +10080,16 @@ function populateReorderList() {
   function renderSimStackList() {
     const box = el("simStackList");
     if (!box) return;
-    const q = String(el("simStackSearch")?.value || "").trim().toLowerCase();
+    const q = String(el("simStackSearch")?.value || "").trim();
     const univ = state.catalog?.formas_universais_e_stack || {};
     box.innerHTML = "";
     let count = 0;
 
     Object.entries(univ).forEach(([gKey, gObj]) => {
       const forms = (gObj.formas || []).filter((f) => {
+        if (isFormHiddenByDisabledAddons(f)) return false;
         if (!q) return true;
-        return String(f.nome || "").toLowerCase().includes(q)
-          || String(f.id || "").toLowerCase().includes(q)
-          || gKey.toLowerCase().includes(q);
+        return matchesSearchQuery(`${f.nome || ""} ${f.id || ""} ${gKey} ${gObj.arquivo || ""}`, q);
       });
       if (forms.length === 0) return;
 
@@ -10074,6 +10497,9 @@ function populateReorderList() {
     let foundSaga = false;
     sagas.forEach((s) => {
       if (!s || !s.id) return;
+      const sagaAddon = String(s.addon_source || "dragonminez");
+      const matchesCur = Boolean(curSaga && s.id.toLowerCase() === curSaga.toLowerCase());
+      if (!matchesCur && !isAddonActiveInStudio(sagaAddon)) return;
       const opt = document.createElement("option");
       opt.value = s.id;
       const qCount = Array.isArray(s.quests) ? s.quests.length : 0;
@@ -10185,7 +10611,7 @@ function populateReorderList() {
 
   function _collectBatchFormsForScope() {
     const scopeVal = el("batchRaceSelect")?.value || "all";
-    const search = String(el("batchFormSearch")?.value || "").trim().toLowerCase();
+    const search = String(el("batchFormSearch")?.value || "").trim();
     const tierFilter = el("batchTierFilter")?.value || "all";
     const list = [];
     if (!state.catalog) return list;
@@ -10200,10 +10626,11 @@ function populateReorderList() {
     };
 
     const pushForm = (raceKey, raceLabel, treeKey, f) => {
+      if (isFormHiddenByDisabledAddons(f)) return;
       const tier = parseInt(f.categoria_poder || f.tier || computeClientPowerTier(f.multiplicadores_detalhados || {}), 10) || 1;
       if (!matchTier(tier)) return;
-      const hay = `${f.nome || ""} ${f.id || ""} ${raceLabel} ${treeKey}`.toLowerCase();
-      if (search && !hay.includes(search)) return;
+      const hay = `${f.nome || ""} ${f.id || ""} ${raceLabel} ${treeKey}`;
+      if (search && !matchesSearchQuery(hay, search)) return;
       list.push({ raceKey, raceLabel, treeKey, tier, form: f });
     };
 
@@ -10218,6 +10645,7 @@ function populateReorderList() {
     }
     if (resolvedScope !== "universal") {
       Object.entries(state.catalog.racas || {}).forEach(([rKey, rObj]) => {
+        if (isRaceHiddenByDisabledAddons(rKey, rObj)) return;
         if (resolvedScope !== "all" && rKey !== resolvedScope) return;
         const rLabel = getRaceDisplayName(rObj, rKey);
         Object.entries(rObj.arvores_de_transformacao || {}).forEach(([tKey, tObj]) => {
@@ -10378,14 +10806,21 @@ function populateReorderList() {
         <option value="universal">${tr("Universal & Stack Forms Only", "Apenas Formas Universais & Stack")}</option>
       `;
       Object.values(state.catalog.racas || {})
+        .filter((r) => !isRaceHiddenByDisabledAddons(r.id_raca, r))
         .sort((a, b) => String(getRaceDisplayName(a, a.id_raca)).localeCompare(String(getRaceDisplayName(b, b.id_raca))))
         .forEach((r) => {
+          let visCnt = 0;
+          Object.values(r.arvores_de_transformacao || {}).forEach((tObj) => {
+            (tObj?.formas || []).forEach((f) => {
+              if (!isFormHiddenByDisabledAddons(f)) visCnt += 1;
+            });
+          });
           const opt = document.createElement("option");
           opt.value = r.id_raca;
-          opt.textContent = `${getRaceDisplayName(r, r.id_raca)} (${r.total_formas || 0})`;
+          opt.textContent = `${getRaceDisplayName(r, r.id_raca)} (${visCnt})`;
           raceSel.appendChild(opt);
         });
-      if (state.selectedRace && state.selectedRace !== "all") {
+      if (state.selectedRace && state.selectedRace !== "all" && Array.from(raceSel.options).some((o) => o.value === state.selectedRace)) {
         raceSel.value = state.selectedRace;
       } else {
         raceSel.value = "all";
@@ -10520,9 +10955,13 @@ function populateReorderList() {
     const modSel = el("itemPickerModSelect");
     const subEl = el("itemPickerSub");
     if (!listEl) return;
-    const allItems = Array.isArray(state.itemsCatalog) ? state.itemsCatalog : [];
+    const allItems = (Array.isArray(state.itemsCatalog) ? state.itemsCatalog : []).filter((it) => {
+      const m = String(it?.mod || "").toLowerCase();
+      if (MANAGED_STUDIO_ADDONS.has(m)) return isAddonActiveInStudio(m);
+      return true;
+    });
     const dmzOnly = Boolean(el("itemPickerDmzOnly")?.checked ?? true);
-    const query = String(el("itemPickerSearch")?.value || "").trim().toLowerCase();
+    const query = String(el("itemPickerSearch")?.value || "").trim();
 
     const modCounts = new Map();
     allItems.forEach((it) => {
@@ -10631,10 +11070,7 @@ function populateReorderList() {
         return false;
       }
       if (!query) return true;
-      return (
-        String(it.id || "").toLowerCase().includes(query) ||
-        String(it.name || "").toLowerCase().includes(query)
-      );
+      return matchesSearchQuery(`${it.id || ""} ${it.name || ""} ${it.mod || ""}`, query);
     });
 
     const maxShow = 180;
@@ -10726,7 +11162,7 @@ function populateReorderList() {
   function renderShareMasteryPickerList() {
     const listEl = el("shareMasteryList");
     if (!listEl || !state.catalog) return;
-    const query = String(el("shareMasterySearch")?.value || "").trim().toLowerCase();
+    const query = String(el("shareMasterySearch")?.value || "").trim();
     const curIds = new Set(
       String(el("mst_share_with")?.value || "")
         .split(",")
@@ -10738,7 +11174,7 @@ function populateReorderList() {
     if (state.selectedRace === "universal") {
       Object.entries(state.catalog.formas_universais_e_stack || {}).forEach(([tKey, tObj]) => {
         (tObj?.formas || []).forEach((f) => {
-          if (f?.id && String(f.id).toLowerCase() !== activeId) {
+          if (f?.id && !isFormHiddenByDisabledAddons(f) && String(f.id).toLowerCase() !== activeId) {
             forms.push({ id: f.id, nome: f.nome || f.id, tree: tKey });
           }
         });
@@ -10747,7 +11183,7 @@ function populateReorderList() {
       const trees = state.catalog.racas[state.selectedRace].arvores_de_transformacao || {};
       Object.entries(trees).forEach(([tKey, tObj]) => {
         (tObj?.formas || []).forEach((f) => {
-          if (f?.id && String(f.id).toLowerCase() !== activeId) {
+          if (f?.id && !isFormHiddenByDisabledAddons(f) && String(f.id).toLowerCase() !== activeId) {
             forms.push({ id: f.id, nome: f.nome || f.id, tree: tKey });
           }
         });
@@ -10755,7 +11191,7 @@ function populateReorderList() {
     }
 
     const filtered = forms.filter(
-      (f) => !query || f.id.toLowerCase().includes(query) || f.nome.toLowerCase().includes(query) || f.tree.toLowerCase().includes(query)
+      (f) => !query || matchesSearchQuery(`${f.id} ${f.nome} ${f.tree}`, query)
     );
 
     if (filtered.length === 0) {

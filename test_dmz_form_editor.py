@@ -4310,7 +4310,8 @@ def test_v242_dmzultra_070_jjk_translations_and_cache(tmp_path: Path) -> None:
     assert resolve_race_friendly_name("jjk_sorcerer", "en") == "Jujutsu Sorcerer"
     assert "Jujutsu" in resolve_race_friendly_name("jjk_sorcerer", "pt")
     assert detect_addon_origin("jjk_sukuna", "heian") == "DMZ Ultra"
-    assert detect_addon_origin("superforms", "solaris") == "DMZ Ultra"
+    assert detect_addon_origin("superforms", "solaris", "human") == "Dragon Mine Z (Core)"
+    assert detect_addon_origin("zanpakutoforms", "bankai", "soulreaper") == "DMZ Ultra"
     assert CUSTOM_FORM_NAMES["giant"] == "Giant Namekian"
     assert CUSTOM_FORM_NAMES["superfusedandroid"] == "Super Fused Android"
 
@@ -5057,5 +5058,236 @@ def test_v242_comma_separated_masters_split_in_skill_offerings(
     s_key = first_form.get("tipo_habilidade") or next(iter(first_race["arvores_de_transformacao"])) or first_form.get("id")
     assert s_key in offerings.get("master_visored", [])
     assert s_key in offerings.get("enma", [])
+
+
+def test_v243_exact_core_vs_addon_origin_and_json_detection() -> None:
+    """Verify exact vanilla DMZ 2.2.1 vs DMZ Ultra classification and JSON-only addon auto-detection."""
+    from dmz_form_editor_core import (
+        DMZ_ULTRA_KNOWN_RACES,
+        VANILLA_DMZ_CORE_RACES,
+        detect_addon_origin,
+        detect_addons_from_catalog,
+    )
+
+    assert VANILLA_DMZ_CORE_RACES == {
+        "bioandroid", "frostdemon", "glind", "human", "majin", "namekian", "saiyan"
+    }
+    assert {"sekhari", "soulreaper", "sphinxian", "fullbringer", "makaijin", "jjk_sorcerer"} <= DMZ_ULTRA_KNOWN_RACES
+
+    # Pure vanilla DMZ 2.2.1 forms MUST all classify as Dragon Mine Z (Core)
+    assert detect_addon_origin("superforms", "solaris", "human") == "Dragon Mine Z (Core)"
+    assert detect_addon_origin("supersaiyan", "ssj1", "saiyan") == "Dragon Mine Z (Core)"
+    assert detect_addon_origin("godritual", "ssjgod", "saiyan") == "Dragon Mine Z (Core)"
+    assert detect_addon_origin("superforms", "glindtrueform", "glind") == "Dragon Mine Z (Core)"
+    assert detect_addon_origin("kaioken", "x20", "universal", is_universal=True) == "Dragon Mine Z (Core)"
+    assert detect_addon_origin("ultimate", "ultimate", "universal", is_universal=True) == "Dragon Mine Z (Core)"
+
+    # DMZ Ultra races, extra trees, extra forms in core trees, and universal stacks MUST classify as DMZ Ultra
+    for r in ("sekhari", "soulreaper", "sphinxian", "fullbringer", "makaijin", "jjk_sorcerer", "angel", "demon"):
+        assert detect_addon_origin("superforms", "stage1", r) == "DMZ Ultra", f"Race {r} misclassified"
+    assert detect_addon_origin("legendaryforms", "lssj", "saiyan") == "Dragon Mine Z (Core)"
+    assert detect_addon_origin("genome_saiyan", "g_ssj", "bioandroid") == "DMZ Ultra"
+    assert detect_addon_origin("ultraforms", "ssj_ultra", "saiyan") == "DMZ Ultra"
+    assert detect_addon_origin("beastforms", "beast", "saiyan") == "DMZ Ultra"
+    assert detect_addon_origin("kishinforms", "kishin", "glind") == "DMZ Ultra"
+    assert detect_addon_origin("kaioken", "x100", "universal", is_universal=True) == "DMZ Ultra"
+    assert detect_addon_origin("visoredmask", "mask1", "universal", is_universal=True) == "DMZ Ultra"
+    assert detect_addon_origin("beast", "beast", "universal", is_universal=True) == "DMZ Ultra"
+
+    # JSON-only auto-detection on a pure vanilla catalog detects ONLY dragonminez
+    vanilla_cat = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "defaults": {"racial_skill": "saiyan"},
+                "stats": {"classes": {"warrior": {}, "cleric": {}}},
+                "arvores_de_transformacao": {
+                    "supersaiyan": {"formas": [{"id": "ssj1", "addon_origem": "Dragon Mine Z (Core)"}]}
+                },
+            },
+            "glind": {
+                "id_raca": "glind",
+                "defaults": {"racial_skill": "glind"},
+                "arvores_de_transformacao": {
+                    "superforms": {"formas": [{"id": "trueform", "addon_origem": "Dragon Mine Z (Core)"}]}
+                },
+            },
+        },
+        "formas_universais_e_stack": {
+            "kaioken": {"formas": [{"id": "x2", "addon_origem": "Dragon Mine Z (Core)"}]}
+        },
+    }
+    det_vanilla = detect_addons_from_catalog(vanilla_cat)
+    assert [a["mod_id"] for a in det_vanilla] == ["dragonminez"]
+
+    # JSON-only auto-detection on a mixed catalog detects Ultra + Revamp + Passives+ + Layers+
+    mixed_cat = copy.deepcopy(vanilla_cat)
+    mixed_cat["racas"]["saiyan"]["defaults"]["racial_skill"] = "saiyanrevamp"
+    mixed_cat["racas"]["saiyan"]["stats"] = {"classes": {"race": {}}}
+    mixed_cat["racas"]["glind"]["defaults"]["racial_skill"] = "rage_mode"
+    mixed_cat["racas"]["soulreaper"] = {
+        "id_raca": "soulreaper",
+        "defaults": {"racial_skill": ""},
+        "arvores_de_transformacao": {
+            "zanpakutoforms": {
+                "formas": [
+                    {
+                        "id": "bankai",
+                        "addon_origem": "DMZ Ultra",
+                        "visual": {"extra_form_layer": "dmzlayers:cloak"},
+                    }
+                ]
+            }
+        },
+    }
+    det_mixed = detect_addons_from_catalog(mixed_cat)
+    assert {"dragonminez", "dmzultra", "dmzrevamp", "dmz_passives_plus", "dmzlayers"} <= {
+        a["mod_id"] for a in det_mixed
+    }
+
+
+def test_v243_pure_vanilla_modpack_isolation_and_json_addon_toggle(tmp_path: Path) -> None:
+    """Pure vanilla DMZ 2.2.1 modpack must expose ONLY dragonminez (9 vanilla sagas, no Ultra/Revamp/Passives+);
+    JSON-only mode without a modpack must auto-populate Addons Manager and support Studio filtering."""
+    from dmz_form_editor_gui import EditorController
+    from dmz_form_editor_sagas import VANILLA_DMZ_CORE_SAGAS
+
+    # 1. Pure vanilla DMZ 2.2.1 modpack (ZERO addon JARs)
+    inst_dir = tmp_path / "vanilla_inst"
+    mods_dir = inst_dir / "mods"
+    dmz_cfg = inst_dir / "config" / "dragonminez"
+    (dmz_cfg / "races" / "saiyan" / "forms").mkdir(parents=True)
+    (dmz_cfg / "races" / "glind" / "forms").mkdir(parents=True)
+    mods_dir.mkdir(parents=True)
+
+    with zipfile.ZipFile(mods_dir / "dragonminez-2.2.1.jar", "w") as zf:
+        zf.writestr("META-INF/mods.toml", 'modId="dragonminez"\ndisplayName="DragonMineZ"\nversion="2.2.1"\n')
+        zf.writestr("assets/dragonminez/models/item/senzu_bean.json", "{}")
+    (dmz_cfg / "races" / "saiyan" / "character.json").write_text(
+        json.dumps({"raceId": "saiyan", "racialSkill": "saiyan"}), encoding="utf-8"
+    )
+    (dmz_cfg / "races" / "saiyan" / "stats.json").write_text(
+        json.dumps({"classes": {"warrior": {"baseStats": {"STR": 5}}, "cleric": {"baseStats": {"STR": 3}}}}),
+        encoding="utf-8",
+    )
+    (dmz_cfg / "races" / "saiyan" / "forms" / "supersaiyan.json").write_text(
+        json.dumps({"groupName": "supersaiyan", "forms": {"ssj1": {"name": "Super Saiyan", "strMultiplier": 1.5}}}),
+        encoding="utf-8",
+    )
+    (dmz_cfg / "races" / "glind" / "character.json").write_text(
+        json.dumps({"raceId": "glind", "racialSkill": "glind"}), encoding="utf-8"
+    )
+    (dmz_cfg / "races" / "glind" / "forms" / "superforms.json").write_text(
+        json.dumps({"groupName": "superforms", "forms": {"trueform": {"name": "True Form", "strMultiplier": 1.4}}}),
+        encoding="utf-8",
+    )
+
+    ctrl = EditorController(
+        dmz_config_dir=str(dmz_cfg),
+        desktop_json_path="",
+        allowed_roots=[str(inst_dir), str(tmp_path)],
+        settings_path=str(tmp_path / "settings_vanilla.json"),
+    )
+    st = ctrl.get_state_payload()
+    assert st["active_addons"] == ["dragonminez"]
+    assert st["detected_addons"] == ["dragonminez"]
+    saga_ids = {s["id"] for s in st["catalog"]["opcoes_sagas"]}
+    assert saga_ids <= VANILLA_DMZ_CORE_SAGAS
+    assert len(saga_ids) == len(VANILLA_DMZ_CORE_SAGAS)
+
+    addons_list = ctrl.get_addons(force=True)
+    assert [a["mod_id_normalized"] for a in addons_list] == ["dragonminez"]
+
+    items_res = ctrl.get_items_catalog(force=True)
+    item_mods = {it["mod"] for it in items_res["items"]}
+    assert "dmzultra" not in item_mods
+    assert "dmzrevamp" not in item_mods
+
+    # 2. JSON-only mode (NO modpack connected) with Ultra + Revamp content auto-detected & toggleable
+    json_file = tmp_path / "exported_mixed.json"
+    json_payload = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "defaults": {"racial_skill": "saiyanrevamp"},
+                "arvores_de_transformacao": {
+                    "supersaiyan": {"formas": [{"id": "ssj1", "nome": "SSJ1"}]}
+                },
+            },
+            "soulreaper": {
+                "id_raca": "soulreaper",
+                "defaults": {"racial_skill": ""},
+                "arvores_de_transformacao": {
+                    "zanpakutoforms": {"formas": [{"id": "bankai", "nome": "Bankai"}]}
+                },
+            },
+        },
+        "formas_universais_e_stack": {},
+    }
+    json_file.write_text(json.dumps(json_payload), encoding="utf-8")
+
+    ctrl_json = EditorController(
+        dmz_config_dir="",
+        desktop_json_path=str(json_file),
+        instance_json_path="",
+        allowed_roots=[str(tmp_path)],
+        settings_path=str(tmp_path / "settings_json.json"),
+    )
+    addons_json = ctrl_json.get_addons(force=True)
+    by_id = {a["mod_id_normalized"]: a for a in addons_json}
+    assert {"dragonminez", "dmzultra", "dmzrevamp"} <= set(by_id.keys())
+    assert by_id["dmzultra"]["source_mode"] == "json"
+    assert by_id["dmzultra"]["studio_enabled"] is True
+
+    # Toggle DMZ Ultra OFF in JSON-only mode
+    tog = ctrl_json.toggle_addon("", enable=False, mod_id="dmzultra")
+    assert "dmzultra" in tog["disabled_addons"]
+    assert "dmzultra" not in tog["active_addons"]
+    assert "dragonminez" in tog["active_addons"]
+
+
+def test_v243_search_filters_and_ui_addon_gating_contracts() -> None:
+    """Verify sidebar/export/modal search listeners, accent-insensitive matching,
+    addon-gated UI controls, OutlineShader Core labeling, and 100% EN/PT I18N parity."""
+    import re
+
+    root = Path(__file__).resolve().parent
+    html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+
+    # 1. Search inputs & clear/filter bindings
+    assert 'id="treeSearchInput"' in html
+    assert 'id="btnClearTreeSearch"' in html
+    assert 'id="exportSearchInput"' in html
+    assert "treeSearchInp.dataset.boundSearch" in js
+    assert "function matchesSearchQuery(" in js
+    assert "applyExportSearchFilter" in js
+    assert js.count("matchesSearchQuery(") >= 9
+
+    # 2. Core vs Addon UI accuracy (glind is Core; OutlineShader is DMZ 2.2.1; Ultra is 0.7.0)
+    assert '"glind"' in js.split("CORE_DMZ_RACES", 1)[1][:120]
+    assert "DMZUltra 0.6.2" not in html
+    assert "DMZ Ultra 0.6.2" not in html
+    assert "DMZUltra 0.6.2" not in js
+    assert "DMZ Ultra 0.6.2" not in js
+    assert "DragonMineZ 2.2.1" in html
+    assert 'isAddonActiveInStudio("dmz_passives_plus")' in js
+    assert 'isAddonActiveInStudio("dmzrevamp")' in js
+    assert 'isAddonActiveInStudio("dmzultra")' in js
+    assert "CORE_DMZ_RACIAL_SKILLS" in js
+    assert 'id="passivesUltraCard"' in html
+    assert 'id="passivesRevampCard"' in html
+
+    # 3. 100% EN/PT I18N key parity
+    html_keys = set(re.findall(r'data-i18n(?:-(?:ph|title))?="([^"]+)"', html))
+    m_pt = re.search(r"pt:\s*\{(.*?)\n\s*\},\s*\n\s*en:\s*\{", js, re.S)
+    m_en = re.search(r"en:\s*\{(.*?)\n\s*\},\s*\n\s*\};", js, re.S)
+    assert m_pt and m_en
+    pt_keys = set(re.findall(r"^\s*([a-zA-Z0-9_]+)\s*:", m_pt.group(1), re.M))
+    en_keys = set(re.findall(r"^\s*([a-zA-Z0-9_]+)\s*:", m_en.group(1), re.M))
+    assert html_keys - pt_keys == set()
+    assert html_keys - en_keys == set()
+    assert pt_keys == en_keys
+
 
 

@@ -636,6 +636,7 @@ def _read_race_entry(
                         buy_from_master=buy_master,
                         fprops=fprops,
                         is_universal=False,
+                        race_id=race,
                         mestre=m_id,
                         mestre_nome=m_nome,
                     )
@@ -760,6 +761,7 @@ def load_catalog_from_modpack(
                         buy_from_master=buy_master,
                         fprops=fprops,
                         is_universal=True,
+                        race_id="universal",
                         mestre=m_id,
                         mestre_nome=m_nome,
                     )
@@ -861,8 +863,16 @@ def load_catalog_from_modpack(
     catalog["opcoes_sagas"] = extract_modpack_sagas(
         inferred_instance, translations, catalog
     )
+    def _master_addon_source(mid: str) -> str:
+        low = str(mid or "").strip().lower()
+        if low.startswith("sparking_"):
+            return "dmzsparking"
+        if low.startswith("dmzultra_") or low == "master_visored":
+            return "dmzultra"
+        return "dragonminez"
+
     catalog["opcoes_mestres"] = [
-        {"id": m_id, "nome": m_name}
+        {"id": m_id, "nome": m_name, "addon_source": _master_addon_source(m_id)}
         for m_id, m_name in sorted(MASTER_FRIENDLY_NAMES.items(), key=lambda x: x[1])
     ]
     return catalog
@@ -892,8 +902,8 @@ def load_catalog_from_json(
                 for f in t_forms_raw:
                     if not isinstance(f, dict):
                         continue
-                    conv = _convert_english_export_form(f, is_universal=False) if _is_english_export_form_dict(f) else f
-                    norm_forms.append(_normalize_loaded_entry(conv, is_universal=False))
+                    conv = _convert_english_export_form(f, is_universal=False, race_id=race_id) if _is_english_export_form_dict(f) else f
+                    norm_forms.append(_normalize_loaded_entry(conv, is_universal=False, race_id=race_id))
                 trees_out[t_id] = {
                     "arquivo": str(t_obj.get("file") or t_obj.get("arquivo") or f"{t_id}.json"),
                     "tipo_habilidade": str(t_obj.get("skill_type") or t_obj.get("tipo_habilidade") or t_id),
@@ -925,8 +935,8 @@ def load_catalog_from_json(
             for f in g_forms_raw:
                 if not isinstance(f, dict):
                     continue
-                conv = _convert_english_export_form(f, is_universal=True) if _is_english_export_form_dict(f) else f
-                norm_u.append(_normalize_loaded_entry(conv, is_universal=True))
+                conv = _convert_english_export_form(f, is_universal=True, race_id="universal") if _is_english_export_form_dict(f) else f
+                norm_u.append(_normalize_loaded_entry(conv, is_universal=True, race_id="universal"))
             univ_map[g_id] = {
                 "arquivo": str(g_obj.get("file") or g_obj.get("arquivo") or f"{g_id}.json"),
                 "tipo": str(g_obj.get("type") or g_obj.get("tipo") or g_id),
@@ -951,18 +961,26 @@ def load_catalog_from_json(
             race_obj.setdefault("nome_exibicao_en", resolve_race_friendly_name(race_id, "en"))
             for tree_obj in race_obj.get("arvores_de_transformacao", {}).values():
                 tree_obj["formas"] = [
-                    _normalize_loaded_entry(f, is_universal=False)
+                    _normalize_loaded_entry(f, is_universal=False, race_id=race_id)
                     for f in tree_obj.get("formas", [])
                 ]
         for grp_obj in result.get("formas_universais_e_stack", {}).values():
             grp_obj["formas"] = [
-                _normalize_loaded_entry(f, is_universal=True)
+                _normalize_loaded_entry(f, is_universal=True, race_id="universal")
                 for f in grp_obj.get("formas", [])
             ]
     if not result.get("opcoes_sagas"):
         result["opcoes_sagas"] = extract_modpack_sagas(None, {}, result)
     result["opcoes_mestres"] = [
-        {"id": m_id, "nome": m_name}
+        {
+            "id": m_id,
+            "nome": m_name,
+            "addon_source": (
+                "dmzsparking"
+                if m_id.startswith("sparking_")
+                else ("dmzultra" if (m_id.startswith("dmzultra_") or m_id == "master_visored") else "dragonminez")
+            ),
+        }
         for m_id, m_name in sorted(MASTER_FRIENDLY_NAMES.items(), key=lambda x: x[1])
     ]
     return result

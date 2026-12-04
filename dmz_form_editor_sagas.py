@@ -328,21 +328,45 @@ def _scan_jar_sagas(
             continue
 
 
+VANILLA_DMZ_CORE_SAGAS: frozenset[str] = frozenset({
+    "classic_saga",
+    "saiyan_saga",
+    "frieza_saga",
+    "android_saga",
+    "future_saga",
+    "movies_saga",
+    "buu_saga",
+    "daima_saga",
+    "gt_saga",
+})
+
+
 def extract_modpack_sagas(
     instance_dir: str | None,
     translations: dict[str, str],
     catalog: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Build structured list of sagas and quest milestones for GUI dropdowns."""
+    mods_dir = os.path.join(instance_dir, "mods") if instance_dir else ""
+    has_live_mods = bool(mods_dir and os.path.isdir(mods_dir))
+    has_ultra_jar = False
+    if has_live_mods:
+        try:
+            jar_lows = [fn.lower() for fn in os.listdir(mods_dir) if fn.lower().endswith(".jar")]
+            has_ultra_jar = any("dmzultra" in fn for fn in jar_lows)
+        except OSError:
+            has_ultra_jar = False
+
+    include_ultra_sagas = (not has_live_mods) or has_ultra_jar
+
     quests_by_saga: dict[str, dict[int, str]] = {
         sid: {num: title for num, title in items}
         for sid, items in FALLBACK_SAGA_QUESTS.items()
+        if include_ultra_sagas or sid in VANILLA_DMZ_CORE_SAGAS
     }
 
-    if instance_dir and os.path.isdir(os.path.join(instance_dir, "mods")):
-        _scan_jar_sagas(
-            os.path.join(instance_dir, "mods"), translations, quests_by_saga
-        )
+    if has_live_mods:
+        _scan_jar_sagas(mods_dir, translations, quests_by_saga)
 
     # Também carrega sagas embutidas extraídas dos JARs (sagas_catalog.json)
     base_res_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -362,6 +386,9 @@ def extract_modpack_sagas(
                         continue
                     sid_raw = str(item.get("id") or "").strip()
                     if not sid_raw:
+                        continue
+                    sid_base = sid_raw.split(":", 1)[0]
+                    if not include_ultra_sagas and sid_base not in VANILLA_DMZ_CORE_SAGAS:
                         continue
                     bundled_quests = item.get("quests")
                     if isinstance(bundled_quests, list) and bundled_quests:
@@ -429,6 +456,7 @@ def extract_modpack_sagas(
                     "nome": name_en,
                     "nome_en": name_en,
                     "nome_pt": name_pt,
+                    "addon_source": "dragonminez" if sid in VANILLA_DMZ_CORE_SAGAS else "dmzultra",
                     "quests": quests_list,
                 }
             )
@@ -442,6 +470,7 @@ def extract_modpack_sagas(
                 "nome": name_en,
                 "nome_en": name_en,
                 "nome_pt": name_pt,
+                "addon_source": "dragonminez" if bare in VANILLA_DMZ_CORE_SAGAS else "dmzultra",
                 "quests": [
                     {
                         "valor": bare,
