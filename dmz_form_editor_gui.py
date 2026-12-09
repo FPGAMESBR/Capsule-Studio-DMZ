@@ -1673,6 +1673,9 @@ class EditorController:
                 if not self._dmz_config_dir:
                     self._source = "json"
                 self._dirty = True
+            if not self._desktop_json_path:
+                # Preserve imported schema format (`en` for capsule_studio_v2 vs `pt`) for subsequent Save JSON
+                self._desktop_json_format = _detect_json_format(data)
             if source_path and link_source_json and os.path.isfile(source_path):
                 if not self._strict_roots:
                     jdir = os.path.dirname(os.path.realpath(source_path))

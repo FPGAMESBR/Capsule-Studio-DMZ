@@ -6374,6 +6374,17 @@ function renderTreeAccordion() {
         showToast(tr(`Error: ${err.message}`, `Erro: ${err.message}`), true);
       }
     });
+    el("btnResetDefaultPath")?.addEventListener("click", async () => {
+      try {
+        if (el("inpModpackPath")) el("inpModpackPath").value = "";
+        if (el("inpJsonPath")) el("inpJsonPath").value = "";
+        const res = await apiPost("/api/settings", { clear_paths: true });
+        applyServerState(res);
+        showToast(tr("Configured paths cleared!", "Caminhos configurados limpos!"));
+      } catch (err) {
+        showToast(tr(`Error: ${err.message}`, `Erro: ${err.message}`), true);
+      }
+    });
     el("btnSaveSettings")?.addEventListener("click", async () => {
       const dmzPath = String(el("inpModpackPath")?.value || "").trim();
       const jsonPath = String(el("inpJsonPath")?.value || "").trim();
@@ -7422,7 +7433,13 @@ function populateReorderList() {
 
     dropZone.addEventListener("click", (e) => {
       if (e.target === fileInput || e.target.closest("#btnImportNativeBrowse")) return;
-      fileInput.click();
+      // Prefer native file picker so full disk path is captured and can be linked for Save JSON
+      const nativeBtn = el("btnImportNativeBrowse");
+      if (nativeBtn) {
+        nativeBtn.click();
+      } else {
+        fileInput.click();
+      }
     });
 
     fileInput.addEventListener("click", (e) => e.stopPropagation());
@@ -7574,10 +7591,17 @@ function populateReorderList() {
       showToast(tr("Please select a .json file!", "Por favor selecione um arquivo .json!"), true);
       return;
     }
+    state.importSourcePath = typeof file.path === "string" ? file.path : "";
+    const linkWrap = el("importLinkSourceWrap");
+    const linkChk = el("chkImportLinkSourceJson");
+    if (linkWrap) linkWrap.style.display = state.importSourcePath ? "flex" : "none";
+    if (linkChk && state.importSourcePath) linkChk.checked = true;
     const nameDisp = el("importFileNameDisplay");
     if (nameDisp) {
       nameDisp.style.display = "inline-block";
-      nameDisp.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      nameDisp.textContent = state.importSourcePath
+        ? `${file.name} (${tr("Linked path ready", "Caminho vinculado")})`
+        : `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
     }
     const reader = new FileReader();
     reader.onload = (e) => {

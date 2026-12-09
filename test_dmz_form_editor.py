@@ -7003,6 +7003,83 @@ console.log('SCALE_TIER_JS_OK');
     assert "SCALE_TIER_JS_OK" in proc.stdout
 
 
+def test_clear_paths_button_and_first_json_import_linking(tmp_path: Path) -> None:
+    """Verify:
+    1. `#btnResetDefaultPath` (Clear Paths) is wired in JS and `update_paths({'clear_paths': True})` clears configured paths & catalog.
+    2. First JSON import via `execute_smart_import` links `desktop_json_path` when `source_path` + `link_source_json` are set,
+       and preserves `capsule_studio_v2` (`en`) schema format even when imported without a `source_path`.
+    3. Clicking `#importDropZone` prefers `#btnImportNativeBrowse` so full disk path is captured.
+    """
+    from dmz_form_editor_gui import EditorController
+
+    root = Path(__file__).resolve().parent
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    assert 'el("btnResetDefaultPath")?.addEventListener("click"' in js
+    assert "clear_paths: true" in js
+    assert 'el("btnImportNativeBrowse")' in js
+
+    pkg_path = tmp_path / "test_vanilla_import.json"
+    pkg_doc = {
+        "title": "Capsule Studio - Vanilla",
+        "format": "capsule_studio_v2",
+        "races": {
+            "saiyan": {
+                "race_id": "saiyan",
+                "display_name": "Saiyan",
+                "defaults": {"racial_skill": "saiyan"},
+                "trees": {
+                    "supersaiyan": {
+                        "skill_type": "superforms",
+                        "forms": [
+                            {"id": "ssj1", "name": "Super Saiyan", "skill_level": 1, "tp_cost": 10000, "multipliers": {"str": 1.6, "pwr": 1.5, "def": 1.4, "skp": 1.5}}
+                        ],
+                    }
+                },
+            }
+        },
+        "universal_forms": {},
+    }
+    pkg_path.write_text(json.dumps(pkg_doc), encoding="utf-8")
+
+    # 1. Start unconfigured (empty paths) and import JSON with link_source_json=True
+    ctrl = EditorController(dmz_config_dir="", desktop_json_path="", allowed_roots=[str(tmp_path)])
+    res = ctrl.execute_smart_import(
+        {
+            "data": pkg_doc,
+            "options": {
+                "import_scope": "all",
+                "destination": "direct",
+                "conflict_mode": "merge",
+                "source_path": str(pkg_path),
+                "link_source_json": True,
+            },
+        }
+    )
+    assert res["ok"] is True
+    assert res["desktop_json"] == str(pkg_path)
+    assert res["desktop_json_format"] == "en"
+
+    # Save JSON writes back directly to the linked file in v2.5.0 format
+    save_res = ctrl.save_json_only({"save_dialog": True})
+    assert save_res["cancelled"] is False
+    assert str(pkg_path) in save_res["json_salvos"]
+    saved_doc = json.loads(pkg_path.read_text(encoding="utf-8"))
+    assert saved_doc["capsule_studio_version"] == "2.5.0"
+
+    # 2. Clear Paths resets dmz_config_dir, desktop_json, and catalog cleanly
+    clr_res = ctrl.update_paths({"clear_paths": True})
+    assert clr_res["dmz_config_dir"] == ""
+    assert clr_res["desktop_json"] == ""
+    assert clr_res["catalog"]["total_racas"] == 0
+
+    # 3. Importing without source_path (e.g. paste/drag-drop) still detects & preserves 'en' format
+    res_no_path = ctrl.execute_smart_import(
+        {"data": pkg_doc, "options": {"import_scope": "all", "destination": "direct", "conflict_mode": "merge"}}
+    )
+    assert res_no_path["desktop_json_format"] == "en"
+
+
+
 
 
 

@@ -1013,7 +1013,7 @@ def save_catalog_to_json(
     allowed_roots: list[str] | None = None,
     export_format: str = "pt",
     installed_addons: list[dict[str, Any]] | None = None,
-    app_version: str = "2.4.4",
+    app_version: str = "2.5.0",
 ) -> list[str]:
     """Persist catalog JSON to one or more whitelisted file paths.
     When `export_format` is `'en'` or `'capsule_studio_v2'`, serializes using the English `capsule_studio_v2` schema."""
