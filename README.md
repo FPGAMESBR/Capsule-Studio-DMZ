@@ -1,4 +1,4 @@
-# Capsule Studio — Dragon Mine Z Transformation Studio (v2.4.4)
+# Capsule Studio — Dragon Mine Z Transformation Studio (v2.5.0)
 
 <div align="center">
   <img src="assets/capsule_logo.png" alt="Capsule Studio Logo" width="180" style="border-radius: 24px;" />
@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows_x64-0078D6?style=flat&logo=windows)](https://github.com/FPGAMESBR/Capsule-Studio-DMZ/releases)
 
-**Capsule Studio** is a standalone Windows desktop visual editor, real-time 3D GeckoLib previewer, custom race builder, and balancing suite for **Dragon Mine Z (DMZ)** and its core reference ecosystem (**DragonMineZ 2.2.1**, **DMZ Ultra 0.7.0**, **DMZ Revamp 2.2.4**, **DMZPassives+ 1.5.1**, and **DMZLayers 2.2.1**) in Minecraft 1.20.1 Forge.
+**Capsule Studio** is a standalone Windows desktop visual editor, real-time 3D GeckoLib previewer, custom race builder, and data-driven balancing suite for **Dragon Mine Z (DMZ)** and its full ecosystem (**DragonMineZ 2.2.1**, **DMZ: Sparking 1.5.1**, **DMZ Ultra 0.7.0**, **DMZ Revamp 2.2.4**, **DMZPassives+ 1.5.1**, and **DMZLayers 2.2.1**) in Minecraft 1.20.1 Forge.
 
 ---
 
@@ -20,7 +20,14 @@ Capsule Studio launches in **English by default** and supports instant one-click
 
 ---
 
-## Key Features (v2.4.4)
+## Key Features (v2.5.0)
+
+### 0. Smart Auto-Balancing Engine (3-Layer Composable Architecture) & DMZ Sparking 1.5.1 Support
+- **3-Layer Composable Presets (`Content Pack × Combat Overhaul × Difficulty`)**: Automatically detects and balances **Vanilla Core (2.2.1)**, **DMZ: Sparking (1.5.1)**, **DMZ: Ultra (0.7.0)**, and hybrid packs across **Standard DMZ** or **DMZ Revamp 2.2.4** curves with 3 difficulty profiles (*Challenging & Fair*, *Hardcore Tactical*, *Balanced Power Fantasy*).
+- **Quadratic Effective Power & Racial Passive Tax**: Evaluates real combat parity (`AvgOffense × DEF × SpeedFactor × PassiveFactor`) using `sqrt(PassiveFactor)` per combat stat, preserving racial archetypes (including **Human Android** across `androidforms`, `hellfusion`, and `majincells`) within `±12%` cross-race parity per tier.
+- **Built-In Safety Guardrails & Diff Preview**: Interactive 7-column **Before → After Diff Preview** with clickable alert badges (`MONOTONICITY_FIXED`, `REVAMP_SCALE_UPLIFTED`, `ZERO_DRAIN_TAXED`, `STACK_COMPRESSED`, `NEGATIVE_KI_DRAIN`, `KAIOKEN_NO_HP_DRAIN`, `PRICELESS_TP_LOCKED`), strict tree monotonicity (`>= +8%` per stage), automatic preservation of intentional negative Ki regeneration (`Metal` / `Metal-Core`) and priceless/event TP locks (`-1`, `0`, `SkillLv >= 99`, sentinel values like `2147483647`), optional `Normalize Minor / Crossover Races` toggle, full `Ctrl+Z` Undo support, and **100% preservation of visual/shader metadata**.
+- **Hardened Legacy Manual / Custom Rules Tab**: All 7 manual batch fine-tuning rules preserved in a secondary tab, upgraded with the same priceless TP and negative-drain safety guards.
+- **Scale-Aware `T1–T10` Badges & Upgraded 20 TPS 3D Simulator**: Sidebar, Inspector, and Batch filters automatically adapt `T1–T10` tier thresholds to `Standard` vs. `Revamp` scales (including standalone `.json` files with no modpack connected). The real-time 20 TPS simulator now displays live **`Effective Power (EP)`**, exact **DMZ Revamp `formMitigation.json`** damage reduction (reacting live to Mastery and current Ki), **`zeroDmzHealthDrain = true`** handling for DMZ Ultra, and `formStackable` / `incompat` stack guards.
 
 ### 1. Real 3D GeckoLib Viewport, DMZ Ultra 0.7.0 Assets & Volumetric Auras
 - Renders authentic `.geo.json` bodies, multi-layer skins, 3D hair presets (with corrected sideburn UVs and sRGB color calibration), tails, modular `form_parts` (wings, masks, halos, scarves, Jujutsu Kaisen & Bleach accessories), outline shaders, `SolarisSmoke`, and `TimeHalo`.
@@ -46,7 +53,7 @@ Capsule Studio launches in **English by default** and supports instant one-click
 - **Upgraded Staging Dock**: Centered, expandable drawer with live search, race filter, status pills (`All` / `NEW` / `DIFF` / `EXISTS` / `SAME`), grouped view with 1-click **Allocate Group** / **Remove Group**, bulk conflict policy, and visual drag-and-drop onto any race tree.
 
 ### 5. Exact Vanilla vs. Addon Detection, Universal Search, Passives, Sagas & 20 TPS Simulator
-- **Automatic Addon Detection & Export Metadata (Modpack & JSON-Only Mode)**: Detects `DragonMineZ 2.2.1 (Core)`, `DMZ Ultra 0.7.0`, `DMZ Revamp`, `DMZ Passives+`, and `DMZ Layers+` both from your Minecraft `mods/` folder **and directly from imported JSON packages**, and automatically embeds `capsule_studio_version`, `mods_summary`, and `required_mods_and_addons` at the top of every exported `.json` so players can inspect required mods even without opening Capsule Studio.
+- **Automatic Addon Detection & Export Metadata (Modpack & JSON-Only Mode)**: Detects `DragonMineZ 2.2.1 (Core)`, `DMZ: Sparking 1.5.1`, `DMZ Ultra 0.7.0`, `DMZ Revamp`, `DMZ Passives+`, and `DMZ Layers+` both from your Minecraft `mods/` folder **and directly from imported JSON packages** (cleanly separating shared expansion trees so Sparking-only packs never trigger false Ultra detections), and automatically embeds `capsule_studio_version`, `mods_summary`, and `required_mods_and_addons` at the top of every exported `.json`.
 - **Locale-Safe Decimals (`.` and `,`) & Realism Mode Warning**: Every decimal input accepts both US dot (`4.5`) and BR/EU comma (`4,5`), formats display automatically per selected UI language (`EN` = `.`, `PT` = `,`), and always writes standard RFC-8259 JSON floats. Applying edits to a modpack includes an explicit **DragonMineZ Realism Mode** notice & confirmation so users know not to let Realism Mode overwrite custom configs on first world creation.
 - **Non-Destructive Studio Addon Gating**: Toggle detected addons ON/OFF **strictly inside Capsule Studio** without ever renaming or touching `.jar` files. Pure Vanilla **DragonMineZ 2.2.1** instances cleanly display only the **7 Core races** (including `Glind`), **9 Core sagas**, native `OutlineShader`, Core racial skills, and Vanilla/DMZ items with zero addon leaks.
 - **Universal Accent-Insensitive Search & Filters**: Live search across the sidebar tree (`#treeSearchInput` with clear button & `Escape`), Staging Dock, Export modal, Batch Balance, Model Picker, Simulator Stack Picker, Item Picker, and Share Mastery Picker.
@@ -60,15 +67,16 @@ Capsule Studio launches in **English by default** and supports instant one-click
 ```text
 Capsule-Studio-DMZ/
 ├── dmz_form_editor_gui.py          # Desktop WebView GUI & local HTTP API server (entry point)
+├── dmz_balance_engine.py           # 3-layer Smart Auto-Balancing Engine, Auto-Match & Revamp mitigation reader
 ├── dmz_form_editor_core.py         # Core logic, validation, CS1 share codes, stats/drain math & staging
 ├── dmz_form_editor_io.py           # Modpack/JSON I/O, surgical diff-only writes, passives & backups
 ├── dmz_form_editor_sagas.py        # Bilingual Sagas (62 sagas / 800+ quests) & DMZ/Vanilla items catalog
 ├── balance_all_races.py            # Hardmode T1–T10 balancing rules
 ├── extract_dmz_bundled_assets.py   # Reference asset extractor for offline cache
-├── assets/                         # HTML/CSS/JS frontend, Three.js 3D engine & bundled cache
+├── assets/                         # HTML/CSS/JS frontend, balance_engine_data.json, Three.js 3D engine & cache
 ├── docs/
 │   └── TRANSFORMATION_GUIDE.md     # Complete technical reference (formulas, tiers, validators, passives)
-├── test_dmz_form_editor.py         # Automated pytest suite
+├── test_dmz_form_editor.py         # Automated pytest suite (98 tests)
 ├── CapsuleStudio.spec              # PyInstaller build specification
 └── README.md
 ```

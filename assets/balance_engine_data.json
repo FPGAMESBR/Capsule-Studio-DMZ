@@ -1,0 +1,415 @@
+{
+  "schema_version": "1.0.2",
+  "priceless_tp_threshold": 100000000,
+  "priceless_tp_sentinels": [
+    9999999,
+    99999999,
+    999999999,
+    2147483647
+  ],
+  "presets": {
+    "vanilla_standard": {
+      "roster": "vanilla",
+      "overhaul": "standard",
+      "label": "Vanilla Core (Standard)",
+      "label_pt": "Vanilla Core (Padrão)",
+      "max_mastery_stat_mult": 1.15,
+      "max_mastery_cost_mult": 0.70,
+      "tiers": {
+        "T1_classic": 1.55,
+        "T2_saiyan": 1.95,
+        "T3_frieza": 2.45,
+        "T4_cell_buu_early": 3.15,
+        "T5_buu_final": 3.85,
+        "T6_legendary_peak": 4.40
+      },
+      "kaioken_range": [1.08, 1.35],
+      "ultimate_avg": 3.50,
+      "ki_drain_cap": 0.55,
+      "tp_base_unit": 24000
+    },
+    "vanilla_revamp": {
+      "roster": "vanilla",
+      "overhaul": "revamp",
+      "label": "Vanilla + DMZ Revamp",
+      "label_pt": "Vanilla + DMZ Revamp",
+      "max_mastery_stat_mult": 1.00,
+      "max_mastery_cost_mult": 0.70,
+      "tiers": {
+        "T1_classic": 4.20,
+        "T2_saiyan": 5.80,
+        "T3_frieza": 8.00,
+        "T4_cell_buu_early": 12.80,
+        "T5_buu_final": 17.00,
+        "T6_legendary_peak": 19.50
+      },
+      "kaioken_range": [1.20, 1.85],
+      "ultimate_avg": 14.50,
+      "ki_drain_cap": 0.65,
+      "tp_base_unit": 10000
+    },
+    "sparking_standard": {
+      "roster": "sparking",
+      "overhaul": "standard",
+      "label": "DMZ Sparking (Standard)",
+      "label_pt": "DMZ Sparking (Padrão)",
+      "max_mastery_stat_mult": 1.15,
+      "max_mastery_cost_mult": 0.70,
+      "tiers": {
+        "T1_classic": 1.50,
+        "T2_saiyan": 1.90,
+        "T3_frieza": 2.40,
+        "T4_cell_buu_early": 3.05,
+        "T5_buu_final": 3.75,
+        "T6_legendary_peak": 4.30,
+        "T7_dbs_early_god": 5.05,
+        "T8_dbs_mid_blue": 5.85,
+        "T9_dbs_peak_top_broly": 6.80
+      },
+      "overlay_stack_range": [1.15, 1.32],
+      "kaioken_range": [1.08, 1.35],
+      "ultimate_avg": 3.45,
+      "ki_drain_cap": 0.70,
+      "tp_base_unit": 26000
+    },
+    "sparking_revamp": {
+      "roster": "sparking",
+      "overhaul": "revamp",
+      "label": "DMZ Sparking + Revamp",
+      "label_pt": "DMZ Sparking + Revamp",
+      "max_mastery_stat_mult": 1.00,
+      "max_mastery_cost_mult": 0.70,
+      "tiers": {
+        "T1_classic": 4.20,
+        "T2_saiyan": 5.80,
+        "T3_frieza": 8.00,
+        "T4_cell_buu_early": 12.80,
+        "T5_buu_final": 17.00,
+        "T6_legendary_peak": 19.50,
+        "T7_dbs_early_god": 22.00,
+        "T8_dbs_mid_blue": 24.80,
+        "T9_dbs_peak_top_broly": 28.00
+      },
+      "overlay_stack_range": [1.12, 1.28],
+      "kaioken_range": [1.20, 1.80],
+      "ultimate_avg": 14.50,
+      "ki_drain_cap": 0.75,
+      "tp_base_unit": 12000
+    },
+    "ultra_standard": {
+      "roster": "ultra",
+      "overhaul": "standard",
+      "label": "DMZ Ultra (Standard)",
+      "label_pt": "DMZ Ultra (Padrão)",
+      "max_mastery_stat_mult": 1.15,
+      "max_mastery_cost_mult": 0.70,
+      "tiers": {
+        "T1_classic": 1.50,
+        "T2_saiyan": 1.90,
+        "T3_frieza": 2.40,
+        "T4_cell_buu_early": 3.05,
+        "T5_buu_final": 3.75,
+        "T6_legendary_peak": 4.30,
+        "T7_dbs_early_god": 5.10,
+        "T8_dbs_mid_top_broly": 6.10,
+        "T9_moro_granolah": 7.30,
+        "T10_godfall_endgame": 8.80
+      },
+      "overlay_stack_range": [1.15, 1.35],
+      "kaioken_range": [1.08, 1.40],
+      "ultimate_avg": 3.45,
+      "ki_drain_cap": 0.65,
+      "tp_base_unit": 26000
+    },
+    "ultra_revamp": {
+      "roster": "ultra",
+      "overhaul": "revamp",
+      "label": "DMZ Ultra + Revamp",
+      "label_pt": "DMZ Ultra + Revamp",
+      "max_mastery_stat_mult": 1.00,
+      "max_mastery_cost_mult": 0.70,
+      "tiers": {
+        "T1_classic": 4.20,
+        "T2_saiyan": 5.80,
+        "T3_frieza": 8.00,
+        "T4_cell_buu_early": 12.80,
+        "T5_buu_final": 17.00,
+        "T6_legendary_peak": 19.50,
+        "T7_dbs_early_god": 22.50,
+        "T8_dbs_mid_top_broly": 26.00,
+        "T9_moro_granolah": 29.50,
+        "T10_godfall_endgame": 34.00
+      },
+      "overlay_stack_range": [1.12, 1.28],
+      "kaioken_range": [1.20, 1.80],
+      "ultimate_avg": 14.50,
+      "ki_drain_cap": 0.75,
+      "tp_base_unit": 14000
+    }
+  },
+  "difficulty_profiles": {
+    "challenging_fair": {
+      "label": "Challenging & Fair (Recommended)",
+      "label_pt": "Desafiador & Justo (Recomendado)",
+      "mult_scale": 1.00,
+      "drain_scale": 1.00,
+      "offense_def_penalty": 0.00
+    },
+    "hardcore_tactical": {
+      "label": "Hardcore Tactical",
+      "label_pt": "Hardcore Tático",
+      "mult_scale": 0.90,
+      "drain_scale": 1.20,
+      "offense_def_penalty": 0.05
+    },
+    "balanced_power_fantasy": {
+      "label": "Balanced Power Fantasy",
+      "label_pt": "Power Fantasy Equilibrado",
+      "mult_scale": 1.15,
+      "drain_scale": 0.80,
+      "offense_def_penalty": 0.00
+    }
+  },
+  "passive_factors": {
+    "standard": {
+      "saiyan": 1.12,
+      "namekian": 1.10,
+      "majin": 1.04,
+      "frostdemon": 1.03,
+      "glind": 1.03,
+      "bioandroid": 0.98,
+      "human": 0.97,
+      "human_android": 1.02,
+      "default_ultra": 1.00
+    },
+    "revamp": {
+      "saiyan": 1.18,
+      "namekian": 1.18,
+      "majin": 1.14,
+      "frostdemon": 1.08,
+      "glind": 1.05,
+      "bioandroid": 1.00,
+      "human": 1.03,
+      "human_android": 1.06,
+      "default_ultra": 1.02
+    }
+  },
+  "archetype_weights": {
+    "saiyan": {
+      "forca_str": 1.04,
+      "golpe_skp": 1.04,
+      "defesa_def": 0.94,
+      "poder_ki_pwr": 1.00,
+      "is_offensive": true
+    },
+    "frostdemon": {
+      "forca_str": 0.95,
+      "golpe_skp": 1.05,
+      "defesa_def": 0.95,
+      "poder_ki_pwr": 1.05,
+      "is_offensive": true
+    },
+    "glind": {
+      "forca_str": 0.95,
+      "golpe_skp": 1.05,
+      "defesa_def": 0.95,
+      "poder_ki_pwr": 1.05,
+      "is_offensive": true
+    },
+    "namekian": {
+      "forca_str": 0.97,
+      "golpe_skp": 0.97,
+      "defesa_def": 1.06,
+      "poder_ki_pwr": 1.00,
+      "is_offensive": false
+    },
+    "majin": {
+      "forca_str": 0.97,
+      "golpe_skp": 0.97,
+      "defesa_def": 1.06,
+      "poder_ki_pwr": 1.00,
+      "is_offensive": false
+    },
+    "bioandroid": {
+      "forca_str": 1.04,
+      "golpe_skp": 1.00,
+      "defesa_def": 1.04,
+      "poder_ki_pwr": 0.96,
+      "is_offensive": false
+    },
+    "human": {
+      "forca_str": 1.03,
+      "golpe_skp": 1.05,
+      "defesa_def": 0.96,
+      "poder_ki_pwr": 0.96,
+      "is_offensive": true
+    },
+    "human_android": {
+      "forca_str": 0.96,
+      "golpe_skp": 1.00,
+      "defesa_def": 0.96,
+      "poder_ki_pwr": 1.08,
+      "is_offensive": true
+    },
+    "default": {
+      "forca_str": 1.00,
+      "golpe_skp": 1.00,
+      "defesa_def": 1.00,
+      "poder_ki_pwr": 1.00,
+      "is_offensive": false
+    }
+  },
+  "autonomy_factors": {
+    "zero_drain": 0.90,
+    "heavy_slow": 1.12,
+    "high_drain": 1.06,
+    "neutral": 1.00,
+    "heavy_speed_threshold": 0.85,
+    "heavy_atk_speed_threshold": 0.75,
+    "high_ki_drain_threshold": 0.55
+  },
+  "human_android_trees": [
+    "androidforms",
+    "hellfusion",
+    "majincells"
+  ],
+  "stack_layers": {
+    "burst_trees": [
+      "kaioken",
+      "overclock"
+    ],
+    "overlay_trees": [
+      "godki",
+      "godkienhancement",
+      "ultrainstinct",
+      "ultraego",
+      "frostgodforms",
+      "friezabiodata",
+      "piccolobiodata",
+      "visoredmask",
+      "mimicry",
+      "giant",
+      "namekgiant"
+    ]
+  },
+  "signatures": {
+    "sparking_exclusive_trees": [
+      "godkienhancement",
+      "overclock",
+      "mimicry",
+      "kaioshinforms",
+      "hellfusion",
+      "majincells",
+      "majuubstyle",
+      "godclass",
+      "shapeup",
+      "supremekai",
+      "dmzsparking_af"
+    ],
+    "sparking_exclusive_form_ids": [
+      "overclock",
+      "mimicry",
+      "consecration"
+    ],
+    "ultra_exclusive_trees": [
+      "godki",
+      "visoredmask",
+      "jjk_sukuna",
+      "godclassforms",
+      "shapeupforms",
+      "grandkaiforms",
+      "kishinforms",
+      "ultraforms",
+      "corruptedforms",
+      "fistforms",
+      "twentyoneforms",
+      "gammaframeforms",
+      "thrallforms",
+      "sageforms",
+      "daimaoforms",
+      "dragonforms",
+      "elderforms",
+      "emperorforms",
+      "glacierforms",
+      "tyrantforms",
+      "chaosforms",
+      "maliceforms",
+      "miraforms",
+      "reflectionforms",
+      "parasiteforms",
+      "geneticforms",
+      "coreforms",
+      "zanpakutoforms",
+      "truezanpakutoforms",
+      "hogyokuforms",
+      "fullbringerforms",
+      "tuffleforms"
+    ],
+    "minor_and_crossover_races": [
+      "heeter",
+      "tuffle",
+      "fullbringer",
+      "sekhari",
+      "sphinxian",
+      "bleach_hollow",
+      "bleach_quincy",
+      "jjk_sorcerer",
+      "soulreaper",
+      "yardrat",
+      "seiunjin",
+      "cerealian"
+    ]
+  },
+  "tier_order": [
+    "T1_classic",
+    "T2_saiyan",
+    "T3_frieza",
+    "T4_cell_buu_early",
+    "T5_buu_final",
+    "T6_legendary_peak",
+    "T7_dbs_early_god",
+    "T8_dbs_mid_blue",
+    "T8_dbs_mid_top_broly",
+    "T9_dbs_peak_top_broly",
+    "T9_moro_granolah",
+    "T10_godfall_endgame"
+  ],
+  "saga_tier_map": {
+    "classic_saga": 1,
+    "saga_classic": 1,
+    "saiyan_saga": 2,
+    "saga_saiyan": 2,
+    "frieza_saga": 3,
+    "saga_frieza": 3,
+    "android_saga": 4,
+    "saga_android": 4,
+    "future_saga": 4,
+    "saga_future": 4,
+    "movies_saga": 4,
+    "saga_movies": 4,
+    "buu_saga": 5,
+    "saga_buu": 5,
+    "daima_saga": 5,
+    "saga_daima": 5,
+    "gt_saga": 5,
+    "saga_gt": 5,
+    "saga_beerus": 7,
+    "saga_rof": 7,
+    "saga_u6": 7,
+    "dbs:u7vsu6": 7,
+    "saga_black": 8,
+    "dbs:black": 8,
+    "saga_top": 8,
+    "dbs:top": 8,
+    "saga_broly": 8,
+    "dbs:broly": 8,
+    "saga_super_hero": 9,
+    "dbs:superhero": 9,
+    "saga_moro": 9,
+    "saga_granolah": 9,
+    "saga_heroes": 9,
+    "saga_godfall": 10,
+    "saga_shadow": 10,
+    "saga_time_patrol": 10
+  }
+}

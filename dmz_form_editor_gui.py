@@ -73,6 +73,15 @@ from dmz_form_editor_core import (  # noqa: E402
     validate_allowed_path,
     validate_integrity,
 )
+from dmz_balance_engine import (  # noqa: E402
+    apply_smart_balance as engine_apply_smart_balance,
+    auto_detect_balance_profile,
+    get_scale_tier_benchmarks,
+    load_balance_engine_data,
+    preview_smart_balance as engine_preview_smart_balance,
+    read_revamp_form_mitigation,
+    read_ultra_zero_hp_drain_flag,
+)
 from dmz_form_editor_io import (  # noqa: E402
     apply_catalog_to_modpack,
     backup_race_files,
@@ -110,7 +119,7 @@ _APP_DIR = (
     else _PROJECT_ROOT
 )
 ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
-APP_VERSION = "2.4.4"
+APP_VERSION = "2.5.0"
 GITHUB_REPO = "FPGAMESBR/Capsule-Studio-DMZ"
 DEFAULT_SETTINGS_PATH = os.path.join(
     _APP_DIR, "capsule_studio_settings.json"
@@ -450,6 +459,9 @@ class EditorController:
             }
             | {"dragonminez"}
         )
+        cfg_bal = load_balance_engine_data()
+        ultra_zero_hp = bool(read_ultra_zero_hp_drain_flag(self._dmz_config_dir)) if modpack_ok else False
+        revamp_mit = read_revamp_form_mitigation(self._dmz_config_dir) if modpack_ok else None
         base: dict[str, Any] = {
             "ok": True,
             "app_version": APP_VERSION,
@@ -471,6 +483,14 @@ class EditorController:
             "disabled_addons": sorted(self._disabled_addons),
             "detected_addons": detected_addon_ids,
             "active_addons": active_addon_ids,
+            "ultra_zero_hp_drain": ultra_zero_hp,
+            "revamp_form_mitigation": revamp_mit,
+            "balance_passive_factors": cfg_bal.get("passive_factors") or {},
+            "balance_human_android_trees": cfg_bal.get("human_android_trees") or ["androidforms", "hellfusion", "majincells"],
+            "balance_tier_benchmarks": {
+                "standard": get_scale_tier_benchmarks("standard", data=cfg_bal),
+                "revamp": get_scale_tier_benchmarks("revamp", data=cfg_bal),
+            },
         }
         if extra:
             return {**base, **extra}
@@ -595,6 +615,73 @@ class EditorController:
     def batch_scale(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self.batch_balance(payload)
 
+    def detect_smart_balance(self) -> dict[str, Any]:
+        """Auto-detect recommended 3-layer Smart Balance preset for the loaded catalog."""
+        with self._lock:
+            addons = self._get_addons_unlocked(force=False)
+            detected = auto_detect_balance_profile(
+                self._catalog,
+                installed_addons=addons,
+                dmz_config_dir=self._dmz_config_dir,
+            )
+            cfg_data = load_balance_engine_data()
+            presets_meta = {
+                k: {
+                    "roster": v.get("roster"),
+                    "overhaul": v.get("overhaul"),
+                    "label": v.get("label"),
+                    "label_pt": v.get("label_pt"),
+                    "max_mastery_stat_mult": v.get("max_mastery_stat_mult"),
+                    "ki_drain_cap": v.get("ki_drain_cap"),
+                }
+                for k, v in (cfg_data.get("presets") or {}).items()
+            }
+            difficulties_meta = {
+                k: {
+                    "label": v.get("label"),
+                    "label_pt": v.get("label_pt"),
+                    "mult_scale": v.get("mult_scale"),
+                    "drain_scale": v.get("drain_scale"),
+                }
+                for k, v in (cfg_data.get("difficulty_profiles") or {}).items()
+            }
+            return {
+                "ok": True,
+                "detected": detected,
+                "presets": presets_meta,
+                "difficulties": difficulties_meta,
+            }
+
+    def preview_smart_balance(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Simulate Smart Auto-Balance and return a non-mutating Diff Preview report."""
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid payload for Smart Auto-Balance preview.")
+        with self._lock:
+            addons = self._get_addons_unlocked(force=False)
+            return engine_preview_smart_balance(
+                self._catalog,
+                payload,
+                installed_addons=addons,
+                dmz_config_dir=self._dmz_config_dir,
+            )
+
+    def apply_smart_balance(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Apply Smart Auto-Balance immutably with full Undo/Redo support."""
+        if not isinstance(payload, dict):
+            raise ValueError("Invalid payload for Smart Auto-Balance apply.")
+        with self._lock:
+            addons = self._get_addons_unlocked(force=False)
+            next_catalog, report = engine_apply_smart_balance(
+                self._catalog,
+                payload,
+                installed_addons=addons,
+                dmz_config_dir=self._dmz_config_dir,
+            )
+            self._push_undo_unlocked()
+            self._catalog = next_catalog
+            self._dirty = True
+            return self._build_state_unlocked({"smart_balance_report": report})
+
     def undo(self) -> dict[str, Any]:
         with self._lock:
             if not self._undo_stack:
@@ -660,6 +747,8 @@ class EditorController:
             return "dmz_passives_plus"
         if clean in ("dmz_ultra", "dmzultra"):
             return "dmzultra"
+        if clean in ("dmz_sparking", "dmzsparking", "sparking"):
+            return "dmzsparking"
         if clean in ("dmz_revamp", "dmzrevamp"):
             return "dmzrevamp"
         if clean in ("dmz_layers", "dmzlayers"):
@@ -2429,6 +2518,10 @@ def create_http_server(
                 self._send_json(200, controller.check_integrity())
                 return
 
+            if path == "/api/smart-balance/detect":
+                self._send_json(200, controller.detect_smart_balance())
+                return
+
             if path == "/api/passives":
                 self._send_json(200, controller.get_passives_state())
                 return
@@ -2555,6 +2648,10 @@ def create_http_server(
                     self._send_json(200, controller.set_language(lang))
                 elif path in ("/api/batch-scale", "/api/batch-balance"):
                     self._send_json(200, controller.batch_balance(body))
+                elif path == "/api/smart-balance/preview":
+                    self._send_json(200, controller.preview_smart_balance(body))
+                elif path == "/api/smart-balance/apply":
+                    self._send_json(200, controller.apply_smart_balance(body))
                 elif path == "/api/undo":
                     self._send_json(200, controller.undo())
                 elif path == "/api/redo":

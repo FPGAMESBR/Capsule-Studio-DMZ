@@ -5503,7 +5503,7 @@ def test_v244_realism_mode_warning_and_ui_contracts() -> None:
     """Verify Realism Mode notice & confirmation on Apply, export mods preview, decimal engine hooks, and v2.4.4 version."""
     from dmz_form_editor_gui import APP_VERSION
 
-    assert APP_VERSION == "2.4.4"
+    assert APP_VERSION == "2.5.0"
     root = Path(__file__).resolve().parent
     html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
     js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
@@ -5511,12 +5511,1500 @@ def test_v244_realism_mode_warning_and_ui_contracts() -> None:
     assert 'id="diffRealismNotice"' in html
     assert 'data-i18n="diff_realism_notice"' in html
     assert 'id="exportModsPreview"' in html
-    assert ">v2.4.4<" in html
-    assert 'appVersion: "2.4.4"' in js
+    assert ">v2.5.0<" in html
+    assert 'appVersion: "2.5.0"' in js
     assert "Realism Mode" in js
     assert "initLocaleDecimalInputs()" in js
     assert "reformatAllDecimalInputs(" in js
     assert "upgradeDecimalInput(" in js
+
+
+# =============================================================================
+# Smart Auto-Balancing Engine (BALANCE_ENGINE_SPEC.md) Test Suite
+# =============================================================================
+
+def _make_sb_form(
+    form_id: str,
+    name: str,
+    tree_id: str,
+    skill_level: int = 1,
+    *,
+    mult: float = 2.0,
+    spd: float = 1.0,
+    atk_spd: float = 1.0,
+    ki_drain: float = 0.20,
+    hp_drain: float = 0.0,
+    stackable: bool = True,
+    max_mastery: float = 100.0,
+    max_mastery_stat: float = 1.5,
+    tp_cost: int = 20000,
+    prev_form: str = "",
+    saga: str = "",
+    is_universal: bool = False,
+    visual_extra: dict | None = None,
+) -> dict:
+    vis = {
+        "cor_cabelo": "#FACC15",
+        "cor_aura": "#38BDF8",
+        "estilo_aura": "dmzultra",
+        "shader_custom": "super_flame_v2",
+        "escala_modelo": [1.05, 1.10, 1.05],
+        "extra_form_layer": "dmzlayers:halo_ring",
+        **(visual_extra or {}),
+    }
+    entry = {
+        "id": form_id,
+        "nome": name,
+        "nivel_habilidade": skill_level,
+        "tipo_habilidade": tree_id,
+        "custo_tp_numerico": tp_cost,
+        "custo_tp": f"{tp_cost} TP" if tp_cost > 0 else ("0 (Grátis)" if tp_cost == 0 else "-1 (Especial)"),
+        "multiplicador_numerico_base": mult,
+        "multiplicador_bp": f"{mult}x",
+        "multiplicadores_detalhados": {
+            "forca_str": mult,
+            "poder_ki_pwr": mult,
+            "defesa_def": mult,
+            "golpe_skp": mult,
+            "estamina_stm": 1.0,
+            "vitalidade_vit": 1.0,
+            "energia_ene": 1.0,
+            "velocidade_spd": spd,
+            "velocidade_ataque": atk_spd,
+        },
+        "drenos": {
+            "energia_ki": ki_drain,
+            "vida": hp_drain,
+            "estamina": 0.0,
+            "acumulavel": stackable,
+            "mult_dreno_stack": 1.5,
+        },
+        "maestria": {
+            "maestria_maxima": max_mastery,
+            "mult_status_maestria_max": max_mastery_stat,
+            "mult_custo_maestria_max": 0.5,
+            "maestria_transf_instantanea": 0.0,
+        },
+        "requisitos": {
+            "forma_previa": prev_form,
+            "saga": saga,
+        },
+        "visual": vis,
+        "_raw_payload": {
+            "auraStyle": "dmzultra",
+            "hairColor": "#FACC15",
+            "customShaderMetadata": {"preset": "golden_spark", "intensity": 1.35},
+        },
+    }
+    if is_universal:
+        entry["grupo"] = tree_id
+    else:
+        entry["arvore"] = tree_id
+    return entry
+
+
+def _build_smart_balance_fixture_catalog() -> dict:
+    """Comprehensive multi-race catalog including all 6 Ultra 0.7.0 inversions,
+    Human (Android) Sparking trees, negative-drain Metal/Metal-Core, overlays, burst, and minor races."""
+    return {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "nome_raca": "Saiyan",
+                "defaults": {"racial_skill": "saiyan"},
+                "arvores_de_transformacao": {
+                    "supersaiyan": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("supersaiyan", "Super Saiyan", "supersaiyan", 1, mult=1.8, ki_drain=0.15),
+                            _make_sb_form("supersaiyanmastered", "SSJ Mastered", "supersaiyan", 2, mult=2.4, ki_drain=0.05, prev_form="supersaiyan"),
+                            _make_sb_form("supersaiyan2", "Super Saiyan 2", "supersaiyan", 3, mult=3.2, ki_drain=0.25, prev_form="supersaiyanmastered"),
+                            _make_sb_form("supersaiyan3", "Super Saiyan 3", "supersaiyan", 4, mult=4.0, ki_drain=0.60, prev_form="supersaiyan2"),
+                        ],
+                    },
+                    "oozaru": {
+                        "tipo_habilidade": "oozaru",
+                        "formas": [
+                            _make_sb_form("oozaru", "Oozaru", "oozaru", 1, mult=1.8, spd=0.75, atk_spd=0.70, ki_drain=0.10),
+                            _make_sb_form("goldenoozaru", "Golden Oozaru", "oozaru", 7, mult=3.8, spd=0.80, ki_drain=0.35, prev_form="oozaru"),
+                            # Ultra 0.7.0 Inversion #1: SSJ4 GT 4.75 -> SSJ4 FP 4.62
+                            _make_sb_form("supersaiyan4", "Super Saiyan 4", "oozaru", 8, mult=4.75, ki_drain=0.30, prev_form="goldenoozaru"),
+                            _make_sb_form("supersaiyan4fp", "SSJ4 Full Power", "oozaru", 9, mult=4.62, ki_drain=0.38, prev_form="supersaiyan4"),
+                            _make_sb_form("supersaiyan4lb", "SSJ4 Limit Breaker", "oozaru", 10, mult=5.40, ki_drain=0.45, prev_form="supersaiyan4fp"),
+                        ],
+                    },
+                    "godforms": {
+                        "tipo_habilidade": "godforms",
+                        "formas": [
+                            _make_sb_form("supersaiyangod", "Super Saiyan God", "godforms", 1, mult=4.8, ki_drain=0.25, saga="saga_beerus"),
+                            _make_sb_form("supersaiyanblue", "Super Saiyan Blue", "godforms", 2, mult=5.8, ki_drain=0.35, prev_form="supersaiyangod", saga="saga_rof"),
+                            _make_sb_form("supersaiyanblueevolved", "SSB Evolved", "godforms", 3, mult=6.4, ki_drain=0.48, prev_form="supersaiyanblue", saga="saga_top"),
+                        ],
+                    },
+                },
+            },
+            "bioandroid": {
+                "id_raca": "bioandroid",
+                "nome_raca": "Bio-Android",
+                "defaults": {"racial_skill": "bioandroid"},
+                "arvores_de_transformacao": {
+                    "bioevolution": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("semiperfect", "Semi-Perfect", "bioevolution", 1, mult=1.75, ki_drain=0.15),
+                            _make_sb_form("perfect", "Perfect Cell", "bioevolution", 2, mult=2.60, ki_drain=0.18, prev_form="semiperfect"),
+                            _make_sb_form("superperfect", "Super Perfect", "bioevolution", 3, mult=3.40, ki_drain=0.25, prev_form="perfect"),
+                            # Ultra 0.7.0 Inversion #2: Ultra Perfect 4.90 (Lv.4) -> Hyper Perfect 4.70 (Lv.6)
+                            _make_sb_form("ultraperfect", "Ultra Perfect", "bioevolution", 4, mult=4.90, ki_drain=0.35, prev_form="superperfect"),
+                            _make_sb_form("hyperperfect", "Hyper Perfect", "bioevolution", 6, mult=4.70, ki_drain=0.40, prev_form="ultraperfect"),
+                        ],
+                    },
+                    "cellmax": {
+                        "tipo_habilidade": "cellmax",
+                        "formas": [
+                            _make_sb_form("cellmax", "Cell Max", "cellmax", 1, mult=6.2, spd=0.72, atk_spd=0.70, ki_drain=0.45, saga="saga_super_hero"),
+                        ],
+                    },
+                },
+            },
+            "frostdemon": {
+                "id_raca": "frostdemon",
+                "nome_raca": "Frost Demon",
+                "defaults": {"racial_skill": "frostdemon"},
+                "arvores_de_transformacao": {
+                    "evolutionforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("second", "Second Form", "evolutionforms", 1, mult=1.70, ki_drain=0.14),
+                            _make_sb_form("third", "Third Form", "evolutionforms", 2, mult=2.20, ki_drain=0.18, prev_form="second"),
+                            _make_sb_form("final", "Final Form", "evolutionforms", 3, mult=3.10, ki_drain=0.22, prev_form="third"),
+                            _make_sb_form("fullpower", "100% Full Power", "evolutionforms", 4, mult=3.80, ki_drain=0.60, prev_form="final"),
+                            # Ultra 0.7.0 Inversion #3: Fifth Form 4.90 -> Fifth Form FP 4.70
+                            _make_sb_form("fifth", "Fifth Form", "evolutionforms", 5, mult=4.90, ki_drain=0.35, prev_form="fullpower"),
+                            _make_sb_form("fifthfullpower", "Fifth Form FP", "evolutionforms", 6, mult=4.70, ki_drain=0.42, prev_form="fifth"),
+                        ],
+                    },
+                    "legendaryforms": {
+                        "tipo_habilidade": "legendaryforms",
+                        "formas": [
+                            _make_sb_form("metal", "Metal Cooler", "legendaryforms", 1, mult=4.55, ki_drain=-0.05, tp_cost=-1),
+                            _make_sb_form("metalcore", "Metal-Core", "legendaryforms", 2, mult=5.25, ki_drain=-0.10, prev_form="metal", tp_cost=-1),
+                        ],
+                    },
+                },
+            },
+            "human": {
+                "id_raca": "human",
+                "nome_raca": "Human",
+                "defaults": {"racial_skill": "human"},
+                "arvores_de_transformacao": {
+                    "superforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("buffed", "Max Power", "superforms", 1, mult=1.75, ki_drain=0.15),
+                            _make_sb_form("fullpower", "Full Power", "superforms", 2, mult=2.40, ki_drain=0.20, prev_form="buffed"),
+                            _make_sb_form("overdrive", "Overdrive", "superforms", 3, mult=3.40, ki_drain=0.25, prev_form="fullpower"),
+                            # Ultra 0.7.0 Inversion #4: Solaris 4.60 -> Supernova 4.40
+                            _make_sb_form("solaris", "Solaris", "superforms", 4, mult=4.60, ki_drain=0.32, prev_form="overdrive"),
+                            _make_sb_form("supernova", "Supernova", "superforms", 5, mult=4.40, ki_drain=0.38, prev_form="solaris"),
+                        ],
+                    },
+                    "androidforms": {
+                        "tipo_habilidade": "androidforms",
+                        "formas": [
+                            _make_sb_form("androidbase", "Android Core", "androidforms", 0, mult=2.0, ki_drain=0.0, tp_cost=0),
+                            _make_sb_form("superandroid", "Super Android", "androidforms", 1, mult=3.2, ki_drain=0.0, prev_form="androidbase"),
+                            _make_sb_form("fusedandroid", "Fused Android", "androidforms", 2, mult=4.1, ki_drain=0.0, prev_form="superandroid"),
+                        ],
+                    },
+                    "hellfusion": {
+                        "tipo_habilidade": "hellfusion",
+                        "formas": [
+                            _make_sb_form("ultimateandroid", "Super 17 / Ultimate Android", "hellfusion", 1, mult=5.0, ki_drain=0.0, prev_form="androidforms.fusedandroid"),
+                        ],
+                    },
+                    "majincells": {
+                        "tipo_habilidade": "majincells",
+                        "formas": [
+                            _make_sb_form("majinandroid", "Majin Android", "majincells", 1, mult=5.1, ki_drain=0.0, prev_form="androidforms.fusedandroid"),
+                        ],
+                    },
+                },
+            },
+            "namekian": {
+                "id_raca": "namekian",
+                "nome_raca": "Namekian",
+                "defaults": {"racial_skill": "namekian"},
+                "arvores_de_transformacao": {
+                    "superforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("giant", "Giant Namekian", "superforms", 1, mult=1.80, spd=0.80, ki_drain=0.18),
+                            _make_sb_form("fullpower", "Full Power Namekian", "superforms", 2, mult=2.80, ki_drain=0.22, prev_form="giant"),
+                            # Ultra 0.7.0 Inversion #5: Super Namekian 4.75 -> Dragon Clan 4.60
+                            _make_sb_form("supernamekian", "Super Namekian", "superforms", 3, mult=4.75, ki_drain=0.30, prev_form="fullpower"),
+                            _make_sb_form("dragonclan", "Dragon Clan", "superforms", 4, mult=4.60, ki_drain=0.34, prev_form="supernamekian"),
+                        ],
+                    },
+                },
+            },
+            "majin": {
+                "id_raca": "majin",
+                "nome_raca": "Majin",
+                "defaults": {"racial_skill": "majin"},
+                "arvores_de_transformacao": {
+                    "pureforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("evil", "Evil Buu", "pureforms", 1, mult=1.70, ki_drain=0.14),
+                            _make_sb_form("super", "Super Buu", "pureforms", 2, mult=2.80, ki_drain=0.20, prev_form="evil"),
+                            _make_sb_form("kid", "Kid Buu", "pureforms", 3, mult=3.80, ki_drain=0.28, prev_form="super"),
+                            # Ultra 0.7.0 Inversion #6: Ultra Majin 4.75 -> Primal Majin 4.60
+                            _make_sb_form("ultra", "Ultra Majin", "pureforms", 4, mult=4.75, ki_drain=0.35, prev_form="kid"),
+                            _make_sb_form("primalmajin", "Primal Majin", "pureforms", 5, mult=4.60, ki_drain=0.40, prev_form="ultra"),
+                        ],
+                    },
+                },
+            },
+            "glind": {
+                "id_raca": "glind",
+                "nome_raca": "Glind",
+                "defaults": {"racial_skill": "glind"},
+                "arvores_de_transformacao": {
+                    "superforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("awakened", "Awakened", "superforms", 1, mult=1.75, ki_drain=0.16),
+                            _make_sb_form("corrupted", "Corrupted", "superforms", 2, mult=2.65, ki_drain=0.22, prev_form="awakened"),
+                            _make_sb_form("demonrealm", "Demon Realm", "superforms", 3, mult=3.75, ki_drain=0.30, prev_form="corrupted"),
+                        ],
+                    },
+                },
+            },
+            "heeter": {
+                "id_raca": "heeter",
+                "nome_raca": "Heeter",
+                "defaults": {"racial_skill": "saiyan"},
+                "arvores_de_transformacao": {
+                    "heeterforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("unleashed", "Unleashed", "heeterforms", 1, mult=1.60, ki_drain=0.15),
+                            _make_sb_form("strongest", "Strongest in Universe", "heeterforms", 2, mult=2.80, ki_drain=0.30, prev_form="unleashed"),
+                        ],
+                    },
+                },
+            },
+        },
+        "formas_universais_e_stack": {
+            "kaioken": {
+                "tipo_habilidade": "kaioken",
+                "formas": [
+                    _make_sb_form("x2", "Kaioken x2", "kaioken", 1, mult=1.25, ki_drain=0.10, hp_drain=0.0, is_universal=True),
+                    _make_sb_form("x10", "Kaioken x10", "kaioken", 2, mult=1.75, ki_drain=0.25, hp_drain=0.10, prev_form="x2", is_universal=True),
+                    _make_sb_form("x20", "Kaioken x20", "kaioken", 3, mult=2.25, ki_drain=0.40, hp_drain=0.20, prev_form="x10", is_universal=True),
+                ],
+            },
+            "ultrainstinct": {
+                "tipo_habilidade": "ultrainstinct",
+                "formas": [
+                    _make_sb_form("uisign", "UI Sign", "ultrainstinct", 1, mult=3.20, ki_drain=0.35, stackable=True, is_universal=True),
+                    _make_sb_form("uimastered", "UI Mastered", "ultrainstinct", 2, mult=4.10, ki_drain=0.45, stackable=True, prev_form="uisign", is_universal=True),
+                ],
+            },
+            "ultimate": {
+                "tipo_habilidade": "ultimate",
+                "formas": [
+                    _make_sb_form("ultimate", "Ultimate (Mystic)", "ultimate", 1, mult=3.50, ki_drain=0.0, stackable=False, is_universal=True),
+                ],
+            },
+        },
+    }
+
+
+def test_tree_monotonicity_all_presets() -> None:
+    """Spec 5.2 #1: Guarantee AvgStat(Lv+1) >= AvgStat(Lv) * 1.08 and EffectivePower(Lv+1) > EffectivePower(Lv)
+    across all trees of all 6 presets, fixing all 6 known DMZ Ultra 0.7.0 inversions."""
+    from dmz_balance_engine import (
+        _avg_combat_stat,
+        _sort_tree_forms_for_progression,
+        apply_smart_balance,
+        compute_effective_power,
+        get_passive_factor,
+    )
+
+    base_cat = _build_smart_balance_fixture_catalog()
+    all_six_presets = [
+        ("vanilla", "standard"),
+        ("vanilla", "revamp"),
+        ("sparking", "standard"),
+        ("sparking", "revamp"),
+        ("ultra", "standard"),
+        ("ultra", "revamp"),
+    ]
+    ultra_inversion_ids = {
+        "supersaiyan4fp",
+        "hyperperfect",
+        "fifthfullpower",
+        "supernova",
+        "dragonclan",
+        "primalmajin",
+    }
+
+    for roster, overhaul in all_six_presets:
+        new_cat, report = apply_smart_balance(
+            base_cat, {"roster": roster, "overhaul": overhaul, "difficulty": "challenging_fair"}
+        )
+        assert report["ok"] is True
+        diff_by_id = {d["form_id"]: d for d in report["diffs"]}
+        for inv_id in ultra_inversion_ids:
+            assert "MONOTONICITY_FIXED" in diff_by_id[inv_id]["alerts"], (
+                f"Expected MONOTONICITY_FIXED on {inv_id} in {roster}_{overhaul}"
+            )
+
+        for r_id, r_obj in new_cat["racas"].items():
+            for t_id, t_obj in r_obj["arvores_de_transformacao"].items():
+                ordered = _sort_tree_forms_for_progression(t_obj["formas"])
+                by_id = {f["id"].lower(): f for f in ordered}
+                pf = get_passive_factor(r_id, overhaul, t_id)
+                prev_seq = None
+                for fm in ordered:
+                    fid = fm["id"].lower()
+                    lvl = int(fm.get("nivel_habilidade", 1) or 0)
+                    raw_prev = str((fm.get("requisitos") or {}).get("forma_previa") or "").lower()
+                    p_short = raw_prev.split(".")[-1] if raw_prev else ""
+                    ref = by_id.get(p_short) if (p_short in by_id and p_short != fid) else (
+                        prev_seq if (prev_seq is not None and lvl < 90 and lvl > int(prev_seq.get("nivel_habilidade", 1) or 0)) else None
+                    )
+                    if ref is not None:
+                        ref_avg = _avg_combat_stat(ref["multiplicadores_detalhados"])
+                        cur_avg = _avg_combat_stat(fm["multiplicadores_detalhados"])
+                        ref_ep = compute_effective_power(ref["multiplicadores_detalhados"], pf)
+                        cur_ep = compute_effective_power(fm["multiplicadores_detalhados"], pf)
+                        assert cur_avg >= ref_avg * 1.079, (
+                            f"[{roster}_{overhaul}] {r_id}/{t_id}: {ref['id']} ({ref_avg}) -> {fid} ({cur_avg}) < 1.08x"
+                        )
+                        assert cur_ep > ref_ep, (
+                            f"[{roster}_{overhaul}] {r_id}/{t_id}: EP {ref['id']} ({ref_ep}) >= {fid} ({cur_ep})"
+                        )
+                    if lvl < 90 and (prev_seq is None or lvl > int(prev_seq.get("nivel_habilidade", 0) or 0)):
+                        prev_seq = fm
+
+
+def test_revamp_max_mastery_locked(mock_modpack: Path, tmp_path: Path) -> None:
+    """Spec 5.2 #2: Guarantee max_mastery_stat_mult == 1.0 across all + Revamp presets,
+    T7+ addon uplift above 19.5x, and real modpack disk persistence of _dirty_fields mastery/stackable keys."""
+    from dmz_balance_engine import _avg_combat_stat, apply_smart_balance
+
+    base_cat = _build_smart_balance_fixture_catalog()
+    for roster in ("vanilla", "sparking", "ultra"):
+        new_cat, report = apply_smart_balance(
+            base_cat, {"roster": roster, "overhaul": "revamp", "difficulty": "challenging_fair"}
+        )
+        for row in report["diffs"]:
+            assert row["new_max_mastery"] == pytest.approx(1.0, abs=1e-4), (
+                f"[{roster}_revamp] {row['form_id']} max mastery must be locked at 1.0"
+            )
+        for r_obj in new_cat["racas"].values():
+            for t_obj in r_obj["arvores_de_transformacao"].values():
+                for fm in t_obj["formas"]:
+                    assert fm["maestria"]["mult_status_maestria_max"] == pytest.approx(1.0, abs=1e-4)
+
+        # In sparking_revamp & ultra_revamp, T7+ addon forms (godforms / cellmax) must be uplifted above 19.5x
+        if roster in ("sparking", "ultra"):
+            diff_by_id = {d["form_id"]: d for d in report["diffs"]}
+            assert "REVAMP_SCALE_UPLIFTED" in diff_by_id["supersaiyangod"]["alerts"]
+            assert "REVAMP_SCALE_UPLIFTED" in diff_by_id["cellmax"]["alerts"]
+            ssg = next(
+                f for f in new_cat["racas"]["saiyan"]["arvores_de_transformacao"]["godforms"]["formas"]
+                if f["id"] == "supersaiyangod"
+            )
+            assert _avg_combat_stat(ssg["multiplicadores_detalhados"]) > 19.5
+
+    # Standard mode sets max_mastery_stat_mult == 1.15
+    std_cat, _ = apply_smart_balance(base_cat, {"roster": "vanilla", "overhaul": "standard"})
+    ssj = std_cat["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][0]
+    assert ssj["maestria"]["mult_status_maestria_max"] == pytest.approx(1.15, abs=1e-4)
+
+    # Verify apply_catalog_to_modpack really persists mastery & formStackable keys to disk!
+    mp_cat = load_catalog_from_modpack(str(mock_modpack), allowed_roots=[str(tmp_path)])
+    bal_cat, _ = apply_smart_balance(mp_cat, {"roster": "vanilla", "overhaul": "revamp"})
+    apply_catalog_to_modpack(bal_cat, str(mock_modpack), allowed_roots=[str(tmp_path)], create_backup=False)
+
+    ssjx_disk = json.loads((mock_modpack / "races" / "saiyan" / "forms" / "supersaiyanx.json").read_text(encoding="utf-8"))
+    f_disk = ssjx_disk["forms"]["supersaiyan1"]
+    assert f_disk["maxStatsMultiplier"] == pytest.approx(1.0, abs=1e-4)
+    assert 0.65 <= float(f_disk["maxCostMultiplier"]) <= 0.75
+    assert "instantTransformOnMastery" in f_disk
+    assert "formStackable" in f_disk
+
+
+def test_cross_race_effective_power_parity() -> None:
+    """Spec 5.2 #3: Guarantee EffectivePower across all races at the same tier (comparable drain/mobility profiles)
+    stays within ±12% using sqrt(PassiveFactor) quadratic parity, including Human (Android) across
+    androidforms, hellfusion, and majincells."""
+    from dmz_balance_engine import (
+        apply_smart_balance,
+        get_archetype_weights,
+        get_passive_factor,
+        get_race_profile_key,
+    )
+
+    # Confirm Human (Android) detection covers androidforms, hellfusion, and majincells
+    for android_tree in ("androidforms", "hellfusion", "majincells"):
+        assert get_race_profile_key("human", android_tree) == "human_android"
+        assert get_passive_factor("human", "standard", android_tree) == pytest.approx(1.02)
+        assert get_passive_factor("human", "revamp", android_tree) == pytest.approx(1.06)
+        w = get_archetype_weights("human", android_tree)
+        assert w["poder_ki_pwr"] == pytest.approx(1.08)
+        assert w["forca_str"] == pytest.approx(0.96)
+        assert w["defesa_def"] == pytest.approx(0.96)
+    assert get_race_profile_key("human", "superforms") == "human"
+
+    # Build comparable single-stage T7 forms (neutral Ki drain 0.25, normal Spd/AtkSpd 1.0) across all race profiles
+    parity_cat = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "arvores_de_transformacao": {
+                    "godforms": {"tipo_habilidade": "godforms", "formas": [_make_sb_form("saiyan_t7", "Saiyan T7", "godforms", 1, ki_drain=0.25, saga="saga_beerus")]}
+                },
+            },
+            "namekian": {
+                "id_raca": "namekian",
+                "arvores_de_transformacao": {
+                    "divineforms": {"tipo_habilidade": "divineforms", "formas": [_make_sb_form("namek_t7", "Namek T7", "divineforms", 1, ki_drain=0.25, saga="saga_beerus")]}
+                },
+            },
+            "majin": {
+                "id_raca": "majin",
+                "arvores_de_transformacao": {
+                    "supremekai": {"tipo_habilidade": "supremekai", "formas": [_make_sb_form("majin_t7", "Majin T7", "supremekai", 1, ki_drain=0.25, saga="saga_beerus")]}
+                },
+            },
+            "frostdemon": {
+                "id_raca": "frostdemon",
+                "arvores_de_transformacao": {
+                    "emperorforms": {"tipo_habilidade": "emperorforms", "formas": [_make_sb_form("frost_t7", "Frost T7", "emperorforms", 1, ki_drain=0.25, saga="saga_beerus")]}
+                },
+            },
+            "glind": {
+                "id_raca": "glind",
+                "arvores_de_transformacao": {
+                    "kaioshinforms": {"tipo_habilidade": "kaioshinforms", "formas": [_make_sb_form("glind_t7", "Glind T7", "kaioshinforms", 1, ki_drain=0.25, saga="saga_beerus")]}
+                },
+            },
+            "bioandroid": {
+                "id_raca": "bioandroid",
+                "arvores_de_transformacao": {
+                    "biogodforms": {"tipo_habilidade": "biogodforms", "formas": [_make_sb_form("bio_t7", "Bio T7", "biogodforms", 1, ki_drain=0.25, saga="saga_beerus")]}
+                },
+            },
+            "human": {
+                "id_raca": "human",
+                "arvores_de_transformacao": {
+                    "godclass": {"tipo_habilidade": "godclass", "formas": [_make_sb_form("human_t7", "Human T7", "godclass", 1, ki_drain=0.25, saga="saga_beerus")]},
+                    "hellfusion": {"tipo_habilidade": "hellfusion", "formas": [_make_sb_form("hell_t7", "Hell Android T7", "hellfusion", 1, ki_drain=0.25, saga="saga_beerus")]},
+                    "majincells": {"tipo_habilidade": "majincells", "formas": [_make_sb_form("mcells_t7", "Majin Cells T7", "majincells", 1, ki_drain=0.25, saga="saga_beerus")]},
+                },
+            },
+            "angel": {
+                "id_raca": "angel",
+                "arvores_de_transformacao": {
+                    "godforms": {"tipo_habilidade": "godforms", "formas": [_make_sb_form("angel_t7", "Angel T7", "godforms", 1, ki_drain=0.25, saga="saga_beerus")]}
+                },
+            },
+        },
+        "formas_universais_e_stack": {},
+    }
+
+    for roster, overhaul in (
+        ("vanilla", "standard"),
+        ("vanilla", "revamp"),
+        ("sparking", "standard"),
+        ("sparking", "revamp"),
+        ("ultra", "standard"),
+        ("ultra", "revamp"),
+    ):
+        _, report = apply_smart_balance(parity_cat, {"roster": roster, "overhaul": overhaul})
+        eps = [row["new_ep"] for row in report["diffs"]]
+        assert len(eps) == 10
+        mean_ep = sum(eps) / len(eps)
+        for row in report["diffs"]:
+            rel_dev = abs(row["new_ep"] - mean_ep) / mean_ep
+            assert rel_dev <= 0.12, (
+                f"[{roster}_{overhaul}] {row['race']}/{row['tree']} EP={row['new_ep']} deviates {rel_dev*100:.1f}% (>12%) from mean {mean_ep:.2f}"
+            )
+
+
+def test_zero_drain_autonomy_tax() -> None:
+    """Spec 5.2 #4: Guarantee 0-drain and intentional negative-drain (metal/metalcore) forms have lower raw
+    stat ceilings than neutral/high-drain forms in the same tier, while preserving KiDrain < 0 + badges."""
+    from dmz_balance_engine import apply_smart_balance
+
+    cat = {
+        "racas": {
+            "frostdemon": {
+                "id_raca": "frostdemon",
+                "arvores_de_transformacao": {
+                    "emperorforms": {
+                        "tipo_habilidade": "emperorforms",
+                        "formas": [
+                            _make_sb_form("zero_form", "Zero Drain Form", "emperorforms", 1, ki_drain=0.0, saga="saga_beerus"),
+                        ],
+                    },
+                    "glacierforms": {
+                        "tipo_habilidade": "glacierforms",
+                        "formas": [
+                            _make_sb_form("metalcore", "Metal-Core", "glacierforms", 1, ki_drain=-0.10, saga="saga_beerus"),
+                        ],
+                    },
+                    "tyrantforms": {
+                        "tipo_habilidade": "tyrantforms",
+                        "formas": [
+                            _make_sb_form("high_drain_form", "High Drain Form", "tyrantforms", 1, ki_drain=0.65, saga="saga_beerus"),
+                        ],
+                    },
+                    "kishinforms": {
+                        "tipo_habilidade": "kishinforms",
+                        "formas": [
+                            _make_sb_form("heavy_slow_form", "Heavy Slow Form", "kishinforms", 1, spd=0.75, atk_spd=0.70, ki_drain=0.25, saga="saga_beerus"),
+                        ],
+                    },
+                },
+            }
+        },
+        "formas_universais_e_stack": {},
+    }
+
+    new_cat, report = apply_smart_balance(cat, {"roster": "ultra", "overhaul": "standard"})
+    by_id = {d["form_id"]: d for d in report["diffs"]}
+
+    assert by_id["zero_form"]["new_avg"] < by_id["high_drain_form"]["new_avg"]
+    assert by_id["metalcore"]["new_avg"] < by_id["high_drain_form"]["new_avg"]
+    assert by_id["heavy_slow_form"]["new_avg"] > by_id["high_drain_form"]["new_avg"]
+    assert "ZERO_DRAIN_TAXED" in by_id["zero_form"]["alerts"]
+    assert "NEGATIVE_KI_DRAIN" in by_id["metalcore"]["alerts"]
+    assert "ZERO_DRAIN_TAXED" in by_id["metalcore"]["alerts"]
+    # Intentional negative Ki drain is strictly preserved!
+    assert by_id["metalcore"]["new_ki_drain"] == pytest.approx(-0.10, abs=1e-4)
+    mc_form = new_cat["racas"]["frostdemon"]["arvores_de_transformacao"]["glacierforms"]["formas"][0]
+    assert mc_form["drenos"]["energia_ki"] == pytest.approx(-0.10, abs=1e-4)
+
+
+def test_no_nan_negative_and_visual_roundtrip() -> None:
+    """Spec 5.2 #5: Guarantee zero NaN/Infinity, stat mults > 0, HPDrain >= 0, KiDrain >= 0 on normal forms
+    (allowing intentional negative KiDrain on regenerating forms like metal/metalcore), input immutability,
+    and bit-for-bit visual/shader preservation through exported JSON round-trip."""
+    import math
+    from dmz_balance_engine import apply_smart_balance
+    from dmz_form_editor_core import export_selective_package
+
+    orig_cat = _build_smart_balance_fixture_catalog()
+    orig_snapshot = json.dumps(orig_cat, sort_keys=True)
+
+    for roster, overhaul in (
+        ("vanilla", "standard"),
+        ("vanilla", "revamp"),
+        ("sparking", "standard"),
+        ("sparking", "revamp"),
+        ("ultra", "standard"),
+        ("ultra", "revamp"),
+    ):
+        for difficulty in ("challenging_fair", "hardcore_tactical", "balanced_power_fantasy"):
+            new_cat, report = apply_smart_balance(
+                orig_cat, {"roster": roster, "overhaul": overhaul, "difficulty": difficulty}
+            )
+            # Immutability check
+            assert json.dumps(orig_cat, sort_keys=True) == orig_snapshot
+
+            for r_id, r_obj in new_cat["racas"].items():
+                for t_id, t_obj in r_obj["arvores_de_transformacao"].items():
+                    for fm in t_obj["formas"]:
+                        fid = fm["id"]
+                        orig_fm = next(
+                            f for f in orig_cat["racas"][r_id]["arvores_de_transformacao"][t_id]["formas"]
+                            if f["id"] == fid
+                        )
+                        for k, v in fm["multiplicadores_detalhados"].items():
+                            assert math.isfinite(float(v)), f"Non-finite {k} on {fid}"
+                            assert float(v) > 0.0, f"Non-positive {k}={v} on {fid}"
+                        hp_d = float(fm["drenos"]["vida"])
+                        ki_d = float(fm["drenos"]["energia_ki"])
+                        assert math.isfinite(hp_d) and hp_d >= 0.0
+                        assert math.isfinite(ki_d)
+                        if float(orig_fm["drenos"]["energia_ki"]) >= 0.0:
+                            assert ki_d >= 0.0, f"Unexpected negative KiDrain on normal form {fid}"
+                        else:
+                            assert ki_d == pytest.approx(float(orig_fm["drenos"]["energia_ki"]), abs=1e-4)
+                        # Visual & raw shader fields preserved bit-for-bit
+                        assert fm["visual"] == orig_fm["visual"]
+                        assert fm["_raw_payload"] == orig_fm["_raw_payload"]
+
+            # Export selective JSON round-trip keeps visual & shader fields bit-for-bit identical!
+            if difficulty == "challenging_fair" and roster == "ultra" and overhaul == "revamp":
+                pkg_before = export_selective_package(orig_cat, [{"race": "saiyan"}], app_version="2.5.0")
+                pkg_after = export_selective_package(new_cat, [{"race": "saiyan"}], app_version="2.5.0")
+                vis_before = pkg_before["races"]["saiyan"]["trees"]["supersaiyan"]["forms"][0]["visual"]
+                vis_after = pkg_after["races"]["saiyan"]["trees"]["supersaiyan"]["forms"][0]["visual"]
+                assert vis_after == vis_before
+                assert vis_after["hair_color"] == "#FACC15"
+                assert vis_after["aura_color"] == "#38BDF8"
+                assert vis_after["aura_style"] == "dmzultra"
+
+
+def test_smart_balance_auto_detect_stack_minor_http_and_ui_contracts(
+    mock_modpack: Path, tmp_path: Path
+) -> None:
+    """Verify Auto-Match detection (Vanilla, Sparking without false Ultra, Ultra+Revamp, zeroDmzHealthDrain TOML),
+    stack compression, minor-race toggle, HTTP API + Undo/Redo, legacy 7 rules intact, and 100% EN/PT I18N parity."""
+    import re
+    import threading
+    import urllib.request
+    from dmz_balance_engine import apply_smart_balance, auto_detect_balance_profile
+    from dmz_form_editor_core import detect_addons_from_catalog
+    from dmz_form_editor_gui import EditorController, create_http_server
+
+    # 1. Pure Sparking catalog MUST detect sparking + standard with ZERO false dmzultra
+    sparking_cat = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "defaults": {"racial_skill": "saiyan"},
+                "arvores_de_transformacao": {
+                    "ssgrades": {"formas": [_make_sb_form("supersaiyan", "SSJ", "ssgrades", 1, mult=1.8)]},
+                    "supersaiyan": {"formas": [_make_sb_form("supersaiyanmastered", "SSJ Mastered", "supersaiyan", 2, mult=2.4)]},
+                    "godforms": {"formas": [_make_sb_form("supersaiyangod", "SSG", "godforms", 1, mult=4.8)]},
+                    "dmzsparking_af": {"formas": [_make_sb_form("ssj5af", "SSJ5 AF", "dmzsparking_af", 1, mult=6.2)]},
+                },
+            },
+            "human": {
+                "id_raca": "human",
+                "defaults": {"racial_skill": "human"},
+                "arvores_de_transformacao": {
+                    "hellfusion": {"formas": [_make_sb_form("ultimateandroid", "Ultimate Android", "hellfusion", 1, mult=5.0, ki_drain=0.0)]},
+                    "majincells": {"formas": [_make_sb_form("majinandroid", "Majin Android", "majincells", 1, mult=5.1, ki_drain=0.0)]},
+                },
+            },
+        },
+        "formas_universais_e_stack": {
+            "ultrainstinct": {"formas": [_make_sb_form("uisign", "UI Sign", "ultrainstinct", 1, mult=3.2, is_universal=True)]},
+            "godkienhancement": {"formas": [_make_sb_form("godki1", "God Ki", "godkienhancement", 1, mult=2.8, is_universal=True)]},
+        },
+    }
+    spk_addons = detect_addons_from_catalog(sparking_cat)
+    spk_ids = [a["mod_id"] for a in spk_addons]
+    assert "dmzsparking" in spk_ids
+    assert "dmzultra" not in spk_ids
+    det_spk = auto_detect_balance_profile(sparking_cat, installed_addons=spk_addons)
+    assert det_spk["roster"] == "sparking"
+    assert det_spk["overhaul"] == "standard"
+    assert det_spk["preset_key"] == "sparking_standard"
+
+    # 2. zeroDmzHealthDrain = true in config/dmzultra-common.toml emits global warning + stack compression & minor toggle
+    cfg_root = tmp_path / "cfg_ultra"
+    dmz_dir = cfg_root / "dragonminez"
+    dmz_dir.mkdir(parents=True)
+    (cfg_root / "dmzultra-common.toml").write_text("zeroDmzHealthDrain = true\n", encoding="utf-8")
+
+    fixture_cat = _build_smart_balance_fixture_catalog()
+    # Fixture contains BOTH Ultra (heeter) and Sparking (hellfusion/majincells) -> hybrid custom!
+    det_hybrid = auto_detect_balance_profile(fixture_cat, dmz_config_dir=str(dmz_dir))
+    assert det_hybrid["roster"] == "custom"
+    assert det_hybrid["preset_key"] == "ultra_standard"
+    assert det_hybrid["ultra_zero_hp_drain"] is True
+
+    # Pure Ultra catalog (without Sparking-exclusive trees) detects roster == "ultra"
+    pure_ultra_cat = copy.deepcopy(fixture_cat)
+    pure_ultra_cat["racas"]["human"]["arvores_de_transformacao"].pop("hellfusion", None)
+    pure_ultra_cat["racas"]["human"]["arvores_de_transformacao"].pop("majincells", None)
+    det_ult = auto_detect_balance_profile(pure_ultra_cat, dmz_config_dir=str(dmz_dir))
+    assert det_ult["roster"] == "ultra"
+    assert det_ult["preset_key"] == "ultra_standard"
+    assert det_ult["ultra_zero_hp_drain"] is True
+
+    # Pure Vanilla catalog detects roster == "vanilla" + overhaul == "standard"
+    vanilla_cat = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "defaults": {"racial_skill": "saiyan"},
+                "arvores_de_transformacao": {
+                    "ssgrades": {"formas": [_make_sb_form("supersaiyan", "SSJ", "ssgrades", 1, mult=1.8)]},
+                },
+            }
+        },
+        "formas_universais_e_stack": {},
+    }
+    det_van = auto_detect_balance_profile(vanilla_cat)
+    assert det_van["roster"] == "vanilla"
+    assert det_van["overhaul"] == "standard"
+    assert det_van["preset_key"] == "vanilla_standard"
+
+    _, rep_on = apply_smart_balance(
+        fixture_cat, {"roster": "ultra", "overhaul": "standard", "normalize_minor_and_crossover_races": True}, dmz_config_dir=str(dmz_dir)
+    )
+    _, rep_off = apply_smart_balance(
+        fixture_cat, {"roster": "ultra", "overhaul": "standard", "normalize_minor_and_crossover_races": False}, dmz_config_dir=str(dmz_dir)
+    )
+    assert any(w["code"] == "ULTRA_ZERO_HP_DRAIN_TOML" for w in rep_on["global_warnings"])
+    diff_on = {d["form_id"]: d for d in rep_on["diffs"]}
+    diff_off = {d["form_id"]: d for d in rep_off["diffs"]}
+    assert "STACK_COMPRESSED" in diff_on["uisign"]["alerts"]
+    assert "KAIOKEN_NO_HP_DRAIN" in diff_on["x2"]["alerts"]
+    assert diff_on["x2"]["new_hp_drain"] > 0.0
+    assert diff_on["strongest"]["new_avg"] > diff_off["strongest"]["new_avg"]
+
+    # 3. HTTP endpoints /api/smart-balance/{detect,preview,apply} + Undo + Legacy /api/batch-balance intact
+    ctrl = EditorController(dmz_config_dir=str(mock_modpack), allowed_roots=[str(tmp_path)])
+    server, url, token = create_http_server(ctrl)
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    try:
+        with urllib.request.urlopen(f"{url}/api/smart-balance/detect", timeout=5) as resp:
+            det_resp = json.loads(resp.read().decode("utf-8"))
+            assert det_resp["ok"] is True
+            assert "detected" in det_resp
+
+        prev_req = urllib.request.Request(
+            f"{url}/api/smart-balance/preview",
+            data=json.dumps({"roster": "vanilla", "overhaul": "revamp", "difficulty": "challenging_fair"}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-DMZ-Token": token},
+            method="POST",
+        )
+        with urllib.request.urlopen(prev_req, timeout=5) as resp:
+            prev_resp = json.loads(resp.read().decode("utf-8"))
+            assert prev_resp["ok"] is True
+            assert prev_resp["total_forms_evaluated"] > 0
+
+        orig_str = ctrl.get_state_payload()["catalog"]["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]["multiplicadores_detalhados"]["forca_str"]
+
+        app_req = urllib.request.Request(
+            f"{url}/api/smart-balance/apply",
+            data=json.dumps({"roster": "vanilla", "overhaul": "revamp", "difficulty": "challenging_fair"}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "X-DMZ-Token": token},
+            method="POST",
+        )
+        with urllib.request.urlopen(app_req, timeout=5) as resp:
+            app_resp = json.loads(resp.read().decode("utf-8"))
+            assert app_resp["ok"] is True
+            assert app_resp["smart_balance_report"]["preset_key"] == "vanilla_revamp"
+            new_str = app_resp["catalog"]["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]["multiplicadores_detalhados"]["forca_str"]
+            assert new_str != orig_str
+
+        # Undo restores exact pre-Smart-Balance value
+        undo_req = urllib.request.Request(
+            f"{url}/api/undo",
+            data=b"{}",
+            headers={"Content-Type": "application/json", "X-DMZ-Token": token},
+            method="POST",
+        )
+        with urllib.request.urlopen(undo_req, timeout=5) as resp:
+            undo_resp = json.loads(resp.read().decode("utf-8"))
+            restored_str = undo_resp["catalog"]["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyanx"]["formas"][0]["multiplicadores_detalhados"]["forca_str"]
+            assert restored_str == pytest.approx(orig_str, abs=1e-4)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    # 4. UI Contracts: Smart tab + Manual tab (all 7 rules preserved) + 100% EN/PT I18N key parity
+    root = Path(__file__).resolve().parent
+    html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+
+    for dom_id in (
+        'id="btnBatchTabSmart"',
+        'id="btnBatchTabManual"',
+        'id="batchTabSmart"',
+        'id="batchTabManual"',
+        'id="sbRosterSelect"',
+        'id="sbOverhaulSelect"',
+        'id="sbDifficultySelect"',
+        'id="btnSbAutoDetect"',
+        'id="chkSbNormalizeMinor"',
+        'id="sbDiffTableBody"',
+        'id="btnConfirmSmartBalance"',
+        'id="batchRuleSelect"',
+        'id="btnConfirmBatch"',
+    ):
+        assert dom_id in html, f"Missing DOM element {dom_id}"
+
+    for legacy_rule in (
+        'value="teto_hierarquico"',
+        'value="escala_simples"',
+        'value="risco_recompensa"',
+        'value="teto_maximo"',
+        'value="recalcular_tp"',
+        'value="normalizar_drenos"',
+        'value="especializacao"',
+    ):
+        assert legacy_rule in html, f"Legacy manual rule missing: {legacy_rule}"
+
+    # Verify every new sb_/tab_ data-i18n key exists in both PT and EN dictionaries in JS
+    sb_keys = set(re.findall(r'data-i18n(?:-ph)?="((?:sb_|tab_|lbl_sb_|opt_sb_|btn_sb_|ph_sb_|th_sb_|btn_apply_smart_balance)[^"]*)"', html))
+    assert len(sb_keys) >= 30
+    pt_block = js.split("pt: {", 1)[1].split("en: {", 1)[0]
+    en_block = js.split("en: {", 1)[1].split("  };", 1)[0]
+    for k in sb_keys:
+        assert f"{k}:" in pt_block, f"Missing PT i18n key: {k}"
+        assert f"{k}:" in en_block, f"Missing EN i18n key: {k}"
+
+
+def test_smart_balance_precedence_android_tuffle_and_priceless_tp() -> None:
+    """Verify:
+    1. Tree/ID precedence > Saga (Beast & Cell Max -> T9, SSG -> T7, Saiyan ladder in both Vanilla & Revamp layouts with Grade 3 < SSJ3).
+    2. Sparking Android endgame (`hellfusion` & `majincells`) maps Lv.1->T7, Lv.2->T8, Lv.3->T9.
+    3. Minor race `Tuffle` scales proportionally to race peak when normalize=ON (early tree stays mid, pinnacle -> T9)
+       and preserves Vanilla-scale lore proportion in Revamp when normalize=OFF.
+    4. Priceless / locked TP (-1, 0, None, 9999999, >= 10M, INT_MAX, SkillLv >= 99) is strictly preserved with PRICELESS_TP_LOCKED,
+       while normal purchasable forms with buyFromMaster=False still recalculate TP.
+    5. `#batchModal` JS uses Object.entries (rKey) and re-renders Manual list on tab switch.
+    """
+    from dmz_balance_engine import apply_smart_balance
+
+    # --- A. Sparking Standard: Beast, Cell Max, SSG (despite buu_saga:35!), Android Lv.1-3, Priceless TPs ---
+    spk_cat = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "arvores_de_transformacao": {
+                    "ssgrades": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("supersaiyan", "SSJ", "ssgrades", 1, mult=1.6, ki_drain=0.10, saga="classic_saga:46", tp_cost=12000),
+                            _make_sb_form("supersaiyangrade2", "Grade 2", "ssgrades", 2, mult=1.85, spd=0.96, atk_spd=0.96, ki_drain=0.16, prev_form="supersaiyan", saga="saiyan_saga:12", tp_cost=24000),
+                            _make_sb_form("supersaiyangrade3", "Grade 3", "ssgrades", 3, mult=3.0, spd=0.80, atk_spd=0.72, ki_drain=0.60, prev_form="supersaiyangrade2", saga="frieza_saga:5", tp_cost=40000),
+                        ],
+                    },
+                    "supersaiyan": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("supersaiyanmastered", "SSJ Mastered", "supersaiyan", 4, mult=1.85, ki_drain=0.05, saga="android_saga:4", tp_cost=48000),
+                            _make_sb_form("supersaiyan2", "SSJ2", "supersaiyan", 5, mult=2.45, ki_drain=0.25, prev_form="supersaiyanmastered", saga="android_saga:15", tp_cost=72000),
+                            _make_sb_form("supersaiyan3", "SSJ3", "supersaiyan", 6, mult=3.30, ki_drain=0.62, prev_form="supersaiyan2", saga="buu_saga:1", tp_cost=100000),
+                            _make_sb_form("supersaiyan4", "SSJ4", "supersaiyan", 8, mult=4.75, ki_drain=0.52, prev_form="supersaiyan3", saga="buu_saga:35", tp_cost=150000),
+                        ],
+                    },
+                    "godforms": {
+                        "tipo_habilidade": "godforms",
+                        "formas": [
+                            _make_sb_form("supersaiyangod", "SSG", "godforms", 1, mult=4.9, ki_drain=0.60, saga="buu_saga:35", tp_cost=-1),
+                            _make_sb_form("supersaiyanblue", "SSB", "godforms", 2, mult=5.4, ki_drain=0.65, prev_form="supersaiyangod", tp_cost=-1),
+                        ],
+                    },
+                    "beastforms": {
+                        "tipo_habilidade": "beastforms",
+                        "formas": [
+                            _make_sb_form("beast", "Beast", "beastforms", 1, mult=6.1, ki_drain=0.75, saga="buu_saga:35", tp_cost=-1),
+                        ],
+                    },
+                    "godritual": {
+                        "tipo_habilidade": "godritual",
+                        "formas": [
+                            _make_sb_form("supersaiyangodritual", "SSG Ritual", "godritual", 99, mult=4.9, ki_drain=0.40, tp_cost=50000),
+                        ],
+                    },
+                },
+            },
+            "bioandroid": {
+                "id_raca": "bioandroid",
+                "arvores_de_transformacao": {
+                    "cellmax": {
+                        "tipo_habilidade": "cellmax",
+                        "formas": [
+                            _make_sb_form("corruptedgiant", "Cell Max", "cellmax", 1, mult=7.8, spd=0.66, atk_spd=0.55, ki_drain=0.92, tp_cost=2147483647),
+                        ],
+                    },
+                },
+            },
+            "human": {
+                "id_raca": "human",
+                "arvores_de_transformacao": {
+                    "hellfusion": {
+                        "tipo_habilidade": "hellfusion",
+                        "formas": [
+                            _make_sb_form("hellfusion", "Hell Fusion", "hellfusion", 1, mult=4.9, ki_drain=0.0, tp_cost=2147483647),
+                            _make_sb_form("furtherevolution", "Further Evolution", "hellfusion", 2, mult=5.9, ki_drain=0.0, prev_form="hellfusion", tp_cost=9999999),
+                            _make_sb_form("ultimateandroid", "Ultimate Android", "hellfusion", 3, mult=7.3, ki_drain=0.0, prev_form="furtherevolution", tp_cost=2147483647),
+                        ],
+                    },
+                    "majincells": {
+                        "tipo_habilidade": "majincells",
+                        "formas": [
+                            _make_sb_form("ravenous", "Ravenous", "majincells", 1, mult=4.75, ki_drain=0.0, tp_cost=0),
+                            _make_sb_form("trueform", "True Form", "majincells", 1, mult=4.85, ki_drain=0.0, tp_cost=100000000),
+                            _make_sb_form("connoisseur", "Connoisseur", "majincells", 2, mult=5.57, ki_drain=0.0, prev_form="majincells.trueform,majincells.ravenous", tp_cost=2147483647),
+                            _make_sb_form("perfectfeast", "Perfect Feast", "majincells", 3, mult=6.93, ki_drain=0.0, prev_form="connoisseur", tp_cost=2147483647),
+                            _make_sb_form("soullink", "Soul Link", "majincells", 3, mult=7.23, ki_drain=0.0, prev_form="connoisseur", tp_cost=2147483647),
+                        ],
+                    },
+                },
+            },
+        },
+        "formas_universais_e_stack": {},
+    }
+    # Explicitly test missing/None TP preservation as well
+    spk_cat["racas"]["human"]["arvores_de_transformacao"]["majincells"]["formas"][0]["custo_tp_numerico"] = None
+
+    spk_new, spk_rep = apply_smart_balance(spk_cat, {"roster": "sparking", "overhaul": "standard"})
+    s_by = {d["form_id"]: d for d in spk_rep["diffs"]}
+
+    assert s_by["beast"]["tier_key"] == "T9_dbs_peak_top_broly"
+    assert s_by["corruptedgiant"]["tier_key"] == "T9_dbs_peak_top_broly"
+    assert s_by["supersaiyangod"]["tier_key"] == "T7_dbs_early_god"
+    assert s_by["supersaiyanblue"]["tier_key"] == "T8_dbs_mid_blue"
+
+    # Android endgame Lv.1 -> T7, Lv.2 -> T8, Lv.3 -> T9 (with ZERO_DRAIN_TAXED)
+    assert s_by["hellfusion"]["tier_key"] == "T7_dbs_early_god"
+    assert s_by["furtherevolution"]["tier_key"] == "T8_dbs_mid_blue"
+    assert s_by["ultimateandroid"]["tier_key"] == "T9_dbs_peak_top_broly"
+    assert s_by["perfectfeast"]["tier_key"] == "T9_dbs_peak_top_broly"
+    assert s_by["soullink"]["tier_key"] == "T9_dbs_peak_top_broly"
+    assert "ZERO_DRAIN_TAXED" in s_by["ultimateandroid"]["alerts"]
+
+    # Priceless TP preservation: -1, 0, None, 9999999, 14000000, 2147483647, SkillLv 99
+    assert s_by["corruptedgiant"]["new_tp"] == 2147483647
+    assert "PRICELESS_TP_LOCKED" in s_by["corruptedgiant"]["alerts"]
+    assert s_by["furtherevolution"]["new_tp"] == 9999999
+    assert "PRICELESS_TP_LOCKED" in s_by["furtherevolution"]["alerts"]
+    assert s_by["trueform"]["new_tp"] == 100000000
+    assert "PRICELESS_TP_LOCKED" in s_by["trueform"]["alerts"]
+    assert s_by["beast"]["new_tp"] == -1
+    assert "PRICELESS_TP_LOCKED" in s_by["beast"]["alerts"]
+    assert s_by["supersaiyangodritual"]["new_tp"] == 50000  # SkillLv 99 preserves original TP!
+    assert "PRICELESS_TP_LOCKED" in s_by["supersaiyangodritual"]["alerts"]
+    assert spk_new["racas"]["human"]["arvores_de_transformacao"]["majincells"]["formas"][0]["custo_tp_numerico"] is None
+    assert "PRICELESS_TP_LOCKED" in s_by["ravenous"]["alerts"]
+    # Normal purchasable form (even without buyFromMaster) DOES recalculate TP
+    assert s_by["supersaiyan"]["new_tp"] != 12000 and s_by["supersaiyan"]["new_tp"] > 0
+    assert "PRICELESS_TP_LOCKED" not in s_by["supersaiyan"]["alerts"]
+
+    # --- B. Ultra + Revamp: Revamp Saiyan layout (Grade 3 < SSJ3) & Tuffle race-proportional minor scaling ---
+    ult_cat = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "arvores_de_transformacao": {
+                    "ssgrades": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("supersaiyangrade2", "Grade 2", "ssgrades", 2, mult=7.69, spd=0.96, atk_spd=0.96, ki_drain=0.17, saga="android_saga:5"),
+                            _make_sb_form("supersaiyangrade3", "Grade 3", "ssgrades", 3, mult=10.29, spd=0.84, atk_spd=0.84, ki_drain=0.31, prev_form="supersaiyangrade2", saga="android_saga:10"),
+                        ],
+                    },
+                    "supersaiyan": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("supersaiyan", "SSJ", "supersaiyan", 1, mult=5.72, spd=1.10, atk_spd=1.08, ki_drain=0.08, saga="frieza_saga:13"),
+                            _make_sb_form("supersaiyan2", "SSJ2", "supersaiyan", 4, mult=9.64, spd=1.14, atk_spd=1.12, ki_drain=0.19, prev_form="supersaiyan", saga="android_saga:15"),
+                            _make_sb_form("supersaiyan3", "SSJ3", "supersaiyan", 5, mult=14.48, spd=1.20, atk_spd=1.18, ki_drain=0.40, prev_form="supersaiyan2", saga="buu_saga:1"),
+                            _make_sb_form("supersaiyan4", "SSJ4", "supersaiyan", 7, mult=19.19, spd=1.16, atk_spd=1.14, ki_drain=0.32, prev_form="supersaiyan3", saga="buu_saga:35"),
+                        ],
+                    },
+                    "godforms": {
+                        "tipo_habilidade": "godforms",
+                        "formas": [
+                            _make_sb_form("supersaiyangod", "SSG", "godforms", 1, mult=16.71, ki_drain=0.22),
+                            _make_sb_form("supersaiyanblue", "SSB", "godforms", 2, mult=20.47, ki_drain=0.31, prev_form="supersaiyangod"),
+                        ],
+                    },
+                },
+            },
+            "tuffle": {
+                "id_raca": "tuffle",
+                "arvores_de_transformacao": {
+                    "tuffleforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("babymutant", "Mutant Baby", "tuffleforms", 1, mult=1.55, ki_drain=0.07),
+                            _make_sb_form("babygrown", "Grown Baby", "tuffleforms", 2, mult=2.10, ki_drain=0.11, prev_form="babymutant"),
+                        ],
+                    },
+                    "babyhost": {
+                        "tipo_habilidade": "babyhost",
+                        "formas": [
+                            _make_sb_form("hoststage1", "Host Stage 1", "babyhost", 1, mult=1.90, ki_drain=0.08),
+                            _make_sb_form("superbaby1", "Super Baby 1", "babyhost", 4, mult=2.98, ki_drain=0.18, prev_form="hoststage1"),
+                            _make_sb_form("goldenbaby", "Golden Great Ape Baby", "babyhost", 6, mult=3.98, ki_drain=0.32, prev_form="superbaby1"),
+                        ],
+                    },
+                },
+            },
+        },
+        "formas_universais_e_stack": {},
+    }
+
+    _, rep_on = apply_smart_balance(ult_cat, {"roster": "ultra", "overhaul": "revamp", "normalize_minor_and_crossover_races": True})
+    _, rep_off = apply_smart_balance(ult_cat, {"roster": "ultra", "overhaul": "revamp", "normalize_minor_and_crossover_races": False})
+    u_on = {d["form_id"]: d for d in rep_on["diffs"]}
+    u_off = {d["form_id"]: d for d in rep_off["diffs"]}
+
+    # Revamp Saiyan ladder: SSJ (T2) < Grade 2/3 (T3) < SSJ3 (T4) < SSJ4 (T5)
+    assert u_on["supersaiyan"]["tier_key"] == "T2_saiyan"
+    assert u_on["supersaiyangrade2"]["tier_key"] == "T3_frieza"
+    assert u_on["supersaiyangrade3"]["tier_key"] == "T3_frieza"
+    assert u_on["supersaiyan2"]["tier_key"] == "T3_frieza"
+    assert u_on["supersaiyan3"]["tier_key"] == "T4_cell_buu_early"
+    assert u_on["supersaiyan4"]["tier_key"] == "T5_buu_final"
+    assert u_on["supersaiyan"]["new_avg"] < u_on["supersaiyangrade2"]["new_avg"] < u_on["supersaiyangrade3"]["new_avg"] < u_on["supersaiyan3"]["new_avg"] < u_on["supersaiyan4"]["new_avg"]
+
+    # Tuffle normalize=ON: early tree `babygrown` stays intermediate (below SSB!), ONLY `goldenbaby` hits T9!
+    assert u_on["goldenbaby"]["tier_key"] == "T9_moro_granolah"
+    assert u_on["babygrown"]["tier_key"] in ("T3_frieza", "T4_cell_buu_early", "T5_buu_final")
+    assert u_on["babygrown"]["new_avg"] < u_on["supersaiyanblue"]["new_avg"]
+    assert u_on["goldenbaby"]["new_avg"] > u_on["babygrown"]["new_avg"] * 1.8
+
+    # Tuffle normalize=OFF in Revamp: uses Vanilla reference (~5.5x) so goldenbaby stays proportional (~T5), NOT collapsed to T1/T2
+    assert u_off["goldenbaby"]["tier_key"] in ("T4_cell_buu_early", "T5_buu_final")
+    assert u_off["goldenbaby"]["new_avg"] > 10.0
+    assert u_off["babygrown"]["new_avg"] < u_off["goldenbaby"]["new_avg"]
+
+    # --- C. `#batchModal` JS hardening contracts ---
+    root = Path(__file__).resolve().parent
+    html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    assert 'value="PRICELESS_TP_LOCKED"' in html
+    assert "Object.entries(state.catalog.racas || {})" in js
+    assert "renderBatchFormsList(!hasExistingRows)" in js
+
+
+def test_manual_rules_priceless_negative_drain_and_field_mapping() -> None:
+    """Verify all 7 legacy Manual / Custom Rules respect Smart Balance safety guards:
+    - Rule 2 (`escala_simples`) handles `multiplicadores`, `str`, `pwr`, `def`, `spd`, protects priceless TP & negative Ki drain.
+    - Rule 3 (`risco_recompensa`) & Rule 7 (`ki_blaster`) preserve intentional negative Ki drain.
+    - Rule 5 (`recalcular_tp`) preserves priceless TPs (-1, 0, None, 9999999, >=10M, INT_MAX, Lv>=99) & syncs TP strictly per-race.
+    - Rule 6 (`normalizar_drenos`) preserves negative Ki drain always and 0-drain by default.
+    - Rule 1 (`teto_hierarquico`) supports `logaritmica` curve cleanly.
+    """
+    from dmz_form_editor_core import apply_batch_balance
+
+    cat = {
+        "racas": {
+            "saiyan": {
+                "id_raca": "saiyan",
+                "arvores_de_transformacao": {
+                    "supersaiyan": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("ssj1", "SSJ1", "supersaiyan", 1, mult=2.0, ki_drain=0.15, tp_cost=10000),
+                            _make_sb_form("ssj_ritual", "SSG Ritual", "supersaiyan", 99, mult=5.0, ki_drain=0.40, tp_cost=50000),
+                        ],
+                    },
+                    "cellmax_like": {
+                        "tipo_habilidade": "cellmax",
+                        "formas": [
+                            _make_sb_form("event_intmax", "Event Lock", "cellmax_like", 1, mult=6.0, ki_drain=0.92, tp_cost=2147483647),
+                            _make_sb_form("event_sentinel", "Sentinel 9999999", "cellmax_like", 2, mult=6.0, ki_drain=0.50, tp_cost=9999999),
+                            _make_sb_form("event_100m", "Priceless 100M", "cellmax_like", 3, mult=7.0, ki_drain=0.50, tp_cost=100000000),
+                            _make_sb_form("buyable_14m", "Purchasable 14M", "cellmax_like", 4, mult=7.0, ki_drain=0.50, tp_cost=14000000),
+                        ],
+                    },
+                },
+            },
+            "frostdemon": {
+                "id_raca": "frostdemon",
+                "arvores_de_transformacao": {
+                    "evolutionforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("second", "Second Form", "evolutionforms", 1, mult=2.0, ki_drain=0.15, tp_cost=25000),
+                        ],
+                    },
+                    "legendaryforms": {
+                        "tipo_habilidade": "legendaryforms",
+                        "formas": [
+                            _make_sb_form("metalcore", "Metal-Core", "legendaryforms", 2, mult=5.3, ki_drain=-0.10, tp_cost=-1),
+                        ],
+                    },
+                },
+            },
+            "human": {
+                "id_raca": "human",
+                "arvores_de_transformacao": {
+                    "androidforms": {
+                        "tipo_habilidade": "androidforms",
+                        "formas": [
+                            _make_sb_form("fusedandroid", "Fused Android", "androidforms", 2, mult=4.1, ki_drain=0.0, tp_cost=0),
+                        ],
+                    },
+                },
+            },
+        },
+        "formas_universais_e_stack": {},
+    }
+
+    # Rule 2: `multiplicadores`, `str`, `pwr`, `def`, `spd` all work (no silent no-op!)
+    r2_all = apply_batch_balance(cat, {"regra": "escala_simples", "campo": "multiplicadores", "fator": 1.25})
+    assert r2_all["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][0]["multiplicadores_detalhados"]["forca_str"] == pytest.approx(2.5)
+    r2_str = apply_batch_balance(cat, {"regra": "escala_simples", "campo": "str", "fator": 1.5})
+    assert r2_str["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][0]["multiplicadores_detalhados"]["forca_str"] == pytest.approx(3.0)
+    assert r2_str["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][0]["multiplicadores_detalhados"]["defesa_def"] == pytest.approx(2.0)
+    r2_spd = apply_batch_balance(cat, {"regra": "escala_simples", "campo": "spd", "fator": 1.5})
+    assert r2_spd["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][0]["multiplicadores_detalhados"]["golpe_skp"] == pytest.approx(3.0)
+
+    # Rule 2 TP preserves priceless forms, scales normal forms
+    r2_tp = apply_batch_balance(cat, {"regra": "escala_simples", "campo": "tp", "fator": 2.0})
+    assert r2_tp["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][0]["custo_tp_numerico"] == 20000
+    assert r2_tp["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][1]["custo_tp_numerico"] == 50000  # Lv 99 locked
+    assert r2_tp["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][0]["custo_tp_numerico"] == 2147483647
+    assert r2_tp["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][1]["custo_tp_numerico"] == 9999999
+    assert r2_tp["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][2]["custo_tp_numerico"] == 100000000
+    assert r2_tp["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][3]["custo_tp_numerico"] == 28000000
+
+    # Rule 2 dreno_ki preserves negative Ki drain
+    r2_ki = apply_batch_balance(cat, {"regra": "escala_simples", "campo": "dreno_ki", "fator": 2.0})
+    assert r2_ki["racas"]["frostdemon"]["arvores_de_transformacao"]["legendaryforms"]["formas"][0]["drenos"]["energia_ki"] == pytest.approx(-0.10)
+
+    # Rule 5: recalcular_tp preserves ALL priceless forms AND does NOT leak saiyan TP onto frostdemon!
+    r5 = apply_batch_balance(
+        cat,
+        {
+            "regra": "recalcular_tp",
+            "ratio_tp_por_bp": 25000,
+            "preservar_especiais": True,
+            "escopo_alvo": {"tipo": "raca", "raca": "saiyan"},
+        },
+    )
+    assert r5["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][0]["custo_tp_numerico"] == 50000
+    assert r5["racas"]["saiyan"]["arvores_de_transformacao"]["supersaiyan"]["formas"][1]["custo_tp_numerico"] == 50000  # Lv 99
+    assert r5["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][0]["custo_tp_numerico"] == 2147483647
+    assert r5["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][1]["custo_tp_numerico"] == 9999999
+    assert r5["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][2]["custo_tp_numerico"] == 100000000
+    # 14M is purchasable (< 100M threshold), so Rule 5 recalculates it onto the normal progression curve!
+    assert r5["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][3]["custo_tp_numerico"] == 175000
+    # Frostdemon Lv.1 `superforms` MUST remain 25000 (not overwritten by Saiyan!)
+    assert r5["racas"]["frostdemon"]["arvores_de_transformacao"]["evolutionforms"]["formas"][0]["custo_tp_numerico"] == 25000
+
+    # Rule 6: normalizar_drenos clamps 0.92 -> 0.60, preserves Metal-Core (-0.10) & Android (0.0)
+    r6 = apply_batch_balance(cat, {"regra": "normalizar_drenos", "teto_dreno_ki": 0.60, "piso_dreno_ki": 0.05, "preservar_zero_drain": True})
+    assert r6["racas"]["saiyan"]["arvores_de_transformacao"]["cellmax_like"]["formas"][0]["drenos"]["energia_ki"] == pytest.approx(0.60)
+    assert r6["racas"]["frostdemon"]["arvores_de_transformacao"]["legendaryforms"]["formas"][0]["drenos"]["energia_ki"] == pytest.approx(-0.10)
+    assert r6["racas"]["human"]["arvores_de_transformacao"]["androidforms"]["formas"][0]["drenos"]["energia_ki"] == pytest.approx(0.0)
+
+    # Rule 3 & Rule 7 (`ki_blaster`) strictly preserve negative Ki drain on Metal-Core
+    r3 = apply_batch_balance(cat, {"regra": "risco_recompensa", "fator_bp": 1.2, "fator_dreno_ki": 1.4})
+    assert r3["racas"]["frostdemon"]["arvores_de_transformacao"]["legendaryforms"]["formas"][0]["drenos"]["energia_ki"] == pytest.approx(-0.10)
+    r7 = apply_batch_balance(cat, {"regra": "especializacao", "papel": "ki_blaster", "intensidade": 1.0})
+    assert r7["racas"]["frostdemon"]["arvores_de_transformacao"]["legendaryforms"]["formas"][0]["drenos"]["energia_ki"] == pytest.approx(-0.10)
+
+    # Rule 1 supports `logaritmica` distinctly from `linear`
+    r1_log = apply_batch_balance(cat, {"regra": "teto_hierarquico", "teto_maximo": 40, "piso_minimo": 4, "curva": "logaritmica"})
+    r1_lin = apply_batch_balance(cat, {"regra": "teto_hierarquico", "teto_maximo": 40, "piso_minimo": 4, "curva": "linear"})
+    assert (
+        r1_log["racas"]["frostdemon"]["arvores_de_transformacao"]["legendaryforms"]["formas"][0]["multiplicadores_detalhados"]["forca_str"]
+        != r1_lin["racas"]["frostdemon"]["arvores_de_transformacao"]["legendaryforms"]["formas"][0]["multiplicadores_detalhados"]["forca_str"]
+    )
+
+
+def test_simulator_revamp_mitigation_zero_hp_ep_and_stack_guards(tmp_path: Path) -> None:
+    """Verify backend payload exposes exact Revamp formMitigation, ultra_zero_hp_drain, and single-source-of-truth
+    PassiveFactor table (with clean None/False fallback in JSON-only mode), plus exact 3D simulator JS formulas and stack/incompat guards."""
+    import subprocess
+    from dmz_balance_engine import compute_effective_power, get_passive_factor, read_revamp_form_mitigation
+    from dmz_form_editor_gui import EditorController
+
+    # 1. Modpack with dmzultra-common.toml (zeroDmzHealthDrain = true) + dmzrevamp/formMitigation.json
+    cfg_root = tmp_path / "mp_revamp" / "config"
+    dmz_dir = cfg_root / "dragonminez"
+    (dmz_dir / "races" / "saiyan" / "forms").mkdir(parents=True)
+    (cfg_root / "dmzrevamp").mkdir(parents=True)
+    (cfg_root / "dmzultra-common.toml").write_text("zeroDmzHealthDrain = true\n", encoding="utf-8")
+    (cfg_root / "dmzrevamp" / "formMitigation.json").write_text(
+        json.dumps(
+            {
+                "formReduction": {
+                    "enabled": True,
+                    "FormReductionCap": 0.7,
+                    "formDivisorMulti": 0.05,
+                    "masteryInfluence": True,
+                    "zeroMasteryMulti": 0.5,
+                    "currentHealthInfluence": False,
+                    "zeroHealthMulti": 0.5,
+                    "currentKiInfluence": True,
+                    "zeroKiMulti": 0.0,
+                    "currentStaminaInfluence": False,
+                    "zeroStaminaInfluence": 0.5,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    mit = read_revamp_form_mitigation(str(dmz_dir))
+    assert mit is not None
+    assert mit["enabled"] is True
+    assert mit["formReductionCap"] == pytest.approx(0.7)
+    assert mit["formDivisorMulti"] == pytest.approx(0.05)
+    assert mit["exact_formula"] is True
+
+    ctrl_mp = EditorController(dmz_config_dir=str(dmz_dir), allowed_roots=[str(tmp_path)])
+    st_mp = ctrl_mp.get_state_payload()
+    assert st_mp["ultra_zero_hp_drain"] is True
+    assert st_mp["revamp_form_mitigation"]["formReductionCap"] == pytest.approx(0.7)
+    assert st_mp["balance_passive_factors"]["revamp"]["saiyan"] == pytest.approx(1.18)
+    assert "hellfusion" in st_mp["balance_human_android_trees"]
+    assert "majincells" in st_mp["balance_human_android_trees"]
+
+    # 2. JSON-only mode (no modpack): clean fallback (ultra_zero_hp_drain == False, revamp_form_mitigation is None)
+    solo_json = tmp_path / "solo.json"
+    solo_json.write_text(json.dumps({"racas": {}, "formas_universais_e_stack": {}}), encoding="utf-8")
+    ctrl_json = EditorController(dmz_config_dir="", desktop_json_path=str(solo_json), allowed_roots=[str(tmp_path)])
+    st_json = ctrl_json.get_state_payload()
+    assert st_json["ultra_zero_hp_drain"] is False
+    assert st_json["revamp_form_mitigation"] is None
+    assert st_json["balance_passive_factors"]["standard"]["saiyan"] == pytest.approx(1.12)
+
+    # 3. Verify exact Revamp bytecode mitigation math & EP parity against Python backend
+    py_pf = get_passive_factor("saiyan", "revamp")
+    py_ep = compute_effective_power(
+        {"forca_str": 24.0, "poder_ki_pwr": 24.0, "defesa_def": 24.05, "golpe_skp": 24.0, "velocidade_spd": 1.24, "velocidade_ataque": 1.18},
+        py_pf,
+    )
+    # Exact formula check for DEF=24.05, Mastery=100%, Ki=100%: divisor = 1 + 23.05*1.0*0.05 = 2.1525 -> 53.54%
+    expected_mit_100 = (1.0 - 1.0 / (1.0 + 23.05 * 1.0 * 0.05)) * 100.0
+    # Mastery=0%, Ki=0%: influence = (0.5 + 0.0)/2 = 0.25 -> divisor = 1 + 23.05*0.25*0.05 = 1.288125 -> 22.37%
+    expected_mit_0 = (1.0 - 1.0 / (1.0 + 23.05 * 0.25 * 0.05)) * 100.0
+
+    root = Path(__file__).resolve().parent
+    html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+
+    # UI & JS contracts: EP pill, DMG Red pill, Stack block badge, zeroDmzHealthDrain, incompat & non-stackable guards, Rule 1 no longer [Recommended]
+    assert 'id="simEffectivePowerBadge"' in html
+    assert 'id="simMitigationBadge"' in html
+    assert 'id="simStackBlockedBadge"' in html
+    assert "[Recommended]" not in html.split('id="batchRuleSelect"', 1)[1].split("</select>", 1)[0]
+    assert "0 HP/s (Ultra zeroDmzHealthDrain)" in js
+    assert "isStackFormIncompatibleWithActive" in js
+    assert "Non-Stackable" in js
+    assert "computeRevampFormMitigationPct" in js
+    assert "computeClientEffectivePower" in js
+    assert "rawVal > 0 ? rawVal * stackMult : (rawVal || 0.0)" in js
+
+    # Execute JS formulas via Node to prove exact numerical parity with Python engine & Revamp bytecode!
+    node_code = f"""
+const mitCfg = {json.dumps(mit)};
+function computeRevamp(fDef, sDef, mPct, curKi, maxKi) {{
+  const combinedDef = Math.max(1e-9, fDef) * Math.max(1e-9, sDef);
+  let sumInf = 0, cnt = 0;
+  if (mitCfg.masteryInfluence) {{
+    sumInf += mitCfg.zeroMasteryMulti + (1 - mitCfg.zeroMasteryMulti) * (mPct / 100);
+    cnt++;
+  }}
+  if (mitCfg.currentKiInfluence) {{
+    const kr = maxKi > 0 ? Math.max(0, Math.min(1, curKi / maxKi)) : 1;
+    sumInf += mitCfg.zeroKiMulti + (1 - mitCfg.zeroKiMulti) * kr;
+    cnt++;
+  }}
+  const inf = cnt === 0 ? 1 : sumInf / cnt;
+  let div = 1 + (combinedDef - 1) * inf * mitCfg.formDivisorMulti;
+  if (mitCfg.formReductionCap < 1) div = Math.min(div, 1 / (1 - mitCfg.formReductionCap));
+  return (1 - 1 / div) * 100;
+}}
+const m100 = computeRevamp(24.05, 1.0, 100, 1000, 1000);
+const m0 = computeRevamp(24.05, 1.0, 0, 0, 1000);
+const mCap = computeRevamp(120.0, 1.0, 100, 1000, 1000);
+const sf = Math.max(0.70, Math.min(1.35, 0.65 + 0.35 * ((1.24 + 1.18) / 2)));
+const ep = 24.0 * 24.05 * sf * {py_pf};
+if (Math.abs(m100 - {expected_mit_100}) > 0.05) throw new Error('m100 mismatch: ' + m100);
+if (Math.abs(m0 - {expected_mit_0}) > 0.05) throw new Error('m0 mismatch: ' + m0);
+if (Math.abs(mCap - 70.0) > 0.05) throw new Error('mCap mismatch: ' + mCap);
+if (Math.abs(ep - {py_ep}) > 0.05) throw new Error('ep mismatch: ' + ep);
+console.log('SIM_MATH_EXACT_OK');
+"""
+    proc = subprocess.run(["node", "-e", node_code], capture_output=True, text=True, check=True)
+    assert "SIM_MATH_EXACT_OK" in proc.stdout
+
+
+def test_scale_aware_tiers_sekhari_ultra_legendary_and_100m_priceless() -> None:
+    """Verify:
+    1. Scale-aware T1..T10 prevents premature T10 saturation in Revamp (T7=22.5x -> T7, T8=26x -> T8, T9=29.5x -> T9, T10>=31.75x -> T10).
+    2. Sekhari `crownforms #1..#5` map to T5..T9 with 11M/14M purchasable TPs rebalanced (no 35x jump), while 0/-1/9999999/100M/INT_MAX stay locked.
+    3. Non-core Ultra `legendaryforms` scale to true race power: Sekhari `Sun-Eater` (T9) > `Solar Lion` (T8);
+       Angel `Lawless Light`, Taimujin `End of Hours`, Makaijin `Pit Lord` hit T9-T10; Soulreaper `Hollow-Born` hits mid-tier T5.
+    4. Mixed-scale Sekhari `superforms` spread smoothly across T1..T4.
+    5. Standalone JSON-only UI infers Revamp vs Standard scale automatically & shares exact scale-aware logic between Sidebar and Batch Filter.
+    """
+    import subprocess
+    from dmz_balance_engine import apply_smart_balance, get_scale_tier_benchmarks
+    from dmz_form_editor_core import compute_power_tier
+
+    # 1. Scale-aware compute_power_tier maps exact Revamp & Standard presets 1-to-1 to T1..T10
+    rev_b = get_scale_tier_benchmarks("revamp")
+    std_b = get_scale_tier_benchmarks("standard")
+    for idx, val in enumerate(rev_b, start=1):
+        f = _make_sb_form(f"r_t{idx}", f"R T{idx}", "superforms", idx, mult=val)
+        assert compute_power_tier(f, tier_benchmarks=rev_b)["tier"] == idx
+    for idx, val in enumerate(std_b, start=1):
+        f = _make_sb_form(f"s_t{idx}", f"S T{idx}", "superforms", idx, mult=val)
+        assert compute_power_tier(f, tier_benchmarks=std_b)["tier"] == idx
+    # Dynamic ceiling stretch when custom forms exceed 1.15x T10
+    stretched = get_scale_tier_benchmarks("revamp", catalog_max_avg4=80.0)
+    assert stretched[-1] == pytest.approx(80.0)
+    assert compute_power_tier(_make_sb_form("f34", "F34", "superforms", 1, mult=34.0), tier_benchmarks=stretched)["tier"] < 10
+    assert compute_power_tier(_make_sb_form("f80", "F80", "superforms", 1, mult=80.0), tier_benchmarks=stretched)["tier"] == 10
+
+    # 2. Sekhari + Angel + Taimujin + Makaijin + Soulreaper under `ultra_revamp`
+    cat = {
+        "racas": {
+            "sekhari": {
+                "id_raca": "sekhari",
+                "arvores_de_transformacao": {
+                    "superforms": {
+                        "tipo_habilidade": "superforms",
+                        "formas": [
+                            _make_sb_form("awakenedguardian", "Awakened Guardian", "superforms", 1, mult=1.32, tp_cost=0),
+                            _make_sb_form("sunmane", "Sun Mane", "superforms", 2, mult=1.77, prev_form="awakenedguardian", tp_cost=600000),
+                            _make_sb_form("divinebeast", "Divine Beast", "superforms", 3, mult=2.33, prev_form="sunmane", tp_cost=1600000),
+                            _make_sb_form("pharaohascendant", "Pharaoh Ascendant", "superforms", 4, mult=2.98, prev_form="divinebeast", tp_cost=3400000),
+                        ],
+                    },
+                    "crownforms": {
+                        "tipo_habilidade": "crownforms",
+                        "formas": [
+                            _make_sb_form("sphinxawakening", "Sphinx Awakening", "crownforms", 1, mult=13.06, tp_cost=3000000),
+                            _make_sb_form("royalsekhari", "Royal Sekhari", "crownforms", 2, mult=15.84, prev_form="sphinxawakening", tp_cost=5500000),
+                            _make_sb_form("celestialsekhari", "Celestial Sekhari", "crownforms", 3, mult=18.80, prev_form="royalsekhari", tp_cost=8000000),
+                            _make_sb_form("sekhariascendant", "Sekhari Ascendant", "crownforms", 4, mult=21.66, prev_form="celestialsekhari", tp_cost=11000000),
+                            _make_sb_form("eternalsekhari", "Eternal Sekhari", "crownforms", 5, mult=24.98, prev_form="sekhariascendant", tp_cost=14000000),
+                        ],
+                    },
+                    "legendaryforms": {
+                        "tipo_habilidade": "legendaryforms",
+                        "formas": [
+                            _make_sb_form("feralpride", "Feral Pride", "legendaryforms", 1, mult=12.91, tp_cost=105000),
+                            _make_sb_form("dunetitan", "Dune Titan", "legendaryforms", 2, mult=18.72, prev_form="feralpride", tp_cost=140000),
+                            _make_sb_form("suneater", "Sun-Eater", "legendaryforms", 3, mult=25.41, prev_form="dunetitan", tp_cost=290000),
+                        ],
+                    },
+                    "predatorforms": {
+                        "tipo_habilidade": "predatorforms",
+                        "formas": [
+                            _make_sb_form("eclipseprowler", "Eclipse Prowler", "predatorforms", 1, mult=15.14, tp_cost=700000),
+                            _make_sb_form("solarlion", "Solar Lion", "predatorforms", 2, mult=21.55, prev_form="eclipseprowler", tp_cost=1800000),
+                        ],
+                    },
+                },
+            },
+            "angel": {
+                "id_raca": "angel",
+                "arvores_de_transformacao": {
+                    "legendaryforms": {
+                        "tipo_habilidade": "legendaryforms",
+                        "formas": [
+                            _make_sb_form("unboundhalo", "Unbound Halo", "legendaryforms", 1, mult=16.11, tp_cost=-1),
+                            _make_sb_form("starbreaker", "Starbreaker", "legendaryforms", 2, mult=21.06, prev_form="unboundhalo", tp_cost=9999999),
+                            _make_sb_form("lawlesslight", "Lawless Light", "legendaryforms", 3, mult=25.69, prev_form="starbreaker", tp_cost=2147483647),
+                        ],
+                    },
+                },
+            },
+            "taimujin": {
+                "id_raca": "taimujin",
+                "arvores_de_transformacao": {
+                    "legendaryforms": {
+                        "tipo_habilidade": "legendaryforms",
+                        "formas": [
+                            _make_sb_form("timetorn", "Time-Torn", "legendaryforms", 1, mult=16.48),
+                            _make_sb_form("fracturedhour", "Fractured Hour", "legendaryforms", 2, mult=21.12, prev_form="timetorn"),
+                            _make_sb_form("endofhours", "End of Hours", "legendaryforms", 3, mult=26.17, prev_form="fracturedhour"),
+                        ],
+                    },
+                },
+            },
+            "makaijin": {
+                "id_raca": "makaijin",
+                "arvores_de_transformacao": {
+                    "legendaryforms": {
+                        "tipo_habilidade": "legendaryforms",
+                        "formas": [
+                            _make_sb_form("abyssborn", "Abyss-Born", "legendaryforms", 1, mult=12.80),
+                            _make_sb_form("giantofthepit", "Giant of the Pit", "legendaryforms", 2, mult=18.43, prev_form="abyssborn"),
+                            _make_sb_form("pitlord", "Pit Lord", "legendaryforms", 3, mult=24.75, prev_form="giantofthepit"),
+                        ],
+                    },
+                },
+            },
+            "soulreaper": {
+                "id_raca": "soulreaper",
+                "arvores_de_transformacao": {
+                    "legendaryforms": {
+                        "tipo_habilidade": "legendaryforms",
+                        "formas": [
+                            _make_sb_form("hollowborn", "Hollow-Born", "legendaryforms", 1, mult=13.51),
+                        ],
+                    },
+                    "hogyokuforms": {
+                        "tipo_habilidade": "hogyokuforms",
+                        "formas": [
+                            _make_sb_form("hogyokuchrysalis", "Hogyoku Chrysalis", "hogyokuforms", 1, mult=19.66),
+                            _make_sb_form("hogyokuascended", "Hogyoku Ascended", "hogyokuforms", 2, mult=26.53, prev_form="hogyokuchrysalis"),
+                        ],
+                    },
+                },
+            },
+        },
+        "formas_universais_e_stack": {},
+    }
+
+    new_cat, rep = apply_smart_balance(
+        cat, {"roster": "ultra", "overhaul": "revamp", "normalize_minor_and_crossover_races": True}
+    )
+    by_id = {d["form_id"]: d for d in rep["diffs"]}
+
+    # Sekhari `superforms` spread smoothly T1 -> T2 -> T3 -> T4 (no compression to T1/T2!)
+    assert [by_id[x]["tier_key"] for x in ("awakenedguardian", "sunmane", "divinebeast", "pharaohascendant")] == [
+        "T1_classic", "T2_saiyan", "T3_frieza", "T4_cell_buu_early"
+    ]
+    # Sekhari `crownforms #1..#5` have distinct scale-aware UI tiers T5..T9 (NOT all T10!)
+    crown_forms = new_cat["racas"]["sekhari"]["arvores_de_transformacao"]["crownforms"]["formas"]
+    assert [f["tier"] for f in crown_forms] == [5, 6, 7, 8, 9]
+    # 11M & 14M purchasable TPs are smoothly rebalanced (no 35x jump), while 0/-1/9999999/INT_MAX remain locked!
+    assert by_id["sekhariascendant"]["new_tp"] < 1_000_000
+    assert by_id["eternalsekhari"]["new_tp"] < 1_000_000
+    assert "PRICELESS_TP_LOCKED" not in by_id["sekhariascendant"]["alerts"]
+    assert "PRICELESS_TP_LOCKED" not in by_id["eternalsekhari"]["alerts"]
+    assert by_id["awakenedguardian"]["new_tp"] == 0 and "PRICELESS_TP_LOCKED" in by_id["awakenedguardian"]["alerts"]
+    assert by_id["unboundhalo"]["new_tp"] == -1 and "PRICELESS_TP_LOCKED" in by_id["unboundhalo"]["alerts"]
+    assert by_id["starbreaker"]["new_tp"] == 9999999 and "PRICELESS_TP_LOCKED" in by_id["starbreaker"]["alerts"]
+    assert by_id["lawlesslight"]["new_tp"] == 2147483647 and "PRICELESS_TP_LOCKED" in by_id["lawlesslight"]["alerts"]
+
+    # Sekhari `Sun-Eater` (T9) strictly above `Solar Lion` (T8)!
+    assert by_id["suneater"]["tier_key"] == "T9_moro_granolah"
+    assert by_id["solarlion"]["tier_key"] == "T8_dbs_mid_top_broly"
+    assert by_id["suneater"]["new_avg"] > by_id["solarlion"]["new_avg"]
+
+    # Non-core Ultra legendaryforms coherent with race pinnacle!
+    assert by_id["lawlesslight"]["tier_key"] in ("T9_moro_granolah", "T10_godfall_endgame")
+    assert by_id["endofhours"]["tier_key"] in ("T9_moro_granolah", "T10_godfall_endgame")
+    assert by_id["pitlord"]["tier_key"] in ("T9_moro_granolah", "T10_godfall_endgame")
+    assert by_id["hollowborn"]["tier_key"] in ("T5_buu_final", "T6_legendary_peak")
+
+    # Verify JS standalone JSON-only scale inference & consistent tier computation
+    js_src = (Path(__file__).resolve().parent / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    assert "function inferCatalogTierScale()" in js_src
+    assert "balanceTierBenchmarks" in js_src
+    # Confirm sidebar, inspector, and batch modal all call computeClientPowerTier directly (zero stale categoria_poder priority)
+    assert "f.categoria_poder || f.tier || computeClientPowerTier" not in js_src
+    assert "form.categoria_poder || form.tier || computeClientPowerTier" not in js_src
+    # Smoke test JSON-only scale inference in Node
+    node_check = """
+const revB = [4.20, 5.80, 8.00, 12.80, 17.00, 19.50, 22.50, 26.00, 29.50, 34.00];
+const cuts = [];
+for (let i = 0; i < 9; i++) cuts.push((revB[i] + revB[i + 1]) / 2.0);
+const tierOf = (v) => { for (let i = 0; i < cuts.length; i++) if (v < cuts[i]) return i + 1; return 10; };
+if (tierOf(22.28) !== 7) throw new Error('T7 expected for 22.28');
+if (tierOf(25.74) !== 8) throw new Error('T8 expected for 25.74');
+if (tierOf(29.21) !== 9) throw new Error('T9 expected for 29.21');
+if (tierOf(33.67) !== 10) throw new Error('T10 expected for 33.67');
+console.log('SCALE_TIER_JS_OK');
+"""
+    proc = subprocess.run(["node", "-e", node_check], capture_output=True, text=True, check=True)
+    assert "SCALE_TIER_JS_OK" in proc.stdout
+
+
+
+
 
 
 

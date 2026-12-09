@@ -1,6 +1,6 @@
 # Complete Technical Guide — Dragon Mine Z Transformations, Passives, Tiers (T1–T10), 3D Models & Auras
 
-This technical reference consolidates the real architecture extracted directly from the active modpack `.jar` bytecode and JSON/TOML configs (**DragonMineZ 2.2.1**, **DMZ Ultra 0.7.0**, **DMZ Revamp 2.2.4**, **DMZPassives+ 1.5.1**, and **DMZLayers 2.2.1**) and integrated into **Capsule Studio v2.4.2**.
+This technical reference consolidates the real architecture extracted directly from the active modpack `.jar` bytecode and JSON/TOML configs (**DragonMineZ 2.2.1**, **DMZ: Sparking 1.5.1**, **DMZ Ultra 0.7.0**, **DMZ Revamp 2.2.4**, **DMZPassives+ 1.5.1**, and **DMZLayers 2.2.1**) and integrated into **Capsule Studio v2.5.0**.
 
 ---
 
@@ -157,3 +157,16 @@ $$\text{Sum}_6 = \text{strMultiplier} + \text{skpMultiplier} + \text{defMultipli
    - Encodes selective form/race packages using zlib + URL-safe Base64 prefixed with `CS1:` (with anti-zip-bomb size guard on decode). Export via **Copy Share Code (CS1)** and import via **Paste Share Code (CS1)** or by pasting directly into the Import box.
 3. **Studio-Only Addon Filtering:**
    - Toggling an addon in **DMZ Addons & Mods Manager** only hides or shows that addon's races, forms, models, items, and passive tabs inside Capsule Studio (saved in `capsule_studio_settings.json`). It never modifies or renames `.jar` files in the modpack's `mods/` directory.
+
+---
+
+## 8. Smart Auto-Balancing Engine, Scale-Aware `T1–T10` & Exact Revamp Mitigation (v2.5.0)
+
+1. **3-Layer Composable Balance Engine (`dmz_balance_engine.py` + `assets/balance_engine_data.json`):**
+   - Composes **Content Pack** (`vanilla`, `sparking`, `ultra`, `custom`) × **Combat Overhaul** (`standard`, `revamp`) × **Difficulty** (`challenging_fair`, `hardcore_tactical`, `balanced_power_fantasy`).
+   - Enforces quadratic **Effective Power** parity (`AvgOffense × DEF × SpeedFactor × PassiveFactor`) by scaling each combat stat by `1 / sqrt(PassiveFactor)`, preserving racial archetypes and enforcing tree monotonicity (`AvgStat(Lv+1) >= AvgStat(Lv) * 1.08`).
+   - Locks `maxStatsMultiplier = 1.0` in `+ Revamp` presets, compresses stackable overlays to safe multiplicative bands, preserves intentional negative Ki regeneration (`Metal` / `Metal-Core`) with a `0.90x` autonomy tax, and preserves priceless/event TP locks (`<= 0`, `None`, `SkillLv >= 99`, `>= 100M`, or sentinels `[9999999, 99999999, 999999999, 2147483647]`).
+2. **Scale-Aware `T1–T10` Badges:**
+   - Sidebar, Inspector, and Batch filters classify forms across `T1..T10` using the active `Standard` vs. `Revamp` `Avg4` tier midpoints from `assets/balance_engine_data.json` (with automatic dynamic ceiling expansion and standalone `.json` scale inference) so Revamp forms distribute cleanly across `T1–T10` without saturating at `T10`.
+3. **Exact DMZ Revamp 2.2.4 Damage Mitigation (`StatsDataFormMitigationMixin.java`):**
+   - When `config/dmzrevamp/formMitigation.json` is enabled, the 20 TPS simulator computes live damage reduction from `combinedDef = formDef * stackDef`, the average of active influences (`masteryInfluence`, `currentKiInfluence`, `currentHealthInfluence`, `currentStaminaInfluence`), `divisor = min(1 + (combinedDef - 1) * influence * formDivisorMulti, 1 / (1 - FormReductionCap))`, and `DMG Red = (1 - 1 / divisor) * 100%`.

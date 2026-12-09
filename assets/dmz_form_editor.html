@@ -18,7 +18,7 @@
         <div class="brand-title">
           <div class="brand-title-line">
             <h1 data-i18n="app_title">Capsule Studio</h1>
-            <button id="btnUpdateBadge" type="button" class="update-pill" title="Check GitHub for Capsule Studio updates">v2.4.4</button>
+            <button id="btnUpdateBadge" type="button" class="update-pill" title="Check GitHub for Capsule Studio updates">v2.5.0</button>
           </div>
           <div class="brand-meta">
             <span id="statusSourcePill" class="status-pill modpack">Loading...</span>
@@ -271,12 +271,17 @@
           </div>
         </div>
 
-        <!-- Faixa Compacta de Maestria & Stack (Modern Switch + Stack Picker Modal) -->
+        <!-- Faixa Compacta de Maestria, EP, Mitigação Revamp & Stack -->
         <div class="drain-simulator-bar">
           <div class="sim-mastery-box">
             <span class="text-xs text-muted" data-i18n="lbl_sim_mastery">Maestria:</span>
             <input id="simMasterySlider" type="range" min="0" max="100" step="5" value="0" style="width:76px; accent-color:#38BDF8;" />
             <span id="simMasteryPctVal" class="text-xs" style="color:#38BDF8; font-weight:700; min-width:30px;">0%</span>
+          </div>
+          <div class="sim-metrics-cluster">
+            <span id="simEffectivePowerBadge" class="sim-metric-pill sim-ep-pill" title="Effective Power (AvgOffense x DEF x SpeedFactor x PassiveFactor)">EP: 1.00</span>
+            <span id="simMitigationBadge" class="sim-metric-pill sim-mit-pill" style="display:none;" title="DMZ Revamp Form Damage Mitigation (formMitigation.json)">DMG Red: 0%</span>
+            <span id="simStackBlockedBadge" class="sim-metric-pill sim-warn-pill" style="display:none;"></span>
           </div>
           <div class="sim-stack-controls">
             <label class="ios-switch-wrap" title="Toggle Stack Form simulation ON/OFF">
@@ -2020,95 +2025,220 @@
     </div>
   </div>
 
-  <!-- Modal 7: Batch Balancing Studio Modal -->
+  <!-- Modal 7: Smart Auto-Balance & Batch Studio Modal -->
   <div id="batchModal" data-alias="scaleModal" class="modal-backdrop">
     <div class="modal-card modal-batch-studio">
       <div class="modal-header">
         <div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <h3 style="margin:0; color:#A78BFA;" data-i18n="batch_studio_title">Advanced Batch Balancing</h3>
+            <h3 style="margin:0; color:#A78BFA;" data-i18n="batch_studio_title">Smart Auto-Balance &amp; Batch Studio</h3>
             <span id="batchSelectedFormsCount" class="badge badge-bp" style="font-size:10px;">0 selected</span>
           </div>
           <p style="color:var(--text-secondary); font-size:12px; margin:4px 0 0 0;" data-i18n="batch_studio_desc">
-            Balance attributes, apply dynamic rules, and filter transformations by race and individual selection.
+            Recalibrate multipliers, drains, mastery, and TP with the 3-layer Smart Engine or apply manual batch rules.
           </p>
         </div>
         <button id="btnHeaderCloseBatch" type="button" class="btn-close-modal">&times;</button>
       </div>
 
-      <!-- Seção 1: Filtro de Raça & Seleção de Transformações -->
-      <div class="batch-section">
-        <div class="batch-section-title">
-          <span data-i18n="batch_sec1_title">1. Race Filter &amp; Form Selection</span>
-          <span style="font-size:10.5px; color:var(--text-muted); font-weight:normal;" data-i18n="batch_sec1_hint">Uncheck forms you do not want to modify</span>
-        </div>
+      <!-- Mode Switcher Tabs: Smart Auto-Balance (Primary) vs Manual / Custom Rules (Legacy 7 Rules) -->
+      <div class="batch-mode-tabs" role="tablist">
+        <button id="btnBatchTabSmart" type="button" class="batch-mode-tab active" data-btab="smart" role="tab" aria-selected="true" data-i18n="tab_smart_balance">
+          Smart Auto-Balance
+        </button>
+        <button id="btnBatchTabManual" type="button" class="batch-mode-tab" data-btab="manual" role="tab" aria-selected="false" data-i18n="tab_manual_rules">
+          Manual / Custom Rules
+        </button>
+      </div>
 
-        <div class="grid-2" style="margin-bottom:6px;">
-          <div class="field-group">
-            <label for="batchRaceSelect" data-i18n="lbl_batch_race">Race / Scope</label>
-            <select id="batchRaceSelect" class="select-field">
-              <option value="current" data-i18n="opt_batch_scope_current">Current Selected Scope</option>
-              <option value="all" data-i18n="opt_batch_scope_all">All Races + Universal</option>
-              <option value="universal" data-i18n="opt_batch_scope_universal">Universal &amp; Stack Forms Only</option>
-            </select>
+      <!-- TAB 1: Smart Auto-Balance Engine (3-Layer + Diff Preview + Alerts) -->
+      <div id="batchTabSmart" class="batch-tab-pane">
+        <div class="batch-section sb-config-card">
+          <div class="batch-section-title">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span data-i18n="sb_sec_layers">3-Layer Composable Balance Profile</span>
+              <span id="sbActivePresetBadge" class="badge badge-addon" style="font-size:10px;">Auto-Match</span>
+            </div>
+            <button id="btnSbAutoDetect" type="button" class="btn btn-sm btn-cyan" style="font-size:11px; padding:3px 10px;" data-i18n="btn_sb_autodetect">
+              Auto-Detect Recommended
+            </button>
           </div>
-          <div class="field-group">
-            <label for="batchFormSearch" data-i18n="lbl_batch_search">Filter Forms List</label>
-            <div style="display:flex; gap:6px;">
-              <input id="batchFormSearch" type="text" class="input-field" placeholder="Search by name or ID..." data-i18n-ph="ph_batch_search" style="flex:1;" />
-              <select id="batchTierFilter" class="select-field" style="width:145px; font-size:11px;">
-                <option value="all" data-i18n="opt_tier_all">All Tiers</option>
-                <option value="early" data-i18n="opt_tier_early">Tiers 1-3 (Early)</option>
-                <option value="mid" data-i18n="opt_tier_mid">Tiers 4-6 (Mystic/God)</option>
-                <option value="high" data-i18n="opt_tier_high">Tiers 7-8 (High Divine)</option>
-                <option value="endgame" data-i18n="opt_tier_endgame">Tiers 9-10 (Endgame)</option>
+
+          <div class="grid-3 sb-layers-grid">
+            <div class="field-group">
+              <label for="sbRosterSelect" data-i18n="lbl_sb_roster">1. Content Pack / Roster</label>
+              <select id="sbRosterSelect" class="select-field">
+                <option value="vanilla" data-i18n="opt_sb_roster_vanilla">Vanilla Core (DMZ 2.2.1)</option>
+                <option value="sparking" data-i18n="opt_sb_roster_sparking">DMZ: Sparking (v1.5.1)</option>
+                <option value="ultra" data-i18n="opt_sb_roster_ultra">DMZ: Ultra (v0.7.0)</option>
+                <option value="custom" data-i18n="opt_sb_roster_custom">Hybrid / Custom Pack</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="sbOverhaulSelect" data-i18n="lbl_sb_overhaul">2. Combat Overhaul</label>
+              <select id="sbOverhaulSelect" class="select-field">
+                <option value="standard" data-i18n="opt_sb_overhaul_standard">Standard DMZ (MaxMastery 1.15x)</option>
+                <option value="revamp" data-i18n="opt_sb_overhaul_revamp">DMZ Revamp 2.2.4 (MaxMastery 1.00x)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="sbDifficultySelect" data-i18n="lbl_sb_difficulty">3. Difficulty Profile</label>
+              <select id="sbDifficultySelect" class="select-field">
+                <option value="challenging_fair" data-i18n="opt_sb_diff_challenging" selected>Challenging &amp; Fair (Recommended)</option>
+                <option value="hardcore_tactical" data-i18n="opt_sb_diff_hardcore">Hardcore Tactical (-10% Stats, +20% Drain)</option>
+                <option value="balanced_power_fantasy" data-i18n="opt_sb_diff_fantasy">Balanced Power Fantasy (+15% Stats, -20% Drain)</option>
               </select>
             </div>
           </div>
+
+          <div class="sb-options-row">
+            <label id="sbMinorRaceToggleWrap" class="sb-toggle-chip" for="chkSbNormalizeMinor">
+              <input id="chkSbNormalizeMinor" type="checkbox" checked />
+              <span data-i18n="lbl_sb_minor_races">Normalize Minor / Crossover Races (Endgame Parity)</span>
+            </label>
+            <div class="sb-scope-controls">
+              <label for="sbScopeSelect" class="text-xs text-muted" data-i18n="lbl_sb_scope">Scope:</label>
+              <select id="sbScopeSelect" class="select-field" style="width:195px; font-size:11px; padding:4px 8px;">
+                <option value="all" data-i18n="opt_sb_scope_all" selected>All Visible Forms</option>
+                <option value="current" data-i18n="opt_sb_scope_current">Current Selected Race</option>
+                <option value="universal" data-i18n="opt_sb_scope_universal">Universal &amp; Stack Only</option>
+                <option value="manual_checked" data-i18n="opt_sb_scope_manual_checked">Checked Forms (Manual Tab)</option>
+              </select>
+              <button id="btnSbPreview" type="button" class="btn btn-sm" style="font-size:11px; padding:4px 10px;" data-i18n="btn_sb_refresh_preview">
+                Preview Diff
+              </button>
+            </div>
+          </div>
+
+          <div id="sbDetectReasons" class="sb-detect-reasons"></div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; padding:0 2px;">
-          <div style="font-size:11px; color:var(--text-muted);">
-            <span id="batchListSummary">Loading transformations...</span>
+        <div id="sbGlobalWarnings" class="sb-global-warnings" style="display:none;"></div>
+
+        <div class="batch-section sb-preview-section">
+          <div class="batch-section-title">
+            <span data-i18n="sb_sec_preview">Diff Preview (Before &rarr; After)</span>
+            <span id="sbPreviewCountLabel" style="font-size:11px; color:var(--text-muted); font-weight:normal;">0 forms</span>
           </div>
-          <div style="display:flex; gap:5px;">
-            <button id="btnBatchSelectAll" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;" data-i18n="btn_select_all">Select All</button>
-            <button id="btnBatchDeselectAll" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;" data-i18n="btn_deselect_all">Deselect All</button>
-            <button id="btnBatchInvertSel" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;" data-i18n="btn_invert">Invert</button>
+
+          <div class="sb-preview-toolbar">
+            <div id="sbAlertSummary" class="sb-alert-summary"></div>
+            <div class="sb-preview-filters">
+              <input id="sbPreviewSearch" type="text" class="input-field" placeholder="Filter preview forms..." data-i18n-ph="ph_sb_preview_search" style="width:190px; font-size:11px; padding:4px 8px;" />
+              <select id="sbPreviewAlertFilter" class="select-field" style="width:170px; font-size:11px; padding:4px 8px;">
+                <option value="all" data-i18n="opt_sb_alert_all">All Forms</option>
+                <option value="any_alert" data-i18n="opt_sb_alert_any">With Any Alert</option>
+                <option value="MONOTONICITY_FIXED">MONOTONICITY_FIXED</option>
+                <option value="REVAMP_SCALE_UPLIFTED">REVAMP_SCALE_UPLIFTED</option>
+                <option value="ZERO_DRAIN_TAXED">ZERO_DRAIN_TAXED</option>
+                <option value="STACK_COMPRESSED">STACK_COMPRESSED</option>
+                <option value="NEGATIVE_KI_DRAIN">NEGATIVE_KI_DRAIN</option>
+                <option value="KAIOKEN_NO_HP_DRAIN">KAIOKEN_NO_HP_DRAIN</option>
+                <option value="PRICELESS_TP_LOCKED">PRICELESS_TP_LOCKED</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sbDiffTableWrap" class="sb-diff-table-wrap">
+            <table class="sb-diff-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_sb_race_form">Race / Form</th>
+                  <th data-i18n="th_sb_tier">Tier</th>
+                  <th data-i18n="th_sb_avg_mult">Avg Mult (Old &rarr; New)</th>
+                  <th data-i18n="th_sb_eff_power">Effective Power (Old &rarr; New)</th>
+                  <th data-i18n="th_sb_ki_drain">Ki Drain</th>
+                  <th data-i18n="th_sb_mastery">MaxMastery</th>
+                  <th data-i18n="th_sb_tp">TP Cost</th>
+                </tr>
+              </thead>
+              <tbody id="sbDiffTableBody"></tbody>
+            </table>
           </div>
         </div>
-
-        <div id="batchFormsList" class="batch-form-list"></div>
       </div>
 
-      <!-- Seção 2: Regra de Balanceamento -->
-      <div class="batch-section">
-        <div class="batch-section-title">
-          <span data-i18n="batch_sec2_title">2. Balancing Rule</span>
-          <span id="batchRuleBadge" class="badge badge-addon" style="font-size:10px;">Tier Cap</span>
+      <!-- TAB 2: Legacy Manual / Custom Rules (All 7 Rules Preserved 100%) -->
+      <div id="batchTabManual" class="batch-tab-pane" style="display:none;">
+        <!-- Seção 1: Filtro de Raça & Seleção de Transformações -->
+        <div class="batch-section">
+          <div class="batch-section-title">
+            <span data-i18n="batch_sec1_title">1. Race Filter &amp; Form Selection</span>
+            <span style="font-size:10.5px; color:var(--text-muted); font-weight:normal;" data-i18n="batch_sec1_hint">Uncheck forms you do not want to modify</span>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:6px;">
+            <div class="field-group">
+              <label for="batchRaceSelect" data-i18n="lbl_batch_race">Race / Scope</label>
+              <select id="batchRaceSelect" class="select-field">
+                <option value="current" data-i18n="opt_batch_scope_current">Current Selected Scope</option>
+                <option value="all" data-i18n="opt_batch_scope_all">All Races + Universal</option>
+                <option value="universal" data-i18n="opt_batch_scope_universal">Universal &amp; Stack Forms Only</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="batchFormSearch" data-i18n="lbl_batch_search">Filter Forms List</label>
+              <div style="display:flex; gap:6px;">
+                <input id="batchFormSearch" type="text" class="input-field" placeholder="Search by name or ID..." data-i18n-ph="ph_batch_search" style="flex:1;" />
+                <select id="batchTierFilter" class="select-field" style="width:145px; font-size:11px;">
+                  <option value="all" data-i18n="opt_tier_all">All Tiers</option>
+                  <option value="early" data-i18n="opt_tier_early">Tiers 1-3 (Early)</option>
+                  <option value="mid" data-i18n="opt_tier_mid">Tiers 4-6 (Mystic/God)</option>
+                  <option value="high" data-i18n="opt_tier_high">Tiers 7-8 (High Divine)</option>
+                  <option value="endgame" data-i18n="opt_tier_endgame">Tiers 9-10 (Endgame)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; padding:0 2px;">
+            <div style="font-size:11px; color:var(--text-muted);">
+              <span id="batchListSummary">Loading transformations...</span>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button id="btnBatchSelectAll" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;" data-i18n="btn_select_all">Select All</button>
+              <button id="btnBatchDeselectAll" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;" data-i18n="btn_deselect_all">Deselect All</button>
+              <button id="btnBatchInvertSel" type="button" class="btn btn-sm" style="font-size:11px; padding:2px 8px;" data-i18n="btn_invert">Invert</button>
+            </div>
+          </div>
+
+          <div id="batchFormsList" class="batch-form-list"></div>
         </div>
 
-        <div class="field-group">
-          <label for="batchRuleSelect" data-i18n="lbl_batch_rule">Rule Type</label>
-          <select id="batchRuleSelect" class="select-field">
-            <option value="teto_hierarquico" data-i18n="opt_rule_hier" selected>1. Hierarchical Tier Cap (Preserve Lore Progression) [Recommended]</option>
-            <option value="escala_simples" data-i18n="opt_rule_simple">2. Direct Multiplicative Scale (Simple Scale)</option>
-            <option value="risco_recompensa" data-i18n="opt_rule_risk">3. Risk &amp; Reward (+Stat Bonus, +Ki/Stamina Drain)</option>
-            <option value="teto_maximo" data-i18n="opt_rule_cap">4. Hard Individual or Sum Cap (Impossible Cap)</option>
-            <option value="recalcular_tp" data-i18n="opt_rule_tp">5. Recalculate TP Cost by Power (Progression Economy)</option>
-            <option value="normalizar_drenos" data-i18n="opt_rule_drain">6. Normalize Ki Drains (Sustainable Combat)</option>
-            <option value="especializacao" data-i18n="opt_rule_spec">7. Class Specialization (Berserker, Ki Master, Tank, Speedster)</option>
-          </select>
-        </div>
+        <!-- Seção 2: Regra de Balanceamento -->
+        <div class="batch-section">
+          <div class="batch-section-title">
+            <span data-i18n="batch_sec2_title">2. Balancing Rule</span>
+            <span id="batchRuleBadge" class="badge badge-addon" style="font-size:10px;">Tier Cap</span>
+          </div>
 
-        <div id="batchDynamicParams" class="batch-param-card"></div>
+          <div class="field-group">
+            <label for="batchRuleSelect" data-i18n="lbl_batch_rule">Rule Type</label>
+            <select id="batchRuleSelect" class="select-field">
+              <option value="teto_hierarquico" data-i18n="opt_rule_hier">1. Hierarchical Tier Cap (Legacy Fine-Tune)</option>
+              <option value="escala_simples" data-i18n="opt_rule_simple" selected>2. Direct Multiplicative Scale (Simple Scale)</option>
+              <option value="risco_recompensa" data-i18n="opt_rule_risk">3. Risk &amp; Reward (+Stat Bonus, +Ki/Stamina Drain)</option>
+              <option value="teto_maximo" data-i18n="opt_rule_cap">4. Hard Individual or Sum Cap (Impossible Cap)</option>
+              <option value="recalcular_tp" data-i18n="opt_rule_tp">5. Recalculate TP Cost by Power (Progression Economy)</option>
+              <option value="normalizar_drenos" data-i18n="opt_rule_drain">6. Normalize Ki Drains (Sustainable Combat)</option>
+              <option value="especializacao" data-i18n="opt_rule_spec">7. Class Specialization (Berserker, Ki Master, Tank, Speedster)</option>
+            </select>
+          </div>
+
+          <div id="batchDynamicParams" class="batch-param-card"></div>
+        </div>
       </div>
 
       <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-default); padding-top:10px;">
         <button id="btnCloseBatch" type="button" class="btn" data-i18n="btn_cancel">Cancel</button>
-        <button id="btnConfirmBatch" type="button" class="btn btn-primary" style="padding:8px 22px; font-weight:700;">
-          <span data-i18n="btn_apply_batch">Apply Batch Operation</span>
-        </button>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="btnConfirmSmartBalance" type="button" class="btn btn-primary" style="padding:8px 22px; font-weight:700;">
+            <span data-i18n="btn_apply_smart_balance">Apply Smart Balance</span>
+          </button>
+          <button id="btnConfirmBatch" type="button" class="btn btn-primary" style="padding:8px 22px; font-weight:700; display:none;">
+            <span data-i18n="btn_apply_batch">Apply Batch Operation</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>

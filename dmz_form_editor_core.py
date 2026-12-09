@@ -380,6 +380,48 @@ DMZ_ULTRA_EXTRA_FORMS_IN_CORE_TREES: dict[tuple[str, str], frozenset[str]] = {
     ("universal", "kaioken"): frozenset({"x100"}),
 }
 
+DMZ_SPARKING_EXCLUSIVE_TREES: frozenset[str] = frozenset({
+    "godkienhancement",
+    "overclock",
+    "mimicry",
+    "kaioshinforms",
+    "hellfusion",
+    "majincells",
+    "majuubstyle",
+    "godclass",
+    "shapeup",
+    "supremekai",
+    "dmzsparking_af",
+})
+
+DMZ_SPARKING_EXCLUSIVE_FORM_IDS: frozenset[str] = frozenset({
+    "overclock",
+    "mimicry",
+    "consecration",
+})
+
+DMZ_SHARED_EXPANSION_FORM_IDS: frozenset[str] = frozenset({
+    "supersaiyan4fp",
+    "supersaiyan4lb",
+    "ssjlegendary3",
+    "ssjlegendary4",
+})
+
+DMZ_SHARED_EXPANSION_TREES: frozenset[str] = frozenset({
+    "biogodforms",
+    "cellmax",
+    "divineforms",
+    "beastforms",
+    "evildivineforms",
+    "godforms",
+    "friezabiodata",
+    "frostgodforms",
+    "piccolobiodata",
+    "ultraego",
+    "ultrainstinct",
+    "giant",
+})
+
 DMZ_PASSIVES_PLUS_SKILLS: frozenset[str] = frozenset({
     "rage_mode",
     "self_destruction",
@@ -429,6 +471,10 @@ def detect_addon_origin(
     # 1. Explicit DMZ Ultra races
     if rid in DMZ_ULTRA_KNOWN_RACES or rid.startswith(("bleach_", "jjk_")):
         return "DMZ Ultra"
+
+    # 1b. Explicit DMZ Sparking exclusive trees & form IDs (must precede Ultra/shared checks)
+    if stem in DMZ_SPARKING_EXCLUSIVE_TREES or fid in DMZ_SPARKING_EXCLUSIVE_FORM_IDS:
+        return "DMZ Sparking"
 
     # 2. Universal / Stack forms
     if rid == "universal":
@@ -566,7 +612,9 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
     core_races = 0
     core_forms = 0
     ultra_races = 0
-    ultra_forms = 0
+    ultra_exclusive_forms = 0
+    sparking_exclusive_forms = 0
+    shared_expansion_forms = 0
     revamp_signals = 0
     passives_plus_signals = 0
     layers_signals = 0
@@ -602,16 +650,28 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
         for t_key, t_obj in trees_map.items():
             if not isinstance(t_obj, dict):
                 continue
+            t_stem = str(t_key or "").strip().lower()
+            if t_stem.endswith(".json"):
+                t_stem = t_stem[:-5]
             forms_arr = t_obj.get("formas") if isinstance(t_obj.get("formas"), list) else (t_obj.get("forms") or [])
             for fm in forms_arr:
                 if not isinstance(fm, dict):
                     continue
+                fid_str = str(fm.get("id") or "")
                 origin = detect_addon_origin(
-                    t_key, str(fm.get("id") or ""), race_id=r_low, is_universal=False
+                    t_key, fid_str, race_id=r_low, is_universal=False
                 )
                 vis = fm.get("visual") if isinstance(fm.get("visual"), dict) else {}
-                if origin == "DMZ Ultra":
-                    ultra_forms += 1
+                if origin == "DMZ Sparking":
+                    sparking_exclusive_forms += 1
+                elif origin == "DMZ Ultra":
+                    if r_low in VANILLA_DMZ_CORE_RACES and (
+                        t_stem in DMZ_SHARED_EXPANSION_TREES
+                        or fid_str.strip().lower() in DMZ_SHARED_EXPANSION_FORM_IDS
+                    ):
+                        shared_expansion_forms += 1
+                    else:
+                        ultra_exclusive_forms += 1
                 else:
                     core_forms += 1
                 if str(vis.get("extra_form_layer") or "").lower().startswith("dmzlayers"):
@@ -628,7 +688,9 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
                     for it in arr:
                         iid = str((it.get("itemId") if isinstance(it, dict) else it) or "").lower()
                         if iid.startswith("dmzultra:"):
-                            ultra_forms = max(ultra_forms, 1)
+                            ultra_exclusive_forms = max(ultra_exclusive_forms, 1)
+                        elif iid.startswith("dmzsparking:"):
+                            sparking_exclusive_forms = max(sparking_exclusive_forms, 1)
                         elif iid.startswith("dmzrevamp:"):
                             revamp_signals += 1
                         elif iid.startswith(("dmz_passives_plus:", "dmzpassivesplus:")):
@@ -639,6 +701,9 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
     for g_key, g_obj in univ.items():
         if not isinstance(g_obj, dict):
             continue
+        g_stem = str(g_key or "").strip().lower()
+        if g_stem.endswith(".json"):
+            g_stem = g_stem[:-5]
         forms_arr = g_obj.get("formas") if isinstance(g_obj.get("formas"), list) else (g_obj.get("forms") or [])
         for fm in forms_arr:
             if not isinstance(fm, dict):
@@ -646,8 +711,13 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
             origin = detect_addon_origin(
                 g_key, str(fm.get("id") or ""), race_id="universal", is_universal=True
             )
-            if origin == "DMZ Ultra":
-                ultra_forms += 1
+            if origin == "DMZ Sparking":
+                sparking_exclusive_forms += 1
+            elif origin == "DMZ Ultra":
+                if g_stem in DMZ_SHARED_EXPANSION_TREES:
+                    shared_expansion_forms += 1
+                else:
+                    ultra_exclusive_forms += 1
             else:
                 core_forms += 1
 
@@ -667,7 +737,30 @@ def detect_addons_from_catalog(catalog: dict[str, Any] | None) -> list[dict[str,
                 "detected_summary": f"{core_races} races · {core_forms} forms",
             }
         )
-    if ultra_races > 0 or ultra_forms > 0:
+    has_sparking = sparking_exclusive_forms > 0
+    has_ultra = (
+        ultra_races > 0
+        or ultra_exclusive_forms > 0
+        or (shared_expansion_forms > 0 and not has_sparking)
+    )
+    if has_sparking:
+        spk_total = sparking_exclusive_forms + (0 if has_ultra else shared_expansion_forms)
+        detected.append(
+            {
+                "mod_id": "dmzsparking",
+                "display_name": "DMZ Sparking",
+                "version": "1.5.1",
+                "authors": "Yami",
+                "filename": f"Detected in JSON ({spk_total} forms)",
+                "size_mb": 0.0,
+                "enabled": True,
+                "category": "principal",
+                "detected_from_catalog": True,
+                "detected_summary": f"{spk_total} forms",
+            }
+        )
+    if has_ultra:
+        ultra_forms = ultra_exclusive_forms + shared_expansion_forms
         detected.append(
             {
                 "mod_id": "dmzultra",
@@ -1270,14 +1363,17 @@ def compute_main_attributes_sum(mults: dict[str, Any]) -> float:
     )
 
 
-def compute_power_tier(form_dict: dict[str, Any]) -> dict[str, Any]:
-    """Calcula o Tier T1..T10 exclusivamente pela soma dos 6 atributos principais:
-      T1: soma < 10
-      T2: 10 <= soma < 20
-      T3: 20 <= soma < 30
-      ...
-      T9: 80 <= soma < 90
-      T10: soma >= 90
+def compute_power_tier(
+    form_dict: dict[str, Any],
+    tier_benchmarks: list[float] | tuple[float, ...] | None = None,
+) -> dict[str, Any]:
+    """Calcula o Tier T1..T10.
+
+    - Quando `tier_benchmarks` (10 degraus Avg4 de `balance_engine_data.json`, Standard ou Revamp)
+      é fornecido, usa classificação **scale-aware** por pontos médios de `Avg4 = (STR+PWR+DEF+SKP)/4`,
+      evitando saturação prematura em T10 no modo Revamp.
+    - Quando `tier_benchmarks` é omitido (chamadas unitárias legadas), preserva o cálculo clássico
+      por soma dos 6 atributos principais (`<10 -> T1`, ..., `>=90 -> T10`).
     """
     mults = form_dict.get("multiplicadores_detalhados", {})
     if mults:
@@ -1290,13 +1386,34 @@ def compute_power_tier(form_dict: dict[str, Any]) -> dict[str, Any]:
         base_sum = 6.0
 
     base_sum = max(0.0, round(base_sum, 3))
-    tier = 1 if base_sum < 10.0 else min(10, int(base_sum // 10.0) + 1)
-    tier_min = 0.0 if tier == 1 else float((tier - 1) * 10)
-    tier_max = float(tier * 10) if tier < 10 else max(100.0, base_sum + 10.0)
-    tier_label = TIER_TITLES.get(tier, f"Tier {tier}")
 
-    denom = max(0.1, tier_max - tier_min)
-    intra = min(1.0, max(0.0, (base_sum - tier_min) / denom))
+    if tier_benchmarks and len(tier_benchmarks) >= 10:
+        b = [float(x) for x in tier_benchmarks[:10]]
+        if mults:
+            avg4 = sum(
+                max(0.0, parse_locale_float(mults.get(k, 1.0), 1.0))
+                for k in ("forca_str", "poder_ki_pwr", "defesa_def", "golpe_skp")
+            ) / 4.0
+        else:
+            avg4 = max(0.0, (base_sum - 2.0) / 4.0)
+        cuts = [(b[i] + b[i + 1]) / 2.0 for i in range(9)]
+        tier = 10
+        for idx, cut in enumerate(cuts):
+            if avg4 < cut:
+                tier = idx + 1
+                break
+        tier_min = 0.0 if tier == 1 else cuts[tier - 2]
+        tier_max = cuts[tier - 1] if tier < 10 else max(b[9] * 1.15, avg4 + 1.0)
+        denom = max(0.1, tier_max - tier_min)
+        intra = min(1.0, max(0.0, (avg4 - tier_min) / denom))
+    else:
+        tier = 1 if base_sum < 10.0 else min(10, int(base_sum // 10.0) + 1)
+        tier_min = 0.0 if tier == 1 else float((tier - 1) * 10)
+        tier_max = float(tier * 10) if tier < 10 else max(100.0, base_sum + 10.0)
+        denom = max(0.1, tier_max - tier_min)
+        intra = min(1.0, max(0.0, (base_sum - tier_min) / denom))
+
+    tier_label = TIER_TITLES.get(tier, f"Tier {tier}")
 
     slot = int(form_dict.get("nivel_habilidade", 1) or 1)
     reqs = form_dict.get("requisitos", {})
@@ -2060,6 +2177,25 @@ def _scale_single_entry(
     )
 
 
+def _is_manual_priceless_tp_locked(entry: dict[str, Any]) -> bool:
+    """Single-source-of-truth priceless/locked TP guard shared with Smart Auto-Balance Engine."""
+    try:
+        from dmz_balance_engine import _is_priceless_tp_locked, load_balance_engine_data
+        return _is_priceless_tp_locked(entry, load_balance_engine_data())
+    except Exception:
+        lvl = int(entry.get("nivel_habilidade", 1) or 0)
+        if lvl >= 99:
+            return True
+        raw_tp = entry.get("custo_tp_numerico")
+        if raw_tp is None:
+            return True
+        try:
+            tp_val = int(raw_tp)
+        except (TypeError, ValueError):
+            return True
+        return tp_val <= 0 or tp_val >= 100_000_000 or tp_val in (9_999_999, 99_999_999, 999_999_999, 2_147_483_647)
+
+
 def _apply_rule_to_entry(
     entry: dict[str, Any],
     regra: str,
@@ -2093,20 +2229,31 @@ def _apply_rule_to_entry(
     drenos.setdefault("estamina", 0.0)
     drenos.setdefault("vida", 0.0)
 
+    orig_tp_val = cloned.get("custo_tp_numerico")
+    tp_locked = _is_manual_priceless_tp_locked(cloned)
+
     if regra in ("escala_simples", "scale"):
-        campo = str(payload.get("campo", "tp"))
+        campo = str(payload.get("campo", "tp")).strip().lower()
         fator = float(payload.get("fator", 1.0))
         if fator <= 0:
             raise ValueError("O fator de multiplicação deve ser maior que zero.")
         if campo == "tp":
-            tp_num = cloned["custo_tp_numerico"]
-            if tp_num > 0:
+            if not tp_locked:
+                tp_num = int(orig_tp_val)
                 scaled = max(1, int(round(tp_num * fator)))
                 cloned["custo_tp_numerico"] = scaled
                 cloned["custo_tp"] = format_tp_display(scaled)
-        elif campo == "bp":
+        elif campo in ("bp", "multiplicadores"):
             for k in ("forca_str", "poder_ki_pwr", "defesa_def", "golpe_skp"):
                 mults[k] = round(float(mults[k]) * fator, 3)
+        elif campo == "str":
+            mults["forca_str"] = round(float(mults["forca_str"]) * fator, 3)
+        elif campo == "pwr":
+            mults["poder_ki_pwr"] = round(float(mults["poder_ki_pwr"]) * fator, 3)
+        elif campo == "def":
+            mults["defesa_def"] = round(float(mults["defesa_def"]) * fator, 3)
+        elif campo == "spd":
+            mults["golpe_skp"] = round(float(mults["golpe_skp"]) * fator, 3)
         elif campo == "ofensivo":
             for k in ("forca_str", "poder_ki_pwr", "golpe_skp"):
                 mults[k] = round(float(mults[k]) * fator, 3)
@@ -2114,13 +2261,13 @@ def _apply_rule_to_entry(
             for k in ("defesa_def", "vitalidade_vit"):
                 mults[k] = round(float(mults[k]) * fator, 3)
         elif campo == "dreno_ki":
-            drenos["energia_ki"] = round(
-                float(drenos.get("energia_ki", 0.0)) * fator, 4
-            )
+            cur_ki = float(drenos.get("energia_ki", 0.0))
+            if cur_ki >= 0.0:
+                drenos["energia_ki"] = round(cur_ki * fator, 4)
         elif campo == "dreno_estamina":
-            drenos["estamina"] = round(
-                float(drenos.get("estamina", 0.0)) * fator, 4
-            )
+            cur_stm = float(drenos.get("estamina", 0.0))
+            if cur_stm >= 0.0:
+                drenos["estamina"] = round(cur_stm * fator, 4)
         elif campo == "velocidade":
             for k in ("velocidade_spd", "velocidade_ataque"):
                 mults[k] = round(float(mults[k]) * fator, 3)
@@ -2132,15 +2279,18 @@ def _apply_rule_to_entry(
         for k in ("forca_str", "poder_ki_pwr", "defesa_def", "golpe_skp"):
             mults[k] = round(float(mults[k]) * fator_bp, 3)
         cur_ki = float(drenos.get("energia_ki", 0.0))
-        if cur_ki > 0:
+        if cur_ki > 0.0:
             drenos["energia_ki"] = round(cur_ki * fator_dreno_ki, 4)
-        elif fator_dreno_ki > 1.0 and mults["forca_str"] >= 2.0:
+        elif cur_ki == 0.0 and fator_dreno_ki > 1.0 and mults["forca_str"] >= 2.0:
             drenos["energia_ki"] = 0.08
+        # cur_ki < 0.0 (intentional Ki regeneration like Metal/Metal-Core) is strictly preserved!
         cur_stm = float(drenos.get("estamina", 0.0))
-        if cur_stm > 0:
+        if cur_stm > 0.0:
             drenos["estamina"] = round(cur_stm * fator_dreno_stm, 4)
 
     elif regra in ("teto_hierarquico", "hierarchical_tier"):
+        import math
+
         teto_maximo = float(payload.get("teto_maximo", payload.get("limite_maximo", 50.0)))
         piso_minimo = float(payload.get("piso_minimo", 4.0))
         curva = str(payload.get("curva", "suave"))
@@ -2158,6 +2308,8 @@ def _apply_rule_to_entry(
             factor_curve = (x ** 1.15)
         elif curva == "agressiva":
             factor_curve = (x ** 1.35)
+        elif curva == "logaritmica":
+            factor_curve = math.log1p(x * (math.e - 1.0))
         else:  # "linear"
             factor_curve = x
 
@@ -2215,8 +2367,7 @@ def _apply_rule_to_entry(
     elif regra == "recalcular_tp":
         ratio = float(payload.get("ratio_tp_por_bp", 25000.0))
         preservar = bool(payload.get("preservar_especiais", True))
-        tp_num = cloned["custo_tp_numerico"]
-        if not (preservar and tp_num <= 0):
+        if not (preservar and tp_locked):
             soma_bp = sum(
                 float(mults[k])
                 for k in ("forca_str", "poder_ki_pwr", "defesa_def", "golpe_skp")
@@ -2228,9 +2379,16 @@ def _apply_rule_to_entry(
     elif regra == "normalizar_drenos":
         teto = float(payload.get("teto_dreno_ki", 0.60))
         piso = float(payload.get("piso_dreno_ki", 0.05))
+        preservar_zero = bool(payload.get("preservar_zero_drain", True))
         cur_ki = float(drenos.get("energia_ki", 0.0))
-        if cur_ki > teto:
+        # Intentional negative Ki drain (e.g., Metal / Metal-Core regen) is ALWAYS preserved!
+        if cur_ki < 0.0:
+            pass
+        elif cur_ki > teto:
             drenos["energia_ki"] = teto
+        elif cur_ki == 0.0:
+            if not preservar_zero and mults["forca_str"] >= 3.0:
+                drenos["energia_ki"] = piso
         elif cur_ki < piso and mults["forca_str"] >= 3.0:
             drenos["energia_ki"] = piso
 
@@ -2247,9 +2405,9 @@ def _apply_rule_to_entry(
             mults["poder_ki_pwr"] = round(mults["poder_ki_pwr"] * _adj(1.5), 3)
             mults["golpe_skp"] = round(mults["golpe_skp"] * _adj(1.25), 3)
             mults["forca_str"] = round(mults["forca_str"] * _adj(0.8), 3)
-            drenos["energia_ki"] = round(
-                max(0.1, float(drenos.get("energia_ki", 0.0)) * _adj(1.2)), 4
-            )
+            cur_ki = float(drenos.get("energia_ki", 0.0))
+            if cur_ki >= 0.0:
+                drenos["energia_ki"] = round(max(0.1, cur_ki * _adj(1.2)), 4)
         elif papel == "tanque":
             mults["defesa_def"] = round(mults["defesa_def"] * _adj(1.6), 3)
             mults["vitalidade_vit"] = round(mults["vitalidade_vit"] * _adj(1.4), 3)
@@ -2276,7 +2434,15 @@ def _apply_rule_to_entry(
     cloned["tier_label"] = pinfo["tier_label"]
     cloned["tier_rank_score"] = pinfo["rank_score"]
     dirty = set(str(x) for x in cloned.get("_dirty_fields", []) if x)
-    dirty.update({"custo_tp_numerico", *[f"multiplicadores_detalhados.{k}" for k in mults], "drenos.energia_ki", "drenos.estamina", "drenos.vida"})
+    dirty_fields_to_add = {
+        *[f"multiplicadores_detalhados.{k}" for k in mults],
+        "drenos.energia_ki",
+        "drenos.estamina",
+        "drenos.vida",
+    }
+    if cloned.get("custo_tp_numerico") != orig_tp_val:
+        dirty_fields_to_add.add("custo_tp_numerico")
+    dirty.update(dirty_fields_to_add)
     cloned["_dirty_fields"] = sorted(dirty)
     return cloned
 
@@ -2300,7 +2466,12 @@ def apply_batch_balance(
     selected_ids = payload.get("formas_selecionadas")
     selected_set = set(selected_ids) if selected_ids is not None else None
 
-    updated_tp_map: dict[tuple[str, int], int] = {}
+    # Scope shared-slot TP sync strictly per (race_key, skill_type, skill_level) and only when TP actually changed on non-priceless forms!
+    tp_rule_active = regra == "recalcular_tp" or (
+        regra in ("escala_simples", "scale") and str(payload.get("campo", "tp")).strip().lower() == "tp"
+    )
+    updated_race_tp_map: dict[tuple[str, str, int], int] = {}
+    updated_univ_tp_map: dict[tuple[str, int], int] = {}
 
     if scope_type in ("tudo", "raca", "arvore"):
         for r_key, r_obj in new_cat.get("racas", {}).items():
@@ -2316,10 +2487,11 @@ def apply_batch_balance(
                     else:
                         scaled = _apply_rule_to_entry(f, regra, payload)
                         new_forms.append(scaled)
-                        lvl = scaled.get("nivel_habilidade", 0)
-                        st = scaled.get("tipo_habilidade", "")
-                        if lvl > 0 and st:
-                            updated_tp_map[(st, lvl)] = scaled["custo_tp_numerico"]
+                        if tp_rule_active and not _is_manual_priceless_tp_locked(scaled):
+                            lvl = int(scaled.get("nivel_habilidade", 0) or 0)
+                            st = str(scaled.get("tipo_habilidade", "") or "")
+                            if 0 < lvl < 90 and st:
+                                updated_race_tp_map[(r_key, st, lvl)] = int(scaled["custo_tp_numerico"])
                 t_obj["formas"] = new_forms
 
     if scope_type in ("tudo", "universal"):
@@ -2333,32 +2505,39 @@ def apply_batch_balance(
                 else:
                     scaled = _apply_rule_to_entry(f, regra, payload)
                     new_forms.append(scaled)
-                    lvl = scaled.get("nivel_habilidade", 0)
-                    st = scaled.get("tipo_habilidade", "")
-                    if lvl > 0 and st:
-                        updated_tp_map[(st, lvl)] = scaled["custo_tp_numerico"]
+                    if tp_rule_active and not _is_manual_priceless_tp_locked(scaled):
+                        lvl = int(scaled.get("nivel_habilidade", 0) or 0)
+                        st = str(scaled.get("tipo_habilidade", "") or "")
+                        if 0 < lvl < 90 and st:
+                            updated_univ_tp_map[(st, lvl)] = int(scaled["custo_tp_numerico"])
             g_obj["formas"] = new_forms
 
-    if updated_tp_map:
-        for r_obj in new_cat.get("racas", {}).values():
+    if updated_race_tp_map:
+        for r_key, r_obj in new_cat.get("racas", {}).items():
             for t_obj in r_obj.get("arvores_de_transformacao", {}).values():
                 for f in t_obj.get("formas", []):
+                    if _is_manual_priceless_tp_locked(f):
+                        continue
                     pair = (
-                        f.get("tipo_habilidade", ""),
-                        f.get("nivel_habilidade", 0),
+                        r_key,
+                        str(f.get("tipo_habilidade", "") or ""),
+                        int(f.get("nivel_habilidade", 0) or 0),
                     )
-                    if pair in updated_tp_map:
-                        tp_val = updated_tp_map[pair]
+                    if pair in updated_race_tp_map:
+                        tp_val = updated_race_tp_map[pair]
                         f["custo_tp_numerico"] = tp_val
                         f["custo_tp"] = format_tp_display(tp_val)
+    if updated_univ_tp_map:
         for g_obj in new_cat.get("formas_universais_e_stack", {}).values():
             for f in g_obj.get("formas", []):
+                if _is_manual_priceless_tp_locked(f):
+                    continue
                 pair = (
-                    f.get("tipo_habilidade", ""),
-                    f.get("nivel_habilidade", 0),
+                    str(f.get("tipo_habilidade", "") or ""),
+                    int(f.get("nivel_habilidade", 0) or 0),
                 )
-                if pair in updated_tp_map:
-                    tp_val = updated_tp_map[pair]
+                if pair in updated_univ_tp_map:
+                    tp_val = updated_univ_tp_map[pair]
                     f["custo_tp_numerico"] = tp_val
                     f["custo_tp"] = format_tp_display(tp_val)
 
@@ -4986,7 +5165,7 @@ def export_selective_package(
     catalog: dict[str, Any],
     selected_items: list[dict[str, Any]],
     installed_addons: list[dict[str, Any]] | None = None,
-    app_version: str = "2.4.4",
+    app_version: str = "2.5.0",
 ) -> dict[str, Any]:
     """Generate a clean, 100% English self-contained JSON package of user-selected forms, trees, or races.
     Automatically embeds `capsule_studio_version`, `mods_summary`, and `required_mods_and_addons`
@@ -4994,7 +5173,7 @@ def export_selective_package(
     pkg: dict[str, Any] = {
         "title": "Capsule Studio - Dragon Mine Z Exported Package",
         "format": "capsule_studio_v2",
-        "capsule_studio_version": str(app_version or "2.4.4"),
+        "capsule_studio_version": str(app_version or "2.5.0"),
         "modpack_version": _sanitize_export_modpack_version(catalog.get("versao_modpack")),
         "mods_summary": "",
         "required_mods_and_addons": [],

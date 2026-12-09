@@ -167,7 +167,7 @@
 
   // State Management
   const state = {
-    appVersion: "2.4.4",
+    appVersion: "2.5.0",
     catalog: null,
     source: "modpack",
     language: localStorage.getItem("capsule_lang") || "en",
@@ -219,6 +219,18 @@
     disabledAddons: new Set(),
     activeAddons: new Set(["dragonminez"]),
     detectedAddons: new Set(["dragonminez"]),
+    ultraZeroHpDrain: false,
+    revampFormMitigation: null,
+    balancePassiveFactors: {},
+    balanceHumanAndroidTrees: new Set(["androidforms", "hellfusion", "majincells"]),
+    balanceTierBenchmarks: {
+      standard: [1.50, 1.90, 2.40, 3.05, 3.75, 4.30, 5.10, 6.10, 7.30, 8.80],
+      revamp: [4.20, 5.80, 8.00, 12.80, 17.00, 19.50, 22.50, 26.00, 29.50, 34.00],
+    },
+    _tierScaleCache: null,
+    simLastDefMult: 1.0,
+    simLastStackDefMult: 1.0,
+    simLastMasteryPct: 0,
     three: {
       scene: null,
       camera: null,
@@ -243,7 +255,14 @@
     "heeter", "jjk_sorcerer", "makaijin", "seiunjin", "sekhari", "shinjin",
     "soulreaper", "sphinxian", "taimujin", "tuffle", "yardrat", "shadowdragon",
   ]);
-  const MANAGED_STUDIO_ADDONS = new Set(["dmzultra", "dmzrevamp", "dmz_passives_plus", "dmzlayers"]);
+  const MANAGED_STUDIO_ADDONS = new Set(["dmzultra", "dmzsparking", "dmzrevamp", "dmz_passives_plus", "dmzlayers"]);
+  const SHARED_EXPANSION_TREES = new Set([
+    "biogodforms", "cellmax", "divineforms", "beastforms", "evildivineforms", "godforms",
+    "friezabiodata", "frostgodforms", "piccolobiodata", "ultraego", "ultrainstinct", "giant",
+  ]);
+  const SHARED_EXPANSION_FORM_IDS = new Set([
+    "supersaiyan4fp", "supersaiyan4lb", "ssjlegendary3", "ssjlegendary4",
+  ]);
 
   function normalizeSearchText(str) {
     return String(str || "")
@@ -265,6 +284,7 @@
     s = s.replace(/^.*[\\/]/, "").replace(/\.jar(\.disabled)?$/, "");
     s = s.split(/[-.]\d/)[0].replace(/^[_-\s]+|[_-\s]+$/g, "");
     if (s.includes("passives")) return "dmz_passives_plus";
+    if (s.includes("sparking")) return "dmzsparking";
     if (s.includes("ultra")) return "dmzultra";
     if (s.includes("revamp")) return "dmzrevamp";
     if (s.includes("layer")) return "dmzlayers";
@@ -302,7 +322,16 @@
     if (!origin) return false;
     const norm = normalizeStudioAddonId(origin);
     if (norm === "dragonminez") return false;
-    return !isAddonActiveInStudio(norm);
+    if (isAddonActiveInStudio(norm)) return false;
+    // Trees & forms shared by DMZ Sparking and DMZ Ultra remain visible when Sparking is active
+    if (norm === "dmzultra" && isAddonActiveInStudio("dmzsparking")) {
+      const tree = String(formObj.arvore || formObj.grupo || "").replace(/\.json$/i, "").toLowerCase();
+      const fid = String(formObj.id || "").toLowerCase();
+      if (SHARED_EXPANSION_TREES.has(tree) || SHARED_EXPANSION_FORM_IDS.has(fid)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   function applyStudioAddonVisibility() {
@@ -518,8 +547,43 @@
       modal_addons_desc: "Escolha quais addons DMZ detectados ficam ativos dentro do Capsule Studio. Nunca modifica ou renomeia arquivos .jar no seu modpack.",
       btn_canonical: "Auto-Bal.",
       btn_apply_batch: "Aplicar Operação em Lote",
-      batch_studio_title: "Balanceamento em Lote Avançado",
-      batch_studio_desc: "Balanceie atributos, aplique regras dinâmicas e filtre transformações por raça e seleção.",
+      btn_apply_smart_balance: "Aplicar Smart Auto-Balance",
+      batch_studio_title: "Smart Auto-Balance & Estúdio em Lote",
+      batch_studio_desc: "Recalibre multiplicadores, drenos, maestria e TP com o motor em 3 camadas ou aplique regras manuais.",
+      tab_smart_balance: "Smart Auto-Balance",
+      tab_manual_rules: "Regras Manuais / Custom (7)",
+      sb_sec_layers: "Perfil Componível em 3 Camadas",
+      btn_sb_autodetect: "Auto-Detectar Recomendado",
+      lbl_sb_roster: "1. Pack de Conteúdo / Roster",
+      opt_sb_roster_vanilla: "Vanilla Core (DMZ 2.2.1)",
+      opt_sb_roster_sparking: "DMZ: Sparking (v1.5.1)",
+      opt_sb_roster_ultra: "DMZ: Ultra (v0.7.0)",
+      opt_sb_roster_custom: "Híbrido / Pack Custom",
+      lbl_sb_overhaul: "2. Overhaul de Combate",
+      opt_sb_overhaul_standard: "Curva Padrão DMZ (MaxMastery 1,15x)",
+      opt_sb_overhaul_revamp: "DMZ Revamp 2.2.4 (MaxMastery 1,00x)",
+      lbl_sb_difficulty: "3. Perfil de Dificuldade",
+      opt_sb_diff_challenging: "Desafiador & Justo (Recomendado)",
+      opt_sb_diff_hardcore: "Hardcore Tático (-10% Status, +20% Dreno)",
+      opt_sb_diff_fantasy: "Power Fantasy Equilibrado (+15% Status, -20% Dreno)",
+      lbl_sb_minor_races: "Normalizar Raças Menores / Crossover (Paridade Endgame)",
+      lbl_sb_scope: "Escopo:",
+      opt_sb_scope_all: "Todas as Formas Visíveis",
+      opt_sb_scope_current: "Raça Selecionada Atual",
+      opt_sb_scope_universal: "Apenas Universais & Stack",
+      opt_sb_scope_manual_checked: "Formas Marcadas (Aba Manual)",
+      btn_sb_refresh_preview: "Atualizar Preview",
+      sb_sec_preview: "Preview de Diff (Antes → Depois)",
+      ph_sb_preview_search: "Filtrar formas no preview...",
+      opt_sb_alert_all: "Todas as Formas",
+      opt_sb_alert_any: "Apenas com Alertas",
+      th_sb_race_form: "Raça / Forma",
+      th_sb_tier: "Tier",
+      th_sb_avg_mult: "Mult Médio (Antes → Depois)",
+      th_sb_eff_power: "Poder Efetivo (Antes → Depois)",
+      th_sb_ki_drain: "Dreno Ki",
+      th_sb_mastery: "MaxMastery",
+      th_sb_tp: "Custo TP",
       batch_sec1_title: "1. Filtro de Raça & Seleção de Transformações",
       batch_sec1_hint: "Desmarque as formas que não deseja alterar",
       lbl_batch_race: "Raça / Escopo",
@@ -534,7 +598,7 @@
       opt_tier_mid: "Tiers 4-6 (Místicos/God)",
       opt_tier_high: "Tiers 7-8 (Divinos Avançados)",
       opt_tier_endgame: "Tiers 9-10 (Endgame)",
-      opt_rule_hier: "1. Teto Hierárquico por Tiers (Preservar Progressão Lore) [Recomendado]",
+      opt_rule_hier: "1. Teto Hierárquico por Tiers (Legado / Ajuste Fino)",
       opt_rule_simple: "2. Escala Multiplicativa Direta (Simple Scale)",
       opt_rule_risk: "3. Risco & Recompensa (+Bônus de Status, +Dreno de Ki/Stamina)",
       opt_rule_cap: "4. Teto Rígido Individual ou de Soma (Impossible Cap)",
@@ -918,8 +982,43 @@
       modal_addons_desc: "Choose which detected DMZ addons are active inside Capsule Studio. Never modifies or renames .jar files in your modpack.",
       btn_canonical: "Auto-Bal.",
       btn_apply_batch: "Apply Batch Operation",
-      batch_studio_title: "Advanced Batch Balancing",
-      batch_studio_desc: "Balance attributes, apply dynamic rules, and filter transformations by race and individual selection.",
+      btn_apply_smart_balance: "Apply Smart Balance",
+      batch_studio_title: "Smart Auto-Balance & Batch Studio",
+      batch_studio_desc: "Recalibrate multipliers, drains, mastery, and TP with the 3-layer Smart Engine or apply manual batch rules.",
+      tab_smart_balance: "Smart Auto-Balance",
+      tab_manual_rules: "Manual / Custom Rules (7)",
+      sb_sec_layers: "3-Layer Composable Balance Profile",
+      btn_sb_autodetect: "Auto-Detect Recommended",
+      lbl_sb_roster: "1. Content Pack / Roster",
+      opt_sb_roster_vanilla: "Vanilla Core (DMZ 2.2.1)",
+      opt_sb_roster_sparking: "DMZ: Sparking (v1.5.1)",
+      opt_sb_roster_ultra: "DMZ: Ultra (v0.7.0)",
+      opt_sb_roster_custom: "Hybrid / Custom Pack",
+      lbl_sb_overhaul: "2. Combat Overhaul",
+      opt_sb_overhaul_standard: "Standard DMZ (MaxMastery 1.15x)",
+      opt_sb_overhaul_revamp: "DMZ Revamp 2.2.4 (MaxMastery 1.00x)",
+      lbl_sb_difficulty: "3. Difficulty Profile",
+      opt_sb_diff_challenging: "Challenging & Fair (Recommended)",
+      opt_sb_diff_hardcore: "Hardcore Tactical (-10% Stats, +20% Drain)",
+      opt_sb_diff_fantasy: "Balanced Power Fantasy (+15% Stats, -20% Drain)",
+      lbl_sb_minor_races: "Normalize Minor / Crossover Races (Endgame Parity)",
+      lbl_sb_scope: "Scope:",
+      opt_sb_scope_all: "All Visible Forms",
+      opt_sb_scope_current: "Current Selected Race",
+      opt_sb_scope_universal: "Universal & Stack Only",
+      opt_sb_scope_manual_checked: "Checked Forms (Manual Tab)",
+      btn_sb_refresh_preview: "Preview Diff",
+      sb_sec_preview: "Diff Preview (Before → After)",
+      ph_sb_preview_search: "Filter preview forms...",
+      opt_sb_alert_all: "All Forms",
+      opt_sb_alert_any: "With Any Alert",
+      th_sb_race_form: "Race / Form",
+      th_sb_tier: "Tier",
+      th_sb_avg_mult: "Avg Mult (Old → New)",
+      th_sb_eff_power: "Effective Power (Old → New)",
+      th_sb_ki_drain: "Ki Drain",
+      th_sb_mastery: "MaxMastery",
+      th_sb_tp: "TP Cost",
       batch_sec1_title: "1. Race Filter & Form Selection",
       batch_sec1_hint: "Uncheck forms you do not want to modify",
       lbl_batch_race: "Race / Scope",
@@ -934,7 +1033,7 @@
       opt_tier_mid: "Tiers 4-6 (Mystic/God)",
       opt_tier_high: "Tiers 7-8 (High Divine)",
       opt_tier_endgame: "Tiers 9-10 (Endgame)",
-      opt_rule_hier: "1. Hierarchical Tier Cap (Preserve Lore Progression) [Recommended]",
+      opt_rule_hier: "1. Hierarchical Tier Cap (Legacy Fine-Tune)",
       opt_rule_simple: "2. Direct Multiplicative Scale (Simple Scale)",
       opt_rule_risk: "3. Risk & Reward (+Stat Bonus, +Ki/Stamina Drain)",
       opt_rule_cap: "4. Hard Individual or Sum Cap (Impossible Cap)",
@@ -1547,10 +1646,102 @@
     return keys.reduce((acc, k) => acc + (parseFloat(mults[k] ?? 1.0) || 0), 0);
   }
 
+  function computeCombatAvg4(mults = {}) {
+    const keys = ["forca_str", "poder_ki_pwr", "defesa_def", "golpe_skp"];
+    return keys.reduce((acc, k) => acc + Math.max(0, parseFloat(mults[k] ?? 1.0) || 0), 0) / 4.0;
+  }
+
+  function inferCatalogTierScale() {
+    const cat = state.catalog;
+    const activeSig = Array.from(state.activeAddons || []).sort().join(",");
+    const mitOn = Boolean(state.revampFormMitigation?.enabled);
+    const cache = state._tierScaleCache;
+    if (cache && cache.catRef === cat && cache.activeSig === activeSig && cache.mitOn === mitOn && cache.dirty === state.dirty) {
+      return cache;
+    }
+
+    let isRevamp = mitOn || isAddonActiveInStudio("dmzrevamp");
+    let maxAvg4 = 0.0;
+    let mstChecked = 0;
+    let mstOneCount = 0;
+
+    if (cat && typeof cat === "object") {
+      Object.entries(cat.racas || {}).forEach(([rKey, rObj]) => {
+        if (!rObj || typeof rObj !== "object") return;
+        const rSkill = String(rObj.defaults?.racial_skill || "").toLowerCase();
+        if (rSkill.endsWith("revamp")) isRevamp = true;
+        const cls = rObj.stats?.classes || {};
+        if (cls.race && !cls.warrior) isRevamp = true;
+        Object.values(rObj.arvores_de_transformacao || {}).forEach((tObj) => {
+          (tObj?.formas || []).forEach((fm) => {
+            if (!fm || isFormHiddenByDisabledAddons(fm)) return;
+            const m = fm.multiplicadores_detalhados || {};
+            const avg4 = computeCombatAvg4(m);
+            if (avg4 > maxAvg4) maxAvg4 = avg4;
+            const fid = String(fm.id || "").toLowerCase();
+            const strV = parseFloat(m.forca_str ?? 1.0) || 1.0;
+            if (
+              ((rKey === "saiyan" && (fid === "supersaiyan" || fid === "oozaru"))
+                || (rKey === "bioandroid" && fid === "semiperfect")
+                || (rKey === "frostdemon" && fid === "second")
+                || (rKey === "majin" && fid === "evil"))
+              && strV >= 4.0
+            ) {
+              isRevamp = true;
+            }
+            const mst = fm.maestria || {};
+            const maxM = parseFloat(mst.maestria_maxima ?? 100.0);
+            const statM = parseFloat(mst.mult_status_maestria_max ?? 1.5);
+            if (maxM > 0) {
+              mstChecked += 1;
+              if (Math.abs(statM - 1.0) <= 0.02) mstOneCount += 1;
+            }
+          });
+        });
+      });
+      Object.values(cat.formas_universais_e_stack || {}).forEach((gObj) => {
+        (gObj?.formas || []).forEach((fm) => {
+          if (!fm || isFormHiddenByDisabledAddons(fm)) return;
+          const avg4 = computeCombatAvg4(fm.multiplicadores_detalhados || {});
+          if (avg4 > maxAvg4) maxAvg4 = avg4;
+        });
+      });
+      // Standalone JSON-only fallback inference: Revamp scale has high endgame mults (>= 12x) or majority 1.0x mastery
+      if (!isRevamp && (maxAvg4 >= 12.0 || (mstChecked >= 5 && (mstOneCount / mstChecked) > 0.55))) {
+        isRevamp = true;
+      }
+    }
+
+    const mode = isRevamp ? "revamp" : "standard";
+    const baseB = (state.balanceTierBenchmarks && Array.isArray(state.balanceTierBenchmarks[mode]) && state.balanceTierBenchmarks[mode].length >= 10)
+      ? state.balanceTierBenchmarks[mode].slice(0, 10).map((x) => Number(x))
+      : (mode === "revamp"
+        ? [4.20, 5.80, 8.00, 12.80, 17.00, 19.50, 22.50, 26.00, 29.50, 34.00]
+        : [1.50, 1.90, 2.40, 3.05, 3.75, 4.30, 5.10, 6.10, 7.30, 8.80]);
+
+    let benchmarks = baseB;
+    if (maxAvg4 > baseB[9] * 1.15) {
+      const lo = baseB[0];
+      const oldSpan = Math.max(0.5, baseB[9] - lo);
+      const newSpan = maxAvg4 - lo;
+      benchmarks = baseB.map((v) => lo + ((v - lo) / oldSpan) * newSpan);
+    }
+    const cuts = [];
+    for (let i = 0; i < 9; i += 1) {
+      cuts.push((benchmarks[i] + benchmarks[i + 1]) / 2.0);
+    }
+    const res = { catRef: cat, activeSig, mitOn, dirty: state.dirty, mode, benchmarks, cuts, maxAvg4 };
+    state._tierScaleCache = res;
+    return res;
+  }
+
   function computeClientPowerTier(mults = {}) {
-    const sum = computeMainAttributesSum(mults);
-    if (sum < 10.0) return 1;
-    return Math.min(10, Math.floor(sum / 10.0) + 1);
+    const scale = inferCatalogTierScale();
+    const avg4 = computeCombatAvg4(mults);
+    for (let i = 0; i < scale.cuts.length; i += 1) {
+      if (avg4 < scale.cuts[i]) return i + 1;
+    }
+    return 10;
   }
 
   function updateTierBadgesDOM(tierNum, sum6) {
@@ -2592,6 +2783,130 @@
     };
   }
 
+  function getActiveFormIncompatSet() {
+    const raw = state.activeForm?.requisitos?.incompativel_com;
+    const set = new Set();
+    if (!Array.isArray(raw)) return set;
+    raw.forEach((item) => {
+      const s = String(item || "").trim().toLowerCase();
+      if (!s) return;
+      set.add(s);
+      if (s.includes(".")) {
+        set.add(s.split(".").pop());
+      }
+    });
+    return set;
+  }
+
+  function isStackFormIncompatibleWithActive(groupKey, formId) {
+    const incomp = getActiveFormIncompatSet();
+    if (incomp.size === 0) return false;
+    const gk = String(groupKey || "").replace(/\.json$/i, "").trim().toLowerCase();
+    const fid = String(formId || "").trim().toLowerCase();
+    return incomp.has(`${gk}.${fid}`) || incomp.has(fid) || incomp.has(gk);
+  }
+
+  function resolveClientPassiveFactor(raceId, treeId, overhaulMode) {
+    const rLow = String(raceId || "").trim().toLowerCase();
+    if (!rLow || rLow === "universal") return 1.0;
+    const tLow = String(treeId || "").replace(/\.json$/i, "").trim().toLowerCase();
+    const oh = overhaulMode === "revamp" ? "revamp" : "standard";
+    const table = (state.balancePassiveFactors && state.balancePassiveFactors[oh]) || {};
+    const androidTrees = state.balanceHumanAndroidTrees instanceof Set
+      ? state.balanceHumanAndroidTrees
+      : new Set(["androidforms", "hellfusion", "majincells"]);
+    let profKey = "default_ultra";
+    if (rLow === "human" && androidTrees.has(tLow)) {
+      profKey = "human_android";
+    } else if (CORE_DMZ_RACES.has(rLow)) {
+      profKey = rLow;
+    }
+    const pf = Number(table[profKey] ?? table.default_ultra ?? 1.0);
+    return Number.isFinite(pf) && pf > 0 ? pf : 1.0;
+  }
+
+  function computeClientEffectivePower(mStr, mPwr, mDef, mSkp, spdM, atkSpdM, passiveFactor) {
+    const avgOff = (Math.max(0.01, mStr) + Math.max(0.01, mPwr) + Math.max(0.01, mSkp)) / 3.0;
+    const speedFactor = Math.max(0.70, Math.min(1.35, 0.65 + 0.35 * ((Math.max(0.1, spdM) + Math.max(0.1, atkSpdM)) / 2.0)));
+    const pf = Math.max(0.5, Number(passiveFactor) || 1.0);
+    return {
+      ep: avgOff * Math.max(0.01, mDef) * speedFactor * pf,
+      avgOff,
+      speedFactor,
+      pf,
+    };
+  }
+
+  function computeRevampFormMitigationPct(formDefMult, stackDefMult, masteryPct) {
+    // Exact DMZ Revamp 2.2.4 bytecode formula (StatsDataFormMitigationMixin.java)
+    const cfg = state.revampFormMitigation;
+    if (!cfg || !cfg.enabled) return null;
+    const fDef = Math.max(1e-9, Number(formDefMult) || 1.0);
+    const sDef = Math.max(1e-9, Number(stackDefMult) || 1.0);
+    if (Math.abs(fDef - 1.0) <= 1e-9 && Math.abs(sDef - 1.0) <= 1e-9) {
+      return { pct: 0.0, divisor: 1.0, influence: 1.0, capPct: (cfg.formReductionCap ?? 0.7) * 100.0 };
+    }
+    const combinedDef = fDef * sDef;
+    const resRatio = (cur, maxV, zeroMulti) => {
+      const r = maxV > 0 ? Math.max(0.0, Math.min(1.0, cur / maxV)) : 1.0;
+      return zeroMulti + (1.0 - zeroMulti) * r;
+    };
+
+    let sumInf = 0.0;
+    let cntInf = 0;
+    if (cfg.masteryInfluence) {
+      const mRatio = Math.max(0.0, Math.min(100.0, Number(masteryPct) || 0.0)) / 100.0;
+      const zm = Number(cfg.zeroMasteryMulti ?? 0.5);
+      sumInf += zm + (1.0 - zm) * mRatio;
+      cntInf += 1;
+    }
+    if (cfg.currentHealthInfluence) {
+      sumInf += resRatio(state.simCurrentHp, state.simMaxHp, Number(cfg.zeroHealthMulti ?? 0.5));
+      cntInf += 1;
+    }
+    if (cfg.currentKiInfluence) {
+      sumInf += resRatio(state.simCurrentKi, state.simMaxKi, Number(cfg.zeroKiMulti ?? 0.0));
+      cntInf += 1;
+    }
+    if (cfg.currentStaminaInfluence) {
+      sumInf += resRatio(state.simCurrentStm, state.simMaxStm, Number(cfg.zeroStaminaInfluence ?? 0.5));
+      cntInf += 1;
+    }
+    const influence = cntInf === 0 ? 1.0 : sumInf / cntInf;
+    const divMulti = Number(cfg.formDivisorMulti ?? 0.05);
+    const cap = Number(cfg.formReductionCap ?? 0.7);
+    let divisor = 1.0 + (combinedDef - 1.0) * influence * divMulti;
+    if (cap < 1.0) {
+      divisor = Math.min(divisor, 1.0 / (1.0 - cap));
+    }
+    if (!Number.isFinite(divisor) || divisor <= 1.0) {
+      return { pct: 0.0, divisor: 1.0, influence, capPct: cap * 100.0 };
+    }
+    return {
+      pct: (1.0 - 1.0 / divisor) * 100.0,
+      divisor,
+      influence,
+      capPct: cap * 100.0,
+    };
+  }
+
+  function refreshRevampMitigationBadge() {
+    const mitBadge = el("simMitigationBadge");
+    if (!mitBadge) return;
+    const mit = computeRevampFormMitigationPct(state.simLastDefMult, state.simLastStackDefMult, state.simLastMasteryPct);
+    if (!mit) {
+      mitBadge.style.display = "none";
+      return;
+    }
+    mitBadge.style.display = "inline-flex";
+    mitBadge.textContent = `${tr("DMG Red", "Red. Dano")}: ${formatDecimalForLanguage(mit.pct.toFixed(1))}%`;
+    const kiPct = state.simMaxKi > 0 ? Math.round((state.simCurrentKi / state.simMaxKi) * 100) : 100;
+    mitBadge.title =
+      `DMZ Revamp formMitigation.json (StatsDataFormMitigationMixin exact formula)\n` +
+      `DEF=${(state.simLastDefMult * state.simLastStackDefMult).toFixed(2)}x · Divisor=${mit.divisor.toFixed(2)}x · Cap=${mit.capPct.toFixed(0)}%\n` +
+      `Mastery=${Math.round(state.simLastMasteryPct)}% · Current Ki=${kiPct}% · Influence=${(mit.influence * 100).toFixed(0)}%`;
+  }
+
   function recalculateStatsAndBars() {
     if (!state.activeForm || !state.catalog) return;
 
@@ -2676,7 +2991,30 @@
     const effMult = (raw) => (raw > 1.0 ? raw * statFactor : raw);
     const isStackable = Boolean(el("chkStackable")?.checked);
     const stackSimOn = Boolean(el("chkSimStackActive")?.checked);
-    const activeStackObj = stackSimOn ? getEffectiveSimStackForm() : null;
+    const candidateStackObj = stackSimOn ? getEffectiveSimStackForm() : null;
+    let activeStackObj = null;
+    let stackBlockReason = "";
+    if (stackSimOn) {
+      if (!isStackable) {
+        stackBlockReason = tr("Stack blocked (formStackable=false)", "Stack bloqueado (formStackable=false)");
+      } else if (candidateStackObj && candidateStackObj.stackable === false) {
+        stackBlockReason = tr("Stack blocked (Non-Stackable)", "Stack bloqueado (Não acumulável)");
+      } else if (candidateStackObj && isStackFormIncompatibleWithActive(candidateStackObj.groupKey, candidateStackObj.formId)) {
+        stackBlockReason = tr("Stack blocked (Incompatible)", "Stack bloqueado (Incompatível)");
+      } else {
+        activeStackObj = candidateStackObj;
+      }
+    }
+    const stackBlockedBadge = el("simStackBlockedBadge");
+    if (stackBlockedBadge) {
+      if (stackBlockReason) {
+        stackBlockedBadge.textContent = stackBlockReason;
+        stackBlockedBadge.style.display = "inline-flex";
+      } else {
+        stackBlockedBadge.style.display = "none";
+      }
+    }
+    const effectiveStackActive = Boolean(activeStackObj);
     const multiplyStackMode = (state.catalog?.dmz_engine_config?.multiply_stack_multipliers ?? true) !== false;
     const combineWithStack = (baseM, stackKey) => {
       if (!activeStackObj || !activeStackObj.mults) return baseM;
@@ -2691,6 +3029,40 @@
     const mVit = combineWithStack(effMult(mults.vitalidade_vit), "vitalidade_vit");
     const mPwr = combineWithStack(effMult(mults.poder_ki_pwr), "poder_ki_pwr");
     const mEne = combineWithStack(effMult(mults.energia_ene), "energia_ene");
+
+    // Live Effective Power (single-source-of-truth PassiveFactor from backend balance_engine_data.json)
+    const activeTreeKey = state.activeForm?.arvore || state.activeForm?.grupo || state.selectedTree || "";
+    const activeOverhaulMode = (classMode === "revamp" || Boolean(state.revampFormMitigation?.enabled) || isAddonActiveInStudio("dmzrevamp"))
+      ? "revamp"
+      : "standard";
+    const activePassiveFactor = resolveClientPassiveFactor(
+      state.activeForm?.raca || raceId,
+      activeTreeKey,
+      activeOverhaulMode
+    );
+    const epInfo = computeClientEffectivePower(
+      mStr,
+      mPwr,
+      mDef,
+      mSkp,
+      mults.velocidade_spd,
+      mults.velocidade_ataque,
+      activePassiveFactor
+    );
+    const epBadge = el("simEffectivePowerBadge");
+    if (epBadge) {
+      epBadge.textContent = `EP: ${formatDecimalForLanguage(epInfo.ep.toFixed(2))}`;
+      epBadge.title =
+        `Effective Power = AvgOffense (${epInfo.avgOff.toFixed(2)}) x DEF (${mDef.toFixed(2)}) x SpeedFactor (${epInfo.speedFactor.toFixed(2)}) x PassiveFactor (${epInfo.pf.toFixed(2)})\n` +
+        `Mode: ${activeOverhaulMode === "revamp" ? "DMZ Revamp" : "Standard DMZ"} · Race: ${raceId}`;
+    }
+
+    // Track exact DEF multipliers for live DMZ Revamp formMitigation calculation (updates on 20 TPS Ki ticks too)
+    state.simLastDefMult = effMult(mults.defesa_def);
+    state.simLastStackDefMult = activeStackObj && activeStackObj.mults
+      ? Math.max(1e-9, parseFloat(activeStackObj.mults.defesa_def ?? "1.0"))
+      : 1.0;
+    state.simLastMasteryPct = masteryPct;
 
     const stackBtn = el("btnOpenSimStackModal");
     const stackLbl = el("simStackSelectedLabel");
@@ -2746,9 +3118,10 @@
     if (scalingBadge) {
       const rName = getRaceDisplayName(raceObj, raceId);
       const comboLabel = classObj ? `${rName} + ${classObj.displayName || classObj.id}` : rName;
-      scalingBadge.textContent = `${comboLabel} · VITx${vitScaling.toFixed(2)} ENEx${eneScaling.toFixed(2)} STMx${stmScaling.toFixed(2)}`;
+      const modeTag = activeOverhaulMode === "revamp" ? "Revamp" : "Vanilla";
+      scalingBadge.textContent = `${comboLabel} [${modeTag}] · VITx${vitScaling.toFixed(2)} ENEx${eneScaling.toFixed(2)} STMx${stmScaling.toFixed(2)}`;
       scalingBadge.title =
-        `${comboLabel} (${badgeSourceLabel})\n` +
+        `${comboLabel} (${badgeSourceLabel} · ${modeTag} · PassiveFactor ${activePassiveFactor.toFixed(2)}x)\n` +
         `STRx${strScaling.toFixed(2)} | SKPx${skpScaling.toFixed(2)} | PWRx${pwrScaling.toFixed(2)}\n` +
         `DEFx${defScaling.toFixed(2)} (max ${defScalingMax.toFixed(2)}) | VITx${vitScaling.toFixed(2)} (max ${vitScalingMax.toFixed(2)})\n` +
         `ENEx${eneScaling.toFixed(2)} | STMx${stmScaling.toFixed(2)} | baselineFormDrain=${baselineFormDrain}`;
@@ -2784,14 +3157,15 @@
     const drKi = parseFloat(el("dr_ki")?.value || "0.0");
     const drStm = parseFloat(el("dr_stm")?.value || "0.0");
     const drHp = parseFloat(el("dr_hp")?.value || "0.0");
-    const stackMult = stackSimOn ? Math.max(0.1, parseFloat(el("dr_stack_mult")?.value || "2.0")) : 1.0;
+    const stackMult = effectiveStackActive ? Math.max(0.1, parseFloat(el("dr_stack_mult")?.value || "2.0")) : 1.0;
     const stackOwnKi = activeStackObj ? parseFloat(activeStackObj.drains?.energia_ki || "0.0") : 0.0;
     const stackOwnStm = activeStackObj ? parseFloat(activeStackObj.drains?.estamina || "0.0") : 0.0;
     const stackOwnHp = activeStackObj ? parseFloat(activeStackObj.drains?.vida || "0.0") : 0.0;
 
     function calcEffectiveDrainSec(rawVal, maxPool, kind, stackExtraRaw = 0.0) {
-      const mainEffRaw = rawVal ? rawVal * stackMult : 0.0;
-      const effRaw = mainEffRaw + (stackSimOn ? stackExtraRaw : 0.0);
+      // Never amplify negative regen (rawVal < 0) with stackMult!
+      const mainEffRaw = rawVal > 0 ? rawVal * stackMult : (rawVal || 0.0);
+      const effRaw = mainEffRaw + (effectiveStackActive ? stackExtraRaw : 0.0);
       if (!effRaw || effRaw === 0) return { rate: 0.0, offRatio: 1.0 };
       if (effRaw < 0) {
         const scaled = (effRaw / costFactor) * baselineFormDrain;
@@ -2811,7 +3185,9 @@
 
     const kiCalc = calcEffectiveDrainSec(drKi, maxKi, "ki", stackOwnKi);
     const stmCalc = calcEffectiveDrainSec(drStm, maxStm, "stm", stackOwnStm);
-    const hpCalc = calcEffectiveDrainSec(drHp, maxHp, "hp", stackOwnHp);
+    const rawHpCalc = calcEffectiveDrainSec(drHp, maxHp, "hp", stackOwnHp);
+    const hpZeroedByUltra = Boolean(state.ultraZeroHpDrain) && rawHpCalc.rate > 0;
+    const hpCalc = hpZeroedByUltra ? { rate: 0.0, offRatio: rawHpCalc.offRatio } : rawHpCalc;
 
     const effKiSec = kiCalc.rate;
     const effStmSec = stmCalc.rate;
@@ -2843,20 +3219,27 @@
     const stmPart = effStmSec < 0
       ? `${tr("REGEN", "REGENERA")} +${fmtRate(effStmSec)} STM/s`
       : `-${fmtRate(effStmSec)} STM/s`;
-    const hpPart = effHpSec !== 0
-      ? (effHpSec < 0
+    let hpPart = "";
+    if (hpZeroedByUltra) {
+      hpPart = ` · 0 HP/s (Ultra zeroDmzHealthDrain)`;
+    } else if (effHpSec !== 0) {
+      hpPart = effHpSec < 0
         ? ` · ${tr("REGEN", "REGENERA")} +${fmtRate(effHpSec)} HP/s`
-        : ` · -${fmtRate(effHpSec)} HP/s`)
-      : "";
+        : ` · -${fmtRate(effHpSec)} HP/s`;
+    }
 
     const drainEl = el("drainRateInfo");
     if (drainEl) {
       drainEl.textContent = `${kiPart} · ${stmPart}${hpPart}`;
-      drainEl.style.color = (effKiSec < 0 || effStmSec < 0 || effHpSec < 0) ? "#10B981" : "";
+      drainEl.style.color = (effKiSec < 0 || effStmSec < 0 || effHpSec < 0) ? "#10B981" : (hpZeroedByUltra ? "#FBBF24" : "");
+      const ultraHpNote = hpZeroedByUltra
+        ? `\nUltra zeroDmzHealthDrain = true -> raw JSON HP drain (-${fmtRate(rawHpCalc.rate)} HP/s | raw=${(drHp + (effectiveStackActive ? stackOwnHp : 0)).toFixed(3)}) neutralized in-game.`
+        : "";
       drainEl.title =
         `DMZ StatsData Effective Drain (baseline=${baselineFormDrain}, costFactor=${costFactor.toFixed(2)}x, stack=${stackMult.toFixed(2)}x)\n` +
-        `Offense Ratio -> Ki: ${kiCalc.offRatio.toFixed(2)}x | STM: ${stmCalc.offRatio.toFixed(2)}x | HP: ${hpCalc.offRatio.toFixed(2)}x\n` +
-        `Passive Idle Regen -> Ki: +${passiveKiRegen.toFixed(1)}/s | STM: +${passiveStmRegen.toFixed(1)}/s | HP: +${passiveHpRegen.toFixed(1)}/s`;
+        `Offense Ratio -> Ki: ${kiCalc.offRatio.toFixed(2)}x | STM: ${stmCalc.offRatio.toFixed(2)}x | HP: ${rawHpCalc.offRatio.toFixed(2)}x\n` +
+        `Passive Idle Regen -> Ki: +${passiveKiRegen.toFixed(1)}/s | STM: +${passiveStmRegen.toFixed(1)}/s | HP: +${passiveHpRegen.toFixed(1)}/s` +
+        ultraHpNote;
     }
 
     let autonomySec = Infinity;
@@ -2911,6 +3294,7 @@
     el("barHpVal").textContent = `${Math.round(state.simCurrentHp).toLocaleString("pt-BR")} / ${state.simMaxHp.toLocaleString("pt-BR")}`;
     el("barKiVal").textContent = `${Math.round(state.simCurrentKi).toLocaleString("pt-BR")} / ${state.simMaxKi.toLocaleString("pt-BR")}`;
     el("barStmVal").textContent = `${Math.round(state.simCurrentStm).toLocaleString("pt-BR")} / ${state.simMaxStm.toLocaleString("pt-BR")}`;
+    refreshRevampMitigationBadge();
   }
 
   function toggleDrainSimulation() {
@@ -3172,7 +3556,7 @@ function renderTreeAccordion() {
       if (forms.length === 0) return;
       const matchingForms = forms.filter((f) => {
         if (!filterText) return true;
-        const fTier = parseInt(f.categoria_poder || f.tier || computeClientPowerTier(f.multiplicadores_detalhados || {}), 10) || 1;
+        const fTier = computeClientPowerTier(f.multiplicadores_detalhados || {});
         const hay = `${f.id || ""} ${f.nome || ""} ${grp.treeKey || ""} ${grp.treeObj.arquivo || ""} ${grp.raceName || ""} ${grp.raceKey || ""} ${f.addon_origem || ""} t${fTier} tier${fTier}`;
         return matchesSearchQuery(hay, filterText);
       });
@@ -3296,7 +3680,7 @@ function renderTreeAccordion() {
           : stageAuraColor;
         stageRow.style.setProperty("--stage-aura-color", stageAuraColor);
 
-        const tier = parseInt(f.categoria_poder || f.tier || computeClientPowerTier(f.multiplicadores_detalhados || {}), 10) || 1;
+        const tier = computeClientPowerTier(f.multiplicadores_detalhados || {});
         const tierClass = `tier-${Math.min(10, Math.max(1, tier))}`;
         const editedDotHtml = isEdited
           ? `<span class="stage-edited-dot" title="${tr("Modified in this session", "Editada nesta sessão")}"></span>`
@@ -3494,8 +3878,8 @@ function renderTreeAccordion() {
     el("inspSub").textContent = `${raceKey} · ${treeKey} · ${form.id}`;
 
     const multsForTier = form.multiplicadores_detalhados || {};
-    const tier = parseInt(form.categoria_poder || form.tier || computeClientPowerTier(multsForTier), 10) || 1;
-    const sum6ForTier = form.poder_base_original ?? computeMainAttributesSum(multsForTier);
+    const tier = computeClientPowerTier(multsForTier);
+    const sum6ForTier = computeMainAttributesSum(multsForTier);
     updateTierBadgesDOM(tier, sum6ForTier);
 
     el("inspAddonBadge").textContent = form.addon_origem || "Core";
@@ -8124,6 +8508,20 @@ function populateReorderList() {
     if (Array.isArray(data.detected_addons)) {
       state.detectedAddons = new Set(data.detected_addons);
     }
+    state.ultraZeroHpDrain = Boolean(data.ultra_zero_hp_drain);
+    state.revampFormMitigation = data.revamp_form_mitigation && typeof data.revamp_form_mitigation === "object"
+      ? data.revamp_form_mitigation
+      : null;
+    if (data.balance_passive_factors && typeof data.balance_passive_factors === "object") {
+      state.balancePassiveFactors = data.balance_passive_factors;
+    }
+    if (Array.isArray(data.balance_human_android_trees)) {
+      state.balanceHumanAndroidTrees = new Set(data.balance_human_android_trees.map((x) => String(x || "").toLowerCase()));
+    }
+    if (data.balance_tier_benchmarks && typeof data.balance_tier_benchmarks === "object") {
+      state.balanceTierBenchmarks = data.balance_tier_benchmarks;
+    }
+    state._tierScaleCache = null;
     const nextActiveSig = Array.from(state.activeAddons || []).sort().join(",");
     if (prevActiveSig !== nextActiveSig) {
       state.itemsCatalog = null;
@@ -10277,12 +10675,18 @@ function populateReorderList() {
   }
 
   // ---- Simulator Stack Form Picker Modal ----
+  function _isUniversalFormStackable(f) {
+    return (f?.drenos?.acumulavel ?? true) !== false;
+  }
+
   function getEffectiveSimStackForm() {
     if (state.selectedSimStack) return state.selectedSimStack;
     const univ = state.catalog?.formas_universais_e_stack || {};
-    // Auto-select Kaioken (first available visible stack form) as sensible fallback when toggle is switched ON
+    // Auto-select Kaioken (first available visible, stackable, compatible form) as sensible fallback
     for (const [gKey, gObj] of Object.entries(univ)) {
-      const forms = (gObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+      const forms = (gObj.formas || []).filter(
+        (f) => !isFormHiddenByDisabledAddons(f) && _isUniversalFormStackable(f) && !isStackFormIncompatibleWithActive(gKey, f.id)
+      );
       if (gKey.toLowerCase().includes("kaioken") && forms.length > 0) {
         const f = forms[0];
         return {
@@ -10291,11 +10695,14 @@ function populateReorderList() {
           name: f.nome || f.id,
           mults: f.multiplicadores_detalhados || {},
           drains: f.drenos || {},
+          stackable: true,
         };
       }
     }
     for (const [gKey, gObj] of Object.entries(univ)) {
-      const forms = (gObj.formas || []).filter((f) => !isFormHiddenByDisabledAddons(f));
+      const forms = (gObj.formas || []).filter(
+        (f) => !isFormHiddenByDisabledAddons(f) && _isUniversalFormStackable(f) && !isStackFormIncompatibleWithActive(gKey, f.id)
+      );
       if (forms.length > 0) {
         const f = forms[0];
         return {
@@ -10304,6 +10711,7 @@ function populateReorderList() {
           name: f.nome || f.id,
           mults: f.multiplicadores_detalhados || {},
           drains: f.drenos || {},
+          stackable: true,
         };
       }
     }
@@ -10315,8 +10723,20 @@ function populateReorderList() {
     if (!box) return;
     const q = String(el("simStackSearch")?.value || "").trim();
     const univ = state.catalog?.formas_universais_e_stack || {};
+    const mainFormStackable = Boolean(el("chkStackable")?.checked ?? true);
     box.innerHTML = "";
     let count = 0;
+
+    if (!mainFormStackable) {
+      const banner = document.createElement("div");
+      banner.className = "sb-warning-banner";
+      banner.style.marginBottom = "8px";
+      banner.textContent = tr(
+        "The active form has formStackable = false — overlays cannot stack onto it in-game.",
+        "A forma ativa está com formStackable = false — overlays não podem empilhar sobre ela in-game."
+      );
+      box.appendChild(banner);
+    }
 
     Object.entries(univ).forEach(([gKey, gObj]) => {
       const forms = (gObj.formas || []).filter((f) => {
@@ -10335,12 +10755,20 @@ function populateReorderList() {
         count += 1;
         const m = f.multiplicadores_detalhados || {};
         const d = f.drenos || {};
+        const isStackableOverlay = _isUniversalFormStackable(f);
+        const isIncompat = isStackFormIncompatibleWithActive(gKey, f.id);
+        const isBlocked = !isStackableOverlay || isIncompat || !mainFormStackable;
+        let blockLabel = "";
+        if (!isStackableOverlay) blockLabel = tr("Non-Stackable", "Não Acumulável");
+        else if (isIncompat) blockLabel = tr("Incompatible", "Incompatível");
+        else if (!mainFormStackable) blockLabel = tr("Main Form Locked", "Forma Principal Bloqueada");
+
         const isSel = state.selectedSimStack && state.selectedSimStack.groupKey === gKey && state.selectedSimStack.formId === f.id;
         const row = document.createElement("div");
-        row.className = "sim-stack-item" + (isSel ? " selected" : "");
+        row.className = "sim-stack-item" + (isSel ? " selected" : "") + (isBlocked ? " disabled" : "");
         row.innerHTML = `
           <div>
-            <div style="font-size:12px; font-weight:700; color:#F1F5F9;">${escapeHtml(f.nome || f.id)}</div>
+            <div style="font-size:12px; font-weight:700; color:#F1F5F9;">${escapeHtml(f.nome || f.id)}${blockLabel ? `<span class="sim-stack-block-tag">${escapeHtml(blockLabel)}</span>` : ""}</div>
             <div class="text-xs text-muted">STR ${Number(m.forca_str ?? 1).toFixed(2)}x · PWR ${Number(m.poder_ki_pwr ?? 1).toFixed(2)}x · DEF ${Number(m.defesa_def ?? 1).toFixed(2)}x</div>
           </div>
           <div style="text-align:right;">
@@ -10349,12 +10777,20 @@ function populateReorderList() {
           </div>
         `;
         row.addEventListener("click", () => {
+          if (isBlocked) {
+            showToast(tr(
+              `Cannot stack ${f.nome || f.id}: ${blockLabel}.`,
+              `Não é possível empilhar ${f.nome || f.id}: ${blockLabel}.`
+            ), true);
+            return;
+          }
           state.selectedSimStack = {
             groupKey: gKey,
             formId: f.id,
             name: f.nome || f.id,
             mults: m,
             drains: d,
+            stackable: true,
           };
           if (el("chkSimStackActive")) el("chkSimStackActive").checked = true;
           el("simStackModal").style.display = "none";
@@ -10860,7 +11296,7 @@ function populateReorderList() {
 
     const pushForm = (raceKey, raceLabel, treeKey, f) => {
       if (isFormHiddenByDisabledAddons(f)) return;
-      const tier = parseInt(f.categoria_poder || f.tier || computeClientPowerTier(f.multiplicadores_detalhados || {}), 10) || 1;
+      const tier = computeClientPowerTier(f.multiplicadores_detalhados || {});
       if (!matchTier(tier)) return;
       const hay = `${f.nome || ""} ${f.id || ""} ${raceLabel} ${treeKey}`;
       if (search && !matchesSearchQuery(hay, search)) return;
@@ -11013,10 +11449,14 @@ function populateReorderList() {
         </div>`;
     } else if (rule === "normalizar_drenos") {
       box.innerHTML = `
-        <div class="batch-rule-hint">${tr("Clamps extreme Ki drains to a sustainable ceiling and ensures high-tier forms have a minimum drain.", "Normaliza drenos extremos de Ki para um teto jogável e garante dreno mínimo em formas fortes.")}</div>
-        <div class="grid-2">
+        <div class="batch-rule-hint">${tr("Clamps extreme Ki drains to a sustainable ceiling while strictly preserving intentional negative Ki regen.", "Normaliza drenos extremos de Ki para um teto jogável preservando sempre a regeneração negativa intencional de Ki.")}</div>
+        <div class="grid-3">
           <div class="field-group"><label>Max Ki Drain (/s)</label><input id="bp_teto_ki" type="number" step="0.05" min="0" value="0.60" class="input-field input-modern" /></div>
           <div class="field-group"><label>Min Ki Drain (/s)</label><input id="bp_piso_ki" type="number" step="0.01" min="0" value="0.05" class="input-field input-modern" /></div>
+          <label class="toggle-row toggle-switch-row" style="margin-top:18px;">
+            <span class="text-xs">${tr("Preserve 0-drain forms", "Preservar formas 0-drain")}</span>
+            <span class="ios-switch-wrap"><input id="bp_preservar_zero" type="checkbox" class="ios-switch-input" checked /><span class="ios-switch-track"><span class="ios-switch-thumb"></span></span></span>
+          </label>
         </div>`;
     } else if (rule === "especializacao") {
       box.innerHTML = `
@@ -11025,6 +11465,319 @@ function populateReorderList() {
           <div class="field-group"><label>Combat Archetype</label><select id="bp_papel" class="select-field select-modern"><option value="berserker">Berserker (+STR/PWR, -DEF)</option><option value="ki_blaster">Ki Master (+PWR/SKP, -STR)</option><option value="tanque">Tank (+DEF/VIT, -SPD)</option><option value="speedster">Speedster (+SPD/ATK SPD, -DEF)</option><option value="equilibrado">Balanced (Harmonize 4 Stats)</option></select></div>
           <div class="field-group"><label>Intensity (0.25x – 1.5x)</label><input id="bp_intensidade" type="number" step="0.1" min="0.25" max="1.5" value="1.0" class="input-field input-modern" /></div>
         </div>`;
+    }
+  }
+
+  // ---- Smart Auto-Balance Engine (Tab 1) + Legacy Manual Batch Studio (Tab 2) ----
+  let _activeBatchTab = "smart";
+  let _smartBalanceReport = null;
+
+  function _sbFmtNum(val, decimals = 2) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return "0";
+    return formatDecimalForLanguage(n.toFixed(decimals));
+  }
+
+  function _sbFmtTp(tp, isPricelessLocked = false) {
+    const n = parseInt(tp, 10);
+    if (Number.isNaN(n)) return "—";
+    if (n === -1) return tr("Special (-1)", "Especial (-1)");
+    if (n === 0) return tr("Free (0)", "Grátis (0)");
+    if (isPricelessLocked && (n >= 100000000 || n === 9999999 || n === 99999999)) {
+      return n >= 2000000000 ? tr("Locked (Event)", "Bloqueado (Evento)") : tr(`Locked (${Math.round(n / 1000000)}M)`, `Bloqueado (${Math.round(n / 1000000)}M)`);
+    }
+    if (n >= 1000000) return `${formatDecimalForLanguage((n / 1000000).toFixed(2))}M`;
+    if (n >= 1000) return `${Math.round(n / 1000)}K`;
+    return String(n);
+  }
+
+  function _sbDeltaHtml(oldVal, newVal, suffix = "", decimals = 2) {
+    const o = Number(oldVal);
+    const n = Number(newVal);
+    const diff = n - o;
+    let cls = "sb-delta-same";
+    if (Math.abs(diff) >= 0.005) cls = diff > 0 ? "sb-delta-up" : "sb-delta-down";
+    return `<span class="sb-delta-old">${_sbFmtNum(o, decimals)}${suffix}</span><span class="sb-delta-arrow">&rarr;</span><span class="${cls}">${_sbFmtNum(n, decimals)}${suffix}</span>`;
+  }
+
+  function _sbAlertTooltip(code) {
+    const map = {
+      MONOTONICITY_FIXED: tr(
+        "Progression inversion corrected so next stage is at least +8% stronger.",
+        "Inversão de progressão corrigida para que o próximo estágio seja ao menos +8% mais forte."
+      ),
+      REVAMP_SCALE_UPLIFTED: tr(
+        "Addon T7+ form translated above Revamp 19.5x scale.",
+        "Forma de addon T7+ traduzida para cima da escala 19,5x do Revamp."
+      ),
+      ZERO_DRAIN_TAXED: tr(
+        "0-drain autonomy tax (0.90x) applied to raw stat ceiling.",
+        "Taxa de autonomia 0-drain (0,90x) aplicada ao teto bruto de status."
+      ),
+      STACK_COMPRESSED: tr(
+        "Stackable overlay compressed to safe multiplicative band.",
+        "Overlay acumulável comprimido para faixa multiplicativa segura."
+      ),
+      NEGATIVE_KI_DRAIN: tr(
+        "Intentional passive Ki regeneration preserved with 0.90x autonomy tax.",
+        "Regeneração passiva intencional de Ki preservada com taxa de autonomia 0,90x."
+      ),
+      KAIOKEN_NO_HP_DRAIN: tr(
+        "Burst form lacked HP drain; mandatory HP drain assigned.",
+        "Forma Burst estava sem dreno de HP; dreno obrigatório de HP atribuído."
+      ),
+      PRICELESS_TP_LOCKED: tr(
+        "Event / Shenlong / Ritual / Priceless TP cost preserved untouched.",
+        "Custo de TP de Evento / Shenlong / Ritual / Priceless preservado intacto."
+      ),
+    };
+    return map[code] || code;
+  }
+
+  function _buildSmartBalancePayload() {
+    const roster = el("sbRosterSelect")?.value || "vanilla";
+    const overhaul = el("sbOverhaulSelect")?.value || "standard";
+    const difficulty = el("sbDifficultySelect")?.value || "challenging_fair";
+    const normalizeMinor = Boolean(el("chkSbNormalizeMinor")?.checked ?? true);
+    const scopeMode = el("sbScopeSelect")?.value || "all";
+
+    const payload = {
+      roster,
+      overhaul,
+      difficulty,
+      normalize_minor_and_crossover_races: normalizeMinor,
+    };
+    if (scopeMode === "universal") {
+      payload.scope_race = "universal";
+    } else if (scopeMode === "current") {
+      payload.scope_race = state.selectedRace && state.selectedRace !== "all" ? state.selectedRace : "all";
+    } else if (scopeMode === "manual_checked") {
+      const ids = Array.from(_batchSelectedIds);
+      if (ids.length > 0) payload.selected_form_ids = ids;
+    } else {
+      payload.scope_race = "all";
+    }
+    return payload;
+  }
+
+  function _updateMinorRaceToggleVisibility() {
+    const wrap = el("sbMinorRaceToggleWrap");
+    const roster = el("sbRosterSelect")?.value || "vanilla";
+    if (!wrap) return;
+    const isUltraOrCustom = roster === "ultra" || roster === "custom";
+    wrap.classList.toggle("highlight-ultra", isUltraOrCustom);
+    wrap.style.opacity = isUltraOrCustom ? "1" : "0.65";
+  }
+
+  function switchBatchModalTab(tabName) {
+    _activeBatchTab = tabName === "manual" ? "manual" : "smart";
+    const isSmart = _activeBatchTab === "smart";
+    const smartPane = el("batchTabSmart");
+    const manualPane = el("batchTabManual");
+    const btnSmart = el("btnBatchTabSmart");
+    const btnManual = el("btnBatchTabManual");
+    const btnApplySmart = el("btnConfirmSmartBalance");
+    const btnApplyManual = el("btnConfirmBatch");
+
+    if (smartPane) smartPane.style.display = isSmart ? "flex" : "none";
+    if (manualPane) manualPane.style.display = isSmart ? "none" : "flex";
+    if (btnSmart) {
+      btnSmart.classList.toggle("active", isSmart);
+      btnSmart.setAttribute("aria-selected", isSmart ? "true" : "false");
+    }
+    if (btnManual) {
+      btnManual.classList.toggle("active", !isSmart);
+      btnManual.setAttribute("aria-selected", !isSmart ? "true" : "false");
+    }
+    if (btnApplySmart) btnApplySmart.style.display = isSmart ? "inline-flex" : "none";
+    if (btnApplyManual) btnApplyManual.style.display = isSmart ? "none" : "inline-flex";
+
+    if (isSmart && _smartBalanceReport) {
+      const badge = el("batchSelectedFormsCount");
+      if (badge) {
+        const cnt = _smartBalanceReport.total_forms_evaluated || 0;
+        badge.textContent = tr(`${cnt} forms`, `${cnt} formas`);
+      }
+    } else if (!isSmart) {
+      const hasExistingRows = document.querySelectorAll("#batchFormsList .batch-form-chk").length > 0;
+      renderBatchFormsList(!hasExistingRows);
+    }
+  }
+
+  function renderSmartBalanceDiffTable() {
+    const tbody = el("sbDiffTableBody");
+    const countEl = el("sbPreviewCountLabel");
+    if (!tbody) return;
+    const report = _smartBalanceReport;
+    if (!report || !Array.isArray(report.diffs) || report.diffs.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:18px; color:var(--text-muted);">${tr(
+        "No transformations available to preview. Load a modpack or JSON file first.",
+        "Nenhuma transformação disponível para preview. Carregue um modpack ou arquivo JSON primeiro."
+      )}</td></tr>`;
+      if (countEl) countEl.textContent = tr("0 forms", "0 formas");
+      return;
+    }
+
+    const q = String(el("sbPreviewSearch")?.value || "").trim();
+    const alertFilter = el("sbPreviewAlertFilter")?.value || "all";
+
+    const filtered = report.diffs.filter((row) => {
+      const alerts = Array.isArray(row.alerts) ? row.alerts : [];
+      if (alertFilter === "any_alert" && alerts.length === 0) return false;
+      if (alertFilter !== "all" && alertFilter !== "any_alert" && !alerts.includes(alertFilter)) return false;
+      if (q) {
+        const hay = `${row.form_name || ""} ${row.form_id || ""} ${row.race || ""} ${row.tree || ""} ${row.tier_key || ""}`;
+        if (!matchesSearchQuery(hay, q)) return false;
+      }
+      return true;
+    });
+
+    if (countEl) {
+      countEl.textContent = tr(
+        `Showing ${filtered.length} of ${report.diffs.length} form(s)`,
+        `Mostrando ${filtered.length} de ${report.diffs.length} forma(s)`
+      );
+    }
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:16px; color:var(--text-muted);">${tr(
+        "No preview rows match this filter.",
+        "Nenhuma forma do preview corresponde ao filtro."
+      )}</td></tr>`;
+      return;
+    }
+
+    const htmlParts = [];
+    filtered.forEach((row) => {
+      const alerts = Array.isArray(row.alerts) ? row.alerts : [];
+      const badgesHtml = alerts.map((code) =>
+        `<span class="sb-alert-badge sb-alert-${escapeHtml(code)}" title="${escapeHtml(_sbAlertTooltip(code))}">${escapeHtml(code)}</span>`
+      ).join("");
+      const tierShort = String(row.tier_key || "").split("_")[0] || row.layer || "—";
+      const kiHtml = _sbDeltaHtml(row.old_ki_drain, row.new_ki_drain, "/s", 2)
+        + (Number(row.new_hp_drain) > 0 ? `<div class="sb-form-sub" style="color:#FCA5A5;">HP ${_sbFmtNum(row.new_hp_drain, 3)}/s</div>` : "");
+      const mstCls = Number(row.new_max_mastery) <= 1.001 ? "sb-delta-up" : "sb-delta-same";
+      const mstHtml = `<span class="sb-delta-old">${_sbFmtNum(row.old_max_mastery, 2)}x</span><span class="sb-delta-arrow">&rarr;</span><span class="${mstCls}">${_sbFmtNum(row.new_max_mastery, 2)}x</span>`;
+      const isPriceless = Boolean(row.priceless_tp_locked) || alerts.includes("PRICELESS_TP_LOCKED");
+      const tpHtml = isPriceless
+        ? `<span class="sb-delta-same" title="TP: ${escapeHtml(String(row.old_tp))}">${escapeHtml(_sbFmtTp(row.old_tp, true))}</span>`
+        : `<span class="sb-delta-old">${escapeHtml(_sbFmtTp(row.old_tp))}</span><span class="sb-delta-arrow">&rarr;</span><span class="sb-delta-same">${escapeHtml(_sbFmtTp(row.new_tp))}</span>`;
+
+      htmlParts.push(`
+        <tr>
+          <td>
+            <div class="sb-form-title">${escapeHtml(row.form_name || row.form_id)}</div>
+            <div class="sb-form-sub">${escapeHtml(row.race)} / ${escapeHtml(row.tree)} &middot; Lv.${escapeHtml(row.skill_level)}</div>
+            ${badgesHtml ? `<div>${badgesHtml}</div>` : ""}
+          </td>
+          <td><span class="sb-tier-pill" title="${escapeHtml(row.tier_key || "")}">${escapeHtml(tierShort)}</span></td>
+          <td>${_sbDeltaHtml(row.old_avg, row.new_avg, "x", 2)}</td>
+          <td>${_sbDeltaHtml(row.old_ep, row.new_ep, "", 2)}</td>
+          <td>${kiHtml}</td>
+          <td>${mstHtml}</td>
+          <td>${tpHtml}</td>
+        </tr>
+      `);
+    });
+    tbody.innerHTML = htmlParts.join("");
+  }
+
+  function renderSmartBalanceReport(report) {
+    _smartBalanceReport = report || null;
+    const presetBadge = el("sbActivePresetBadge");
+    if (presetBadge && report) {
+      presetBadge.textContent = state.language === "pt"
+        ? (report.preset_label_pt || report.preset_label || report.preset_key || "Auto")
+        : (report.preset_label || report.preset_key || "Auto");
+    }
+
+    if (_activeBatchTab === "smart") {
+      const badge = el("batchSelectedFormsCount");
+      if (badge && report) {
+        const cnt = report.total_forms_evaluated || 0;
+        badge.textContent = tr(`${cnt} forms`, `${cnt} formas`);
+      }
+    }
+
+    // Global warnings (e.g., zeroDmzHealthDrain = true in dmzultra-common.toml)
+    const warnBox = el("sbGlobalWarnings");
+    if (warnBox) {
+      const warns = (report && Array.isArray(report.global_warnings)) ? report.global_warnings : [];
+      if (warns.length === 0) {
+        warnBox.style.display = "none";
+        warnBox.innerHTML = "";
+      } else {
+        warnBox.style.display = "flex";
+        warnBox.innerHTML = warns.map((w) => {
+          const msg = state.language === "pt" ? (w.message_pt || w.message_en) : (w.message_en || w.message_pt);
+          return `<div class="sb-warning-banner">&#9888; ${escapeHtml(msg)}</div>`;
+        }).join("");
+      }
+    }
+
+    // Alert summary clickable chips
+    const summaryBox = el("sbAlertSummary");
+    if (summaryBox) {
+      const counts = (report && report.alert_counts) ? report.alert_counts : {};
+      const entries = Object.entries(counts).filter(([, c]) => c > 0);
+      if (entries.length === 0) {
+        summaryBox.innerHTML = `<span class="text-xs text-muted">${tr("No safety alerts triggered", "Nenhum alerta de segurança disparado")}</span>`;
+      } else {
+        summaryBox.innerHTML = entries.map(([code, cnt]) =>
+          `<button type="button" class="sb-alert-badge sb-alert-${escapeHtml(code)}" data-alert-code="${escapeHtml(code)}" title="${escapeHtml(_sbAlertTooltip(code))}">${escapeHtml(code)}: ${cnt}</button>`
+        ).join("");
+        summaryBox.querySelectorAll("[data-alert-code]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const code = btn.getAttribute("data-alert-code") || "all";
+            const sel = el("sbPreviewAlertFilter");
+            if (sel) {
+              sel.value = sel.value === code ? "all" : code;
+              renderSmartBalanceDiffTable();
+            }
+          });
+        });
+      }
+    }
+
+    renderSmartBalanceDiffTable();
+  }
+
+  async function runSmartBalancePreview() {
+    const tbody = el("sbDiffTableBody");
+    if (tbody) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:16px; color:var(--text-muted);">${tr(
+        "Computing Smart Auto-Balance preview...",
+        "Calculando preview do Smart Auto-Balance..."
+      )}</td></tr>`;
+    }
+    _updateMinorRaceToggleVisibility();
+    try {
+      const payload = _buildSmartBalancePayload();
+      const report = await apiPost("/api/smart-balance/preview", payload);
+      renderSmartBalanceReport(report);
+    } catch (err) {
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:16px; color:#FCA5A5;">${escapeHtml(err.message || "Preview error")}</td></tr>`;
+      }
+    }
+  }
+
+  async function runSmartBalanceDetect() {
+    try {
+      const res = await apiGet("/api/smart-balance/detect");
+      const det = res?.detected || {};
+      if (el("sbRosterSelect") && det.roster) el("sbRosterSelect").value = det.roster;
+      if (el("sbOverhaulSelect") && det.overhaul) el("sbOverhaulSelect").value = det.overhaul;
+      if (el("sbDifficultySelect") && det.difficulty) el("sbDifficultySelect").value = det.difficulty;
+      const reasonsBox = el("sbDetectReasons");
+      if (reasonsBox) {
+        const reasons = Array.isArray(det.reasons) ? det.reasons : [];
+        reasonsBox.innerHTML = reasons.map((r) => `<span class="sb-reason-chip">${escapeHtml(r)}</span>`).join("");
+      }
+      _updateMinorRaceToggleVisibility();
+      await runSmartBalancePreview();
+    } catch (err) {
+      showToast(tr(`Auto-Detect error: ${err.message}`, `Erro no Auto-Detect: ${err.message}`), true);
     }
   }
 
@@ -11038,19 +11791,19 @@ function populateReorderList() {
         <option value="current">${tr("Current Selected Scope", "Escopo Atual Selecionado")}</option>
         <option value="universal">${tr("Universal & Stack Forms Only", "Apenas Formas Universais & Stack")}</option>
       `;
-      Object.values(state.catalog.racas || {})
-        .filter((r) => !isRaceHiddenByDisabledAddons(r.id_raca, r))
-        .sort((a, b) => String(getRaceDisplayName(a, a.id_raca)).localeCompare(String(getRaceDisplayName(b, b.id_raca))))
-        .forEach((r) => {
+      Object.entries(state.catalog.racas || {})
+        .filter(([rKey, r]) => !isRaceHiddenByDisabledAddons(rKey, r))
+        .sort(([kA, a], [kB, b]) => String(getRaceDisplayName(a, kA)).localeCompare(String(getRaceDisplayName(b, kB))))
+        .forEach(([rKey, r]) => {
           let visCnt = 0;
-          Object.values(r.arvores_de_transformacao || {}).forEach((tObj) => {
+          Object.values(r?.arvores_de_transformacao || {}).forEach((tObj) => {
             (tObj?.formas || []).forEach((f) => {
               if (!isFormHiddenByDisabledAddons(f)) visCnt += 1;
             });
           });
           const opt = document.createElement("option");
-          opt.value = r.id_raca;
-          opt.textContent = `${getRaceDisplayName(r, r.id_raca)} (${visCnt})`;
+          opt.value = rKey;
+          opt.textContent = `${getRaceDisplayName(r, rKey)} (${visCnt})`;
           raceSel.appendChild(opt);
         });
       if (state.selectedRace && state.selectedRace !== "all" && Array.from(raceSel.options).some((o) => o.value === state.selectedRace)) {
@@ -11061,12 +11814,64 @@ function populateReorderList() {
     }
     if (el("batchFormSearch")) el("batchFormSearch").value = "";
     if (el("batchTierFilter")) el("batchTierFilter").value = "all";
+    if (el("sbPreviewSearch")) el("sbPreviewSearch").value = "";
+    if (el("sbPreviewAlertFilter")) el("sbPreviewAlertFilter").value = "all";
     renderBatchFormsList(true);
     renderBatchRuleParams();
+    switchBatchModalTab("smart");
     modal.style.display = "flex";
+    runSmartBalanceDetect();
   }
 
   function initBatchBalanceModal() {
+    // Mode tab switcher
+    el("btnBatchTabSmart")?.addEventListener("click", () => switchBatchModalTab("smart"));
+    el("btnBatchTabManual")?.addEventListener("click", () => switchBatchModalTab("manual"));
+
+    // Smart Auto-Balance controls
+    el("btnSbAutoDetect")?.addEventListener("click", () => runSmartBalanceDetect());
+    el("btnSbPreview")?.addEventListener("click", () => runSmartBalancePreview());
+    el("sbRosterSelect")?.addEventListener("change", () => runSmartBalancePreview());
+    el("sbOverhaulSelect")?.addEventListener("change", () => runSmartBalancePreview());
+    el("sbDifficultySelect")?.addEventListener("change", () => runSmartBalancePreview());
+    el("chkSbNormalizeMinor")?.addEventListener("change", () => runSmartBalancePreview());
+    el("sbScopeSelect")?.addEventListener("change", () => runSmartBalancePreview());
+    el("sbPreviewSearch")?.addEventListener("input", () => renderSmartBalanceDiffTable());
+    el("sbPreviewAlertFilter")?.addEventListener("change", () => renderSmartBalanceDiffTable());
+
+    el("btnConfirmSmartBalance")?.addEventListener("click", async () => {
+      const payload = _buildSmartBalancePayload();
+      const totalEval = _smartBalanceReport?.total_forms_evaluated || 0;
+      if (totalEval === 0) {
+        showToast(tr("No transformations to balance!", "Nenhuma transformação para balancear!"), true);
+        return;
+      }
+      try {
+        await withLoadingOverlay(
+          tr("Applying Smart Auto-Balance...", "Aplicando Smart Auto-Balance..."),
+          tr(`Recalibrating ${totalEval} transformation(s)...`, `Recalibrando ${totalEval} transformação(ões)...`),
+          async () => {
+            await flushPendingFormUpdate();
+            const res = await apiPost("/api/smart-balance/apply", payload);
+            el("batchModal").style.display = "none";
+            applyServerState(res);
+            if (state.selectedRace && state.selectedTree && state.activeForm?.id) {
+              selectForm(state.selectedRace, state.selectedTree, state.activeForm.id);
+            }
+            const rep = res?.smart_balance_report || {};
+            const appliedCnt = rep.total_forms_evaluated || totalEval;
+            showToast(tr(
+              `Smart Auto-Balance applied to ${appliedCnt} form(s)! (Undo with Ctrl+Z)`,
+              `Smart Auto-Balance aplicado em ${appliedCnt} forma(s)! (Desfaça com Ctrl+Z)`
+            ));
+          }
+        );
+      } catch (err) {
+        showToast(tr(`Smart Auto-Balance error: ${err.message}`, `Erro no Smart Auto-Balance: ${err.message}`), true);
+      }
+    });
+
+    // Legacy Manual / Custom Rules controls
     el("batchRaceSelect")?.addEventListener("change", () => renderBatchFormsList(true));
     el("batchFormSearch")?.addEventListener("input", () => renderBatchFormsList(false));
     el("batchTierFilter")?.addEventListener("change", () => renderBatchFormsList(false));
@@ -11134,6 +11939,7 @@ function populateReorderList() {
       } else if (rule === "normalizar_drenos") {
         payload.teto_dreno_ki = parseFloat(el("bp_teto_ki")?.value || "0.60");
         payload.piso_dreno_ki = parseFloat(el("bp_piso_ki")?.value || "0.05");
+        payload.preservar_zero_drain = Boolean(el("bp_preservar_zero")?.checked ?? true);
       } else if (rule === "especializacao") {
         payload.papel = el("bp_papel")?.value || "berserker";
         payload.intensidade = parseFloat(el("bp_intensidade")?.value || "1.0");
@@ -11164,7 +11970,7 @@ function populateReorderList() {
   }
 
   // ---- Item Picker Modal (Minecraft / DMZ Item Costs — Strictly Installed Mods) ----
-  const DMZ_VANILLA_MODS = new Set(["dragonminez", "dmzultra", "dmzrevamp", "dmz_passives_plus", "dmzlayers", "minecraft", "tag"]);
+  const DMZ_VANILLA_MODS = new Set(["dragonminez", "dmzultra", "dmzsparking", "dmzrevamp", "dmz_passives_plus", "dmzlayers", "minecraft", "tag"]);
   let itemPickerActiveMod = "all";
   let itemPickerCacheKey = "";
   let itemPickerModpackFiltered = false;
