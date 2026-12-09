@@ -1,4 +1,4 @@
-# Capsule Studio — Dragon Mine Z Transformation Studio (v2.5.0)
+# Capsule Studio — Dragon Mine Z Transformation Studio (v2.5.1)
 
 <div align="center">
   <img src="assets/capsule_logo.png" alt="Capsule Studio Logo" width="180" style="border-radius: 24px;" />
@@ -20,7 +20,11 @@ Capsule Studio launches in **English by default** and supports instant one-click
 
 ---
 
-## Key Features (v2.5.0)
+## Key Features (v2.5.1)
+
+> **v2.5.1 Security & Import Hardening Update:**
+> - **Hardened `CS1:` Share Codes & Import Security**: Added pre-decode raw size cap (`3 MB`), bounded post-`flush()` decompression limit (`2 MiB` anti-zip-bomb), strict rejection of non-finite JSON constants (`NaN`/`Infinity`), import cardinality caps (`<= 250 races` / `<= 5,000 forms`), strict hex color validation (blocking CSS injection), backend numeric sanitization of imported `stats.json` race blocks, and DOM XSS protection in `+ New Race` preset summary & stage badges.
+> - **Drag-and-Drop JSON Linking & Clear Paths Fixes**: Dragging and dropping a `.json` file onto the Import drop zone now automatically links its disk path (via native WebView2 `CoreWebView2File` + deterministic SHA-256 verification) so **Save JSON (`Ctrl+S`)** writes directly back to it; **Clear Paths** cleanly resets configured paths, Undo/Redo stacks, and stale Inspector state.
 
 ### 0. Smart Auto-Balancing Engine (3-Layer Composable Architecture) & DMZ Sparking 1.5.1 Support
 - **3-Layer Composable Presets (`Content Pack × Combat Overhaul × Difficulty`)**: Automatically detects and balances **Vanilla Core (2.2.1)**, **DMZ: Sparking (1.5.1)**, **DMZ: Ultra (0.7.0)**, and hybrid packs across **Standard DMZ** or **DMZ Revamp 2.2.4** curves with 3 difficulty profiles (*Challenging & Fair*, *Hardcore Tactical*, *Balanced Power Fantasy*).

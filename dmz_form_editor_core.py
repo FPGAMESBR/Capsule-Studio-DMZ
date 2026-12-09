@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import math
 import os
 import re
 import secrets
@@ -1326,10 +1327,121 @@ TIER_TITLES: dict[int, str] = {
 }
 
 
+FORBIDDEN_PROTOTYPE_KEYS: frozenset[str] = frozenset(
+    {"__proto__", "constructor", "prototype"}
+)
+WINDOWS_RESERVED_DEVICE_NAMES: frozenset[str] = frozenset(
+    {
+        "con",
+        "prn",
+        "aux",
+        "nul",
+        *(f"com{i}" for i in range(1, 10)),
+        *(f"lpt{i}" for i in range(1, 10)),
+    }
+)
+MAX_SHARE_CODE_RAW_CHARS = 4 * 1024 * 1024  # 4 MiB raw Base64 cap prior to decode
+MAX_SHARE_CODE_DECOMPRESSED_BYTES = 2 * 1024 * 1024  # 2 MiB anti zip-bomb guard
+MAX_SHARE_CODE_JSON_DEPTH = 24
+MAX_JSON_NODES = 500_000
+MAX_JSON_STRING_LEN = 65_536
+MAX_IMPORT_RACES = 250
+MAX_IMPORT_FORMS = 5_000
+
+
+def _reject_non_finite_json_constant(token: str) -> Any:
+    raise ValueError(f"Non-finite JSON constant not allowed: {token}")
+
+
+def _check_forbidden_identifier(raw_val: str, label: str = "identifier") -> None:
+    """Reject prototype-pollution keys and Windows reserved device names fail-fast."""
+    raw = str(raw_val or "").strip()
+    if not raw:
+        return
+    low = raw.lower()
+    base = os.path.basename(low.replace("\\", "/")) or low
+    for cand in (low, base):
+        if cand in FORBIDDEN_PROTOTYPE_KEYS:
+            raise ValueError(f"Forbidden prototype key in {label}: '{raw}'")
+        stem = cand[:-5] if cand.endswith(".json") else cand
+        stem_base = stem.split(".", 1)[0]
+        if stem in FORBIDDEN_PROTOTYPE_KEYS or stem_base in FORBIDDEN_PROTOTYPE_KEYS:
+            raise ValueError(f"Forbidden prototype key in {label}: '{raw}'")
+        if stem in WINDOWS_RESERVED_DEVICE_NAMES or stem_base in WINDOWS_RESERVED_DEVICE_NAMES:
+            raise ValueError(f"Forbidden Windows reserved name in {label}: '{raw}'")
+
+
+def _validate_json_structure(
+    obj: Any,
+    *,
+    max_depth: int = MAX_SHARE_CODE_JSON_DEPTH,
+    max_nodes: int = MAX_JSON_NODES,
+    max_str_len: int = MAX_JSON_STRING_LEN,
+    allow_long_keys: frozenset[str] = frozenset(),
+) -> None:
+    """Iteratively validate JSON tree depth, node count, string bounds, finite floats, and forbidden keys."""
+    stack: list[tuple[Any, int, str]] = [(obj, 1, "")]
+    nodes = 0
+    while stack:
+        cur, depth, parent_key = stack.pop()
+        if depth > max_depth:
+            raise ValueError(f"JSON nesting exceeds maximum safe depth ({max_depth}).")
+        nodes += 1
+        if nodes > max_nodes:
+            raise ValueError(f"JSON payload exceeds maximum safe element count ({max_nodes}).")
+        if isinstance(cur, dict):
+            for k, v in cur.items():
+                ks = str(k)
+                if ks.strip().lower() in FORBIDDEN_PROTOTYPE_KEYS:
+                    raise ValueError(f"Forbidden prototype key in JSON payload: '{ks}'")
+                stack.append((v, depth + 1, ks))
+        elif isinstance(cur, list):
+            for item in cur:
+                stack.append((item, depth + 1, parent_key))
+        elif isinstance(cur, str):
+            if parent_key not in allow_long_keys and len(cur) > max_str_len:
+                raise ValueError(f"JSON string field exceeds maximum safe length ({max_str_len} chars).")
+        elif isinstance(cur, float) and not math.isfinite(cur):
+            raise ValueError("Non-finite floating-point value (NaN/Infinity) is not allowed.")
+
+
+def _sanitize_asset_text(value: Any, *, max_len: int = 256, allow_json_path_obj: bool = False) -> str:
+    """Sanitize untrusted asset/model/animation strings against traversal (`..`, `\\`), control chars, and HTML."""
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    cleaned = re.sub(r"[\x00-\x1f\x7f]", "", raw)
+    if allow_json_path_obj and cleaned.startswith("{") and cleaned.endswith("}"):
+        try:
+            parsed = json.loads(cleaned, parse_constant=_reject_non_finite_json_constant)
+            if isinstance(parsed, dict):
+                safe_obj: dict[str, Any] = {}
+                for k, v in parsed.items():
+                    ks = str(k)
+                    if ks.strip().lower() in FORBIDDEN_PROTOTYPE_KEYS:
+                        continue
+                    if isinstance(v, str):
+                        sv = re.sub(r"[\x00-\x1f\x7f<>]", "", v).replace("\\", "/")
+                        if ".." in sv.split("/"):
+                            return ""
+                        safe_obj[ks] = sv[:max_len]
+                    elif isinstance(v, (bool, int, float)) and (isinstance(v, bool) or math.isfinite(float(v))):
+                        safe_obj[ks] = v
+                return json.dumps(safe_obj, ensure_ascii=False)
+        except Exception:
+            return ""
+    cleaned = cleaned.replace("\\", "/").replace("<", "").replace(">", "")
+    if ".." in cleaned:
+        cleaned = cleaned.replace("..", "")
+    return cleaned[:max_len]
+
+
 def validate_form_key(form_id: str) -> str:
     """Garante chave válida no formato `[a-z0-9_]{1,32}` exigido por `FormValidator`."""
+    _check_forbidden_identifier(form_id, label="form ID")
     cleaned = re.sub(r"[^a-z0-9_]", "_", str(form_id or "").strip().lower()).strip("_")
     cleaned = (cleaned or "custom_form")[:32]
+    _check_forbidden_identifier(cleaned, label="form ID")
     return cleaned
 
 
@@ -1342,14 +1454,19 @@ def clamp_validator_field(key: str, val: Any) -> Any:
     return val
 
 
+_HEX_COLOR_RE = re.compile(r"^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$")
+
+
 def normalize_hex_color(value: Any) -> str:
-    """Normaliza hex RGB `#RRGGBB` mantendo vazio quando não definido."""
+    """Normaliza hex RGB `#RRGGBB` estritamente validado (bloqueia CSS injection)."""
     raw = str(value or "").strip()
     if not raw:
         return ""
     if not raw.startswith("#") and len(raw) in (3, 6, 8):
         raw = "#" + raw
-    return raw.upper() if raw.startswith("#") else raw
+    if not _HEX_COLOR_RE.fullmatch(raw):
+        return ""
+    return raw.upper()
 
 
 def compute_main_attributes_sum(mults: dict[str, Any]) -> float:
@@ -1711,13 +1828,23 @@ def _normalize_loaded_entry(
 ) -> dict[str, Any]:
     """Ensure backwards compatibility when opening older exported JSONs."""
     cloned = copy.deepcopy(entry)
-    tp_num = (
-        int(cloned["custo_tp_numerico"])
-        if "custo_tp_numerico" in cloned
-        else parse_tp_numeric(cloned.get("custo_tp", -1))
-    )
+    if cloned.get("id"):
+        _check_forbidden_identifier(str(cloned.get("id")), label="form ID")
+    raw_lvl = cloned.get("nivel_habilidade", 1)
+    lvl_num = _coerce_finite_number(raw_lvl)
+    cloned["nivel_habilidade"] = max(0, int(lvl_num)) if lvl_num is not None else 1
+
+    if "custo_tp_numerico" in cloned:
+        raw_tp = cloned["custo_tp_numerico"]
+        if raw_tp is None:
+            tp_num = None
+        else:
+            tp_coerced = _coerce_finite_number(raw_tp)
+            tp_num = int(tp_coerced) if tp_coerced is not None else parse_tp_numeric(cloned.get("custo_tp", -1))
+    else:
+        tp_num = parse_tp_numeric(cloned.get("custo_tp", -1))
     cloned["custo_tp_numerico"] = tp_num
-    cloned["custo_tp"] = format_tp_display(tp_num)
+    cloned["custo_tp"] = format_tp_display(tp_num) if tp_num is not None else "0"
     cloned.setdefault("comprar_no_mestre", False)
     cloned.setdefault("mestre", "")
     cloned.setdefault("mestre_nome", "")
@@ -1746,9 +1873,10 @@ def _normalize_loaded_entry(
         cloned["addon_origem"] = cur_origin
 
     mults = dict(cloned.get("multiplicadores_detalhados", {}))
-    base_val = float(
+    base_num = _coerce_finite_number(
         mults.get("forca_str", cloned.get("multiplicador_numerico_base", 1.0))
     )
+    base_val = float(base_num) if base_num is not None else 1.0
     for k, default in (
         ("forca_str", base_val),
         ("poder_ki_pwr", base_val),
@@ -1760,7 +1888,8 @@ def _normalize_loaded_entry(
         ("velocidade_spd", 1.0),
         ("velocidade_ataque", 1.0),
     ):
-        mults.setdefault(k, default)
+        coerced = _coerce_finite_number(mults.get(k)) if k in mults else None
+        mults[k] = float(coerced) if coerced is not None else float(default)
     cloned["multiplicadores_detalhados"] = mults
     cloned["multiplicador_numerico_base"] = mults["forca_str"]
     cloned["multiplicador_bp"] = format_bp_string(mults)
@@ -1771,10 +1900,11 @@ def _normalize_loaded_entry(
         ("estamina", 0.0),
         ("vida", 0.0),
         ("mult_estamina_golpe", 1.0),
-        ("acumulavel", True),
         ("mult_dreno_stack", 2.0),
     ):
-        drenos.setdefault(k, default)
+        coerced = _coerce_finite_number(drenos.get(k)) if k in drenos else None
+        drenos[k] = float(coerced) if coerced is not None else float(default)
+    drenos["acumulavel"] = bool(drenos.get("acumulavel", True))
     cloned["drenos"] = drenos
 
     maestria = dict(cloned.get("maestria", {}))
@@ -1787,7 +1917,8 @@ def _normalize_loaded_entry(
         ("mult_status_maestria_max", 1.0),
         ("maestria_transf_instantanea", 40.0),
     ):
-        maestria.setdefault(k, default)
+        coerced = _coerce_finite_number(maestria.get(k)) if k in maestria else None
+        maestria[k] = float(coerced) if coerced is not None else float(default)
     cloned["maestria"] = maestria
 
     reqs = dict(cloned.get("requisitos", {}))
@@ -1821,11 +1952,20 @@ def _normalize_loaded_entry(
         "cor_pele",
         "cor_pele_2",
         "cor_pele_3",
+        "extra_form_color",
+        "extra_aura_color",
     ):
-        raw_c = str(vis.get(k) or "").strip()
-        if raw_c and not raw_c.startswith("#") and len(raw_c) in (3, 6, 8):
-            raw_c = "#" + raw_c
-        vis[k] = raw_c
+        if k in vis or k in (
+            "cor_aura",
+            "cor_cabelo",
+            "cor_cabelo_secundaria",
+            "cor_olho_1",
+            "cor_olho_2",
+            "cor_pele",
+            "cor_pele_2",
+            "cor_pele_3",
+        ):
+            vis[k] = normalize_hex_color(vis.get(k))
     addon_low = str(cloned.get("addon_origem") or "").lower()
     default_aura_style = (
         "dmzultra"
@@ -1845,19 +1985,42 @@ def _normalize_loaded_entry(
     vis.setdefault("tipo_boca", None)
     vis.setdefault("has_tail", None)
     vis.setdefault("hair_code_forcado", "")
-    vis.setdefault("escala", 1.0)
+    esc_num = _coerce_finite_number(vis.get("escala"))
+    vis["escala"] = float(esc_num) if esc_num is not None else 1.0
+
+    for asset_k in (
+        "modelo_custom",
+        "tipo_cabelo",
+        "tipo_modelo",
+        "tipo_aura",
+        "estilo_aura",
+        "animacao_transformacao",
+        "extra_form_layer",
+        "extra_aura_type",
+        "textura_override",
+    ):
+        if asset_k in vis and vis[asset_k] is not None:
+            vis[asset_k] = _sanitize_asset_text(vis[asset_k], max_len=256)
+    if "mod_model_override" in vis and vis["mod_model_override"] is not None:
+        vis["mod_model_override"] = _sanitize_asset_text(
+            vis["mod_model_override"], max_len=512, allow_json_path_obj=True
+        )
+    if "hair_code_forcado" in vis and vis["hair_code_forcado"] is not None:
+        vis["hair_code_forcado"] = re.sub(
+            r"[\x00-\x1f\x7f<>]", "", str(vis["hair_code_forcado"])
+        )[:16384]
 
     raios = dict(vis.get("raios", {})) if isinstance(vis.get("raios"), dict) else {}
     raios.setdefault("ativo", False)
-    raios.setdefault("cor", "#00FFFF")
+    raios["cor"] = normalize_hex_color(raios.get("cor")) or "#00FFFF"
     raios.setdefault("intensidade", 1.0)
     vis["raios"] = raios
 
     manto = dict(vis.get("manto", {})) if isinstance(vis.get("manto"), dict) else {}
     manto.setdefault("ativo", False)
     manto.setdefault("estilo", "fervilhante")
-    manto.setdefault("cor_interna", "#FF4500")
-    manto.setdefault("cor_borda", "#FFD700")
+    manto["cor_interna"] = normalize_hex_color(manto.get("cor_interna")) or "#FF4500"
+    manto["cor_borda"] = normalize_hex_color(manto.get("cor_borda")) or "#FFD700"
     manto.setdefault("opacidade", 0.7)
     manto.setdefault("velocidade_pulsacao", 1.0)
     vis["manto"] = manto
@@ -3860,19 +4023,120 @@ DEFAULT_MERGE_SECTIONS: dict[str, bool] = {
 
 
 def _sanitize_tree_filename(raw_name: str, default_stem: str = "customforms") -> tuple[str, str]:
-    """Return `(stem, filename.json)` sanitized safely; blank defaults to `customforms.json`."""
+    """Return `(stem, filename.json)` sanitized safely; rejects prototype keys & Windows reserved names."""
     raw = str(raw_name or "").strip()
+    if raw:
+        _check_forbidden_identifier(raw, label="tree filename")
     if raw.lower().endswith(".json"):
         raw = raw[:-5]
     stem = re.sub(r"[^a-z0-9_-]", "_", raw.lower()).strip("_-")
     if not stem:
         stem = default_stem
+    _check_forbidden_identifier(stem, label="tree filename")
     return stem, f"{stem}.json"
 
 
 def _sanitize_race_id(raw_race: str) -> str:
-    clean = re.sub(r"[^a-z0-9_-]", "_", str(raw_race or "").strip().lower()).strip("_-")
+    raw = str(raw_race or "").strip()
+    if raw:
+        _check_forbidden_identifier(raw, label="race ID")
+    clean = re.sub(r"[^a-z0-9_-]", "_", raw.lower()).strip("_-")
+    if clean:
+        _check_forbidden_identifier(clean, label="race ID")
     return clean or "custom_race"
+
+
+_STAT_KEY_RE = re.compile(r"^[A-Za-z0-9_]{1,64}$")
+
+
+def _coerce_finite_number(val: Any) -> int | float | None:
+    if isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        return val if math.isfinite(float(val)) else None
+    if isinstance(val, str):
+        s = val.strip().replace(",", ".")
+        if not s:
+            return None
+        try:
+            num = float(s)
+        except ValueError:
+            return None
+        if not math.isfinite(num):
+            return None
+        return int(num) if num.is_integer() and "." not in s else num
+    return None
+
+
+def _sanitize_stat_class_block(cls_obj: Any) -> dict[str, Any]:
+    if not isinstance(cls_obj, dict):
+        return {}
+    out: dict[str, Any] = {}
+    for k, v in cls_obj.items():
+        key = str(k)
+        if not _STAT_KEY_RE.fullmatch(key):
+            continue
+        if key in ("baseStats", "statScaling") and isinstance(v, dict):
+            sub: dict[str, int | float] = {}
+            for sk, sv in v.items():
+                skey = str(sk)
+                if not _STAT_KEY_RE.fullmatch(skey):
+                    continue
+                num = _coerce_finite_number(sv)
+                if num is not None:
+                    sub[skey] = num
+            out[key] = sub
+        elif key == "passive" and isinstance(v, dict):
+            p_out: dict[str, Any] = {}
+            for pk, pv in v.items():
+                pkey = str(pk)
+                if not _STAT_KEY_RE.fullmatch(pkey):
+                    continue
+                if isinstance(pv, bool):
+                    p_out[pkey] = pv
+                else:
+                    num = _coerce_finite_number(pv)
+                    if num is not None:
+                        p_out[pkey] = num
+                    elif isinstance(pv, str):
+                        p_out[pkey] = pv.replace("<", "").replace(">", "")[:256]
+            out[key] = p_out
+        elif isinstance(v, bool):
+            out[key] = v
+        else:
+            num = _coerce_finite_number(v)
+            if num is not None:
+                out[key] = num
+    return out
+
+
+def _sanitize_imported_race_stats(raw_stats: Any) -> dict[str, Any]:
+    """Sanitize untrusted race `stats` blocks (from JSON or CS1 share codes) so only finite numbers/safe structures survive."""
+    if not isinstance(raw_stats, dict):
+        return {}
+    out: dict[str, Any] = {}
+    if isinstance(raw_stats.get("classes"), dict):
+        classes_clean: dict[str, Any] = {}
+        for cls_name, cls_val in raw_stats["classes"].items():
+            ckey = str(cls_name)
+            if _STAT_KEY_RE.fullmatch(ckey) and isinstance(cls_val, dict):
+                classes_clean[ckey] = _sanitize_stat_class_block(cls_val)
+        out["classes"] = classes_clean
+    for k, v in raw_stats.items():
+        if k == "classes":
+            continue
+        key = str(k)
+        if not _STAT_KEY_RE.fullmatch(key):
+            continue
+        if key in ("baseStats", "statScaling", "passive") and isinstance(v, dict):
+            out[key] = _sanitize_stat_class_block({key: v}).get(key, {})
+        elif isinstance(v, bool):
+            out[key] = v
+        else:
+            num = _coerce_finite_number(v)
+            if num is not None:
+                out[key] = num
+    return out
 
 
 def _make_race_shell(race_id: str, race_meta: dict[str, Any] | None = None, custom_name: str = "") -> dict[str, Any]:
@@ -3887,7 +4151,7 @@ def _make_race_shell(race_id: str, race_meta: dict[str, Any] | None = None, cust
         "total_formas": 0,
         "total_arvores": 0,
         "arvores_de_transformacao": {},
-        "stats": copy.deepcopy(meta.get("stats") or {}),
+        "stats": _sanitize_imported_race_stats(meta.get("stats")),
         "defaults": copy.deepcopy(meta.get("defaults") or {}),
     }
 
@@ -4275,61 +4539,70 @@ def _convert_english_export_form(
         or "customforms"
     )
     tree_id = resolved_tree_id
+    def _f(val: Any, default: float) -> float:
+        num = _coerce_finite_number(val)
+        return float(num) if num is not None else float(default)
+
+    def _i(val: Any, default: int) -> int:
+        num = _coerce_finite_number(val)
+        return int(num) if num is not None else int(default)
+
     fid = str(src.get("id") or validate_form_key(str(src.get("name") or "imported_form"))).strip()
+    _check_forbidden_identifier(fid, label="form ID")
     display_name = str(src.get("name") or src.get("nome") or fid.replace("_", " ").title()).strip()
 
     raw_tp = src.get("tp_cost") if "tp_cost" in src else src.get("tp_cost_display", -1)
     tp_num = parse_tp_numeric(raw_tp)
 
     m = src.get("multipliers") if isinstance(src.get("multipliers"), dict) else {}
-    base_m = float(src.get("base_multiplier", m.get("str", 1.0)))
+    base_m = _f(src.get("base_multiplier", m.get("str", 1.0)), 1.0)
     mults = {
-        "forca_str": round(float(m.get("str", base_m)), 3),
-        "poder_ki_pwr": round(float(m.get("pwr", base_m)), 3),
-        "defesa_def": round(float(m.get("def", base_m)), 3),
-        "golpe_skp": round(float(m.get("skp", base_m)), 3),
-        "estamina_stm": round(float(m.get("stm", 1.0)), 3),
-        "vitalidade_vit": round(float(m.get("vit", 1.0)), 3),
-        "energia_ene": round(float(m.get("ene", 1.0)), 3),
-        "velocidade_spd": round(float(m.get("speed", 1.0)), 3),
-        "velocidade_ataque": round(float(m.get("attack_speed", 1.0)), 3),
+        "forca_str": round(_f(m.get("str"), base_m), 3),
+        "poder_ki_pwr": round(_f(m.get("pwr"), base_m), 3),
+        "defesa_def": round(_f(m.get("def"), base_m), 3),
+        "golpe_skp": round(_f(m.get("skp"), base_m), 3),
+        "estamina_stm": round(_f(m.get("stm"), 1.0), 3),
+        "vitalidade_vit": round(_f(m.get("vit"), 1.0), 3),
+        "energia_ene": round(_f(m.get("ene"), 1.0), 3),
+        "velocidade_spd": round(_f(m.get("speed"), 1.0), 3),
+        "velocidade_ataque": round(_f(m.get("attack_speed"), 1.0), 3),
     }
 
     dr = src.get("drains") if isinstance(src.get("drains"), dict) else {}
     drenos = {
-        "energia_ki": round(float(dr.get("ki", 0.0)), 4),
-        "estamina": round(float(dr.get("stamina", 0.0)), 4),
-        "vida": round(float(dr.get("health", 0.0)), 4),
-        "mult_estamina_golpe": round(float(dr.get("stamina_per_hit_mult", 1.0)), 3),
+        "energia_ki": round(_f(dr.get("ki"), 0.0), 4),
+        "estamina": round(_f(dr.get("stamina"), 0.0), 4),
+        "vida": round(_f(dr.get("health"), 0.0), 4),
+        "mult_estamina_golpe": round(_f(dr.get("stamina_per_hit_mult"), 1.0), 3),
         "acumulavel": bool(dr.get("stackable", True)),
-        "mult_dreno_stack": round(float(dr.get("stack_drain_mult", 2.0)), 3),
+        "mult_dreno_stack": round(_f(dr.get("stack_drain_mult"), 2.0), 3),
     }
 
     mst = src.get("mastery") if isinstance(src.get("mastery"), dict) else {}
     maestria = {
-        "maestria_maxima": round(float(mst.get("max_mastery", 100.0)), 2),
-        "ganho_golpe_dado": round(float(mst.get("gain_per_hit_dealt", 0.025)), 4),
-        "ganho_dano_recebido": round(float(mst.get("gain_per_hit_received", 0.025)), 4),
-        "ganho_passivo_5s": round(float(mst.get("passive_gain_5s", 0.01)), 4),
-        "mult_custo_maestria_max": round(float(mst.get("max_mastery_cost_mult", 0.75)), 3),
-        "mult_status_maestria_max": round(float(mst.get("max_mastery_stat_mult", 1.0)), 3),
-        "maestria_transf_instantanea": round(float(mst.get("instant_transform_mastery", 40.0)), 2),
+        "maestria_maxima": round(_f(mst.get("max_mastery"), 100.0), 2),
+        "ganho_golpe_dado": round(_f(mst.get("gain_per_hit_dealt"), 0.025), 4),
+        "ganho_dano_recebido": round(_f(mst.get("gain_per_hit_received"), 0.025), 4),
+        "ganho_passivo_5s": round(_f(mst.get("passive_gain_5s"), 0.01), 4),
+        "mult_custo_maestria_max": round(_f(mst.get("max_mastery_cost_mult"), 0.75), 3),
+        "mult_status_maestria_max": round(_f(mst.get("max_mastery_stat_mult"), 1.0), 3),
+        "maestria_transf_instantanea": round(_f(mst.get("instant_transform_mastery"), 40.0), 2),
         "compartilhar_com": list(mst.get("share_with") or []),
-        "mult_compartilhamento": round(float(mst.get("share_multiplier", 1.0)), 3),
+        "mult_compartilhamento": round(_f(mst.get("share_multiplier"), 1.0), 3),
     }
 
     req = src.get("requirements") if isinstance(src.get("requirements"), dict) else {}
     requisitos = {
-        "nivel_dmz_minimo": int(req.get("min_dmz_level", 1)),
-        "nivel_requisito": int(req.get("tree_level", 0)),
+        "nivel_dmz_minimo": _i(req.get("min_dmz_level"), 1),
+        "nivel_requisito": _i(req.get("tree_level"), 0),
         "saga": req.get("saga"),
         "forma_previa": req.get("previous_form"),
         "tipo_requisito_forma": str(req.get("form_requisite_type") or "all"),
         "incompativel_com": [str(x).strip() for x in (req.get("incompatible_with") or []) if str(x).strip()],
-        "maestria_desbloqueio": round(float(req.get("unlock_on_mastery", 0.0) or 0.0), 2),
-        "maestria_stack": round(float(req.get("stack_on_mastery", 0.0) or 0.0), 2),
-        "maestria_transf_gratis": round(float(req.get("free_transform_on_mastery", 0.0) or 0.0), 2),
-        "dreno_outro_mundo_maestria": round(float(req.get("otherworld_drain_mastered", 1.0) if req.get("otherworld_drain_mastered") is not None else 1.0), 3),
+        "maestria_desbloqueio": round(_f(req.get("unlock_on_mastery"), 0.0), 2),
+        "maestria_stack": round(_f(req.get("stack_on_mastery"), 0.0), 2),
+        "maestria_transf_gratis": round(_f(req.get("free_transform_on_mastery"), 0.0), 2),
+        "dreno_outro_mundo_maestria": round(_f(req.get("otherworld_drain_mastered"), 1.0), 3),
     }
 
     ic = src.get("item_costs") if isinstance(src.get("item_costs"), dict) else {}
@@ -4343,22 +4616,25 @@ def _convert_english_export_form(
     clk = vis.get("cloak") if isinstance(vis.get("cloak"), dict) else {}
     clk_style_raw = str(clk.get("style") or clk.get("estilo") or "boiling").strip().lower()
     clk_style_internal = _CLOAK_STYLE_EN_TO_PT.get(clk_style_raw, clk_style_raw or "fervilhante")
-    scale_val = float(vis.get("scale", vis.get("escala", 1.0)) or 1.0)
+    scale_val = _f(vis.get("scale", vis.get("escala", 1.0)), 1.0)
     ms_val = vis.get("model_scaling")
     if not (isinstance(ms_val, list) and len(ms_val) >= 3):
         ms_val = [scale_val, scale_val, scale_val]
 
     visual_internal: dict[str, Any] = {
         "cor_aura": normalize_hex_color(vis.get("aura_color", vis.get("cor_aura"))),
-        "estilo_aura": str(vis.get("aura_style") or vis.get("estilo_aura") or "dragonminez"),
-        "tipo_aura": str(vis.get("aura_type") or vis.get("tipo_aura") or "kakarot"),
-        "aura_3d_type": str(vis.get("aura_3d_type") or "userPreference"),
+        "estilo_aura": _sanitize_asset_text(vis.get("aura_style") or vis.get("estilo_aura") or "dragonminez"),
+        "tipo_aura": _sanitize_asset_text(vis.get("aura_type") or vis.get("tipo_aura") or "kakarot"),
+        "aura_3d_type": _sanitize_asset_text(vis.get("aura_3d_type") or "userPreference"),
         "aura_3d_style": copy.deepcopy(vis.get("aura_3d_style")),
         "cor_cabelo": normalize_hex_color(vis.get("hair_color", vis.get("cor_cabelo"))),
         "cor_cabelo_secundaria": normalize_hex_color(vis.get("secondary_hair_color", vis.get("cor_cabelo_secundaria"))),
-        "tipo_cabelo": str(vis.get("hair_type") or vis.get("tipo_cabelo") or "base"),
-        "tipo_modelo": str(vis.get("model_type") or vis.get("tipo_modelo") or "player"),
-        "modelo_custom": str(vis.get("custom_model") or vis.get("modelo_custom") or ""),
+        "tipo_cabelo": _sanitize_asset_text(vis.get("hair_type") or vis.get("tipo_cabelo") or "base"),
+        "tipo_modelo": _sanitize_asset_text(vis.get("model_type") or vis.get("tipo_modelo") or "player"),
+        "modelo_custom": _sanitize_asset_text(vis.get("custom_model") or vis.get("modelo_custom") or ""),
+        "mod_model_override": _sanitize_asset_text(
+            vis.get("mod_model_override") or "", max_len=512, allow_json_path_obj=True
+        ),
         "brilho_emissivo": bool(vis.get("emissive", vis.get("brilho_emissivo", False))),
         "cor_olho_1": normalize_hex_color(vis.get("eye1_color", vis.get("cor_olho_1"))),
         "cor_olho_2": normalize_hex_color(vis.get("eye2_color", vis.get("cor_olho_2"))),
@@ -4370,21 +4646,23 @@ def _convert_english_export_form(
         "tipo_boca": vis.get("mouth_type", vis.get("tipo_boca")),
         "has_tail": vis.get("has_tail"),
         "fur_uses_hair_color": bool(vis.get("fur_uses_hair_color", False)),
-        "hair_code_forcado": str(vis.get("forced_hair_code") or vis.get("hair_code_forcado") or ""),
+        "hair_code_forcado": re.sub(
+            r"[\x00-\x1f\x7f<>]", "", str(vis.get("forced_hair_code") or vis.get("hair_code_forcado") or "")
+        )[:16384],
         "escala": scale_val,
-        "model_scaling": [float(ms_val[i]) for i in range(3)],
+        "model_scaling": [_f(ms_val[i], scale_val) for i in range(3)],
         "raios": {
             "ativo": bool(lgt.get("enabled", False)),
             "cor": normalize_hex_color(lgt.get("color")) or "#00FFFF",
-            "intensidade": float(lgt.get("intensity", 1.0)),
+            "intensidade": _f(lgt.get("intensity"), 1.0),
         },
         "manto": {
             "ativo": bool(clk.get("enabled", False)),
             "estilo": clk_style_internal,
             "cor_interna": normalize_hex_color(clk.get("inner_color")) or "#FF4500",
             "cor_borda": normalize_hex_color(clk.get("edge_color")) or "#FFD700",
-            "opacidade": float(clk.get("opacity", 0.7)),
-            "velocidade_pulsacao": float(clk.get("pulse_speed", 1.0)),
+            "opacidade": _f(clk.get("opacity"), 0.7),
+            "velocidade_pulsacao": _f(clk.get("pulse_speed"), 1.0),
         },
         "outline_shader": copy.deepcopy(vis.get("outline_shader"))
         if isinstance(vis.get("outline_shader"), dict)
@@ -4404,7 +4682,7 @@ def _convert_english_export_form(
         "nome": display_name,
         ("grupo" if is_universal else "arvore"): tree_id,
         "tipo_habilidade": str(src.get("skill_type") or tree_id),
-        "nivel_habilidade": int(src.get("skill_level", 1)),
+        "nivel_habilidade": max(0, _i(src.get("skill_level"), 1)),
         "custo_tp": format_tp_display(tp_num),
         "custo_tp_numerico": tp_num,
         "comprar_no_mestre": bool(src.get("buy_from_master", False)),
@@ -4444,9 +4722,12 @@ def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
     if isinstance(items_or_json, str):
         clean_str = items_or_json.lstrip("\ufeff").strip()
         try:
-            parsed = json.loads(clean_str)
+            parsed = json.loads(clean_str, parse_constant=_reject_non_finite_json_constant)
+        except RecursionError as exc:
+            raise ValueError(f"JSON nesting exceeds maximum safe depth ({MAX_SHARE_CODE_JSON_DEPTH}).") from exc
         except Exception as exc:
             raise ValueError(f"Invalid JSON format for import: {exc}")
+    _validate_json_structure(parsed, max_depth=MAX_SHARE_CODE_JSON_DEPTH)
 
     races_meta: dict[str, dict[str, Any]] = {}
     universal_groups: dict[str, dict[str, Any]] = {}
@@ -4578,6 +4859,11 @@ def _extract_import_bundle(items_or_json: Any) -> dict[str, Any]:
                     candidates.append(_convert_raw_dmz_form(str(elem.get("name") or f"form_{idx+1}"), elem, group_key="customforms"))
                 else:
                     candidates.append(elem)
+
+    if len(races_meta) > MAX_IMPORT_RACES:
+        raise ValueError(f"Import payload exceeds maximum safe race count ({MAX_IMPORT_RACES}).")
+    if len(candidates) > MAX_IMPORT_FORMS:
+        raise ValueError(f"Import payload exceeds maximum safe transformation count ({MAX_IMPORT_FORMS}).")
 
     normalized_forms: list[dict[str, Any]] = []
     for item in candidates:
@@ -4775,7 +5061,7 @@ def execute_smart_import(
                     racas_map[r_id]["defaults"] = cur_def
                     if r_meta.get("stats"):
                         cur_st = dict(racas_map[r_id].get("stats") or {})
-                        cur_st.update(copy.deepcopy(r_meta["stats"]))
+                        cur_st.update(_sanitize_imported_race_stats(r_meta["stats"]))
                         racas_map[r_id]["stats"] = cur_st
                     summary["races_merged"] += 1
 
@@ -5165,7 +5451,7 @@ def export_selective_package(
     catalog: dict[str, Any],
     selected_items: list[dict[str, Any]],
     installed_addons: list[dict[str, Any]] | None = None,
-    app_version: str = "2.5.0",
+    app_version: str = "2.5.1",
 ) -> dict[str, Any]:
     """Generate a clean, 100% English self-contained JSON package of user-selected forms, trees, or races.
     Automatically embeds `capsule_studio_version`, `mods_summary`, and `required_mods_and_addons`
@@ -5173,7 +5459,7 @@ def export_selective_package(
     pkg: dict[str, Any] = {
         "title": "Capsule Studio - Dragon Mine Z Exported Package",
         "format": "capsule_studio_v2",
-        "capsule_studio_version": str(app_version or "2.5.0"),
+        "capsule_studio_version": str(app_version or "2.5.1"),
         "modpack_version": _sanitize_export_modpack_version(catalog.get("versao_modpack")),
         "mods_summary": "",
         "required_mods_and_addons": [],
@@ -5747,7 +6033,6 @@ def update_race_racial_skill(
 # ==================== SHARE CODES (CS1:...) ====================
 
 SHARE_CODE_PREFIX = "CS1:"
-MAX_SHARE_CODE_DECOMPRESSED_BYTES = 2 * 1024 * 1024  # 2 MiB anti zip-bomb guard
 
 
 def _strip_share_code_wrapper(raw_text: str) -> str:
@@ -5768,14 +6053,18 @@ def is_share_code(raw_text: str) -> bool:
 
 def encode_share_code(payload: Any) -> str:
     """Serialize any JSON-compatible Capsule Studio export package into a compact `CS1:...` share code."""
-    raw_bytes = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    raw_bytes = json.dumps(payload, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
     compressed = zlib.compress(raw_bytes, level=9)
     b64 = base64.urlsafe_b64encode(compressed).decode("ascii").rstrip("=")
     return f"{SHARE_CODE_PREFIX}{b64}"
 
 
 def decode_share_code(raw_code: str) -> Any:
-    """Decode and validate a `CS1:...` Capsule Studio share code with strict decompression bounds."""
+    """Decode and validate a `CS1:...` Capsule Studio share code with strict decompression & schema bounds."""
+    if not isinstance(raw_code, str):
+        raise ValueError("Invalid share code input.")
+    if len(raw_code) > MAX_SHARE_CODE_RAW_CHARS:
+        raise ValueError("Share code exceeds maximum safe input length (4 MB).")
     cleaned = _strip_share_code_wrapper(raw_code)
     if not cleaned.upper().startswith(SHARE_CODE_PREFIX):
         raise ValueError(f"Invalid share code: expected '{SHARE_CODE_PREFIX}' prefix.")
@@ -5792,17 +6081,31 @@ def decode_share_code(raw_code: str) -> Any:
         decompressed = decomp.decompress(compressed, MAX_SHARE_CODE_DECOMPRESSED_BYTES + 1)
         if len(decompressed) > MAX_SHARE_CODE_DECOMPRESSED_BYTES or decomp.unconsumed_tail:
             raise ValueError("Share code exceeds maximum safe size (2 MB).")
-        decompressed += decomp.flush()
+        remaining = max(1, (MAX_SHARE_CODE_DECOMPRESSED_BYTES + 1) - len(decompressed))
+        flushed = decomp.flush(remaining)
+        decompressed += flushed
+        if len(decompressed) > MAX_SHARE_CODE_DECOMPRESSED_BYTES or decomp.unconsumed_tail:
+            raise ValueError("Share code exceeds maximum safe size (2 MB).")
     except ValueError:
         raise
     except Exception as exc:
         raise ValueError(f"Corrupted share code (compression): {exc}") from exc
     try:
-        parsed = json.loads(decompressed.decode("utf-8"))
+        parsed = json.loads(
+            decompressed.decode("utf-8"),
+            parse_constant=_reject_non_finite_json_constant,
+        )
+    except RecursionError as exc:
+        raise ValueError(
+            f"Share code JSON nesting exceeds maximum safe depth ({MAX_SHARE_CODE_JSON_DEPTH})."
+        ) from exc
+    except ValueError as exc:
+        raise ValueError(f"Corrupted share code (JSON): {exc}") from exc
     except Exception as exc:
         raise ValueError(f"Corrupted share code (JSON): {exc}") from exc
     if not isinstance(parsed, (dict, list)):
         raise ValueError("Share code did not decode to a valid JSON object or array.")
+    _validate_json_structure(parsed, max_depth=MAX_SHARE_CODE_JSON_DEPTH)
     return parsed
 
 
@@ -6156,8 +6459,21 @@ __all__ = [
     "PRICELESS_LABEL",
     "RACE_FRIENDLY_NAMES",
     "RACE_FRIENDLY_NAMES_BILINGUAL",
+    "FORBIDDEN_PROTOTYPE_KEYS",
+    "MAX_IMPORT_FORMS",
+    "MAX_IMPORT_RACES",
+    "MAX_SHARE_CODE_DECOMPRESSED_BYTES",
+    "MAX_SHARE_CODE_JSON_DEPTH",
+    "MAX_SHARE_CODE_RAW_CHARS",
     "SHARE_CODE_PREFIX",
     "SecurityPathError",
+    "WINDOWS_RESERVED_DEVICE_NAMES",
+    "_check_forbidden_identifier",
+    "_reject_non_finite_json_constant",
+    "_sanitize_imported_race_stats",
+    "_sanitize_race_id",
+    "_sanitize_tree_filename",
+    "_validate_json_structure",
     "add_form",
     "allocate_all_from_staging",
     "allocate_from_staging",

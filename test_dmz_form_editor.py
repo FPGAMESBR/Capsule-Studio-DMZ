@@ -5503,7 +5503,7 @@ def test_v244_realism_mode_warning_and_ui_contracts() -> None:
     """Verify Realism Mode notice & confirmation on Apply, export mods preview, decimal engine hooks, and v2.4.4 version."""
     from dmz_form_editor_gui import APP_VERSION
 
-    assert APP_VERSION == "2.5.0"
+    assert APP_VERSION == "2.5.1"
     root = Path(__file__).resolve().parent
     html = (root / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
     js = (root / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
@@ -5511,8 +5511,8 @@ def test_v244_realism_mode_warning_and_ui_contracts() -> None:
     assert 'id="diffRealismNotice"' in html
     assert 'data-i18n="diff_realism_notice"' in html
     assert 'id="exportModsPreview"' in html
-    assert ">v2.5.0<" in html
-    assert 'appVersion: "2.5.0"' in js
+    assert ">v2.5.1<" in html
+    assert 'appVersion: "2.5.1"' in js
     assert "Realism Mode" in js
     assert "initLocaleDecimalInputs()" in js
     assert "reformatAllDecimalInputs(" in js
@@ -7059,12 +7059,12 @@ def test_clear_paths_button_and_first_json_import_linking(tmp_path: Path) -> Non
     assert res["desktop_json"] == str(pkg_path)
     assert res["desktop_json_format"] == "en"
 
-    # Save JSON writes back directly to the linked file in v2.5.0 format
+    # Save JSON writes back directly to the linked file in v2.5.1 format
     save_res = ctrl.save_json_only({"save_dialog": True})
     assert save_res["cancelled"] is False
     assert str(pkg_path) in save_res["json_salvos"]
     saved_doc = json.loads(pkg_path.read_text(encoding="utf-8"))
-    assert saved_doc["capsule_studio_version"] == "2.5.0"
+    assert saved_doc["capsule_studio_version"] == "2.5.1"
 
     # 2. Clear Paths resets dmz_config_dir, desktop_json, and catalog cleanly
     clr_res = ctrl.update_paths({"clear_paths": True})
@@ -7238,6 +7238,300 @@ def test_drag_drop_json_path_linking_and_clear_paths_audit(tmp_path: Path) -> No
     assert "_selectedStillExists" in js_src
     assert 'id="importManualLinkHint"' in html_src
     assert 'id="btnImportLinkExistingPath"' in html_src
+
+
+def test_v251_cs1_import_xss_proto_dos_and_http_security(mock_modpack: Path, tmp_path: Path) -> None:
+    """Comprehensive v2.5.1 security hardening suite:
+    1. XSS in race `baseStats` / `statScaling`, CSS injection in hex colors, traversal in asset paths, and strict CSP.
+    2. Prototype pollution (`__proto__`, `constructor`, `prototype`) & Windows reserved device names (`CON`, `NUL`, `COM1`..`LPT9`).
+    3. `NaN` / `Infinity` / `-Infinity` rejection in CS1, JSON import, catalog loader, and HTTP POST.
+    4. Structural DoS guards in `decode_share_code`: >4 MiB raw Base64, >2 MiB zlib bomb, deep nesting / RecursionError, huge strings.
+    5. Local HTTP server hardening: strict 127.0.0.1 bind, CSP header without unsafe-inline/unsafe-eval scripts, Host/Origin/Referer/CSRF checks.
+    """
+    import base64
+    import http.client
+    import threading
+    import zlib
+    from dmz_form_editor_core import (
+        MAX_SHARE_CODE_DECOMPRESSED_BYTES,
+        MAX_SHARE_CODE_RAW_CHARS,
+        _sanitize_race_id,
+        _sanitize_tree_filename,
+        decode_share_code,
+        encode_share_code,
+        execute_smart_import,
+        normalize_hex_color,
+        validate_form_key,
+    )
+    from dmz_form_editor_gui import EditorController, create_http_server
+    from dmz_form_editor_io import load_catalog_from_json
+
+    def _raw_cs1(raw_bytes: bytes) -> str:
+        comp = zlib.compress(raw_bytes, level=9)
+        return "CS1:" + base64.urlsafe_b64encode(comp).decode("ascii").rstrip("=")
+
+    # --- 1. XSS in baseStats + CSS Injection + Asset Path Traversal + CSP ---
+    xss_race_pkg = {
+        "title": "XSS Probe",
+        "format": "capsule_studio_v2",
+        "races": {
+            "evilrace": {
+                "race_id": "evilrace",
+                "display_name": "<script>alert(1)</script>Evil",
+                "defaults": {"racial_skill": "saiyan"},
+                "stats": {
+                    "classes": {
+                        "race": {
+                            "baseStats": {
+                                "STR": "<img src=x onerror=alert(1)>",
+                                "VIT": 7,
+                                "PWR": "not_a_number",
+                                "ENE": True,
+                            },
+                            "statScaling": {
+                                "STR_scaling": "<svg onload=alert(1)>",
+                                "VIT_scaling": 1.25,
+                            },
+                            "tpCostMultiplier": "evil",
+                            "tpGainMultiplier": 1.1,
+                        }
+                    }
+                },
+                "trees": {
+                    "evilforms": {
+                        "skill_type": "superforms",
+                        "forms": [
+                            {
+                                "id": "evilstg",
+                                "name": "Evil Form",
+                                "skill_level": "<img onerror=1>",
+                                "tp_cost": 5000,
+                                "multipliers": {"str": 2.0, "pwr": 2.0, "def": 1.5, "skp": 1.5},
+                                "visual": {
+                                    "aura_color": "#FF0000; background-image: url(http://evil.test/leak)",
+                                    "hair_color": "#00FFAA",
+                                    "custom_model": "../../etc/passwd",
+                                    "mod_model_override": '{"bundledPath":"../../secret.json","id":"x"}',
+                                },
+                            }
+                        ],
+                    }
+                },
+            }
+        },
+        "universal_forms": {},
+    }
+    cs1_xss = encode_share_code(xss_race_pkg)
+    decoded_xss = decode_share_code(cs1_xss)
+    base_cat = {"racas": {}, "formas_universais_e_stack": {}}
+    imported_cat, _, _ = execute_smart_import(
+        base_cat, [], decoded_xss, options={"destination": "direct", "import_scope": "all"}
+    )
+    evil_race = imported_cat["racas"]["evilrace"]
+    race_cls = evil_race["stats"]["classes"]["race"]
+    # Malicious string & bool stripped from baseStats/statScaling; valid finite numbers preserved!
+    assert "STR" not in race_cls["baseStats"]
+    assert "PWR" not in race_cls["baseStats"]
+    assert "ENE" not in race_cls["baseStats"]
+    assert race_cls["baseStats"]["VIT"] == 7
+    assert "STR_scaling" not in race_cls["statScaling"]
+    assert race_cls["statScaling"]["VIT_scaling"] == 1.25
+    assert "tpCostMultiplier" not in race_cls
+    assert race_cls["tpGainMultiplier"] == 1.1
+
+    evil_form = evil_race["arvores_de_transformacao"]["evilforms"]["formas"][0]
+    assert evil_form["nivel_habilidade"] == 1
+    assert evil_form["visual"]["cor_aura"] == ""  # CSS injection rejected!
+    assert evil_form["visual"]["cor_cabelo"] == "#00FFAA"
+    assert ".." not in evil_form["visual"]["modelo_custom"]
+    assert "\\" not in evil_form["visual"]["modelo_custom"]
+    assert evil_form["visual"].get("mod_model_override", "") == ""
+    assert normalize_hex_color("#123456; color:red") == ""
+    assert normalize_hex_color("#aabbcc") == "#AABBCC"
+
+    # Frontend CSP & XSS hardening contracts
+    repo = Path(__file__).resolve().parent
+    html_src = (repo / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    js_src = (repo / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    assert 'http-equiv="Content-Security-Policy"' in html_src
+    assert "script-src 'self';" in html_src
+    assert "connect-src 'self' http://127.0.0.1:*" in html_src
+    assert "unsafe-eval" not in html_src
+    assert "function safeCssHexColor(" in js_src
+    assert "function isForbiddenObjectKey(" in js_src
+    assert "${bs.STR" not in js_src  # raw bs.STR interpolation eliminated
+
+    # --- 2. Prototype Pollution & Windows Reserved Names ---
+    for proto_key in ("__proto__", "constructor", "prototype", "__PROTO__"):
+        with pytest.raises(ValueError, match="Forbidden prototype key"):
+            _sanitize_race_id(proto_key)
+        with pytest.raises(ValueError, match="Forbidden prototype key"):
+            _sanitize_tree_filename(proto_key)
+        with pytest.raises(ValueError, match="Forbidden prototype key"):
+            validate_form_key(proto_key)
+
+    # CS1 containing __proto__ key rejected at decode time
+    proto_cs1 = _raw_cs1(b'{"__proto__": {"polluted": true}}')
+    with pytest.raises(ValueError, match="Forbidden prototype key"):
+        decode_share_code(proto_cs1)
+
+    for win_name in ("CON", "prn", "AUX", "nul", "COM1", "com9", "LPT1", "lpt9", "CON.json", "../NUL.json"):
+        with pytest.raises(ValueError, match="Forbidden Windows reserved name"):
+            _sanitize_race_id(win_name)
+        with pytest.raises(ValueError, match="Forbidden Windows reserved name"):
+            _sanitize_tree_filename(win_name)
+        with pytest.raises(ValueError, match="Forbidden Windows reserved name"):
+            validate_form_key(win_name)
+
+    # --- 3. NaN / Infinity / -Infinity Rejection ---
+    for bad_const in (b'{"a": NaN}', b'{"a": Infinity}', b'{"a": -Infinity}'):
+        with pytest.raises(ValueError, match="Non-finite JSON constant"):
+            decode_share_code(_raw_cs1(bad_const))
+
+    bad_json_file = tmp_path / "nan_catalog.json"
+    bad_json_file.write_text('{"format": "capsule_studio_v2", "races": {"saiyan": {"x": NaN}}}', encoding="utf-8")
+    with pytest.raises(ValueError, match="Non-finite JSON constant"):
+        load_catalog_from_json(str(bad_json_file), allowed_roots=[str(tmp_path)])
+
+    proto_json_file = tmp_path / "proto_catalog.json"
+    proto_json_file.write_text('{"format": "capsule_studio_v2", "races": {"__proto__": {}}}', encoding="utf-8")
+    with pytest.raises(ValueError, match="Forbidden prototype key"):
+        load_catalog_from_json(str(proto_json_file), allowed_roots=[str(tmp_path)])
+
+    # --- 4. Structural DoS Guards in decode_share_code ---
+    # 4a. Giant raw Base64 (> 4 MiB) rejected before decode
+    huge_raw = "CS1:" + ("A" * (MAX_SHARE_CODE_RAW_CHARS + 16))
+    with pytest.raises(ValueError, match="maximum safe input length"):
+        decode_share_code(huge_raw)
+
+    # 4b. Zlib decompression bomb (> 2 MiB)
+    bomb_bytes = b'{"x":"' + (b"A" * (MAX_SHARE_CODE_DECOMPRESSED_BYTES + 1024)) + b'"}'
+    with pytest.raises(ValueError, match="maximum safe size"):
+        decode_share_code(_raw_cs1(bomb_bytes))
+
+    # 4c. Deeply nested JSON (> 24 levels AND extreme RecursionError depth)
+    deep_30 = (b"[" * 30) + b"1" + (b"]" * 30)
+    with pytest.raises(ValueError, match="maximum safe depth"):
+        decode_share_code(_raw_cs1(deep_30))
+
+    deep_2000 = (b"[" * 2000) + b"1" + (b"]" * 2000)
+    with pytest.raises(ValueError, match="maximum safe depth"):
+        decode_share_code(_raw_cs1(deep_2000))
+
+    # 4d. Oversized single string (> 65536 chars)
+    long_str_json = b'{"s":"' + (b"x" * 70000) + b'"}'
+    with pytest.raises(ValueError, match="maximum safe length"):
+        decode_share_code(_raw_cs1(long_str_json))
+
+    # --- 5. Local HTTP Server Security (127.0.0.1 bind, CSP, Host, Origin, Referer, CSRF, NaN) ---
+    ctrl = EditorController(
+        dmz_config_dir=str(mock_modpack),
+        desktop_json_path="",
+        allowed_roots=[str(mock_modpack.parent), str(tmp_path)],
+    )
+    server, url, token = create_http_server(ctrl)
+    assert server.server_address[0] == "127.0.0.1"
+    port = server.server_address[1]
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    try:
+        # 5a. Valid GET / returns strict CSP without unsafe-inline/unsafe-eval in script-src
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request("GET", "/", headers={"Host": f"127.0.0.1:{port}"})
+        resp = conn.getresponse()
+        resp.read()
+        csp = resp.getheader("Content-Security-Policy") or ""
+        assert resp.status == 200
+        assert "script-src 'self';" in csp
+        assert "unsafe-eval" not in csp
+        assert "frame-ancestors 'none'" in csp
+        assert resp.getheader("X-Frame-Options") == "DENY"
+        conn.close()
+
+        # 5b. DNS Rebinding: evil Host rejected with 403
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request("GET", "/api/state", headers={"Host": f"evil.attacker:{port}"})
+        resp = conn.getresponse()
+        resp.read()
+        assert resp.status == 403
+        conn.close()
+
+        # 5c. Cross-origin tab POST (even WITH valid CSRF token!) rejected with 403
+        for bad_origin in ("https://evil.example", "null"):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request(
+                "POST",
+                "/api/import/analyze",
+                body=b'{"data": {}}',
+                headers={
+                    "Host": f"127.0.0.1:{port}",
+                    "Origin": bad_origin,
+                    "X-DMZ-Token": token,
+                    "Content-Type": "application/json",
+                },
+            )
+            resp = conn.getresponse()
+            resp.read()
+            assert resp.status == 403, f"Expected 403 for Origin={bad_origin}, got {resp.status}"
+            conn.close()
+
+        # 5d. External Referer on POST rejected with 403
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request(
+            "POST",
+            "/api/import/analyze",
+            body=b'{"data": {}}',
+            headers={
+                "Host": f"127.0.0.1:{port}",
+                "Referer": "https://evil.example/exploit.html",
+                "X-DMZ-Token": token,
+                "Content-Type": "application/json",
+            },
+        )
+        resp = conn.getresponse()
+        resp.read()
+        assert resp.status == 403
+        conn.close()
+
+        # 5e. NaN in POST JSON body rejected with 400
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request(
+            "POST",
+            "/api/import/analyze",
+            body=b'{"data": {"x": NaN}}',
+            headers={
+                "Host": f"127.0.0.1:{port}",
+                "Origin": f"http://127.0.0.1:{port}",
+                "X-DMZ-Token": token,
+                "Content-Type": "application/json",
+            },
+        )
+        resp = conn.getresponse()
+        resp.read()
+        assert resp.status == 400
+        conn.close()
+
+        # 5f. Legitimate localhost POST with Origin + X-DMZ-Token succeeds (200)
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request(
+            "POST",
+            "/api/import/analyze",
+            body=b'{"data": {"races": {}}}',
+            headers={
+                "Host": f"127.0.0.1:{port}",
+                "Origin": f"http://127.0.0.1:{port}",
+                "X-DMZ-Token": token,
+                "Content-Type": "application/json",
+            },
+        )
+        resp = conn.getresponse()
+        resp.read()
+        assert resp.status == 200
+        conn.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
 
 
 

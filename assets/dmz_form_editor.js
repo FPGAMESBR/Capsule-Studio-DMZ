@@ -165,9 +165,29 @@
     }
   }
 
+  const FORBIDDEN_OBJ_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+  const WINDOWS_RESERVED_NAMES = new Set([
+    "con", "prn", "aux", "nul",
+    "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
+    "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
+  ]);
+
+  function isForbiddenObjectKey(key) {
+    const low = String(key ?? "").trim().toLowerCase();
+    if (!low) return false;
+    if (FORBIDDEN_OBJ_KEYS.has(low)) return true;
+    const stem = (low.endsWith(".json") ? low.slice(0, -5) : low).split(".")[0];
+    return FORBIDDEN_OBJ_KEYS.has(stem) || WINDOWS_RESERVED_NAMES.has(stem);
+  }
+
+  function safeCssHexColor(value, fallback = "#38BDF8") {
+    const s = String(value ?? "").trim();
+    return /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s) ? s : fallback;
+  }
+
   // State Management
   const state = {
-    appVersion: "2.5.0",
+    appVersion: "2.5.1",
     catalog: null,
     source: "modpack",
     language: localStorage.getItem("capsule_lang") || "en",
@@ -3676,12 +3696,11 @@ function renderTreeAccordion() {
         stageRow.draggable = true;
 
         const fVis = f.visual || {};
-        const stageAuraColor = (fVis.cor_aura && String(fVis.cor_aura).startsWith("#"))
-          ? fVis.cor_aura
-          : (grpRaceDefs?.auraColor || "#38BDF8");
-        const stageHairColor = (fVis.cor_cabelo && String(fVis.cor_cabelo).startsWith("#"))
-          ? fVis.cor_cabelo
-          : stageAuraColor;
+        const stageAuraColor = safeCssHexColor(fVis.cor_aura, safeCssHexColor(grpRaceDefs?.auraColor, "#38BDF8"));
+        const stageHairColor = safeCssHexColor(fVis.cor_cabelo, stageAuraColor);
+        const safeStageNum = Number.isFinite(Number(f.nivel_habilidade)) && Number(f.nivel_habilidade) > 0
+          ? Math.trunc(Number(f.nivel_habilidade))
+          : idx + 1;
         stageRow.style.setProperty("--stage-aura-color", stageAuraColor);
 
         const tier = computeClientPowerTier(f.multiplicadores_detalhados || {});
@@ -3693,7 +3712,7 @@ function renderTreeAccordion() {
         stageRow.innerHTML = `
           <div class="stage-item-left">
             <span class="stage-color-swatch" style="background:${escapeHtml(stageAuraColor)}; box-shadow: 0 0 0 1px ${escapeHtml(stageHairColor)}55;" title="Aura: ${escapeHtml(stageAuraColor)}"></span>
-            <span class="badge badge-tp" style="font-size:9px; padding:1px 4px;">#${f.nivel_habilidade || idx + 1}</span>
+            <span class="badge badge-tp" style="font-size:9px; padding:1px 4px;">#${safeStageNum}</span>
             <span class="stage-item-name">${escapeHtml(f.nome || f.id)}</span>
             ${editedDotHtml}
           </div>
@@ -5283,8 +5302,8 @@ function renderTreeAccordion() {
     card.dataset.stagingId = cfg.sid;
 
     const vis = item.visual || {};
-    const auraColor = vis.cor_aura || "#FFE600";
-    const hairColor = vis.cor_cabelo || "#FFE600";
+    const auraColor = safeCssHexColor(vis.cor_aura, "#FFE600");
+    const hairColor = safeCssHexColor(vis.cor_cabelo, "#FFE600");
     const mults = item.multiplicadores_detalhados || {};
     const multVal = (mults.forca_str || item.multiplicador || 1.0).toFixed(1);
     const tpStr = _formatCompactTp(item.custo_tp);
@@ -5884,8 +5903,8 @@ function renderTreeAccordion() {
       const def = parseFloat(el("wzDef")?.value || "1") || 1;
       const skp = parseFloat(el("wzSkp")?.value || "1") || 1;
       const kiD = parseFloat(el("wzDrainKi")?.value || "0") || 0;
-      const aura = el("wzAuraColor")?.value || "#FFE600";
-      const hair = el("wzHairColor")?.value || "#FFE600";
+      const aura = safeCssHexColor(el("wzAuraColor")?.value, "#FFE600");
+      const hair = safeCssHexColor(el("wzHairColor")?.value, "#FFE600");
       const ht = el("wzHairType")?.value || "ssj1";
       box.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
@@ -6687,10 +6706,13 @@ function populateReorderList() {
       row.className = "reorder-item-row";
       row.dataset.formId = f.id;
       row.draggable = true;
+      const safeReorderStage = Number.isFinite(Number(f.nivel_habilidade)) && Number(f.nivel_habilidade) > 0
+        ? Math.trunc(Number(f.nivel_habilidade))
+        : idx + 1;
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px;">
           <span style="cursor:grab; color:var(--text-muted); font-size:12px;">::</span>
-          <span style="font-weight:700; color:#38BDF8; margin-right:4px;">#${f.nivel_habilidade || idx + 1}</span>
+          <span style="font-weight:700; color:#38BDF8; margin-right:4px;">#${safeReorderStage}</span>
           <span>${escapeHtml(f.nome || f.id)}</span>
         </div>
         <div style="display:flex; gap:4px;">
@@ -7604,6 +7626,15 @@ function populateReorderList() {
           return;
         }
         raceOverride = newRaceName;
+      }
+
+      const newRaceRaw = String(el("importNewRaceName")?.value || "").trim();
+      const targetTreeRaw = String(el("importTargetTreeInput")?.value || "").trim();
+      if ((raceOverride && raceOverride !== "__new__" && isForbiddenObjectKey(raceOverride))
+        || (newRaceRaw && isForbiddenObjectKey(newRaceRaw))
+        || (targetTreeRaw && isForbiddenObjectKey(targetTreeRaw))) {
+        showToast(tr("Forbidden identifier or Windows reserved name (e.g. __proto__, CON, NUL).", "Identificador proibido ou nome reservado do Windows (ex.: __proto__, CON, NUL)."), true);
+        return;
       }
 
       const options = {
@@ -9609,11 +9640,19 @@ function populateReorderList() {
       }
       const sc = cls.statScaling || {};
       const bs = cls.baseStats || {};
-      const str100 = Math.round(100 * Number(sc.STR_scaling ?? 0.65));
-      const pwr100 = Math.round(100 * Number(sc.PWR_scaling ?? 0.6));
-      const hp100 = Math.round(20 + 100 * Number(sc.VIT_scaling ?? 0.95) * 20);
-      const tpSpd = Math.round((Number(cls.tpGainMultiplier ?? 1) / Math.max(0.1, Number(cls.tpCostMultiplier ?? 1))) * 100);
-      box.innerHTML = `<strong style="color:#7DD3FC;">${tr("At 100 pts:", "Com 100 pts:")}</strong> Melee ${str100} · Ki ${pwr100} · HP ${hp100.toLocaleString()} · TP ${tpSpd}%<div style="margin-top:2px; opacity:0.85;">Base: STR ${bs.STR ?? 5}, VIT ${bs.VIT ?? 1}, PWR ${bs.PWR ?? 1}, ENE ${bs.ENE ?? 1}</div>`;
+      const _num = (v, fb) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : fb;
+      };
+      const str100 = Math.round(100 * _num(sc.STR_scaling, 0.65));
+      const pwr100 = Math.round(100 * _num(sc.PWR_scaling, 0.6));
+      const hp100 = Math.round(20 + 100 * _num(sc.VIT_scaling, 0.95) * 20);
+      const tpSpd = Math.round((_num(cls.tpGainMultiplier, 1) / Math.max(0.1, _num(cls.tpCostMultiplier, 1))) * 100);
+      const bsStr = _num(bs.STR, 5);
+      const bsVit = _num(bs.VIT, 1);
+      const bsPwr = _num(bs.PWR, 1);
+      const bsEne = _num(bs.ENE, 1);
+      box.innerHTML = `<strong style="color:#7DD3FC;">${tr("At 100 pts:", "Com 100 pts:")}</strong> Melee ${str100} · Ki ${pwr100} · HP ${hp100.toLocaleString()} · TP ${tpSpd}%<div style="margin-top:2px; opacity:0.85;">Base: STR ${bsStr}, VIT ${bsVit}, PWR ${bsPwr}, ENE ${bsEne}</div>`;
     };
 
     const rebuildNrPreviewNow = () => {
@@ -10744,14 +10783,15 @@ function populateReorderList() {
           : (p.start_mult * Math.pow(p.mult_growth, i));
         const tp = p.start_tp > 0 ? Math.max(50, Math.round((p.start_tp * Math.pow(p.tp_growth, i)) / 50) * 50) : 0;
         const drain = p.start_ki_drain * Math.pow(p.drain_growth, i);
-        const aura = lerpHex(p.start_aura_color, p.end_aura_color, t);
-        const hair = lerpHex(p.start_hair_color, p.end_hair_color, t);
+        const aura = safeCssHexColor(lerpHex(p.start_aura_color, p.end_aura_color, t), "#FFE600");
+        const hair = safeCssHexColor(lerpHex(p.start_hair_color, p.end_hair_color, t), "#FFE600");
         const sc = p.scale_start + (p.scale_end - p.scale_start) * t;
         const sparks = p.lightning_from_stage > 0 && (i + 1) >= p.lightning_from_stage;
+        const stageNum = Math.trunc(Number(p.start_skill_level) || 1) + i;
         rows.push(`
-          <div class="line-gen-stage-row" style="border-left:3px solid ${aura};">
+          <div class="line-gen-stage-row" style="border-left:3px solid ${escapeHtml(aura)};">
             <div class="line-gen-stage-meta">
-              <div class="line-gen-stage-name">#${p.start_skill_level + i} · ${escapeHtml(name)}</div>
+              <div class="line-gen-stage-name">#${stageNum} · ${escapeHtml(name)}</div>
               <div class="line-gen-stage-stats">
                 <span class="badge badge-bp">${strM.toFixed(2)}x BP</span>
                 ${tp > 0 ? `<span class="staging-tp-pill">${escapeHtml(_formatCompactTp(tp))}</span>` : ""}
@@ -10761,8 +10801,8 @@ function populateReorderList() {
               </div>
             </div>
             <div class="staging-color-chips">
-              <span class="color-chip" style="background:${aura};" title="Aura ${aura}"></span>
-              <span class="color-chip" style="background:${hair};" title="Hair ${hair}"></span>
+              <span class="color-chip" style="background:${escapeHtml(aura)};" title="Aura ${escapeHtml(aura)}"></span>
+              <span class="color-chip" style="background:${escapeHtml(hair)};" title="Hair ${escapeHtml(hair)}"></span>
             </div>
           </div>
         `);

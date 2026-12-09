@@ -22,12 +22,18 @@ import zipfile
 from dmz_form_editor_core import (
     CUSTOM_FORM_NAMES,
     MASTER_FRIENDLY_NAMES,
+    MAX_SHARE_CODE_JSON_DEPTH,
     RACE_FRIENDLY_NAMES,
     _build_form_entry,
+    _check_forbidden_identifier,
     _convert_english_export_form,
     _deserialize_race_defaults_from_export,
     _is_english_export_form_dict,
     _normalize_loaded_entry,
+    _reject_non_finite_json_constant,
+    _sanitize_imported_race_stats,
+    _sanitize_tree_filename,
+    _validate_json_structure,
     default_allowed_roots,
     detect_addon_origin,
     infer_master_for_form,
@@ -883,8 +889,12 @@ def load_catalog_from_json(
 ) -> dict[str, Any]:
     """Load an exported transformation catalog JSON (English or legacy PT) and normalize missing fields."""
     safe_path = validate_allowed_path(json_path, allowed_roots=allowed_roots)
-    with open(safe_path, "r", encoding="utf-8") as fh:
-        raw = json.load(fh)
+    with open(safe_path, "r", encoding="utf-8-sig") as fh:
+        try:
+            raw = json.load(fh, parse_constant=_reject_non_finite_json_constant)
+        except RecursionError as exc:
+            raise ValueError(f"JSON nesting exceeds maximum safe depth ({MAX_SHARE_CODE_JSON_DEPTH}).") from exc
+    _validate_json_structure(raw, max_depth=MAX_SHARE_CODE_JSON_DEPTH)
 
     if isinstance(raw, dict) and ("races" in raw or "universal_forms" in raw) and "racas" not in raw:
         racas_map: dict[str, Any] = {}
@@ -892,11 +902,15 @@ def load_catalog_from_json(
         for race_id, r_obj in (raw.get("races") or {}).items():
             if not isinstance(r_obj, dict):
                 continue
+            _check_forbidden_identifier(str(race_id), label="race ID")
             trees_out: dict[str, Any] = {}
             race_count = 0
             for t_id, t_obj in (r_obj.get("trees") or {}).items():
                 if not isinstance(t_obj, dict):
                     continue
+                _check_forbidden_identifier(str(t_id), label="tree ID")
+                raw_file = str(t_obj.get("file") or t_obj.get("arquivo") or f"{t_id}.json")
+                _, safe_tree_file = _sanitize_tree_filename(raw_file, default_stem=str(t_id))
                 t_forms_raw = t_obj.get("forms") if isinstance(t_obj.get("forms"), list) else (t_obj.get("formas") or [])
                 norm_forms = []
                 for f in t_forms_raw:
@@ -905,7 +919,7 @@ def load_catalog_from_json(
                     conv = _convert_english_export_form(f, is_universal=False, race_id=race_id, tree_id=t_id) if _is_english_export_form_dict(f) else f
                     norm_forms.append(_normalize_loaded_entry(conv, is_universal=False, race_id=race_id))
                 trees_out[t_id] = {
-                    "arquivo": str(t_obj.get("file") or t_obj.get("arquivo") or f"{t_id}.json"),
+                    "arquivo": safe_tree_file,
                     "tipo_habilidade": str(t_obj.get("skill_type") or t_obj.get("tipo_habilidade") or t_id),
                     "total_formas": len(norm_forms),
                     "formas": norm_forms,
@@ -921,7 +935,7 @@ def load_catalog_from_json(
                 "total_formas": race_count,
                 "total_arvores": len(trees_out),
                 "arvores_de_transformacao": trees_out,
-                "stats": copy.deepcopy(r_obj.get("stats") or {}),
+                "stats": _sanitize_imported_race_stats(r_obj.get("stats")),
                 "defaults": _deserialize_race_defaults_from_export(r_obj.get("defaults")),
             }
             total_forms += race_count
@@ -930,6 +944,9 @@ def load_catalog_from_json(
         for g_id, g_obj in (raw.get("universal_forms") or {}).items():
             if not isinstance(g_obj, dict):
                 continue
+            _check_forbidden_identifier(str(g_id), label="universal group ID")
+            raw_ufile = str(g_obj.get("file") or g_obj.get("arquivo") or f"{g_id}.json")
+            _, safe_ufile = _sanitize_tree_filename(raw_ufile, default_stem=str(g_id))
             g_forms_raw = g_obj.get("forms") if isinstance(g_obj.get("forms"), list) else (g_obj.get("formas") or [])
             norm_u = []
             for f in g_forms_raw:
@@ -938,7 +955,7 @@ def load_catalog_from_json(
                 conv = _convert_english_export_form(f, is_universal=True, race_id="universal", tree_id=g_id) if _is_english_export_form_dict(f) else f
                 norm_u.append(_normalize_loaded_entry(conv, is_universal=True, race_id="universal"))
             univ_map[g_id] = {
-                "arquivo": str(g_obj.get("file") or g_obj.get("arquivo") or f"{g_id}.json"),
+                "arquivo": safe_ufile,
                 "tipo": str(g_obj.get("type") or g_obj.get("tipo") or g_id),
                 "formas": norm_u,
             }
@@ -957,14 +974,23 @@ def load_catalog_from_json(
         result = copy.deepcopy(raw)
         result["caminho_modpack"] = ""
         for race_id, race_obj in result.get("racas", {}).items():
+            _check_forbidden_identifier(str(race_id), label="race ID")
             race_obj.setdefault("nome_exibicao_pt", race_obj.get("nome_exibicao") or resolve_race_friendly_name(race_id, "pt"))
             race_obj.setdefault("nome_exibicao_en", resolve_race_friendly_name(race_id, "en"))
-            for tree_obj in race_obj.get("arvores_de_transformacao", {}).values():
+            if "stats" in race_obj:
+                race_obj["stats"] = _sanitize_imported_race_stats(race_obj.get("stats"))
+            for t_key, tree_obj in race_obj.get("arvores_de_transformacao", {}).items():
+                _check_forbidden_identifier(str(t_key), label="tree ID")
+                if tree_obj.get("arquivo"):
+                    _, tree_obj["arquivo"] = _sanitize_tree_filename(str(tree_obj["arquivo"]), default_stem=str(t_key))
                 tree_obj["formas"] = [
                     _normalize_loaded_entry(f, is_universal=False, race_id=race_id)
                     for f in tree_obj.get("formas", [])
                 ]
-        for grp_obj in result.get("formas_universais_e_stack", {}).values():
+        for g_key, grp_obj in result.get("formas_universais_e_stack", {}).items():
+            _check_forbidden_identifier(str(g_key), label="universal group ID")
+            if grp_obj.get("arquivo"):
+                _, grp_obj["arquivo"] = _sanitize_tree_filename(str(grp_obj["arquivo"]), default_stem=str(g_key))
             grp_obj["formas"] = [
                 _normalize_loaded_entry(f, is_universal=True, race_id="universal")
                 for f in grp_obj.get("formas", [])
@@ -1013,7 +1039,7 @@ def save_catalog_to_json(
     allowed_roots: list[str] | None = None,
     export_format: str = "pt",
     installed_addons: list[dict[str, Any]] | None = None,
-    app_version: str = "2.5.0",
+    app_version: str = "2.5.1",
 ) -> list[str]:
     """Persist catalog JSON to one or more whitelisted file paths.
     When `export_format` is `'en'` or `'capsule_studio_v2'`, serializes using the English `capsule_studio_v2` schema."""

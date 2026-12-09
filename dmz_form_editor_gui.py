@@ -38,7 +38,10 @@ from dmz_form_editor_core import (  # noqa: E402
     DEFAULT_DMZ_CONFIG_DIR,
     DEFAULT_INSTANCE_JSON,
     MASTER_FRIENDLY_NAMES,
+    MAX_SHARE_CODE_JSON_DEPTH,
     SecurityPathError,
+    _reject_non_finite_json_constant,
+    _validate_json_structure,
     add_form,
     allocate_all_from_staging,
     allocate_from_staging,
@@ -121,7 +124,7 @@ _APP_DIR = (
     else _PROJECT_ROOT
 )
 ASSETS_DIR = os.path.join(_BUNDLE_DIR, "assets")
-APP_VERSION = "2.5.0"
+APP_VERSION = "2.5.1"
 GITHUB_REPO = "FPGAMESBR/Capsule-Studio-DMZ"
 DEFAULT_SETTINGS_PATH = os.path.join(
     _APP_DIR, "capsule_studio_settings.json"
@@ -1636,9 +1639,12 @@ class EditorController:
                 data = decode_share_code(raw_txt)
             else:
                 try:
-                    data = json.loads(raw_txt)
+                    data = json.loads(raw_txt, parse_constant=_reject_non_finite_json_constant)
+                except RecursionError as exc:
+                    raise ValueError(f"JSON nesting exceeds maximum safe depth ({MAX_SHARE_CODE_JSON_DEPTH}).") from exc
                 except Exception as exc:
                     raise ValueError(f"Invalid JSON or CS1 Share Code format: {exc}")
+                _validate_json_structure(data, max_depth=MAX_SHARE_CODE_JSON_DEPTH)
         if data is None:
             data = payload
         return data
@@ -1666,7 +1672,11 @@ class EditorController:
                     self._allowed_roots = [*self._allowed_roots, jdir]
             with open(chosen, "r", encoding="utf-8-sig") as fh:
                 raw_text = fh.read()
-            parsed = json.loads(raw_text)
+            try:
+                parsed = json.loads(raw_text, parse_constant=_reject_non_finite_json_constant)
+            except RecursionError as exc:
+                raise ValueError(f"JSON nesting exceeds maximum safe depth ({MAX_SHARE_CODE_JSON_DEPTH}).") from exc
+            _validate_json_structure(parsed, max_depth=MAX_SHARE_CODE_JSON_DEPTH)
             analysis = analyze_import_payload(self._catalog, parsed)
             fmt = _detect_json_format(parsed)
         return {
@@ -2641,6 +2651,39 @@ def create_http_server(
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             return
 
+        def _validate_local_headers(self, *, is_post: bool = False) -> bool:
+            """Block DNS-rebinding (`Host`) and cross-origin browser tab CSRF (`Origin`/`Referer`)."""
+            bound_port = self.server.server_address[1]
+            allowed_hosts = {
+                f"127.0.0.1:{bound_port}",
+                f"localhost:{bound_port}",
+                "127.0.0.1",
+                "localhost",
+            }
+            host_hdr = str(self.headers.get("Host") or "").strip().lower()
+            if host_hdr and host_hdr not in allowed_hosts:
+                self._send_json(403, {"ok": False, "error": "Forbidden Host header."})
+                return False
+
+            allowed_origins = {
+                f"http://127.0.0.1:{bound_port}",
+                f"http://localhost:{bound_port}",
+            }
+            origin_hdr = str(self.headers.get("Origin") or "").strip().lower()
+            if origin_hdr:
+                if origin_hdr not in allowed_origins:
+                    self._send_json(403, {"ok": False, "error": "Forbidden Origin header."})
+                    return False
+            elif is_post:
+                referer_hdr = str(self.headers.get("Referer") or "").strip().lower()
+                if referer_hdr and not any(
+                    referer_hdr == orig or referer_hdr.startswith(orig + "/")
+                    for orig in allowed_origins
+                ):
+                    self._send_json(403, {"ok": False, "error": "Forbidden Referer header."})
+                    return False
+            return True
+
         def _send_bytes(
             self, status: int, content_type: str, body: bytes
         ) -> None:
@@ -2649,9 +2692,11 @@ def create_http_server(
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'self' data: blob: 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;",
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://127.0.0.1:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
             )
             self.end_headers()
             self.wfile.write(body)
@@ -2667,12 +2712,22 @@ def create_http_server(
             if length == 0:
                 return {}
             raw = self.rfile.read(length).decode("utf-8")
-            parsed = json.loads(raw)
+            try:
+                parsed = json.loads(raw, parse_constant=_reject_non_finite_json_constant)
+            except RecursionError as exc:
+                raise ValueError(f"JSON nesting exceeds maximum safe depth ({MAX_SHARE_CODE_JSON_DEPTH}).") from exc
             if not isinstance(parsed, dict):
                 raise ValueError("JSON body must be an object.")
+            _validate_json_structure(
+                parsed,
+                max_depth=MAX_SHARE_CODE_JSON_DEPTH + 4,
+                allow_long_keys=frozenset({"raw_text", "package_json"}),
+            )
             return parsed
 
         def do_GET(self) -> None:  # noqa: N802
+            if not self._validate_local_headers(is_post=False):
+                return
             path = self.path.split("?", 1)[0]
             if path == "/":
                 html_path = os.path.join(ASSETS_DIR, "dmz_form_editor.html")
@@ -2813,6 +2868,8 @@ def create_http_server(
             self._send_json(404, {"ok": False, "error": "Route not found."})
 
         def do_POST(self) -> None:  # noqa: N802
+            if not self._validate_local_headers(is_post=True):
+                return
             sent_token = self.headers.get("X-DMZ-Token", "")
             if not sent_token or not hmac.compare_digest(sent_token, csrf_token):
                 self._send_json(
