@@ -838,6 +838,8 @@
       hint_wz_custom_model: "Abre modelos por categoria filtrados pela raça escolhida, com liberdade para escolher qualquer outro.",
       btn_import_browse_link: "Escolher Arquivo .JSON (Vincular p/ Salvar)",
       lbl_link_import_json: "Vincular este .json para que Salvar JSON (Ctrl+S) salve direto nele",
+      hint_import_manual_link: "Caminho do arquivo arrastado não foi detectado automaticamente. Vincule para salvar com Ctrl+S:",
+      btn_import_link_path: "Vincular Caminho...",
       model_picker_title: "Seletor de Modelo 3D (customModel DMZ)",
       btn_select_model: "Selecionar Modelo",
       clone_modal_title: "Clonar Transformação",
@@ -1273,6 +1275,8 @@
       hint_wz_custom_model: "Opens categorized models filtered automatically for the target race, with freedom to pick any other model.",
       btn_import_browse_link: "Choose .JSON File (Link for Save JSON)",
       lbl_link_import_json: "Link this .json file so Save JSON (Ctrl+S) saves directly back to it",
+      hint_import_manual_link: "Dragged file path could not be auto-detected. Link it to save back with Ctrl+S:",
+      btn_import_link_path: "Link File Path...",
       model_picker_title: "3D Character Model Picker (DMZ customModel)",
       btn_select_model: "Select Model",
       clone_modal_title: "Clone Transformation",
@@ -7353,20 +7357,80 @@ function populateReorderList() {
   }
 
   let _lastImportAnalysis = null;
+  let _importLoadSeq = 0;
+
+  function _clearImportSourceLinkUi() {
+    state.importSourcePath = "";
+    if (el("importLinkSourceWrap")) el("importLinkSourceWrap").style.display = "none";
+    if (el("importManualLinkHint")) el("importManualLinkHint").style.display = "none";
+    if (el("importFileNameDisplay")) {
+      el("importFileNameDisplay").style.display = "none";
+      el("importFileNameDisplay").textContent = "";
+      el("importFileNameDisplay").title = "";
+    }
+  }
+
+  function applyImportSourcePathUi(sourcePath, filename, fileSize, analysis) {
+    const cleanPath = String(sourcePath || "").trim();
+    state.importSourcePath = cleanPath;
+    const nameDisp = el("importFileNameDisplay");
+    const linkWrap = el("importLinkSourceWrap");
+    const linkChk = el("chkImportLinkSourceJson");
+    const manualHint = el("importManualLinkHint");
+
+    if (nameDisp && filename) {
+      nameDisp.style.display = "inline-block";
+      if (cleanPath) {
+        nameDisp.textContent = `${filename} (${tr("Linked path ready", "Caminho vinculado")})`;
+        nameDisp.title = cleanPath;
+      } else {
+        const kb = fileSize > 0 ? ` (${(fileSize / 1024).toFixed(1)} KB)` : "";
+        nameDisp.textContent = `${filename}${kb}`;
+        nameDisp.title = "";
+      }
+    }
+
+    if (linkWrap) linkWrap.style.display = cleanPath ? "flex" : "none";
+    if (manualHint) manualHint.style.display = !cleanPath && filename ? "flex" : "none";
+    if (linkChk && cleanPath) {
+      const isFullPack = (analysis?.total_races || 0) >= 2 || !state.dmzConfigDir;
+      linkChk.checked = isFullPack;
+    }
+  }
+
+  function readFileAsArrayBuffer(file) {
+    if (file && typeof file.arrayBuffer === "function") {
+      return file.arrayBuffer();
+    }
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target?.result || new ArrayBuffer(0));
+      reader.onerror = () => reject(reader.error || new Error("File read failed"));
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  async function computeBufferSha256Hex(arrayBuffer) {
+    try {
+      if (!window.crypto?.subtle?.digest || !arrayBuffer) return "";
+      const hashBuf = await window.crypto.subtle.digest("SHA-256", arrayBuffer);
+      return Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    } catch {
+      return "";
+    }
+  }
 
   function openImportModal() {
     const m = el("importModal");
     if (!m) return;
     m.style.display = "flex";
     _lastImportAnalysis = null;
-    state.importSourcePath = "";
+    _importLoadSeq += 1;
+    _clearImportSourceLinkUi();
     if (el("importJsonTextarea")) el("importJsonTextarea").value = "";
     if (el("importFileInput")) el("importFileInput").value = "";
-    if (el("importFileNameDisplay")) {
-      el("importFileNameDisplay").style.display = "none";
-      el("importFileNameDisplay").textContent = "";
-    }
-    if (el("importLinkSourceWrap")) el("importLinkSourceWrap").style.display = "none";
     if (el("chkImportLinkSourceJson")) el("chkImportLinkSourceJson").checked = true;
     if (el("importVerifyPanel")) el("importVerifyPanel").style.display = "none";
     if (el("importSummaryBox")) el("importSummaryBox").innerHTML = "";
@@ -7409,25 +7473,26 @@ function populateReorderList() {
       try {
         const res = await apiPost("/api/import/browse-and-read", {});
         if (!res || res.cancelled || !res.raw_text) return;
-        state.importSourcePath = res.path || "";
+        _importLoadSeq += 1;
         if (el("importJsonTextarea")) el("importJsonTextarea").value = res.raw_text;
-        const nameDisp = el("importFileNameDisplay");
-        if (nameDisp) {
-          nameDisp.style.display = "inline-block";
-          nameDisp.textContent = `${res.filename} (${tr("Linked path ready", "Caminho vinculado")})`;
-          nameDisp.title = res.path || "";
-        }
-        const linkWrap = el("importLinkSourceWrap");
-        const linkChk = el("chkImportLinkSourceJson");
-        if (linkWrap) linkWrap.style.display = state.importSourcePath ? "flex" : "none";
-        if (linkChk) {
-          // Auto-link when no modpack is open or when importing a multi-race catalog; uncheck on tiny partial pack over full modpack
-          const isFullPack = (res.analysis?.total_races || 0) >= 2 || !state.dmzConfigDir;
-          linkChk.checked = isFullPack;
-        }
+        applyImportSourcePathUi(res.path || "", res.filename || "file.json", 0, res.analysis);
         await parseAndPreviewImportText(res.raw_text);
       } catch (err) {
         showToast(tr(`File open error: ${err.message}`, `Erro ao abrir arquivo: ${err.message}`), true);
+      }
+    });
+
+    el("btnImportLinkExistingPath")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      try {
+        const res = await apiPost("/api/browse-json", {});
+        const pickedPath = String(res?.path || "").trim();
+        if (!pickedPath) return;
+        const shortName = pickedPath.split(/[\\/]/).pop() || "file.json";
+        applyImportSourcePathUi(pickedPath, shortName, 0, _lastImportAnalysis);
+        showToast(tr(`Linked to ${shortName} for Save JSON!`, `Vinculado a ${shortName} para Salvar JSON!`));
+      } catch (err) {
+        showToast(tr(`Link error: ${err.message}`, `Erro ao vincular: ${err.message}`), true);
       }
     });
 
@@ -7455,20 +7520,24 @@ function populateReorderList() {
       dropZone.style.background = "rgba(56,189,248,0.15)";
     });
 
-    dropZone.addEventListener("dragleave", () => {
+    dropZone.addEventListener("dragleave", (e) => {
+      if (e.relatedTarget && dropZone.contains(e.relatedTarget)) return;
       dropZone.style.borderColor = "#38BDF8";
       dropZone.style.background = "rgba(56,189,248,0.05)";
     });
 
     dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
+      dropZone.style.borderColor = "#38BDF8";
       dropZone.style.background = "rgba(56,189,248,0.05)";
-      const file = e.dataTransfer.files?.[0];
+      const file = e.dataTransfer?.files?.[0];
       if (file) handleImportFile(file);
     });
 
     let importPreviewTimer = null;
     el("importJsonTextarea")?.addEventListener("input", () => {
+      _importLoadSeq += 1;
+      _clearImportSourceLinkUi();
       clearTimeout(importPreviewTimer);
       importPreviewTimer = setTimeout(() => {
         parseAndPreviewImportText(el("importJsonTextarea")?.value || "");
@@ -7487,6 +7556,8 @@ function populateReorderList() {
           ta?.focus();
           return;
         }
+        _importLoadSeq += 1;
+        _clearImportSourceLinkUi();
         if (ta) ta.value = clip;
         await parseAndPreviewImportText(clip);
         showToast(tr("Pasted from clipboard & analyzed!", "Colado da área de transferência e analisado!"));
@@ -7586,39 +7657,66 @@ function populateReorderList() {
     });
   }
 
-  function handleImportFile(file) {
-    if (!file.name.toLowerCase().endsWith(".json")) {
+  async function handleImportFile(file) {
+    if (!file || !String(file.name || "").toLowerCase().endsWith(".json")) {
       showToast(tr("Please select a .json file!", "Por favor selecione um arquivo .json!"), true);
       return;
     }
-    state.importSourcePath = typeof file.path === "string" ? file.path : "";
-    const linkWrap = el("importLinkSourceWrap");
-    const linkChk = el("chkImportLinkSourceJson");
-    if (linkWrap) linkWrap.style.display = state.importSourcePath ? "flex" : "none";
-    if (linkChk && state.importSourcePath) linkChk.checked = true;
+    const seq = ++_importLoadSeq;
+    _clearImportSourceLinkUi();
     const nameDisp = el("importFileNameDisplay");
     if (nameDisp) {
       nameDisp.style.display = "inline-block";
-      nameDisp.textContent = state.importSourcePath
-        ? `${file.name} (${tr("Linked path ready", "Caminho vinculado")})`
-        : `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      nameDisp.textContent = `${file.name} (${tr("Resolving path...", "Localizando caminho...")})`;
     }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const text = String(e.target.result || "").replace(/^\uFEFF/, "");
+    const confirmBtn = el("btnConfirmImport");
+    if (confirmBtn) confirmBtn.disabled = true;
+
+    try {
+      const buf = await readFileAsArrayBuffer(file);
+      if (seq !== _importLoadSeq) return;
+      const text = new TextDecoder("utf-8").decode(buf).replace(/^\uFEFF/, "");
       if (el("importJsonTextarea")) el("importJsonTextarea").value = text;
-      parseAndPreviewImportText(text);
-    };
-    reader.readAsText(file, "UTF-8");
+
+      const directPath = typeof file.path === "string" && file.path.trim() ? file.path.trim() : "";
+      const sha256 = directPath ? "" : await computeBufferSha256Hex(buf);
+      if (seq !== _importLoadSeq) return;
+
+      const resolvePromise = directPath
+        ? Promise.resolve({ ok: true, found: true, path: directPath })
+        : apiPost("/api/import/resolve-dropped-path", {
+            filename: file.name,
+            size: file.size,
+            sha256,
+            raw_text: sha256 ? undefined : text,
+          }).catch(() => ({ ok: false, found: false, path: "" }));
+
+      const [, resolved] = await Promise.all([
+        parseAndPreviewImportText(text, { deferEnableConfirm: true }),
+        resolvePromise,
+      ]);
+      if (seq !== _importLoadSeq) return;
+
+      const resolvedPath = resolved && resolved.found && resolved.path ? String(resolved.path) : "";
+      applyImportSourcePathUi(resolvedPath, file.name, file.size, _lastImportAnalysis);
+      if (confirmBtn) {
+        const totalItems = (_lastImportAnalysis?.total_races || 0) + (_lastImportAnalysis?.total_forms || 0);
+        confirmBtn.disabled = totalItems === 0;
+      }
+    } catch (err) {
+      if (seq !== _importLoadSeq) return;
+      showToast(tr(`File read error: ${err.message}`, `Erro ao ler arquivo: ${err.message}`), true);
+    }
   }
 
-  async function parseAndPreviewImportText(rawText) {
+  async function parseAndPreviewImportText(rawText, { deferEnableConfirm = false } = {}) {
     const verifyPanel = el("importVerifyPanel");
     const countersBox = el("importVerifyCounters");
     const summaryBox = el("importSummaryBox");
     const statusSpan = el("importParseStatus");
     const confirmBtn = el("btnConfirmImport");
     const cleanText = String(rawText || "").replace(/^\uFEFF/, "").trim();
+    _lastImportAnalysis = null;
 
     if (!cleanText) {
       if (statusSpan) statusSpan.textContent = tr("Paste or select a JSON file first.", "Cole ou selecione um JSON primeiro.");
@@ -7713,7 +7811,7 @@ function populateReorderList() {
       }
       if (verifyPanel) verifyPanel.style.display = "flex";
       updateImportOptionsVisibility();
-      if (confirmBtn) confirmBtn.disabled = false;
+      if (confirmBtn && !deferEnableConfirm) confirmBtn.disabled = false;
     } catch (err) {
       if (statusSpan) {
         statusSpan.innerHTML = `<span style="color:#EF4444;">${tr("Analysis error:", "Erro na análise:")} ${escapeHtml(err.message)}</span>`;
@@ -8574,14 +8672,27 @@ function populateReorderList() {
     renderTreeAccordion();
     renderStagingDock();
 
-    // Auto-select first visible form if none selected (or if current race/form became hidden)
+    // Auto-select first visible form if none selected (or if current race/form became missing/hidden)
+    const _selectedStillExists = (() => {
+      if (!state.selectedFormKey || !state.catalog) return false;
+      const parts = String(state.selectedFormKey).split("::");
+      if (parts.length !== 3) return false;
+      const [rKey, tKey, fId] = parts;
+      const treeObj = rKey === "universal"
+        ? state.catalog.formas_universais_e_stack?.[tKey]
+        : state.catalog.racas?.[rKey]?.arvores_de_transformacao?.[tKey];
+      return Boolean(treeObj && Array.isArray(treeObj.formas) && treeObj.formas.some((f) => f && f.id === fId));
+    })();
     const activeRaceObj = state.selectedRace && state.selectedRace !== "universal" && state.selectedRace !== "all"
       ? state.catalog?.racas?.[state.selectedRace]
       : null;
     const currentIsHidden = (activeRaceObj && isRaceHiddenByDisabledAddons(state.selectedRace, activeRaceObj))
       || (state.activeForm && isFormHiddenByDisabledAddons(state.activeForm));
 
-    if ((!state.selectedFormKey || currentIsHidden) && state.catalog) {
+    if ((!state.selectedFormKey || !_selectedStillExists || currentIsHidden) && state.catalog) {
+      state.selectedFormKey = null;
+      state.selectedTree = null;
+      state.activeForm = null;
       const visibleRaces = Object.values(state.catalog.racas || {})
         .filter((r) => !isRaceHiddenByDisabledAddons(r.id_raca, r));
       const preferredRace = visibleRaces.find((r) => r.id_raca === "saiyan") || visibleRaces[0];
@@ -8600,6 +8711,14 @@ function populateReorderList() {
         }
       } else {
         autoSelectFirstFormOfRace("universal");
+      }
+
+      if (!state.selectedFormKey) {
+        state.selectedRace = "all";
+        if (el("inspectorContent")) el("inspectorContent").style.display = "none";
+        if (el("inspectorEmpty")) el("inspectorEmpty").style.display = "flex";
+        renderRaceDropdown();
+        renderTreeAccordion();
       }
     }
   }

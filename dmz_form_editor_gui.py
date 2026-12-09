@@ -8,6 +8,7 @@ and native pywebview window.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -18,6 +19,7 @@ import secrets
 import subprocess
 import sys
 import threading
+import time
 from typing import Any
 import webbrowser
 
@@ -145,7 +147,7 @@ def _detect_json_format(path_or_data: Any) -> str:
         if not path_or_data or not os.path.isfile(path_or_data):
             return "pt"
         try:
-            with open(path_or_data, "r", encoding="utf-8") as fh:
+            with open(path_or_data, "r", encoding="utf-8-sig") as fh:
                 data = json.load(fh)
         except Exception:
             return "pt"
@@ -335,6 +337,9 @@ class EditorController:
         self._desktop_json_path = desktop_json_path if (desktop_json_path and os.path.isfile(desktop_json_path)) else (desktop_json_path if self._strict_roots else "")
         self._instance_json_path = instance_json_path if (instance_json_path and os.path.isfile(instance_json_path)) else (instance_json_path if self._strict_roots else "")
         self._window_ref: Any = None
+        self._recent_dropped_paths: list[tuple[float, str]] = []
+        self._drop_event = threading.Event()
+        self._native_drop_hook_active = False
 
         if self._settings_path:
             saved = load_editor_settings(self._settings_path)
@@ -383,6 +388,32 @@ class EditorController:
 
     def attach_window(self, window: Any) -> None:
         self._window_ref = window
+
+    def set_native_drop_hook_active(self, active: bool) -> None:
+        with self._lock:
+            self._native_drop_hook_active = bool(active)
+
+    def record_dropped_file_path(self, full_path: str) -> None:
+        """Record a real local file path delivered by pywebview WebView2 native drop."""
+        cleaned = str(full_path or "").strip()
+        if not cleaned:
+            return
+        try:
+            resolved = os.path.realpath(cleaned)
+        except OSError:
+            return
+        if not os.path.isfile(resolved):
+            return
+        now = time.monotonic()
+        with self._lock:
+            filtered = [
+                (ts, p)
+                for ts, p in self._recent_dropped_paths
+                if (now - ts) <= 60.0 and os.path.normcase(p) != os.path.normcase(resolved)
+            ]
+            filtered.append((now, resolved))
+            self._recent_dropped_paths = filtered[-16:]
+            self._drop_event.set()
 
     def _authorize_modpack_root(self, dmz_dir: str) -> None:
         real_dmz = os.path.realpath(dmz_dir)
@@ -982,6 +1013,8 @@ class EditorController:
                 self._source = "unconfigured"
                 self._catalog = _empty_catalog()
                 self._baseline_catalog = copy.deepcopy(self._catalog)
+                self._undo_stack = []
+                self._redo_stack = []
                 self._dirty = False
                 if self._settings_path:
                     save_editor_settings(
@@ -1646,6 +1679,216 @@ class EditorController:
             "analysis": analysis,
         }
 
+    def _candidate_drop_search_roots_unlocked(self) -> list[str]:
+        """Build deduplicated candidate directories for fast SHA-256 dropped-file matching."""
+        raw_roots: list[str] = []
+        if self._desktop_json_path:
+            raw_roots.append(os.path.dirname(os.path.realpath(self._desktop_json_path)))
+        if self._dmz_config_dir and os.path.isdir(self._dmz_config_dir):
+            real_dmz = os.path.realpath(self._dmz_config_dir)
+            raw_roots.append(real_dmz)
+            raw_roots.append(os.path.dirname(os.path.dirname(real_dmz)))
+        raw_roots.extend(self._allowed_roots)
+
+        if not self._strict_roots:
+            user_home = Path.home()
+            appdata_str = os.environ.get("APPDATA", "")
+            appdata = Path(appdata_str) if appdata_str else None
+            extra = [
+                user_home / "Desktop",
+                user_home / "Downloads",
+                user_home / "Documents",
+                user_home / "OneDrive" / "Desktop",
+                user_home / "OneDrive" / "Documents",
+                user_home / "OneDrive" / "Área de Trabalho",
+                Path(_APP_DIR),
+                user_home / "curseforge" / "minecraft" / "Instances",
+                appdata / ".minecraft" if appdata else None,
+                user_home / ".minecraft",
+                appdata / "PrismLauncher" / "instances" if appdata else None,
+                appdata / "ModrinthApp" / "profiles" if appdata else None,
+                appdata / "com.modrinth.theseus" / "profiles" if appdata else None,
+                user_home / "ATLauncher" / "instances",
+            ]
+            for item in extra:
+                if item is not None:
+                    raw_roots.append(str(item))
+
+        seen: set[str] = set()
+        roots: list[str] = []
+        for root in raw_roots:
+            if not root:
+                continue
+            try:
+                if not os.path.isdir(root):
+                    continue
+                real_root = os.path.realpath(root)
+            except OSError:
+                continue
+            norm = os.path.normcase(real_root)
+            if norm not in seen:
+                seen.add(norm)
+                roots.append(real_root)
+        return roots
+
+    def resolve_dropped_import_path(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Resolve the real disk path of a drag-and-dropped .json file safely.
+
+        Layer A checks exact paths captured from pywebview's native CoreWebView2File
+        `FilesDropped` hook. Layer B performs a bounded, deterministic SHA-256 content
+        match across user folders & launcher roots so drag-and-drop linking works
+        reliably even in standard web browsers or without native drop hooks.
+        """
+        if not isinstance(payload, dict):
+            return {"ok": True, "found": False, "path": ""}
+
+        filename = os.path.basename(str(payload.get("filename") or "").strip())
+        if not filename or not filename.lower().endswith(".json"):
+            return {"ok": True, "found": False, "path": ""}
+
+        try:
+            expected_size = int(payload.get("size") or 0)
+        except (TypeError, ValueError):
+            expected_size = 0
+        expected_sha256 = str(payload.get("sha256") or "").strip().lower()
+        if expected_sha256 and not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
+            expected_sha256 = ""
+        raw_text = payload.get("raw_text") if isinstance(payload.get("raw_text"), str) else ""
+        norm_raw_text = raw_text.lstrip("\ufeff") if raw_text else ""
+
+        def _sha256_file(path: str) -> str:
+            h = hashlib.sha256()
+            with open(path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(65536), b""):
+                    h.update(chunk)
+            return h.hexdigest().lower()
+
+        def _matches_file(candidate: str, allow_size_only: bool = False) -> bool:
+            try:
+                if not os.path.isfile(candidate):
+                    return False
+                if expected_size > 0 and os.path.getsize(candidate) != expected_size:
+                    return False
+                if expected_sha256:
+                    return _sha256_file(candidate) == expected_sha256
+                if norm_raw_text:
+                    with open(candidate, "r", encoding="utf-8-sig") as fh:
+                        return fh.read().lstrip("\ufeff") == norm_raw_text
+                return allow_size_only
+            except OSError:
+                return False
+
+        def _check_recent_native_drops() -> str:
+            now = time.monotonic()
+            with self._lock:
+                recent = list(reversed(self._recent_dropped_paths))
+            target_lower = filename.lower()
+            for ts, cand in recent:
+                if (now - ts) > 60.0:
+                    continue
+                if os.path.basename(cand).lower() != target_lower:
+                    continue
+                if _matches_file(cand, allow_size_only=(now - ts) <= 10.0):
+                    return cand
+            return ""
+
+        # Layer A: Native pywebview WebView2 CoreWebView2File drop path
+        matched_path = _check_recent_native_drops()
+        if not matched_path:
+            with self._lock:
+                wait_for_native = self._native_drop_hook_active
+            if wait_for_native:
+                deadline = time.monotonic() + 0.18
+                while time.monotonic() < deadline:
+                    self._drop_event.wait(timeout=0.03)
+                    self._drop_event.clear()
+                    matched_path = _check_recent_native_drops()
+                    if matched_path:
+                        break
+
+        method = "native_drop" if matched_path else ""
+
+        # Layer B: Deterministic SHA-256 / content scan (never guesses by filename alone)
+        if not matched_path and (expected_sha256 or norm_raw_text):
+            with self._lock:
+                search_roots = self._candidate_drop_search_roots_unlocked()
+            skip_dirs = {
+                ".git",
+                "node_modules",
+                "__pycache__",
+                "saves",
+                "logs",
+                "crash-reports",
+                "resourcepacks",
+                "shaderpacks",
+                "mods",
+                "libraries",
+                "assets",
+                ".venv",
+                "venv",
+                "build",
+                "dist",
+                "$recycle.bin",
+                "appdata",
+            }
+            target_lower = filename.lower()
+            scan_deadline = time.monotonic() + 0.65
+            dirs_visited = 0
+            visited_real: set[str] = set()
+            queue: list[tuple[str, int]] = [(r, 0) for r in search_roots]
+
+            while queue and dirs_visited < 4000 and time.monotonic() < scan_deadline:
+                cur_dir, depth = queue.pop(0)
+                norm_dir = os.path.normcase(cur_dir)
+                if norm_dir in visited_real:
+                    continue
+                visited_real.add(norm_dir)
+                dirs_visited += 1
+                try:
+                    with os.scandir(cur_dir) as it:
+                        for entry in it:
+                            try:
+                                if entry.is_file(follow_symlinks=False):
+                                    if entry.name.lower() != target_lower:
+                                        continue
+                                    if expected_size > 0 and entry.stat(follow_symlinks=False).st_size != expected_size:
+                                        continue
+                                    if _matches_file(entry.path, allow_size_only=False):
+                                        matched_path = os.path.realpath(entry.path)
+                                        method = "hash_scan"
+                                        break
+                                elif depth < 3 and entry.is_dir(follow_symlinks=False):
+                                    dname = entry.name.lower()
+                                    if dname not in skip_dirs and not dname.startswith("."):
+                                        queue.append((entry.path, depth + 1))
+                            except OSError:
+                                continue
+                except OSError:
+                    continue
+                if matched_path:
+                    break
+
+        if not matched_path:
+            return {"ok": True, "found": False, "path": ""}
+
+        with self._lock:
+            if self._strict_roots:
+                try:
+                    validate_allowed_path(matched_path, allowed_roots=self._allowed_roots)
+                except SecurityPathError:
+                    return {"ok": True, "found": False, "path": ""}
+            else:
+                jdir = os.path.dirname(os.path.realpath(matched_path))
+                if jdir and jdir not in self._allowed_roots:
+                    self._allowed_roots = [*self._allowed_roots, jdir]
+
+        return {
+            "ok": True,
+            "found": True,
+            "path": matched_path,
+            "method": method,
+        }
+
     def execute_smart_import(self, payload: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             data = self._extract_raw_import_data(payload)
@@ -1677,12 +1920,16 @@ class EditorController:
                 # Preserve imported schema format (`en` for capsule_studio_v2 vs `pt`) for subsequent Save JSON
                 self._desktop_json_format = _detect_json_format(data)
             if source_path and link_source_json and os.path.isfile(source_path):
-                if not self._strict_roots:
+                if self._strict_roots:
+                    validate_allowed_path(source_path, allowed_roots=self._allowed_roots)
+                else:
                     jdir = os.path.dirname(os.path.realpath(source_path))
                     if jdir and jdir not in self._allowed_roots:
                         self._allowed_roots = [*self._allowed_roots, jdir]
                 self._desktop_json_path = source_path
                 self._desktop_json_format = _detect_json_format(data)
+                if not self._dmz_config_dir:
+                    self._source = "json"
                 if self._settings_path:
                     save_editor_settings(
                         self._settings_path,
@@ -2615,6 +2862,8 @@ def create_http_server(
                     self._send_json(200, controller.auto_scale_tree(body))
                 elif path == "/api/import/browse-and-read":
                     self._send_json(200, controller.browse_and_read_import_json())
+                elif path == "/api/import/resolve-dropped-path":
+                    self._send_json(200, controller.resolve_dropped_import_path(body))
                 elif path == "/api/import/analyze":
                     self._send_json(200, controller.analyze_import(body))
                 elif path == "/api/import/execute":
@@ -2720,6 +2969,37 @@ def launch_gui(headless_check: bool = False) -> int:
                 background_color="#0B0F19",
             )
             controller.attach_window(win)
+
+            def _bind_native_drop_hook() -> None:
+                try:
+                    from webview.dom import DOMEventHandler
+
+                    def _on_native_drop(event: dict[str, Any]) -> None:
+                        dt = event.get("dataTransfer") if isinstance(event, dict) else None
+                        files = dt.get("files") if isinstance(dt, dict) else None
+                        if not isinstance(files, list):
+                            return
+                        for item in files:
+                            if not isinstance(item, dict):
+                                continue
+                            full_path = str(item.get("pywebviewFullPath") or "").strip()
+                            if full_path:
+                                controller.record_dropped_file_path(full_path)
+
+                    drop_target = win.dom.get_element("#importDropZone") or win.dom.document
+                    if drop_target is not None:
+                        drop_target.events.drop += DOMEventHandler(
+                            _on_native_drop, prevent_default=False, stop_propagation=False
+                        )
+                        controller.set_native_drop_hook_active(True)
+                except Exception:
+                    pass
+
+            try:
+                win.events.loaded += _bind_native_drop_hook
+            except Exception:
+                pass
+
             webview.start()
             return 0
         except Exception:

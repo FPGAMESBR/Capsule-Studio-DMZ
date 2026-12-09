@@ -7079,6 +7079,168 @@ def test_clear_paths_button_and_first_json_import_linking(tmp_path: Path) -> Non
     assert res_no_path["desktop_json_format"] == "en"
 
 
+def test_drag_drop_json_path_linking_and_clear_paths_audit(tmp_path: Path) -> None:
+    """Verify:
+    1. Layer B (`hash_scan`): `resolve_dropped_import_path` disambiguates identically named .json files
+       in nested folders via exact SHA-256 hash (zero false positives) and enables direct Save JSON back to it.
+    2. Layer A (`native_drop`): `record_dropped_file_path` (pywebview CoreWebView2File hook) resolves instantly
+       even across duplicate filenames and respects strict allowed_roots.
+    3. Audit fixes: `clear_paths` wipes undo/redo stacks; `_detect_json_format` handles UTF-8 BOM files;
+       frontend wires `/api/import/resolve-dropped-path`, `#importManualLinkHint`, and stale-inspector cleanup.
+    """
+    import hashlib
+    from dmz_form_editor_gui import EditorController, _detect_json_format
+
+    dir_wrong = tmp_path / "folder_a" / "nested"
+    dir_right = tmp_path / "folder_b" / "nested"
+    dir_native = tmp_path / "native_drop_dir"
+    dir_wrong.mkdir(parents=True)
+    dir_right.mkdir(parents=True)
+    dir_native.mkdir(parents=True)
+
+    def _make_pkg(title: str, str_mult: float) -> dict:
+        return {
+            "title": title,
+            "format": "capsule_studio_v2",
+            "races": {
+                "saiyan": {
+                    "race_id": "saiyan",
+                    "display_name": "Saiyan",
+                    "defaults": {"racial_skill": "saiyan"},
+                    "trees": {
+                        "supersaiyan": {
+                            "skill_type": "superforms",
+                            "forms": [
+                                {
+                                    "id": "ssj1",
+                                    "name": "Super Saiyan",
+                                    "skill_level": 1,
+                                    "tp_cost": 12000,
+                                    "multipliers": {
+                                        "str": str_mult,
+                                        "pwr": str_mult,
+                                        "def": 1.4,
+                                        "skp": 1.5,
+                                    },
+                                }
+                            ],
+                        }
+                    },
+                }
+            },
+            "universal_forms": {},
+        }
+
+    wrong_file = dir_wrong / "capsule_studio_forms_Vanilla.json"
+    right_file = dir_right / "capsule_studio_forms_Vanilla.json"
+    native_file = dir_native / "dropped_native.json"
+
+    wrong_file.write_text(json.dumps(_make_pkg("Wrong Copy", 1.5), indent=2), encoding="utf-8")
+    # Write right_file with UTF-8 BOM to also test BOM detection!
+    right_bytes = ("\ufeff" + json.dumps(_make_pkg("Right Copy", 2.25), indent=2)).encode("utf-8")
+    right_file.write_bytes(right_bytes)
+    native_bytes = json.dumps(_make_pkg("Native Drop", 3.5), indent=2).encode("utf-8")
+    native_file.write_bytes(native_bytes)
+
+    # Audit check: UTF-8 BOM file still detected as 'en' (capsule_studio_v2)
+    assert _detect_json_format(str(right_file)) == "en"
+
+    ctrl = EditorController(dmz_config_dir="", desktop_json_path="", allowed_roots=[str(tmp_path)])
+
+    # 1. Layer B: SHA-256 scan resolves right_file and ignores wrong_file with identical name
+    right_sha = hashlib.sha256(right_bytes).hexdigest()
+    res_scan = ctrl.resolve_dropped_import_path(
+        {
+            "filename": "capsule_studio_forms_Vanilla.json",
+            "size": len(right_bytes),
+            "sha256": right_sha,
+        }
+    )
+    assert res_scan["ok"] is True
+    assert res_scan["found"] is True
+    assert res_scan["method"] == "hash_scan"
+    assert os.path.realpath(res_scan["path"]) == os.path.realpath(str(right_file))
+
+    # Import using the resolved dropped path + link_source_json=True, then Save JSON writes back to right_file!
+    imp_res = ctrl.execute_smart_import(
+        {
+            "raw_text": right_bytes.decode("utf-8-sig"),
+            "options": {
+                "import_scope": "all",
+                "destination": "direct",
+                "conflict_mode": "merge",
+                "source_path": res_scan["path"],
+                "link_source_json": True,
+            },
+        }
+    )
+    assert imp_res["ok"] is True
+    assert imp_res["source"] == "json"
+    assert os.path.realpath(imp_res["desktop_json"]) == os.path.realpath(str(right_file))
+
+    # Modify form & Save JSON -> must persist directly into right_file!
+    ctrl.update_form(
+        {
+            "raca": "saiyan",
+            "arvore": "supersaiyan",
+            "id": "ssj1",
+            "multiplicadores_detalhados": {"forca_str": 2.75},
+        }
+    )
+    save_res = ctrl.save_json_only({"save_dialog": True})
+    assert save_res["cancelled"] is False
+    saved_disk = json.loads(right_file.read_text(encoding="utf-8-sig"))
+    assert saved_disk["races"]["saiyan"]["trees"]["supersaiyan"]["forms"][0]["multipliers"]["str"] == 2.75
+    # wrong_file remained completely untouched
+    wrong_disk = json.loads(wrong_file.read_text(encoding="utf-8"))
+    assert wrong_disk["races"]["saiyan"]["trees"]["supersaiyan"]["forms"][0]["multipliers"]["str"] == 1.5
+
+    # 2. Audit check: Clear Paths wipes undo/redo stacks as well as configured paths
+    assert ctrl.get_state_payload()["can_undo"] is True
+    clr_res = ctrl.update_paths({"clear_paths": True})
+    assert clr_res["can_undo"] is False
+    assert clr_res["can_redo"] is False
+    assert clr_res["catalog"]["total_racas"] == 0
+
+    # 3. Layer A: Native pywebview CoreWebView2File hook resolves immediately
+    ctrl.record_dropped_file_path(str(native_file))
+    native_sha = hashlib.sha256(native_bytes).hexdigest()
+    res_native = ctrl.resolve_dropped_import_path(
+        {
+            "filename": "dropped_native.json",
+            "size": len(native_bytes),
+            "sha256": native_sha,
+        }
+    )
+    assert res_native["ok"] is True
+    assert res_native["found"] is True
+    assert res_native["method"] == "native_drop"
+    assert os.path.realpath(res_native["path"]) == os.path.realpath(str(native_file))
+
+    # Non-matching hash returns found=False (never guesses by filename!)
+    res_miss = ctrl.resolve_dropped_import_path(
+        {
+            "filename": "capsule_studio_forms_Vanilla.json",
+            "size": 123,
+            "sha256": "0" * 64,
+        }
+    )
+    assert res_miss["ok"] is True
+    assert res_miss["found"] is False
+
+    # 4. Frontend & HTML contract checks
+    repo = Path(__file__).resolve().parent
+    js_src = (repo / "assets" / "dmz_form_editor.js").read_text(encoding="utf-8")
+    html_src = (repo / "assets" / "dmz_form_editor.html").read_text(encoding="utf-8")
+    assert "/api/import/resolve-dropped-path" in js_src
+    assert "computeBufferSha256Hex" in js_src
+    assert "applyImportSourcePathUi" in js_src
+    assert "_selectedStillExists" in js_src
+    assert 'id="importManualLinkHint"' in html_src
+    assert 'id="btnImportLinkExistingPath"' in html_src
+
+
+
 
 
 
